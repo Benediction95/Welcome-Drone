@@ -333,20 +333,30 @@
         </div>
 
         <!-- 품목 상세 테이블 (패딩과 글자 크기를 줄여 10개 이상 한 페이지 수용) -->
-        <table class="w-full border-collapse border border-black text-[11px] text-left">
-            <thead>
-                <tr class="bg-gray-200 border border-black text-center font-bold">
-                    <th class="border border-black p-1.5 w-10">번호</th>
-                    <th class="border border-black p-1.5">품명 및 규격 (모델명 / 옵션)</th>
-                    <th class="border border-black p-1.5 w-14">수량</th>
-                    <th class="border border-black p-1.5 w-24">단가 (원/ 부가세 포함)</th>
-                    <th class="border border-black p-2 w-28">금액 (원/ 부가세 포함)</th>
-                </tr>
-            </thead>
-            <tbody id="print-table-body">
-                <!-- 자바스크립트로 동적 삽입 -->
-            </tbody>
-        </table>
+        <table class="w-full border-collapse border border-black text-[10px] text-left">
+    <thead>
+        <tr class="bg-gray-200 border border-black text-center font-bold">
+            <th class="border border-black p-1.5 w-8">번호</th>
+            <th class="border border-black p-1.5">품명 및 규격 (모델명 / 옵션)</th>
+            <th class="border border-black p-1.5 w-11">수량</th>
+            <th class="border border-black p-1.5 w-24">단가(공급가)</th>
+            <th class="border border-black p-1.5 w-24">공급가액</th>
+            <th class="border border-black p-1.5 w-20">부가세(10%)</th>
+            <th class="border border-black p-1.5 w-24">합계(VAT포함)</th>
+        </tr>
+    </thead>
+    <tbody id="print-table-body">
+        <!-- 동적 삽입 -->
+    </tbody>
+    <tfoot class="border-t-2 border-black font-bold bg-gray-100">
+        <tr>
+            <td colspan="4" class="border border-black p-2 text-center tracking-widest">총 합 계 (공급가액 + 부가세)</td>
+            <td id="print-total-supply" class="border border-black p-2 text-right">0원</td>
+            <td id="print-total-vat" class="border border-black p-2 text-right">0원</td>
+            <td id="print-total-sum" class="border border-black p-2 text-right text-blue-700 text-xs">0원</td>
+        </tr>
+    </tfoot>
+</table>
 
         <!-- 하단 특기사항 -->
         <div class="border border-black p-2.5 text-[10px] space-y-1 bg-gray-50">
@@ -977,61 +987,84 @@
         }
 
         function printOfficialEstimate() {
-            if (!currentDroneId) {
-                alert('인쇄할 견적의 기체를 먼저 선택해 주세요.');
-                return;
-            }
+    if (!currentDroneId) {
+        alert('인쇄할 견적의 산업용 기체를 먼저 선택해 주세요.');
+        return;
+    }
 
-            const drone = droneDatabase.find(d => d.id === currentDroneId);
-            const droneQty = state[currentDroneId].droneQty;
-            const droneSubtotal = drone.price * droneQty;
+    const drone = indusDroneDatabase.find(d => d.id === currentDroneId);
+    const droneQty = state[currentDroneId].droneQty;
 
-            let rowsHtml = '';
-            let rowIndex = 1;
+    let rowsHtml = '';
+    let rowIndex = 1;
+
+    let totalSupply = 0;
+    let totalVat = 0;
+    let totalGrand = 0;
+
+    // 1. 기본 기체 역산 (VAT 포함가 기준)
+    const droneLineTotal = drone.price * droneQty;
+    const droneLineSupply = Math.round(droneLineTotal / 1.1);
+    const droneLineVat = droneLineTotal - droneLineSupply;
+    const droneUnitSupply = Math.round(drone.price / 1.1);
+
+    totalSupply += droneLineSupply;
+    totalVat += droneLineVat;
+    totalGrand += droneLineTotal;
+
+    rowsHtml += `
+        <tr class="border border-black text-center">
+            <td class="border border-black p-1.5">${rowIndex++}</td>
+            <td class="border border-black p-1.5 text-left font-bold">${drone.name}<br><span class="text-[9px] font-normal text-gray-600">${drone.specs}</span></td>
+            <td class="border border-black p-1.5">${droneQty}대</td>
+            <td class="border border-black p-1.5 text-right">${formatKRW(droneUnitSupply)}</td>
+            <td class="border border-black p-1.5 text-right">${formatKRW(droneLineSupply)}</td>
+            <td class="border border-black p-1.5 text-right">${formatKRW(droneLineVat)}</td>
+            <td class="border border-black p-1.5 text-right font-bold">${formatKRW(droneLineTotal)}</td>
+        </tr>
+    `;
+
+    // 2. 선택 추가 옵션 역산
+    drone.options.forEach(opt => {
+        const qty = state[currentDroneId].options[opt.id] || 0;
+        if (qty > 0) {
+            const optLineTotal = opt.price * qty;
+            const optLineSupply = Math.round(optLineTotal / 1.1);
+            const optLineVat = optLineTotal - optLineSupply;
+            const optUnitSupply = Math.round(opt.price / 1.1);
+
+            totalSupply += optLineSupply;
+            totalVat += optLineVat;
+            totalGrand += optLineTotal;
 
             rowsHtml += `
                 <tr class="border border-black text-center">
-                    <td class="border border-black p-2">${rowIndex++}</td>
-                    <td class="border border-black p-2 text-left font-bold">${drone.name}<br><span class="text-[11px] font-normal text-gray-600">${drone.specs}</span></td>
-                    <td class="border border-black p-2">${droneQty}대</td>
-                    <td class="border border-black p-2 text-right">${formatKRW(drone.price)}</td>
-                    <td class="border border-black p-2 text-right font-bold">${formatKRW(droneSubtotal)}</td>
+                    <td class="border border-black p-1.5">${rowIndex++}</td>
+                    <td class="border border-black p-1.5 text-left">[산업옵션] ${opt.name}</td>
+                    <td class="border border-black p-1.5">${qty}개</td>
+                    <td class="border border-black p-1.5 text-right">${formatKRW(optUnitSupply)}</td>
+                    <td class="border border-black p-1.5 text-right">${formatKRW(optLineSupply)}</td>
+                    <td class="border border-black p-1.5 text-right">${formatKRW(optLineVat)}</td>
+                    <td class="border border-black p-1.5 text-right font-bold">${formatKRW(optLineTotal)}</td>
                 </tr>
             `;
-
-            drone.options.forEach(opt => {
-                const qty = state[currentDroneId].options[opt.id] || 0;
-                if (qty > 0) {
-                    const lineTotal = opt.price * qty;
-                    rowsHtml += `
-                        <tr class="border border-black text-center">
-                            <td class="border border-black p-2">${rowIndex++}</td>
-                            <td class="border border-black p-2 text-left">[호환옵션] ${opt.name}<br><span class="text-[11px] text-gray-600">${opt.desc}</span></td>
-                            <td class="border border-black p-2">${qty}개</td>
-                            <td class="border border-black p-2 text-right">${formatKRW(opt.price)}</td>
-                            <td class="border border-black p-2 text-right">${formatKRW(lineTotal)}</td>
-                        </tr>
-                    `;
-                }
-            });
-
-            document.getElementById('print-table-body').innerHTML = rowsHtml;
-
-            let optionsSubtotal = 0;
-            drone.options.forEach(opt => {
-                const qty = state[currentDroneId].options[opt.id] || 0;
-                optionsSubtotal += (opt.price * qty);
-            });
-            const grandTotal = droneSubtotal + optionsSubtotal;
-            
-            document.getElementById('print-grand-total').textContent = formatKRW(grandTotal);
-
-            const today = new Date();
-            const dateStr = `발행일자: ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
-            document.getElementById('print-date').textContent = dateStr;
-
-            window.print();
         }
+    });
+
+    document.getElementById('print-table-body').innerHTML = rowsHtml;
+
+    // 하단 합계 및 상단 요약 금액 반영
+    document.getElementById('print-total-supply').textContent = formatKRW(totalSupply);
+    document.getElementById('print-total-vat').textContent = formatKRW(totalVat);
+    document.getElementById('print-total-sum').textContent = formatKRW(totalGrand);
+    document.getElementById('print-grand-total').textContent = formatKRW(totalGrand);
+
+    const today = new Date();
+    const dateStr = `발행일자: ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+    document.getElementById('print-date').textContent = dateStr;
+
+    window.print();
+}
 
         window.addEventListener('DOMContentLoaded', () => {
             currentDroneId = null;
