@@ -152,12 +152,12 @@
                                 <span class="text-xs text-primary font-bold uppercase tracking-wider">Online Estimate & Inquiry</span>
                                 <h2 class="text-2xl font-black text-white mt-0.5">맞춤 견적 및 도입 상담 신청서</h2>
                             </div>
-                            <a href="industrial.html" class="text-xs text-primary hover:underline font-bold flex items-center">
+                            <a id="btn-back-to-quote" href="industrial.html" class="text-xs text-primary hover:underline font-bold flex items-center">
                                 <i class="fa-solid fa-calculator mr-1.5"></i>견적 계산기로 다시 선택하기
                             </a>
                         </div>
 
-                        <!-- [자동 연동 알림 배너] industrial.html에서 견적을 선택해 넘어온 경우 자동 활성화 -->
+                        <!-- [자동 연동 알림 배너] 견적 페이지에서 선택해 넘어온 경우 자동 활성화 -->
                         <div id="auto-quote-banner" class="hidden bg-gradient-to-r from-primary/20 via-primary/10 to-black border border-primary/50 rounded-2xl p-4 sm:p-5">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex items-start space-x-3">
@@ -278,6 +278,7 @@
                 if (quote && quote.formattedMessage) {
                     const messageTextarea = document.getElementById('input-message');
                     const categorySelect = document.getElementById('input-category');
+                    const backToQuoteBtn = document.getElementById('btn-back-to-quote');
                     const banner = document.getElementById('auto-quote-banner');
                     const bannerTitle = document.getElementById('banner-quote-title');
                     const bannerSub = document.getElementById('banner-quote-sub');
@@ -285,11 +286,16 @@
                     // 1. 문의 내용 텍스트 영역에 견적서 자동 채우기
                     messageTextarea.value = quote.formattedMessage;
 
-                    // 2. 선택한 기체 그룹(Dock 호환 여부)에 맞춰 문의 유형 자동 선택
-                    if (quote.group === 'dock') {
+                    // 2. 선택한 기체 그룹(농업용 / Dock 호환 / 산업용)에 맞춰 문의 유형 및 되돌아가기 링크 자동 설정
+                    if (quote.group === 'agri' || quote.group === 'agriculture') {
+                        categorySelect.value = '농업용 드론 (T70P / T25) 구매 문의';
+                        if (backToQuoteBtn) backToQuoteBtn.href = 'agri.html';
+                    } else if (quote.group === 'dock') {
                         categorySelect.value = 'DJI Dock 무인 자동화 스테이션 구축 문의';
+                        if (backToQuoteBtn) backToQuoteBtn.href = 'industrial.html#section-dock';
                     } else {
                         categorySelect.value = '산업용 드론 맞춤형 견적 및 구매 문의';
+                        if (backToQuoteBtn) backToQuoteBtn.href = 'industrial.html';
                     }
 
                     // 3. 상단 안내 배너 활성화
@@ -307,6 +313,8 @@
             localStorage.removeItem('welcomeDroneQuote');
             document.getElementById('input-message').value = '';
             document.getElementById('auto-quote-banner').classList.add('hidden');
+            const backToQuoteBtn = document.getElementById('btn-back-to-quote');
+            if (backToQuoteBtn) backToQuoteBtn.href = 'industrial.html';
         }
 
         // 문의 내용 클립보드 복사
