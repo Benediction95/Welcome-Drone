@@ -54,34 +54,53 @@
 
         /* 인쇄 및 PDF 저장 전용 스타일 */
         @media print {
-            body * {
-                visibility: hidden !important;
-                height: 0 !important;
-                overflow: hidden !important;
+            html, body {
+                background: #ffffff !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
-            #official-quote-print-area, #official-quote-print-area * {
-                visibility: visible !important;
-                height: auto !important;
-                overflow: visible !important;
-                color: #000000 !important;
+            body > *:not(#official-quote-print-area) {
+                display: none !important;
             }
             #official-quote-print-area {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
                 display: block !important;
-                background: white !important;
+                position: static !important;
+                width: 100% !important;
+                background: #ffffff !important;
                 color: #000000 !important;
-                padding: 10px 20px !important;
+                padding: 0 !important;
                 margin: 0 !important;
-                z-index: 99999 !important;
+            }
+            #official-quote-print-area * {
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #official-quote-print-area .quote-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                border-spacing: 0 !important;
+                border: 1.5px solid #000000 !important;
+            }
+            #official-quote-print-area .quote-table th,
+            #official-quote-print-area .quote-table td {
+                border: 1px solid #000000 !important;
+                padding: 6px 8px !important;
+                vertical-align: middle !important;
+            }
+            #official-quote-print-area .quote-table thead th {
+                background-color: #e5e7eb !important;
+                border-bottom: 1.5px solid #000000 !important;
+            }
+            #official-quote-print-area .quote-table tfoot td {
+                background-color: #f3f4f6 !important;
+                border-top: 1.5px solid #000000 !important;
             }
             @page {
                 size: A4;
-                margin: 10mm;
+                margin: 12mm;
             }
             table, tr, td, th {
                 page-break-inside: avoid !important;
@@ -177,7 +196,7 @@
                         <div class="border-l-4 border-primary pl-4 py-1">
                             <span class="text-xs font-extrabold uppercase tracking-widest text-primary">PART 01 · FIELD ENTERPRISE SERIES</span>
                             <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">현장 투입형 산업용 드론 라인업</h2>
-                            <p class="text-xs sm:text-sm text-gray-400 mt-1">조종기 기반 현장 즉시 투입, 정밀 측량, 열화상 점검 및 대형 페이로드 장착용 기체 (M400 · M350 · M30T · M4T · M4E)</p>
+                            <p class="text-xs sm:text-sm text-gray-400 mt-1">조종기 기반 현장 즉시 투입, 정밀 측량, 열화상 점검 및 대형 페이로드 장착용 기체 (M5T · M400 · M350 · M4T · M4E)</p>
                         </div>
                         <div class="space-y-6" id="standard-drone-container">
                             <!-- JS 렌더링 -->
@@ -315,7 +334,7 @@
                     <p id="print-date" class="font-semibold text-black">발행일자: 2026년 __월 __일</p>
                     <p class="mt-0.5 text-black">문서번호: WD-EST-2026-001</p>
                 </div>
-                <div class="text-right border border-black p-2 bg-gray-50 text-[11px] leading-tight text-black">
+                <div class="text-right border border-black p-2.5 bg-gray-50 text-[11px] leading-tight text-black">
                     <p class="font-bold text-xs mb-0.5 text-black">공급자 정보</p>
                     <p class="text-black">상호: 웰컴드론 (Welcome Drone)</p>
                     <p class="text-black">대표자: 최 용 진 (인)</p>
@@ -338,26 +357,26 @@
             </div>
 
             <!-- 품목 상세 테이블 (제품 - 수량 - 단가 - 공급가액 - 세액 - 합계) -->
-            <table class="w-full border-collapse border border-black text-[10px] text-left text-black">
+            <table class="quote-table w-full text-[10px] text-left text-black">
                 <thead>
-                    <tr class="bg-gray-200 border border-black text-center font-bold text-black">
-                        <th class="border border-black p-1.5">제품</th>
-                        <th class="border border-black p-1.5 w-14">수량</th>
-                        <th class="border border-black p-1.5 w-24">단가</th>
-                        <th class="border border-black p-1.5 w-24">공급가액</th>
-                        <th class="border border-black p-1.5 w-24">세액</th>
-                        <th class="border border-black p-1.5 w-28">합계</th>
+                    <tr class="text-center font-bold text-black">
+                        <th>제품</th>
+                        <th class="w-14">수량</th>
+                        <th class="w-24">단가</th>
+                        <th class="w-24">공급가액</th>
+                        <th class="w-24">세액</th>
+                        <th class="w-28">합계</th>
                     </tr>
                 </thead>
                 <tbody id="print-table-body" class="text-black">
                     <!-- 자바스크립트로 동적 삽입 -->
                 </tbody>
-                <tfoot class="border-t-2 border-black font-bold bg-gray-100 text-black">
+                <tfoot class="font-bold text-black">
                     <tr>
-                        <td colspan="3" class="border border-black p-2 text-center tracking-widest text-black">총 금액</td>
-                        <td id="print-total-supply" class="border border-black p-2 text-right text-black">0원</td>
-                        <td id="print-total-vat" class="border border-black p-2 text-right text-black">0원</td>
-                        <td id="print-total-sum" class="border border-black p-2 text-right text-black text-xs">0원</td>
+                        <td colspan="3" class="text-center tracking-widest text-black">총 금액</td>
+                        <td id="print-total-supply" class="text-right text-black">0원</td>
+                        <td id="print-total-vat" class="text-right text-black">0원</td>
+                        <td id="print-total-sum" class="text-right text-black text-xs">0원</td>
                     </tr>
                 </tfoot>
             </table>
@@ -404,10 +423,10 @@
         });
 
         const droneDatabase = [
-                       {
+            {
                 id: 'm5t',
                 group: 'standard',
-                badge: '04 · 차세대 컴팩트 멀티센서·라이다',
+                badge: '01 · 차세대 컴팩트 멀티센서·라이다',
                 name: 'DJI Matrice 5T (M5T)',
                 desc: '컴팩트한 기체 설계에 고해상도 열화상·광학 센서와 LiDAR·mmWave 레이더 및 전방위 감지 시스템을 통합하여 공공 안전, 시설물 점검, 정밀 공간 데이터 수집에 대응하는 차세대 산업용 드론입니다.',
                 weight: '컴팩트 고기동 설계 / IP55 방수방진',
@@ -421,13 +440,13 @@
                     { id: 'drtk3_station_5t', category: '측량/액세서리', name: '[DJI] D-RTK 3 다기능 고정밀 스테이션', desc: '센티미터급 고정밀 위치 보정 및 통신 중계 스테이션', price: 2112000 },
                     { id: 'drtk3_tripod_5t', category: '측량/액세서리', name: '[DJI] D-RTK 3 측량 폴 및 삼각대 키트', desc: '야외 현장 RTK 스테이션 고정 설치 키트', price: 418000 },
                     { id: 'm5_prop_1460f', category: '안전/액세서리', name: '[DJI] Matrice 5 프로펠러 (1460F)', desc: '정품 예비 프로펠러 세트', price: 33000 },
-                    { id: 'm5_anti_ice_prop', category: '안전/액세서리', name: '[DJI] Matrice 5 결빙방지 프로펠러 (Anti-Ice)', desc: '동절기 및 저온 환경 결빙 방지용 프로펠러 세트', price: 51700 },
+                    { id: 'm5_anti_ice_prop', category: '안전/액세서리', name: '[DJI] Matrice 5 결빙방지 프로펠러 (Anti-Ice)', desc: '동절기 및 저온 환경 결빙 방지용 프로펠러 세트', price: 51700 }
                 ]
             },
             {
                 id: 'm400',
                 group: 'standard',
-                badge: '01 · 차세대 대형 플래그십',
+                badge: '02 · 차세대 대형 플래그십',
                 name: 'DJI Matrice 400',
                 desc: '최대 59분 비행과 6kg 페이로드 탑재를 지원하는 차세대 대형 산업용 플래그십 플랫폼입니다. 장거리 LiDAR(젠뮤즈 L3), 고출력 스피커, 스포트라이트 등 다중 임무 장비를 동시에 장착할 수 있습니다.',
                 weight: '약 6.4 kg (배터리 포함) / 최대 페이로드 6 kg',
@@ -455,7 +474,7 @@
             {
                 id: 'm350',
                 group: 'standard',
-                badge: '02 · 정밀 측량·점검 표준 플랫폼',
+                badge: '03 · 정밀 측량·점검 표준 플랫폼',
                 name: 'DJI Matrice 350 RTK (M350 RTK)',
                 desc: '고정밀 RTK 측량, 라이다(L2) 지형 모델링, 시설물 정밀 진단(H30T/H20T) 등 가장 폭넓은 페이로드 호환성을 자랑하는 베스트셀러 대형 산업용 드론입니다.',
                 weight: '약 6.47 kg (TB65 배터리 2개 포함) / 최대 페이로드 2.7 kg',
@@ -476,7 +495,7 @@
                     { id: 'czi_gl60_plus', category: '페이로드', name: '[CZI] GL60 Plus 짐벌 서치라이트', desc: '카메라 시선 연동 3축 짐벌 고출력 탐조등', price: 2500000 },
                     { id: 'zenmuse_s1_350', category: '페이로드', name: '[DJI] Zenmuse S1 스포트라이트', desc: 'DJI 정품 대형 플랫폼 전용 고휘도 스포트라이트', price: 1716000 },
                     { id: 'zenmuse_v1_350', category: '페이로드', name: '[DJI] Zenmuse V1 방송 스피커', desc: 'DJI 정품 대형 플랫폼 전용 고출력 안내 방송 스피커', price: 1298000 },
-                    { id: 'rc_plus_350', category: '측량/액세서리', name: '[DJI] RC Plus 전문가용 스마트 조종기 (추가)', desc: '2인 교대 제어(Dual Operator) 운용을 위한 추가 조종기', price: 1900000 },
+                    { id: 'rc_plus_350', category: '측량/액세서리', name: '[DJI] RC Plus 전문가용 스마트 조종기 (추가)', desc: '2인 교대 제어(Dual Operator) 운용을 위한 추가 조종기', price: 1900000 }
                 ]
             },
             {
@@ -555,7 +574,7 @@
                     { id: 'm4d_bat_td', category: '배터리/전원', name: '[DJI] Matrice 4D / 4TD 전용 인텔리전트 배터리', desc: '54분 장시간 체공 및 고속 충전을 지원하는 전용 배터리', price: 407300 },
                     { id: 'al1_spot_td', category: '페이로드', name: '[DJI] AL1 전용 스포트라이트', desc: '야간 무인 순찰 및 수색용 짐벌 연동 고휘도 조명', price: 418000 },
                     { id: 'as1_spk_td', category: '페이로드', name: '[DJI] AS1 전용 고출력 스피커', desc: '원격 계도 방송 및 비상 경고음 송출 스피커', price: 319000 },
-                    { id: 'm4d_case_td', category: '안전/액세서리', name: '[DJI] Matrice 4D 시리즈 전용 휴대용 하드케이스', desc: '현장 이동 및 단독 작전 시 기체를 안전하게 보호하는 캐리 케이스', price: 198000 },
+                    { id: 'm4d_case_td', category: '안전/액세서리', name: '[DJI] Matrice 4D 시리즈 전용 휴대용 하드케이스', desc: '현장 이동 및 단독 작전 시 기체를 안전하게 보호하는 캐리 케이스', price: 198000 }
                 ]
             },
             {
@@ -574,7 +593,7 @@
                     { id: 'm4d_bat_d', category: '배터리/전원', name: '[DJI] Matrice 4D / 4TD 전용 인텔리전트 배터리', desc: '장시간 비행과 안정적 전력 공급을 위한 전용 배터리', price: 407300 },
                     { id: 'al1_spot_d', category: '페이로드', name: '[DJI] AL1 전용 스포트라이트', desc: '시설물 암부 촬영 및 야간 비행 보조 조명', price: 418000 },
                     { id: 'as1_spk_d', category: '페이로드', name: '[DJI] AS1 전용 고출력 스피커', desc: '산업 현장 안전 안내 방송용 고출력 스피커', price: 319000 },
-                    { id: 'm4d_case_d', category: '안전/액세서리', name: '[DJI] Matrice 4D 시리즈 전용 휴대용 하드케이스', desc: '전문가용 드론 운반 보호 하드케이스', price: 198000 },
+                    { id: 'm4d_case_d', category: '안전/액세서리', name: '[DJI] Matrice 4D 시리즈 전용 휴대용 하드케이스', desc: '전문가용 드론 운반 보호 하드케이스', price: 198000 }
                 ]
             }
         ];
@@ -1018,13 +1037,13 @@
             totalGrand += droneLineTotal;
 
             rowsHtml += `
-                <tr class="border border-black text-center text-black">
-                    <td class="border border-black p-1.5 text-left font-bold text-black">${drone.name}<br><span class="text-[9px] font-normal text-black">${drone.specs}</span></td>
-                    <td class="border border-black p-1.5 text-black">${droneQty}대</td>
-                    <td class="border border-black p-1.5 text-right text-black">${formatKRW(droneUnitSupply)}</td>
-                    <td class="border border-black p-1.5 text-right text-black">${formatKRW(droneLineSupply)}</td>
-                    <td class="border border-black p-1.5 text-right text-black">${formatKRW(droneLineVat)}</td>
-                    <td class="border border-black p-1.5 text-right font-bold text-black">${formatKRW(droneLineTotal)}</td>
+                <tr class="text-center text-black">
+                    <td class="text-left font-bold text-black">${drone.name}<br><span class="text-[9px] font-normal text-black">${drone.specs}</span></td>
+                    <td class="text-black">${droneQty}대</td>
+                    <td class="text-right text-black">${formatKRW(droneUnitSupply)}</td>
+                    <td class="text-right text-black">${formatKRW(droneLineSupply)}</td>
+                    <td class="text-right text-black">${formatKRW(droneLineVat)}</td>
+                    <td class="text-right font-bold text-black">${formatKRW(droneLineTotal)}</td>
                 </tr>
             `;
 
@@ -1042,13 +1061,13 @@
                     totalGrand += optLineTotal;
 
                     rowsHtml += `
-                        <tr class="border border-black text-center text-black">
-                            <td class="border border-black p-1.5 text-left text-black">[호환옵션] ${opt.name}<br><span class="text-[9px] text-black">${opt.desc}</span></td>
-                            <td class="border border-black p-1.5 text-black">${qty}개</td>
-                            <td class="border border-black p-1.5 text-right text-black">${formatKRW(optUnitSupply)}</td>
-                            <td class="border border-black p-1.5 text-right text-black">${formatKRW(optLineSupply)}</td>
-                            <td class="border border-black p-1.5 text-right text-black">${formatKRW(optLineVat)}</td>
-                            <td class="border border-black p-1.5 text-right font-bold text-black">${formatKRW(optLineTotal)}</td>
+                        <tr class="text-center text-black">
+                            <td class="text-left text-black">[호환옵션] ${opt.name}<br><span class="text-[9px] text-black">${opt.desc}</span></td>
+                            <td class="text-black">${qty}개</td>
+                            <td class="text-right text-black">${formatKRW(optUnitSupply)}</td>
+                            <td class="text-right text-black">${formatKRW(optLineSupply)}</td>
+                            <td class="text-right text-black">${formatKRW(optLineVat)}</td>
+                            <td class="text-right font-bold text-black">${formatKRW(optLineTotal)}</td>
                         </tr>
                     `;
                 }
