@@ -964,6 +964,7 @@
                     optionsSubtotal += lineTotal;
                     selectedOptions.push({
                         name: opt.name,
+                        desc: opt.desc,
                         category: opt.category,
                         unitPrice: opt.price,
                         qty: q,
@@ -1000,8 +1001,11 @@
                 timestamp: new Date().toLocaleString('ko-KR'),
                 group: drone.group,
                 droneName: drone.name,
+                droneSpecs: drone.specs,
+                droneUnitPrice: drone.price,
                 droneQty: droneQty,
                 droneSubtotalFormatted: formatKRW(droneSubtotal),
+                selectedOptions: selectedOptions,
                 optionsCount: selectedOptions.length,
                 optionsSubtotalFormatted: formatKRW(optionsSubtotal),
                 grandTotalFormatted: formatKRW(grandTotal),
