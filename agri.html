@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>농업용 드론 라인업 및 실시간 견적 - 웰컴드론</title>
+    <title>농업용 드론 라인업 및 맞춤 견적 문의 - 웰컴드론</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet">
@@ -45,61 +45,6 @@
         .drone-card-wrapper.active-agri-card {
             border-color: #22C55E;
             box-shadow: 0 0 35px rgba(34, 197, 94, 0.15);
-        }
-
-        /* 인쇄 및 PDF 저장 전용 스타일 */
-        @media print {
-            html, body {
-                background: #ffffff !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            body > *:not(#official-quote-print-area) {
-                display: none !important;
-            }
-            #official-quote-print-area {
-                display: block !important;
-                position: static !important;
-                width: 100% !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            #official-quote-print-area * {
-                color: #000000 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            #official-quote-print-area .quote-table {
-                width: 100% !important;
-                border-collapse: collapse !important;
-                border-spacing: 0 !important;
-                border: 1.5px solid #000000 !important;
-            }
-            #official-quote-print-area .quote-table th,
-            #official-quote-print-area .quote-table td {
-                border: 1px solid #000000 !important;
-                padding: 6px 8px !important;
-                vertical-align: middle !important;
-            }
-            #official-quote-print-area .quote-table thead th {
-                background-color: #e5e7eb !important;
-                border-bottom: 1.5px solid #000000 !important;
-            }
-            #official-quote-print-area .quote-table tfoot td {
-                background-color: #f3f4f6 !important;
-                border-top: 1.5px solid #000000 !important;
-            }
-            @page {
-                size: A4;
-                margin: 12mm;
-            }
-            table, tr, td, th {
-                page-break-inside: avoid !important;
-            }
         }
     </style>
 </head>
@@ -149,11 +94,11 @@
         <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/65 to-darkBg z-0"></div>
         <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
             <span class="inline-block mb-3 px-4 py-1.5 rounded-full border border-agriAccent/40 bg-agriAccent/10 text-agriAccent font-bold text-xs sm:text-sm tracking-widest uppercase">
-                <i class="fa-solid fa-seedling mr-1"></i> DJI Agriculture Official Lineup & Estimator
+                <i class="fa-solid fa-seedling mr-1"></i> DJI Agriculture Official Lineup & Quote Request
             </span>
-            <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-4">농업용 드론 라인업 및 스마트 견적 시스템</h1>
+            <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-4">농업용 드론 라인업 및 맞춤 견적 문의</h1>
             <p class="text-sm sm:text-lg text-gray-300 font-light max-w-2xl mx-auto">
-                고효율 방제·살포 플래그십 기체(T70P, T25)를 비교하고, 카드를 클릭하여 <strong class="text-agriAccent font-semibold">전용 배터리·충전기·입제기 옵션</strong>을 조합해 실시간 합산 견적을 확인하세요.
+                고효율 방제·살포 플래그십 기체(T70P, T25P, T25)를 비교하고, 카드를 클릭하여 <strong class="text-agriAccent font-semibold">기체 대수와 전용 옵션 수량</strong>을 선택해 공식 견적서를 요청하세요.
             </p>
         </div>
     </header>
@@ -170,11 +115,11 @@
                         <i class="fa-solid fa-tractor"></i>
                     </span>
                     <p class="text-xs sm:text-sm text-gray-300">
-                        원하시는 <strong class="text-white">농업용 드론 카드를 클릭</strong>하여 기체 대수와 호환 방제 옵션을 추가해 보세요.
+                        원하시는 <strong class="text-white">농업용 드론 카드를 클릭</strong>하여 기체 대수와 호환 방제 옵션 수량을 담아 견적 문의를 신청해 보세요.
                     </p>
                 </div>
                 <span class="text-xs text-agriAccent bg-agriAccent/10 border border-agriAccent/30 px-3 py-1 rounded-full font-semibold">
-                    지자체 보조사업 및 보조금 맞춤 견적 가능
+                    제조사 정책에 따라 공식 견적서 개별 안내
                 </span>
             </div>
 
@@ -186,14 +131,14 @@
                     <!-- JS 렌더링 -->
                 </div>
 
-                <!-- [우측] 실시간 견적 합산 사이드바 (Sticky) -->
+                <!-- [우측] 선택 품목 및 견적 문의 사이드바 (Sticky) -->
                 <div class="lg:col-span-4 lg:sticky lg:top-28">
                     <div class="bg-cardBg border-2 border-agriAccent/50 rounded-3xl p-6 sm:p-7 shadow-[0_0_50px_rgba(34,197,94,0.15)] space-y-6">
                         
                         <div class="flex items-center justify-between pb-4 border-b border-[#262626]">
                             <div class="flex items-center space-x-2.5">
-                                <i class="fa-solid fa-calculator text-agriAccent text-xl"></i>
-                                <h2 class="text-lg font-black text-white">실시간 견적 계산기</h2>
+                                <i class="fa-solid fa-clipboard-list text-agriAccent text-xl"></i>
+                                <h2 class="text-lg font-black text-white">선택 품목 견적함</h2>
                             </div>
                             <span class="text-[11px] bg-agriAccent text-black px-2.5 py-0.5 rounded-full font-extrabold tracking-wider">AGRI QUOTE</span>
                         </div>
@@ -208,13 +153,13 @@
                             <div class="flex justify-between items-start gap-2">
                                 <div>
                                     <h3 id="quote-drone-name" class="text-white font-bold text-base leading-snug">선택된 기체가 없습니다.</h3>
-                                    <span id="quote-drone-unit-price" class="text-xs text-gray-500">좌측에서 기체를 선택해 주세요.</span>
+                                    <span id="quote-drone-subtext" class="text-xs text-gray-500">좌측에서 농업용 기체를 선택해 주세요.</span>
                                 </div>
                                 <span id="quote-drone-qty-badge" class="hidden bg-agriAccent/20 text-agriAccent border border-agriAccent/40 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap">0대</span>
                             </div>
                             <div class="mt-3 pt-3 border-t border-[#222] flex justify-between items-center">
-                                <span class="text-xs text-gray-400">기체 합계 금액</span>
-                                <span id="quote-drone-subtotal" class="text-white font-extrabold text-base">0원</span>
+                                <span class="text-xs text-gray-400">견적 안내 방식</span>
+                                <span id="quote-price-policy" class="text-agriAccent font-bold text-xs">상담 후 공식 견적서 발행</span>
                             </div>
                         </div>
 
@@ -232,14 +177,14 @@
 
                         <div class="pt-4 border-t-2 border-[#2a2a2a] space-y-2">
                             <div class="flex justify-between items-center text-xs text-gray-400">
-                                <span>옵션 추가 합계</span>
-                                <span id="quote-options-subtotal" class="text-gray-200 font-semibold">+0원</span>
+                                <span>선택 품목 요약</span>
+                                <span id="quote-summary-count" class="text-gray-200 font-semibold">기체 0대 · 옵션 0개</span>
                             </div>
                             <div class="flex justify-between items-baseline pt-1">
-                                <span class="text-sm font-bold text-white">총 예상 견적가</span>
+                                <span class="text-sm font-bold text-white">공식 견적가</span>
                                 <div class="text-right">
-                                    <span id="quote-grand-total" class="text-2xl sm:text-3xl font-black text-agriAccent">0원</span>
-                                    <span class="block text-[11px] text-gray-400 mt-0.5">(VAT 포함 기준가)</span>
+                                    <span class="text-xl sm:text-2xl font-black text-agriAccent">별도 문의</span>
+                                    <span class="block text-[11px] text-gray-400 mt-0.5">(보조사업·농가 맞춤 견적서 발송)</span>
                                 </div>
                             </div>
                         </div>
@@ -251,26 +196,22 @@
                                 <span>지자체 보조사업 및 융자 지원 신청 절차</span>
                             </div>
                             <ol class="list-decimal list-inside space-y-1.5 text-gray-300 leading-relaxed text-[11px]">
-                                <li class="pl-1"><strong class="text-white">견적서 발급:</strong> 본 시스템에서 기체 및 필수 옵션 선택 후 <span class="text-agriAccent font-semibold">공식 견적서 인쇄 / PDF 저장</span></li>
-                                <li class="pl-1"><strong class="text-white">사업 신청:</strong> 관할 시·군·구청 또는 읍·면·동 행정복지센터 농업 관련 부서에 방문하여 <strong class="text-white">농업용 드론 보조사업 신청서 및 본 견적서 제출</strong></li>
+                                <li class="pl-1"><strong class="text-white">견적서 요청:</strong> 원하시는 기체 대수와 옵션 수량을 선택 후 <span class="text-agriAccent font-semibold">견적 및 도입 상담 신청</span> (지자체 제출용 공식 견적서 개별 발행)</li>
+                                <li class="pl-1"><strong class="text-white">사업 신청:</strong> 관할 시·군·구청 또는 읍·면·동 행정복지센터 농업 관련 부서에 <strong class="text-white">보조사업 신청서 및 공식 견적서 제출</strong></li>
                                 <li class="pl-1"><strong class="text-white">대상자 선정:</strong> 지자체 심의 위원회 평가 후 최종 보조금 지원 대상자 확정 (보조금 확정 통보서 수령)</li>
                                 <li class="pl-1"><strong class="text-white">납품 및 계약:</strong> 웰컴드론과 최종 공급 계약 체결, 자부담금 납부 완료 후 <strong class="text-white">현장 인도 및 방제 비행 안전 교육 실시</strong></li>
                             </ol>
                             <p class="text-[10px] text-gray-400 pt-1 border-t border-white/10">
-                                ※ 지역별 지자체 사업 공고 시기에 따라 보조금 비율(보통 50%~70%) 및 지원 한도가 상이할 수 있으므로 사전에 관할 지자체 담당 주무관과 상담을 권장합니다.
+                                ※ DJI 본사 정책상 농업용 드론의 온라인 가격 공개가 제한되어 있으며, 상담 신청 시 지자체 보조사업·융자 기준에 맞춘 공식 견적서를 신속히 발송해 드립니다.
                             </p>
                         </div>
 
                         <div class="space-y-2.5">
                             <button type="button" onclick="submitEstimate()" class="w-full bg-agriAccent text-black py-4 rounded-2xl font-black text-base hover:bg-green-400 transition-all shadow-[0_0_25px_rgba(34,197,94,0.35)] flex items-center justify-center">
-                                <i class="fa-solid fa-paper-plane mr-2"></i> 이 견적으로 도입 상담 신청
-                            </button>
-                            
-                            <button type="button" onclick="printOfficialEstimate()" class="w-full bg-white text-black hover:bg-gray-200 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center shadow-md">
-                                <i class="fa-solid fa-file-pdf mr-2 text-red-600 text-base"></i> 보조사업 제출용 공식 견적서 인쇄 / PDF 저장
+                                <i class="fa-solid fa-paper-plane mr-2"></i> 선택한 수량으로 견적 문의하기
                             </button>
 
-                            <a href="tel:010-9420-9946" class="w-full bg-black border border-[#333] hover:border-agriAccent text-gray-200 hover:text-agriAccent py-3 rounded-2xl font-bold text-sm transition-all flex items-center justify-center">
+                            <a href="tel:010-9420-9946" class="w-full bg-black border border-[#333] hover:border-agriAccent text-gray-200 hover:text-agriAccent py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center">
                                 <i class="fa-solid fa-phone mr-2 text-agriAccent"></i> 전화 즉시 상담 : 010-9420-9946
                             </a>
                         </div>
@@ -281,80 +222,6 @@
             </div>
         </div>
     </main>
-
-    <!-- 인쇄 전용 공식 견적서 양식 (제품 - 수량 - 단가 - 공급가액 - 세액 - 합계 / 총 금액) -->
-    <div id="official-quote-print-area" class="hidden bg-white text-black p-4 font-sans text-xs">
-        <div class="max-w-4xl mx-auto space-y-4 text-black">
-            <div class="text-center border-b-2 border-black pb-2">
-                <h1 class="text-2xl font-extrabold tracking-wider text-black">농업용 드론 공식 견적서</h1>
-                <p class="text-[11px] text-black mt-0.5">OFFICIAL ESTIMATE SHEET - AGRAS SERIES</p>
-            </div>
-
-            <div class="flex justify-between items-start text-xs pt-1 text-black">
-                <div>
-                    <p id="print-date" class="font-semibold text-black">발행일자: 2026년 __월 __일</p>
-                    <p class="mt-0.5 text-black">문서번호: WD-AGRI-2026-001</p>
-                </div>
-                <div class="text-right border border-black p-2.5 bg-gray-50 text-[11px] leading-tight text-black">
-                    <p class="font-bold text-xs mb-0.5 text-black">공급자 정보</p>
-                    <p class="text-black">상호: 웰컴드론 (Welcome Drone)</p>
-                    <p class="text-black">대표자: 최 용 진 (인)</p>
-                    <p class="text-black">사업자등록번호: 317-06-01971</p>
-                    <p class="text-black">주소: 충청남도 보령시 보령북로 81</p>
-                    <p class="text-black">연락처: 010-9420-9946 | 이메일: oogoo1818@naver.com</p>
-                </div>
-            </div>
-
-            <div class="border border-black p-2.5 text-xs bg-gray-50 flex justify-between items-center text-black">
-                <div>
-                    <p class="font-bold text-black">귀하 (수신처 / 보조사업 대상자)</p>
-                    <p class="text-black text-[11px]">아래와 같이 견적합니다.</p>
-                </div>
-                <div class="text-right">
-                    <span class="text-black text-[11px] block">총 금액 (VAT 포함)</span>
-                    <span id="print-grand-total" class="text-black font-extrabold text-base">0원</span>
-                </div>
-            </div>
-
-            <table class="quote-table w-full text-[10px] text-left text-black">
-                <thead>
-                    <tr class="text-center font-bold text-black">
-                        <th>제품</th>
-                        <th class="w-14">수량</th>
-                        <th class="w-24">단가</th>
-                        <th class="w-24">공급가액</th>
-                        <th class="w-24">세액</th>
-                        <th class="w-28">합계</th>
-                    </tr>
-                </thead>
-                <tbody id="print-table-body" class="text-black">
-                    <!-- 동적 삽입 -->
-                </tbody>
-                <tfoot class="font-bold text-black">
-                    <tr>
-                        <td colspan="3" class="text-center tracking-widest text-black">총 금액</td>
-                        <td id="print-total-supply" class="text-right text-black">0원</td>
-                        <td id="print-total-vat" class="text-right text-black">0원</td>
-                        <td id="print-total-sum" class="text-right text-black text-xs">0원</td>
-                    </tr>
-                </tfoot>
-            </table>
-
-            <div class="border border-black p-2.5 text-[10px] space-y-1 bg-gray-50 text-black">
-                <p class="font-bold text-xs text-black">보조사업 및 조달 참고사항:</p>
-                <ul class="list-disc list-inside space-y-0.5 text-black">
-                    <li>본 견적서의 합계 및 총 금액은 <strong>공급가액과 부가가치세(VAT 10%)가 합산된 최종 부가세 포함 금액</strong>입니다.</li>
-                    <li>본 견적서는 웰컴드론 농업용 드론 스마트 견적 시스템을 통해 발행되었습니다.</li>
-                    <li>지자체 보조사업, 융자 지원 및 면세유 관리 대상 기체 등록을 위한 서류를 지원합니다.</li>
-                    <li>견적 유효기간: 발행일로부터 30일</li>
-                </ul>
-            </div>
-
-            <div class="text-center pt-4 text-black">
-                <h2 class="text-lg font-bold tracking-widest text-black">웰 컴 드 론</h2>
-            </div>
-        </div>
-    </div>
 
     <!-- Footer -->
     <footer class="bg-[#050505] text-gray-500 py-12 border-t border-[#1a1a1a]">
@@ -379,7 +246,7 @@
             document.getElementById('mobile-menu').classList.toggle('hidden'); 
         });
 
-        // 대표님이 제공해주신 정확한 단가가 반영된 농업용 드론 DB
+        // 농업용 드론 라인업 DB (제조사 정책에 따라 가격 비공개, 수량 선택 문의 전용)
         const agriDroneDatabase = [
             {
                 id: 't25p',
@@ -389,13 +256,12 @@
                 desc: 'T25의 뛰어난 기동성에 모터 파워와 고출력 분사 펌프를 대폭 강화하여, 고밀도 과수원 방제와 급경사지 살포에서도 안정적인 침투력을 발휘하는 차세대 고성능 모델입니다.',
                 weight: '최대 액제 20L / 입제 25kg (모터 출력 및 펌프 압력 강화)',
                 specs: '고출력 듀얼 분무 노즐 · 강화형 능동 위상배열 레이더 · 4K FPV 짐벌 · 정밀 지형추적',
-                price: 13640000,
                 video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/aa833fe1-23eb-4552-b988-273b4f783005.mp4',
                 options: [
-                    { id: 't50_bat', category: '배터리', name: '[DJI] DB1560 배터리', desc: 'DJI Agras T50 인텔리전트 플라이트 배터리', price: 2420000 },
-                    { id: 't25p_c8000_charger', category: '충전', name: '[DJI] C8000 충전기', desc: '현장 급속 충전을 위한 정품 인버터/스마트 충전기', price: 2266000 },
-                    { id: 't25p_spread', category: '살포시스템', name: '[DJI] 입제기', desc: '비료, 사료, 파종용 입제 살포 전용 모듈', price: 2090000 },
-                    { id: 't25p_nozzle_ext', category: '살포시스템', name: '[DJI] 확장노즐', desc: '광역 살포 및 과수원 맞춤형 확장 노즐 세트', price: 1430000 }
+                    { id: 't25p_db1560_bat', category: '배터리/충전', name: '[DJI] DB1560 배터리', desc: 'T25P 호환 고효율 인텔리전트 플라이트 배터리' },
+                    { id: 't25p_c8000_charger', category: '배터리/충전', name: '[DJI] C8000 충전기', desc: '현장 급속 충전을 위한 정품 인버터/스마트 충전기' },
+                    { id: 't25p_spread', category: '살포시스템', name: '[DJI] 입제기', desc: '비료, 사료, 파종용 입제 살포 전용 모듈' },
+                    { id: 't25p_nozzle_ext', category: '살포시스템', name: '[DJI] 확장노즐', desc: '광역 살포 및 과수원 맞춤형 확장 노즐 세트' }
                 ]
             },
             {
@@ -406,13 +272,12 @@
                 desc: '1인 조작이 용이한 컴팩트한 사이즈와 가벼운 기체 무게로 소규모 농가, 과수원, 논밭 방제에 가장 널리 쓰이는 표준형 농업용 드론입니다.',
                 weight: '최대 살포 하중 25kg 급 / 1인 휴대 용이',
                 specs: '컴팩트 폴딩 디자인 · 짐벌 카메라 탑재 · 자율 비행 방제 · 과수원 최적화',
-                price: 13640000,
                 video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/5ac12019-f4cf-482c-a642-c46fd0ea42e6.webm',
                 options: [
-                    { id: 't50_bat', category: '배터리', name: '[DJI] DB1560 배터리', desc: 'DJI Agras T50 인텔리전트 플라이트 배터리', price: 2420000 },
-                    { id: 'c8000_charger', category: '충전', name: '[DJI] C8000 충전기', desc: '현장 급속 충전을 위한 정품 인버터/스마트 충전기', price: 2266000 },
-                    { id: 't25_spread', category: '살포시스템', name: '[DJI] 입제기', desc: '비료, 사료, 파종용 입제 살포 전용 모듈', price: 2090000 },
-                    { id: 't25_nozzle_ext', category: '살포시스템', name: '[DJI] 확장노즐', desc: '광역 살포 및 과수원 맞춤형 확장 노즐 세트', price: 1430000 }
+                    { id: 't25_db1560_bat', category: '배터리/충전', name: '[DJI] DB1560 배터리', desc: 'T25 호환 고효율 인텔리전트 플라이트 배터리' },
+                    { id: 'c8000_charger', category: '배터리/충전', name: '[DJI] C8000 충전기', desc: '현장 급속 충전을 위한 정품 인버터/스마트 충전기' },
+                    { id: 't25_spread', category: '살포시스템', name: '[DJI] 입제기', desc: '비료, 사료, 파종용 입제 살포 전용 모듈' },
+                    { id: 't25_nozzle_ext', category: '살포시스템', name: '[DJI] 확장노즐', desc: '광역 살포 및 과수원 맞춤형 확장 노즐 세트' }
                 ]
             },
             {
@@ -423,14 +288,13 @@
                 desc: '대규모 농경지 방제와 고효율 과수원 살포를 위한 플래그십 농업용 드론입니다. 대용량 살포 탱크와 고출력 분사 시스템을 탑재하여 압도적인 작업 속도를 자랑합니다.',
                 weight: '최대 살포/파종 하중 70kg 급',
                 specs: '초대용량 살포 탱크 · 고속 원심 분사 · 듀얼 레이더 및 야간 FPV',
-                price: 16500000,
                 video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/7acc8aaa-a34f-4f9a-90ae-9617eddeb0d2.mp4',
                 options: [
-                    { id: 't70_bat', category: '배터리', name: '[DJI] 배터리', desc: 'T70P 전용 고출력 대용량 스마트 배터리', price: 3190000 },
-                    { id: 'c8000_charger', category: '충전', name: '[DJI] C8000 충전기', desc: '현장 급속 충전을 위한 정품 인버터/스마트 충전기', price: 2266000 },
-                    { id: 't70_spread', category: '살포시스템', name: '[DJI] 입제기', desc: '대용량 비료, 사료, 파종용 고효율 입제 살포 장치', price: 2200000 },
-                    { id: 't70_nozzle_ext', category: '살포시스템', name: '[DJI] 확장노즐', desc: '광역 방제 및 작물 맞춤형 확장 노즐 세트', price: 2090000 },
-                    { id: 'cable_adapter', category: '배터리/충전', name: '[DJI] 케이블 아답터', desc: '충전 및 전원 연결용 정품 케이블 아답터', price: 275000 }
+                    { id: 't70_bat', category: '배터리/충전', name: '[DJI] 배터리', desc: 'T70P 전용 고출력 대용량 스마트 배터리' },
+                    { id: 'c8000_charger', category: '배터리/충전', name: '[DJI] C8000 충전기', desc: '현장 급속 충전을 위한 정품 인버터/스마트 충전기' },
+                    { id: 't70_spread', category: '살포시스템', name: '[DJI] 입제기', desc: '대용량 비료, 사료, 파종용 고효율 입제 살포 장치' },
+                    { id: 't70_nozzle_ext', category: '살포시스템', name: '[DJI] 확장노즐', desc: '광역 방제 및 작물 맞춤형 확장 노즐 세트' },
+                    { id: 'cable_adapter', category: '배터리/충전', name: '[DJI] 케이블 아답터', desc: '충전 및 전원 연결용 정품 케이블 아답터' }
                 ]
             }
         ];
@@ -447,10 +311,6 @@
                 state[drone.id].options[opt.id] = 0;
             });
         });
-
-        function formatKRW(num) {
-            return num.toLocaleString('ko-KR') + '원';
-        }
 
         function createAgriCardHTML(drone) {
             const isSelected = (drone.id === currentDroneId);
@@ -470,7 +330,7 @@
                             <p class="text-gray-400 text-xs">${opt.desc}</p>
                         </div>
                         <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#222]">
-                            <span class="text-agriAccent font-bold text-sm whitespace-nowrap">+${formatKRW(opt.price)}</span>
+                            <span class="text-gray-400 font-medium text-xs whitespace-nowrap">수량 선택</span>
                             <div class="flex items-center space-x-2 bg-[#141414] px-2.5 py-1.5 rounded-xl border border-[#333]" onclick="event.stopPropagation()">
                                 <button type="button" onclick="updateOptionQty('${drone.id}', '${opt.id}', -1)" class="w-7 h-7 rounded-lg bg-[#222] hover:bg-agriAccent hover:text-black text-white font-bold transition-colors flex items-center justify-center text-xs">
                                     <i class="fa-solid fa-minus"></i>
@@ -526,8 +386,8 @@
                                         <span class="text-gray-200 font-semibold text-right">${drone.specs}</span>
                                     </div>
                                     <div class="flex items-center justify-between pt-1">
-                                        <span class="text-gray-400 font-medium"><i class="fa-solid fa-won-sign text-agriAccent mr-2 w-4 text-center"></i>기준 금액</span>
-                                        <span class="text-agriAccent font-black text-lg">${formatKRW(drone.price)}</span>
+                                        <span class="text-gray-400 font-medium"><i class="fa-solid fa-file-signature text-agriAccent mr-2 w-4 text-center"></i>가격 안내</span>
+                                        <span class="text-agriAccent font-bold text-sm sm:text-base">별도 문의 (공식 견적서 발행)</span>
                                     </div>
                                 </div>
 
@@ -536,7 +396,7 @@
                                         <i class="fa-solid fa-layer-group mr-1.5"></i> 전용 배터리·살포 옵션 ${drone.options.length}종
                                     </span>
                                     <span id="toggle-text-${drone.id}" class="text-gray-400 font-medium flex items-center">
-                                        ${isSelected ? '옵션 접기 <i class="fa-solid fa-chevron-up ml-1.5 text-agriAccent"></i>' : '클릭하여 옵션 및 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>'}
+                                        ${isSelected ? '옵션 접기 <i class="fa-solid fa-chevron-up ml-1.5 text-agriAccent"></i>' : '클릭하여 기체·옵션 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>'}
                                     </span>
                                 </div>
                             </div>
@@ -616,7 +476,7 @@
                     card.classList.remove('active-agri-card');
                     card.classList.add('border-cardBorder');
                     indicator.className = 'w-6 h-6 rounded-full border-2 border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 mt-1 transition-all';
-                    toggleText.innerHTML = '클릭하여 옵션 및 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>';
+                    toggleText.innerHTML = '클릭하여 기체·옵션 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>';
                 }
             });
 
@@ -635,7 +495,7 @@
                 card.classList.remove('active-agri-card');
                 card.classList.add('border-cardBorder');
                 indicator.className = 'w-6 h-6 rounded-full border-2 border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 mt-1 transition-all';
-                toggleText.innerHTML = '클릭하여 옵션 및 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>';
+                toggleText.innerHTML = '클릭하여 기체·옵션 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>';
             });
             updateQuoteSidebar();
         }
@@ -690,25 +550,21 @@
         function updateQuoteSidebar() {
             const tagEl = document.getElementById('quote-category-tag');
             const nameEl = document.getElementById('quote-drone-name');
-            const unitPriceEl = document.getElementById('quote-drone-unit-price');
+            const subtextEl = document.getElementById('quote-drone-subtext');
             const qtyBadgeEl = document.getElementById('quote-drone-qty-badge');
-            const subtotalEl = document.getElementById('quote-drone-subtotal');
             const deselectBtn = document.getElementById('btn-deselect-drone');
             const listContainer = document.getElementById('quote-options-list');
-            const optionsSubtotalEl = document.getElementById('quote-options-subtotal');
-            const grandTotalEl = document.getElementById('quote-grand-total');
+            const summaryCountEl = document.getElementById('quote-summary-count');
 
             if (!currentDroneId) {
                 tagEl.textContent = '선택된 기본 기체 없음';
                 tagEl.className = 'text-[11px] text-gray-400 font-bold';
                 nameEl.textContent = '선택된 기체가 없습니다.';
-                unitPriceEl.textContent = '좌측에서 농업용 기체를 선택해 주세요.';
+                subtextEl.textContent = '좌측에서 농업용 기체를 선택해 주세요.';
                 qtyBadgeEl.classList.add('hidden');
                 deselectBtn.classList.add('hidden');
-                subtotalEl.textContent = '0원';
                 listContainer.innerHTML = `<div class="text-center py-6 bg-black/30 rounded-xl border border-[#1f1f1f] text-gray-500 italic">선택된 추가 옵션이 없습니다.</div>`;
-                optionsSubtotalEl.textContent = '+0원';
-                grandTotalEl.textContent = '0원';
+                summaryCountEl.textContent = '기체 0대 · 옵션 0개';
                 return;
             }
 
@@ -716,33 +572,30 @@
             if (!drone) return;
 
             const droneQty = state[currentDroneId].droneQty;
-            const droneSubtotal = drone.price * droneQty;
 
             tagEl.textContent = '선택 기체 (농업용 아그라스 라인업)';
             tagEl.className = 'text-[11px] text-agriAccent font-bold';
 
             nameEl.textContent = drone.name;
-            unitPriceEl.textContent = `기본 단가: ${formatKRW(drone.price)}`;
+            subtextEl.textContent = '공식 견적서 개별 안내 대상';
             qtyBadgeEl.textContent = `${droneQty}대`;
             qtyBadgeEl.classList.remove('hidden');
             deselectBtn.classList.remove('hidden');
-            subtotalEl.textContent = formatKRW(droneSubtotal);
 
-            let optionsSubtotal = 0;
+            let totalOptionQty = 0;
             let optionsListHtml = '';
 
             drone.options.forEach(opt => {
                 const qty = state[currentDroneId].options[opt.id] || 0;
                 if (qty > 0) {
-                    const lineTotal = opt.price * qty;
-                    optionsSubtotal += lineTotal;
+                    totalOptionQty += qty;
                     optionsListHtml += `
                         <div class="flex justify-between items-center bg-black/40 px-3 py-2 rounded-xl border border-[#222]">
                             <div class="pr-2">
                                 <span class="text-gray-200 font-medium block">${opt.name}</span>
-                                <span class="text-[11px] text-agriAccent font-bold">수량: ${qty}개</span>
+                                <span class="text-[11px] text-gray-400">${opt.category}</span>
                             </div>
-                            <span class="text-white font-bold whitespace-nowrap">+${formatKRW(lineTotal)}</span>
+                            <span class="text-agriAccent font-bold whitespace-nowrap">${qty}개</span>
                         </div>
                     `;
                 }
@@ -754,59 +607,48 @@
                 listContainer.innerHTML = optionsListHtml;
             }
 
-            const grandTotal = droneSubtotal + optionsSubtotal;
-            optionsSubtotalEl.textContent = `+${formatKRW(optionsSubtotal)}`;
-            grandTotalEl.textContent = formatKRW(grandTotal);
+            summaryCountEl.textContent = `기체 ${droneQty}대 · 옵션 ${totalOptionQty}개`;
         }
 
         function submitEstimate() {
             if (!currentDroneId) {
-                alert('상담 신청하실 농업용 기체를 먼저 선택해 주세요.');
+                alert('견적 문의하실 농업용 기체를 먼저 선택해 주세요.');
                 return;
             }
 
             const drone = agriDroneDatabase.find(d => d.id === currentDroneId);
             const droneQty = state[currentDroneId].droneQty;
-            const droneSubtotal = drone.price * droneQty;
 
-            let optionsSubtotal = 0;
             let selectedOptions = [];
 
             drone.options.forEach(opt => {
                 const q = state[currentDroneId].options[opt.id] || 0;
                 if (q > 0) {
-                    const lineTotal = opt.price * q;
-                    optionsSubtotal += lineTotal;
                     selectedOptions.push({
                         name: opt.name,
                         desc: opt.desc,
                         category: opt.category,
-                        unitPrice: opt.price,
-                        qty: q,
-                        lineTotal: lineTotal
+                        qty: q
                     });
                 }
             });
 
-            const grandTotal = droneSubtotal + optionsSubtotal;
-
-            let formattedText = `[농업용 드론(아그라스) 스마트 견적 산출 내역]\n`;
+            let formattedText = `[농업용 드론(아그라스) 맞춤 견적 요청 내역]\n`;
             formattedText += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
             formattedText += `■ 선택 기체 : ${drone.name}\n`;
-            formattedText += `■ 도입 수량 : ${droneQty}대 (단가 ${formatKRW(drone.price)} / 소계 ${formatKRW(droneSubtotal)})\n\n`;
+            formattedText += `■ 요청 수량 : ${droneQty}대\n\n`;
             formattedText += `■ 선택 추가 옵션 (${selectedOptions.length}종) :\n`;
 
             if (selectedOptions.length > 0) {
                 selectedOptions.forEach(item => {
-                    formattedText += `  • ${item.name} × ${item.qty}개 (+${formatKRW(item.lineTotal)})\n`;
+                    formattedText += `  • ${item.name} × ${item.qty}개\n`;
                 });
-                formattedText += `  → 옵션 합계 : +${formatKRW(optionsSubtotal)}\n`;
             } else {
                 formattedText += `  • 선택된 추가 옵션 없음\n`;
             }
 
             formattedText += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-            formattedText += `★ 총 예상 견적금액 : ${formatKRW(grandTotal)} (VAT 포함 기준)\n`;
+            formattedText += `※ 제조사 정책상 농업용 드론 가격은 상담 후 공식 견적서로 안내됩니다.\n`;
             formattedText += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
             formattedText += `[추가 문의 및 요청사항]\n`;
             formattedText += `• 도입 예정 지역 / 농가명 : \n`;
@@ -818,92 +660,15 @@
                 group: 'agri',
                 droneName: drone.name,
                 droneSpecs: drone.specs,
-                droneUnitPrice: drone.price,
                 droneQty: droneQty,
-                droneSubtotalFormatted: formatKRW(droneSubtotal),
                 selectedOptions: selectedOptions,
                 optionsCount: selectedOptions.length,
-                optionsSubtotalFormatted: formatKRW(optionsSubtotal),
-                grandTotalFormatted: formatKRW(grandTotal),
+                grandTotalFormatted: '상담 후 공식 견적서 별도 안내',
                 formattedMessage: formattedText
             };
 
             localStorage.setItem('welcomeDroneQuote', JSON.stringify(quotePayload));
             location.href = 'contact.html?from=quote#inquiry-section';
-        }
-
-        function printOfficialEstimate() {
-            if (!currentDroneId) {
-                alert('인쇄할 견적의 농업용 기체를 먼저 선택해 주세요.');
-                return;
-            }
-
-            const drone = agriDroneDatabase.find(d => d.id === currentDroneId);
-            const droneQty = state[currentDroneId].droneQty;
-
-            let rowsHtml = '';
-            let totalSupply = 0;
-            let totalVat = 0;
-            let totalGrand = 0;
-
-            // 1. 기체 본체 역산 (VAT 포함가 -> 공급가액 + 세액 = 합계)
-            const droneLineTotal = drone.price * droneQty;
-            const droneLineSupply = Math.round(droneLineTotal / 1.1);
-            const droneLineVat = droneLineTotal - droneLineSupply;
-            const droneUnitSupply = Math.round(drone.price / 1.1);
-
-            totalSupply += droneLineSupply;
-            totalVat += droneLineVat;
-            totalGrand += droneLineTotal;
-
-            rowsHtml += `
-                <tr class="text-center text-black">
-                    <td class="text-left font-bold text-black">${drone.name}<br><span class="text-[9px] font-normal text-black">${drone.specs}</span></td>
-                    <td class="text-black">${droneQty}대</td>
-                    <td class="text-right text-black">${formatKRW(droneUnitSupply)}</td>
-                    <td class="text-right text-black">${formatKRW(droneLineSupply)}</td>
-                    <td class="text-right text-black">${formatKRW(droneLineVat)}</td>
-                    <td class="text-right font-bold text-black">${formatKRW(droneLineTotal)}</td>
-                </tr>
-            `;
-
-            // 2. 선택 옵션 역산
-            drone.options.forEach(opt => {
-                const qty = state[currentDroneId].options[opt.id] || 0;
-                if (qty > 0) {
-                    const optLineTotal = opt.price * qty;
-                    const optLineSupply = Math.round(optLineTotal / 1.1);
-                    const optLineVat = optLineTotal - optLineSupply;
-                    const optUnitSupply = Math.round(opt.price / 1.1);
-
-                    totalSupply += optLineSupply;
-                    totalVat += optLineVat;
-                    totalGrand += optLineTotal;
-
-                    rowsHtml += `
-                        <tr class="text-center text-black">
-                            <td class="text-left text-black">[농업옵션] ${opt.name}<br><span class="text-[9px] text-black">${opt.desc}</span></td>
-                            <td class="text-black">${qty}개</td>
-                            <td class="text-right text-black">${formatKRW(optUnitSupply)}</td>
-                            <td class="text-right text-black">${formatKRW(optLineSupply)}</td>
-                            <td class="text-right text-black">${formatKRW(optLineVat)}</td>
-                            <td class="text-right font-bold text-black">${formatKRW(optLineTotal)}</td>
-                        </tr>
-                    `;
-                }
-            });
-
-            document.getElementById('print-table-body').innerHTML = rowsHtml;
-            document.getElementById('print-total-supply').textContent = formatKRW(totalSupply);
-            document.getElementById('print-total-vat').textContent = formatKRW(totalVat);
-            document.getElementById('print-total-sum').textContent = formatKRW(totalGrand);
-            document.getElementById('print-grand-total').textContent = formatKRW(totalGrand);
-
-            const today = new Date();
-            const dateStr = `발행일자: ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
-            document.getElementById('print-date').textContent = dateStr;
-
-            window.print();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
