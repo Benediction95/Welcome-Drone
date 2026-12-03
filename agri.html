@@ -46,6 +46,61 @@
             border-color: #22C55E;
             box-shadow: 0 0 35px rgba(34, 197, 94, 0.15);
         }
+
+        /* 인쇄 및 PDF 저장 전용 스타일 */
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body > *:not(#official-quote-print-area) {
+                display: none !important;
+            }
+            #official-quote-print-area {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #official-quote-print-area * {
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #official-quote-print-area .quote-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                border-spacing: 0 !important;
+                border: 1.5px solid #000000 !important;
+            }
+            #official-quote-print-area .quote-table th,
+            #official-quote-print-area .quote-table td {
+                border: 1px solid #000000 !important;
+                padding: 7px 8px !important;
+                vertical-align: middle !important;
+            }
+            #official-quote-print-area .quote-table thead th {
+                background-color: #e5e7eb !important;
+                border-bottom: 1.5px solid #000000 !important;
+            }
+            #official-quote-print-area .quote-table tfoot td {
+                background-color: #f3f4f6 !important;
+                border-top: 1.5px solid #000000 !important;
+            }
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+            table, tr, td, th {
+                page-break-inside: avoid !important;
+            }
+        }
     </style>
 </head>
 <body class="font-sans text-gray-300 bg-black antialiased flex flex-col min-h-screen selection:bg-agriAccent selection:text-black">
@@ -196,7 +251,7 @@
                                 <span>지자체 보조사업 및 융자 지원 신청 절차</span>
                             </div>
                             <ol class="list-decimal list-inside space-y-1.5 text-gray-300 leading-relaxed text-[11px]">
-                                <li class="pl-1"><strong class="text-white">견적서 요청:</strong> 원하시는 기체 대수와 옵션 수량을 선택 후 <span class="text-agriAccent font-semibold">견적 및 도입 상담 신청</span> (지자체 제출용 공식 견적서 개별 발행)</li>
+                                <li class="pl-1"><strong class="text-white">견적서 요청:</strong> 원하시는 기체 대수와 옵션 수량을 선택 후 <span class="text-agriAccent font-semibold">견적 문의 또는 요청서 PDF 저장</span></li>
                                 <li class="pl-1"><strong class="text-white">사업 신청:</strong> 관할 시·군·구청 또는 읍·면·동 행정복지센터 농업 관련 부서에 <strong class="text-white">보조사업 신청서 및 공식 견적서 제출</strong></li>
                                 <li class="pl-1"><strong class="text-white">대상자 선정:</strong> 지자체 심의 위원회 평가 후 최종 보조금 지원 대상자 확정 (보조금 확정 통보서 수령)</li>
                                 <li class="pl-1"><strong class="text-white">납품 및 계약:</strong> 웰컴드론과 최종 공급 계약 체결, 자부담금 납부 완료 후 <strong class="text-white">현장 인도 및 방제 비행 안전 교육 실시</strong></li>
@@ -211,7 +266,11 @@
                                 <i class="fa-solid fa-paper-plane mr-2"></i> 선택한 수량으로 견적 문의하기
                             </button>
 
-                            <a href="tel:010-9420-9946" class="w-full bg-black border border-[#333] hover:border-agriAccent text-gray-200 hover:text-agriAccent py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center">
+                            <button type="button" onclick="printOfficialEstimate()" class="w-full bg-white text-black hover:bg-gray-200 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center shadow-md">
+                                <i class="fa-solid fa-file-pdf mr-2 text-red-600 text-base"></i> 견적 요청서 인쇄 / PDF 저장
+                            </button>
+
+                            <a href="tel:010-9420-9946" class="w-full bg-black border border-[#333] hover:border-agriAccent text-gray-200 hover:text-agriAccent py-3 rounded-2xl font-bold text-sm transition-all flex items-center justify-center">
                                 <i class="fa-solid fa-phone mr-2 text-agriAccent"></i> 전화 즉시 상담 : 010-9420-9946
                             </a>
                         </div>
@@ -222,6 +281,75 @@
             </div>
         </div>
     </main>
+
+    <!-- 인쇄 전용 농업용 드론 견적 요청서 양식 (금액 완전 제외 · 품목/수량 전용) -->
+    <div id="official-quote-print-area" class="hidden bg-white text-black p-4 font-sans text-xs">
+        <div class="max-w-4xl mx-auto space-y-4 text-black">
+            <div class="text-center border-b-2 border-black pb-2">
+                <h1 class="text-2xl font-extrabold tracking-wider text-black">농업용 드론 견적 요청서</h1>
+                <p class="text-[11px] text-black mt-0.5">AGRICULTURE DRONE ESTIMATE REQUEST - AGRAS SERIES</p>
+            </div>
+
+            <div class="flex justify-between items-start text-xs pt-1 text-black">
+                <div>
+                    <p id="print-date" class="font-semibold text-black">발행일자: 2026년 __월 __일</p>
+                    <p class="mt-0.5 text-black">문서번호: WD-AGRI-2026-001</p>
+                </div>
+                <div class="text-right border border-black p-2.5 bg-gray-50 text-[11px] leading-tight text-black">
+                    <p class="font-bold text-xs mb-0.5 text-black">공급자 정보</p>
+                    <p class="text-black">상호: 웰컴드론 (Welcome Drone)</p>
+                    <p class="text-black">대표자: 최 용 진 (인)</p>
+                    <p class="text-black">사업자등록번호: 317-06-01971</p>
+                    <p class="text-black">주소: 충청남도 보령시 보령북로 81</p>
+                    <p class="text-black">연락처: 010-9420-9946 | 이메일: oogoo1818@naver.com</p>
+                </div>
+            </div>
+
+            <div class="border border-black p-2.5 text-xs bg-gray-50 flex justify-between items-center text-black">
+                <div>
+                    <p class="font-bold text-black">귀하 (수신처 / 보조사업 대상자)</p>
+                    <p class="text-black text-[11px]">아래 품목 및 수량으로 공식 견적 상담을 요청합니다.</p>
+                </div>
+                <div class="text-right">
+                    <span class="text-black text-[11px] block">견적 안내 방식</span>
+                    <span class="text-black font-extrabold text-sm">상담 후 공식 견적서 개별 발행</span>
+                </div>
+            </div>
+
+            <table class="quote-table w-full text-[10px] text-left text-black">
+                <thead>
+                    <tr class="text-center font-bold text-black">
+                        <th class="w-24">구분</th>
+                        <th>제품명 및 주요 사양</th>
+                        <th class="w-20">요청 수량</th>
+                        <th class="w-24">비고</th>
+                    </tr>
+                </thead>
+                <tbody id="print-table-body" class="text-black">
+                    <!-- 동적 삽입 -->
+                </tbody>
+                <tfoot class="font-bold text-black">
+                    <tr>
+                        <td colspan="2" class="text-center tracking-widest text-black">총 요청 품목 요약</td>
+                        <td colspan="2" id="print-summary-count" class="text-center text-black text-xs">기체 0대 · 추가 옵션 0개</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="border border-black p-2.5 text-[10px] space-y-1 bg-gray-50 text-black">
+                <p class="font-bold text-xs text-black">보조사업 및 견적 안내사항:</p>
+                <ul class="list-disc list-inside space-y-0.5 text-black">
+                    <li>제조사 정책상 농업용 드론의 단가 및 금액은 본 요청서에 표기되지 않으며, 담당자 상담 후 공식 견적서로 안내됩니다.</li>
+                    <li>지자체 보조사업, 융자 지원 및 면세유 관리 대상 기체 등록을 위한 서류 발급을 지원합니다.</li>
+                    <li>빠른 견적 확인을 원하시면 직통 전화(010-9420-9946) 또는 홈페이지 온라인 문의를 이용해 주세요.</li>
+                </ul>
+            </div>
+
+            <div class="text-center pt-4 text-black">
+                <h2 class="text-lg font-bold tracking-widest text-black">웰 컴 드 론</h2>
+            </div>
+        </div>
+    </div>
 
     <!-- Footer -->
     <footer class="bg-[#050505] text-gray-500 py-12 border-t border-[#1a1a1a]">
@@ -669,6 +797,51 @@
 
             localStorage.setItem('welcomeDroneQuote', JSON.stringify(quotePayload));
             location.href = 'contact.html?from=quote#inquiry-section';
+        }
+
+        function printOfficialEstimate() {
+            if (!currentDroneId) {
+                alert('인쇄할 견적 요청서의 농업용 기체를 먼저 선택해 주세요.');
+                return;
+            }
+
+            const drone = agriDroneDatabase.find(d => d.id === currentDroneId);
+            const droneQty = state[currentDroneId].droneQty;
+
+            let rowsHtml = `
+                <tr class="text-center text-black">
+                    <td class="font-bold text-black">기본 기체</td>
+                    <td class="text-left font-bold text-black">${drone.name}<br><span class="text-[9px] font-normal text-black">${drone.specs}</span></td>
+                    <td class="font-bold text-black">${droneQty}대</td>
+                    <td class="text-black">별도 안내</td>
+                </tr>
+            `;
+
+            let totalOptionQty = 0;
+
+            drone.options.forEach(opt => {
+                const qty = state[currentDroneId].options[opt.id] || 0;
+                if (qty > 0) {
+                    totalOptionQty += qty;
+                    rowsHtml += `
+                        <tr class="text-center text-black">
+                            <td class="text-black">${opt.category}</td>
+                            <td class="text-left text-black">${opt.name}<br><span class="text-[9px] text-black">${opt.desc}</span></td>
+                            <td class="text-black">${qty}개</td>
+                            <td class="text-black">별도 안내</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            document.getElementById('print-table-body').innerHTML = rowsHtml;
+            document.getElementById('print-summary-count').textContent = `기체 ${droneQty}대 · 추가 옵션 ${totalOptionQty}개`;
+
+            const today = new Date();
+            const dateStr = `발행일자: ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+            document.getElementById('print-date').textContent = dateStr;
+
+            window.print();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
