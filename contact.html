@@ -275,8 +275,8 @@
 
     <!-- 견적 데이터 자동 수신 및 구글 Apps Script 즉시 전송 스크립트 -->
     <script>
-        // ★ 1단계에서 배포 후 복사한 구글 Apps Script 웹 앱 URL을 아래 따옴표 안에 붙여넣어 주세요.
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw75mFY4rxLNn_J_1vcqrNHsKN0LBfB8_EQ2UguA6LyhCCeYkPFpJx-g3_n3OZRu28/exec';
+        let loadedQuoteData = null;
 
         document.getElementById('mobile-menu-btn').addEventListener('click', () => { 
             document.getElementById('mobile-menu').classList.toggle('hidden'); 
@@ -290,6 +290,8 @@
             try {
                 const quote = JSON.parse(savedQuoteRaw);
                 if (quote && quote.formattedMessage) {
+                    loadedQuoteData = quote;
+
                     const messageTextarea = document.getElementById('input-message');
                     const categorySelect = document.getElementById('input-category');
                     const backToQuoteBtn = document.getElementById('btn-back-to-quote');
@@ -324,6 +326,7 @@
 
         // 자동 입력된 견적 비우기
         function clearSavedQuote() {
+            loadedQuoteData = null;
             localStorage.removeItem('welcomeDroneQuote');
             document.getElementById('input-message').value = '';
             document.getElementById('auto-quote-banner').classList.add('hidden');
@@ -343,7 +346,7 @@
             });
         }
 
-        // 원클릭 즉시 접수 (구글 시트 저장 + 대표님 네이버 메일 자동 발송)
+        // 원클릭 즉시 접수 (구글 시트 저장 + 텍스트 & 공식 견적서 PDF 첨부 이메일 자동 발송)
         async function handleFormSubmit(e) {
             e.preventDefault();
 
@@ -361,11 +364,12 @@
                 phone: document.getElementById('input-phone').value.trim(),
                 org: document.getElementById('input-org').value.trim() || '미기재',
                 category: document.getElementById('input-category').value,
-                message: document.getElementById('input-message').value.trim()
+                message: document.getElementById('input-message').value.trim(),
+                quote: loadedQuoteData
             };
 
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> 공식 상담 접수 중입니다...';
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> 공식 상담 접수 및 견적서 생성 중...';
 
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
@@ -380,6 +384,7 @@
                 // 접수 완료 처리
                 successBanner.classList.remove('hidden');
                 successBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                loadedQuoteData = null;
                 localStorage.removeItem('welcomeDroneQuote');
                 document.getElementById('auto-quote-banner').classList.add('hidden');
                 document.getElementById('contact-form').reset();
