@@ -515,11 +515,14 @@ function layout(){
   const cy=(ph?.62:(CFG.cy||.62)+.03)*vh;
   // keep every drone below the field screen + its title/add button
   const scrEl=$('#screen'), lim=(!ph&&scrEl&&!document.body.classList.contains('fs'))?scrEl.offsetTop+scrEl.offsetHeight+22:0;
+  const fitOf=L=>{ const z=L.zoom||1, maxH=(ph?.23:.34)*vh*z, maxW=(ph?.80:.43)*vw*Math.min(z,1.2);
+    const sw=L.box[2]-L.box[0], sh=L.box[3]-L.box[1]; let H=maxH/sh, W=H*L.W/L.H; if(W*sw>maxW){W=maxW/sw;H=W*L.H/L.W} return {W,H,maxH}; };
+  // real-size feel: every drone's visible width is a share of the reference drone (M400)
+  const REF=CFG.ref&&LOOKS.find(L=>L.id===CFG.ref), refVis=REF?fitOf(REF).W*(REF.box[2]-REF.box[0]):0;
   LOOKS.forEach(L=>{
-    const z=L.zoom||1, maxH=(ph?.23:.34)*vh*z, maxW=(ph?.80:.43)*vw*Math.min(z,1.2);
     const [x0,y0,x1,y1]=L.box, sw=x1-x0, sh=y1-y0;
-    let H=maxH/sh, W=H*L.W/L.H;
-    if(W*sw>maxW){W=maxW/sw;H=W*L.H/L.W}
+    let {W,H,maxH}=fitOf(L);
+    if(refVis&&L.rs){ W=refVis*L.rs/sw; H=W*L.H/L.W; if(H*sh>maxH){ H=maxH/sh; W=H*L.W/L.H; } }
     let top=cy-H*(y0+y1)/2;
     if(lim && top+H*y0<lim){ const room=vh*.86-lim; if(H*sh>room){ const k=room/(H*sh); H*=k; W*=k; } top=lim-H*y0; }
     const left=vw/2-W*(x0+x1)/2;
