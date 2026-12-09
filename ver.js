@@ -4,11 +4,12 @@
   var here = decodeURIComponent(path.split('/').pop() || 'index.html');
   var both = ['index.html','about.html','agri.html','industrial.html','solution.html','photo.html','contact.html'];
   var toNew = {'t25.html':'agri.html','t70p.html':'agri.html','flycart100.html':'agri.html'};
-  var newPage = both.indexOf(here) > -1 ? here : (toNew[here] || (/^solution-/.test(here) ? 'solution.html' : 'index.html'));
-  var oldPage = both.indexOf(here) > -1 ? here : 'index.html';
+  var isSol = /^solution-(coastguard|forest|highway|kepco|kwater)\.html$/.test(here);
+  var newPage = (both.indexOf(here) > -1 || isSol) ? here : (toNew[here] || (/^solution-/.test(here) ? 'solution.html' : 'index.html'));
+  var oldPage = (both.indexOf(here) > -1 || isSol) ? here : 'index.html';
   var newHref = (classic ? '../' : '') + newPage;
   var oldHref = classic ? (here) : 'classic/' + oldPage;
-  if (!classic && toNew[here] === undefined && both.indexOf(here) === -1) oldHref = 'classic/index.html';
+  if (!classic && !isSol && toNew[here] === undefined && both.indexOf(here) === -1) oldHref = 'classic/index.html';
 
   var css = '.wdVer{display:inline-flex;align-items:center;position:relative;padding:3px;border:1px solid rgba(212,175,55,.45);border-radius:999px;background:rgba(10,10,12,.55);font-family:inherit;font-size:12px;line-height:1;white-space:nowrap;flex:none}'
     + '.wdVer a{position:relative;z-index:1;padding:7px 12px;border-radius:999px;color:rgba(236,236,236,.7);text-decoration:none;transition:color .3s}'

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스마트 연안 안전·해양 경비 무인 자동화 체계 - 웰컴드론 무인화 솔루션</title>
+<meta name="description" content="연안 취약지 및 도서 지역을 24시간 자율 순찰하고, 해상 조난자 열화상 수색과 안전계도 방송 및 불법 조업·오염 감시를 무인 자동화로 완성합니다.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>#nav .links a.cur{opacity:1} #nav .links a.cur::after{transform:scaleX(1)}</style>
+</head>
+<body>
+<nav id="nav">
+  <a class="logo" href="index.html"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><span>WELCOME DRONE</span></a>
+  <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html" class="cur">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a></div>
+  <span class="tel">대표자 최용진 · <b>010-9420-9946</b></span>
+  <button id="menuBtn" aria-label="메뉴 열기"><span></span></button>
+</nav>
+<div id="mnav">
+  <button class="x" id="mClose" aria-label="메뉴 닫기"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  <a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a>
+  <a href="tel:01094209946" class="gold" style="font-size:18px;margin-top:16px">010-9420-9946</a>
+</div>
+<nav class="chap" id="chap" aria-label="제안서 목차"><a href="#background" data-i="background"><b>01</b><span>추진 배경</span></a><a href="#dock-system" data-i="dock-system"><b>02</b><span>Dock 4 시스템</span></a><a href="#benefits" data-i="benefits"><b>03</b><span>4대 핵심 이점</span></a><a href="#use-cases" data-i="use-cases"><b>04</b><span>4대 해양 임무</span></a><a href="#tech-specs" data-i="tech-specs"><b>05</b><span>AI 플랫폼 & 통신</span></a><a href="#roi-analysis" data-i="roi-analysis"><b>06</b><span>3개년 예산/ROI</span></a><a href="#global-cases" data-i="global-cases"><b>07</b><span>해외 선진 사례</span></a><a href="#roadmap" data-i="roadmap"><b>08</b><span>단계별 구축 로드맵</span></a></nav>
+<section class="zoom hero-z sol-z" data-it=".5" data-ib=".07" data-ix=".3"><div class="stick"><div class="pre"><span class="eyebrow">대한민국 해양경찰청 맞춤 제안서</span><h1>DJI Dock 4 기반<br><em>스마트 연안 안전·해양 경비 무인 자동화 체계</em></h1></div><div class="win"><div class="m"><video class="keep" src="vid/web/sol/cg.mp4" data-fb="vid/web/sol/cg.mp4" muted loop playsinline autoplay preload="auto"></video></div><div class="shade"></div><div class="ov"><p class="lead">연안 취약지 및 도서 지역을 24시간 자율 순찰하고, 해상 조난자 열화상 수색과 안전계도 방송 및 불법 조업·오염 감시를 무인 자동화로 완성합니다.</p><div class="row"><a class="btnSol" href="#roi-analysis">3개년 경제성·예산 비교 분석 보기</a><a class="btnG" href="contact.html">도입 컨설팅 문의</a></div></div></div></div></section>
+<main class="sp"><section id="background" class="blk"><div class="sh"><div class="rv"><span class="eyebrow"><i>01</i>Background & Overview</span></div><h2 class="rv"><span>추진 배경 및 연안 경비의 구조적 한계</span></h2></div><div class="bg2"><div><p class="fade lead2">삼면이 바다인 대한민국 연안은 갯벌, 테트라포드, 무인도 등 <b>경비함정과 구조 보트가 접근할 수 없는 천해 수역 사각지대</b>가 광범위하게 존재합니다.</p><p class="fade">낚시객 및 해루질 조난 사고는 야간 및 밀물 시점에 집중되나, 육안 야간 수색의 한계와 출동 지연으로 골든타임 사수에 어려움이 큽니다.</p><div class="vs fade"><div class="before"><span>현행 함정·인력 순찰</span><p>저수심 좌초 위험, 야간 원거리 육안 식별 불가, 기상 악화 시 출항 지연</p></div><div class="after"><span>DJI Dock 4 전환</span><p>명령 즉시 21m/s 급행 출동, 적외선 열화상 야간 체온 탐지, 확성기 계도 방송</p></div></div></div><div class="sum fade"><h3>스마트 해양 안전 제안 요약</h3><ul><li><b>대상 기관:</b> 해양경찰청(경비국, 구조안전국), 지방해양경찰청 및 일선 해양경찰서·파출소</li><li><b>핵심 장비:</b> DJI Dock 4(염분 방지 차폐·자동 스왑) + Matrice 5TD(열화상·스피커·서치라이트)</li><li><b>관제 연동:</b> VTS(해상교통관제센터) 및 종합상황실과 실시간 영상·위성 데이터 동기화</li></ul></div></div></section>
+<section id="dock-system" class="blk tight"><div class="sh c"><div class="rv"><span class="eyebrow"><i>02</i>24/7 Coastal Station</span></div><h2 class="rv"><span>DJI Dock 4 해양 특화 무인 자동화 스테이션</span></h2><p class="fade">해풍과 염분에 완벽히 대응하는 내부 공조 밀폐형 구조로 파출소 옥상, 방파제, 함정 갑판에서 24시간 즉시 출동합니다.</p></div></section><section class="zoom story" data-it=".14" data-ib=".14" data-ix=".22"><div class="stick"><div class="pre"></div><div class="win"><div class="m"><video class="" src="vid/web/sol/night.mp4" data-fb="vid/web/sol/night.mp4" muted loop playsinline preload="metadata"></video></div><div class="shade"></div><div class="ov"><span class="meta"><i class="live"></i>해양경찰 연안 안전 순찰 실시간 프리뷰</span></div></div></div></section>
+<section class="blk"><div class="g3"><article class="fc fade" style="transition-delay:0.00s"><span class="n">01</span><h3>해양 부식 방지 코팅 & IP55 차폐</h3><p>염분과 높은 습도에 강한 특수 방청 코팅과 완벽한 밀폐형 도어 시스템으로 해안가 상시 거치 시에도 내부 설비를 보호합니다.</p></article><article class="fc fade" style="transition-delay:0.08s"><span class="n">02</span><h3>최대 12m/s 해풍 극복 이착륙</h3><p>거센 바닷바람 속에서도 고정밀 RTK 센서와 통합 비전 포지셔닝으로 한 치의 오차 없이 자동 이착륙 및 45초 배터리 교체를 완료합니다.</p></article><article class="fc fade" style="transition-delay:0.16s"><span class="n">03</span><h3>경비함정 갑판 및 연안 거점 배치</h3><p>대형 함정 비행 갑판 또는 항만 파출소 거점에 배치하여 출항 전 원거리 레이더 미식별 선박을 선제 정찰합니다.</p></article></div></section>
+<section id="benefits" class="blk"><div class="sh"><div class="rv"><span class="eyebrow"><i>03</i>Core Benefits</span></div><h2 class="rv"><span>해양경찰 도입 4대 핵심 가치</span></h2><p class="fade">함정 출항 및 대원 투입 전 무인 드론이 먼저 현장에 진입하여 확보하는 성과입니다.</p></div><div class="g4"><article class="bc fade" style="transition-delay:0.00s"><span class="big">01</span><h3>익수자 골든타임 단축</h3><p>조난 신고 즉시 3분 이내 해상에 도착하여 구명환(최대 450g)을 투하하고 정확한 조류 표류 좌표를 타전합니다.</p></article><article class="bc fade" style="transition-delay:0.08s"><span class="big">02</span><h3>원격 안전계도 방송</h3><p>밀물 시간대 갯벌 고립 위험객이나 구명조끼 미착용 레저보트에 고출력 스피커로 안내 방송을 실시간 송출합니다.</p></article><article class="bc fade" style="transition-delay:0.16s"><span class="big">03</span><h3>구조 대원 안전 확보</h3><p>야간 암초 지대 및 급류 구역에 구조 보트 진입 전 드론 서치라이트로 시야를 밝혀 2차 전복 사고를 방지합니다.</p></article><article class="bc fade" style="transition-delay:0.24s"><span class="big">04</span><h3>불법 조업·오염 채증</h3><p>야간 선박 식별 장치(AIS) 차단 어선의 선명과 유류 유출 기름띠 범위를 열화상으로 자동 추적 채증합니다.</p></article></div></section>
+<section id="use-cases" class="blk"><div class="sh"><div class="rv"><span class="eyebrow"><i>04</i>Coast Guard Operations</span></div><h2 class="rv"><span>해양경찰 현장 적용 4대 임무</span></h2><p class="fade">실제 해양 치안 및 해상 수색 구조 현장에 즉시 투입 가능한 특화 기능입니다.</p></div><div class="uc"><article class="ucr fade"><span class="tag">임무 01</span><div><h3>연안 갯벌·테트라포드 고립자 야간 열화상 수색</h3><p>밀물 시 고립된 해루질객과 방파제 추락자를 열화상 센서로 체온 감지하여 즉각 위치를 특정합니다. 현장 상공에서 서치라이트를 고정 조사하며 팽창식 구명환을 투하해 익수를 방지합니다.</p><span class="note"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h6M7.5 4.5 10 7l-2.5 2.5"/></svg>조류 표류 예측 알고리즘 연동 자동 수색 경로 생성</span></div></article><article class="ucr fade"><span class="tag">임무 02</span><div><h3>선상 낚시객 구명조끼 착용 안전계도 방송</h3><p>연안 출항 낚시 어선 및 레저 보트 밀집 해역을 정기 순찰합니다. AI 비전 카메라로 구명조끼 미착용 인원을 식별하고, 상공에서 해경 음성 경고 방송을 송출하여 안전 의식을 고취합니다.</p><span class="note"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h6M7.5 4.5 10 7l-2.5 2.5"/></svg>실제 웰컴드론 X 보령해경 합동 작전 검증 완료</span></div></article><article class="ucr fade"><span class="tag">임무 03</span><div><h3>불법 영해 침범 어선 및 불법 양식장 단속</h3><p>야간 소등 후 불법 조업하는 무허가 어선의 선명과 작업 행위를 고배율 줌 카메라로 은밀 채증합니다. 경비정 접근 전 증거를 확보하여 단속 시 선박 도주와 저항을 무력화합니다.</p><span class="note"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h6M7.5 4.5 10 7l-2.5 2.5"/></svg>선박 등록 번호판 300m 상공 광학 식별</span></div></article><article class="ucr fade"><span class="tag">임무 04</span><div><h3>해양 기름 유출 오염 사고 실시간 확산 추적</h3><p>선박 충돌 및 침몰 사고 발생 시 해상 유출유의 확산 방향과 유막 두께를 다분광 센서로 측정합니다. 방제정의 오일펜스 설치 지점을 최적 유도하여 양식장 등 2차 해양 오염 피해를 최소화합니다.</p><span class="note"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h6M7.5 4.5 10 7l-2.5 2.5"/></svg>실시간 방제 지도(오염 범위 GIS) 상황실 자동 전송</span></div></article></div></section>
+<section id="tech-specs" class="blk"><div class="split2"><div><div class="sh"><div class="rv"><span class="eyebrow"><i>05</i>Maritime Connectivity & VTS Integration</span></div><h2 class="rv"><span>해양치안 통합 플랫폼과<br><em>초저지연 LTE/5G·위성 데이터 통신망</em></span></h2><p class="fade">기지국 음영 구역이 많은 도서·해상에서도 다중 LTE/5G 본딩 모듈과 위성 통신 링크를 연계하여 끊김 없는 HD 영상을 해양경찰청 종합상황실과 현장 경비함정에 동시 스트리밍합니다.</p></div><div class="tl"><div class="fade"><h4>해상 전용 O4 Enhanced 전송 시스템</h4><p>수면 반사파 및 전파 간섭 환경에서도 최대 20km 원격 영상 제어 링크 유지</p></div><div class="fade"><h4>해경 종합상황실 및 VTS 레이더망 연동</h4><p>레이더 미식별 선박 좌표 클릭 시 드론 자동 출동(Point-to-Fly) 인터페이스</p></div></div></div><div class="frame fade tv"><video class="" src="vid/web/sol/console.mp4" data-fb="vid/web/sol/console.mp4" muted loop playsinline preload="metadata"></video><p class="cap2"><b>해상 상황실 관제 콘솔:</b> 해도(전자해도) 오버레이 및 선박 추적 화면</p></div></div></section>
+<section id="roi-analysis" class="blk"><div class="sh"><div class="rv"><span class="eyebrow"><i>06</i>Cost Reduction & 3-Year TCO Analysis</span></div><h2 class="rv"><span>3개년 누적 비용 비교 (TCO) 및 경제성 분석</span></h2></div><p class="basis fade">산출 기준: 연안 연장 약 15~20km (갯벌·테트라포드·도서 취약 수역 1개 관제구역)</p><div class="kpi"><div class="kp fade" style="transition-delay:0.00s"><span>3개년 총 순절감액</span><b>약 1.4억 ~ 1.5억 원</b><p>기존 2.9억 원 대비 약 1.4억~1.5억 원으로 연안 경비 총예산 50% 이상 절감</p></div><div class="kp fade" style="transition-delay:0.08s"><span>투자 회수 기간 (BEP)</span><b>약 1년 ~ 1년 3개월</b><p>함정 유류비 및 출동 수당 연 6,500만 원 절감으로 1년 차 전후 투자금 전액 회수</p></div><div class="kp fade" style="transition-delay:0.16s"><span>연간 운영비(OPEX) 절감율</span><b>약 73% 절감</b><p>기존 출동 연 8,800만~9,400만 원 → 스테이션 연 2,300만~2,700만 원</p></div></div><div class="tbl fade"><table><tr><th class="c0"><div class="m">구분</div></th><th class="c1"><div class="m">① 미도입 (기존 연안구조정 및 순찰차 중심)</div></th><th class="c2"><div class="m">② DJI Dock 4 무인 스테이션 도입</div></th><th class="c3"><div class="m">차액 (예산 절감액)</div></th></tr><tr><td class="c0"><div class="m">초기 구축비</div><div class="s">(CAPEX)</div></td><td class="c1"><div class="m">약 2,000만 원</div><ul><li>파출소 연안 순찰차량 1대 (감가상각 반영)</li><li>투광기, 서치라이트, 이동식 안전계도 장비</li></ul></td><td class="c2"><div class="m">약 6,500만 ~ 7,500만 원</div><ul><li>DJI Dock 4 + 열화상·스피커·서치라이트 기체: 약 4,500만~5,000만 원</li><li>해안가 파출소 옥상 기초 방청/전원·접지/통신 연계: 약 2,000만~2,500만 원</li></ul></td><td class="c3"><div class="m">Dock 도입 시 초기<br>+4,500만 ~ +5,500만 원</div></td></tr><tr><td class="c0"><div class="m">1년 차 운영비</div><div class="s">(OPEX)</div></td><td class="c1"><div class="m">약 8,800만 원</div><ul><li>연안구조정 및 순찰정 유류비(확인 순찰 가동): 연 약 3,800만 원</li><li>야간·휴일 긴급 출동 인건비 및 위험근무수당: 연 약 3,500만 원</li><li>고마력 선외기 정기 점검 및 수리비: 약 1,500만 원</li></ul></td><td class="c2"><div class="m">약 2,300만 원</div><ul><li>해양 관제 플랫폼 라이선스 및 AI 비전 솔루션: 약 700만 원</li><li>배터리 소모품 및 염분 방지 하드웨어 유지정비: 약 600만 원</li><li>파출소 원격 관제 모니터링 업무 분담비: 약 800만 원</li><li>통신(LTE/5G) 및 전기료: 약 200만 원</li></ul></td><td class="c3"><div class="m">연간 약 6,500만 원 절감</div></td></tr><tr><td class="c0"><div class="m">2년 차 운영비</div></td><td class="c1"><div class="m">약 9,100만 원</div><ul><li>해상 유가 변동 및 야간 인건비 인상분 반영</li></ul></td><td class="c2"><div class="m">약 2,400만 원</div><ul><li>정기 소모품 교체 및 관제 솔루션 유지</li></ul></td><td class="c3"><div class="m">연간 약 6,700만 원 절감</div></td></tr><tr><td class="c0"><div class="m">3년 차 운영비</div></td><td class="c1"><div class="m">약 9,400만 원</div><ul><li>선박 노후화에 따른 정비 비용 상승</li></ul></td><td class="c2"><div class="m">약 2,700만 원</div><ul><li>배터리 세트 일괄 교체 및 스테이션 주요 부품 정밀 오버홀 포함</li></ul></td><td class="c3"><div class="m">연간 약 6,700만 원 절감</div></td></tr><tr class="tot"><td class="c0"><div class="m">3년 총 누적 비용</div></td><td class="c1"><div class="m">약 2억 9,300만 원</div></td><td class="c2"><div class="m">약 1억 3,900만 ~ 1억 4,900만 원</div></td><td class="c3"><div class="m">약 1억 4,400만 ~ 1억 5,400만 원 순절감</div></td></tr></table></div><div class="g3 rs"><article class="fc fade"><h3>1. 함정 유류비 및 출동 경비 대폭 절감</h3><p>미도입 시 미식별 선박 확인 및 단순 갯벌 순찰에도 고출력 선외기 구조정과 경비정을 상시 출동시켜 막대한 유류비와 기관 감가상각비가 누적됩니다. Dock 4 도입 시 공중 무인 순찰로 불필요한 출동을 선별하여 <b>출동 운영비를 70% 이상 절감</b>합니다.</p></article><article class="fc fade"><h3>2. 조기 투자 회수 (BEP 1년~1년 3개월)</h3><p>초기 인프라 및 장비 구축에 약 6,500만~7,500만 원이 투입되나, 연간 약 6,500만~6,700만 원의 함정 가동비와 야간 출동 수당이 절감됩니다. 도입 후 <b>약 1년~1년 3개월 시점에 손익분기점(BEP)을 돌파</b>하여 3년 누적 기준 1.4억 원 이상의 순예산을 회수합니다.</p></article><article class="fc fade"><h3>3. 대형 헬기 출동 분담 및 2차 사고 차단</h3><p>연안 실종 사고 시 시간당 수백만 원에 달하는 항공대 헬기 출동을 무인 드론이 1차 분담합니다. 또한 야간 테트라포드나 갯벌 암초 지대 진입 시 드론이 공중 서치라이트를 제공함으로써 <b>구조 대원의 고립 및 전복 등 2차 안전사고 위험을 원천 차단</b>합니다.</p></article></div><div class="viz fade"><div class="vh"><div><h3>3개년 누적 비용 및 연안 출동 성과 시각화</h3><p>연안 15~20km 관제구역 기준 3개년 누적 지출액 및 초동 구조 도착 시간 비교</p></div><div class="lg"><span class="o"><i></i>① 미도입 (기존 출동 체계)</span><span class="n"><i></i>② DJI Dock 4 도입</span></div></div><div class="vi"><div class="vt"><span>3개년 누적 총소유비용 (TCO)</span><b>약 1억 4,400만~1억 5,400만 원 순절감 (50% 감소)</b></div><div class="bar o"><i style="--w:100.0%"></i><span>기존 함정·인력 체계: 약 2억 9,300만 원</span></div><div class="bar n"><i style="--w:50.0%"></i><span>DJI Dock 4 도입: 약 1억 4,400만 원</span></div></div><div class="vi"><div class="vt"><span>익수·고립 신고 접수 후 최초 현장 도달 시간</span><b>최대 80% 단축 (골든타임 확보)</b></div><div class="bar o"><i style="--w:85.0%"></i><span>기존 평균 25~35분 소요 (보트 준비 및 이동)</span></div><div class="bar n"><i style="--w:15.0%"></i><span>드론 즉시 이륙 3~5분 이내 도달</span></div></div><div class="vi"><div class="vt"><span>저수심·암초 지대 연안 감시 사각지대율</span><b>0% 실현 (공중 완전 시야 확보)</b></div><div class="bar o"><i style="--w:65.0%"></i><span>기존 함정 진입 불능 구역 다수</span></div><div class="bar n"><i style="--w:5.0%"></i><span>공중 시각선 100% (사각지대 0%)</span></div></div></div></section>
+<section id="global-cases" class="blk"><div class="sh"><div class="rv"><span class="eyebrow"><i>07</i>Global Proven Cases</span></div><h2 class="rv"><span>해외 선진 해양 무인 관제 사례</span></h2><p class="fade">세계 각국 해양경비대 및 항만 공사에서 실증된 드론 스테이션 운영 모델입니다.</p></div><div class="gc"><article class="gcr fade"><div class="rg"><span>Australia Case</span><b>01</b></div><div><span class="org">호주 서프 라이프 세이빙 (SLSA)</span><h3>연안 상어 출몰 감시 및 조난자 자동 구명환 투하</h3><p>해수욕장 주요 거점에 드론 스테이션을 배치하여 이안류와 상어 출몰을 AI 비전으로 실시간 감시했습니다. 익수 조난자 발견 시 자동 팽창식 튜브를 즉시 투하하여 헬기 도착 전 생존율을 3배 이상 향상시켰습니다.</p></div></article><article class="gcr fade"><div class="rg"><span>Europe Case</span><b>02</b></div><div><span class="org">유럽 해상안전청 (EMSA)</span><h3>항만 인근 선박 불법 유류 유출 및 야간 배출가스 추적</h3><p>북해 및 지중해 주요 항만 진입로에 자동 드론 스테이션을 가동하여 야간 세정수 및 폐유 불법 배출을 열화상 분광 센서로 적발했습니다. 24시간 감시망 확립 후 불법 해양 오염 행위가 75% 감소했습니다.</p></div></article><article class="gcr fade"><div class="rg"><span>Japan Case</span><b>03</b></div><div><span class="org">일본 해상보안청</span><h3>원격 도서 해안선 및 미식별 목선 자동 순찰</h3><p>경찰관이 상주하지 않는 무인 도서 거점에 도킹 스테이션을 배치하여 1일 4회 자동 해안선 순찰을 전개했습니다. 밀입국 의심 선박과 표류 표류물을 레이더보다 정밀하게 영상으로 확인해 현장 대응력을 확보했습니다.</p></div></article></div></section>
+<section id="roadmap" class="blk"><div class="sh"><div class="rv"><span class="eyebrow"><i>08</i>Phased Roadmap</span></div><h2 class="rv"><span>해양경찰 스마트 무인 치안 단계별 로드맵</span></h2><p class="fade">사고 빈발 연안 파출소 실증부터 전국 해안망 연계까지 단계별 이행 전략입니다.</p></div><div class="rmap"><i class="line"></i><article class="rs2 fade" style="transition-delay:0.00s"><span class="dot"></span><span class="st">1단계 : 2026</span><h3>연안 취약 파출소 시범 구축 (PoC)</h3><p>보령·태안 등 서해안 갯벌 고립 및 테트라포드 사고 다발 파출소 1~2개소에 스테이션을 우선 구축하여 야간 순찰과 스피커 계도 방송의 실효성을 6개월간 검증합니다.</p></article><article class="rs2 fade" style="transition-delay:0.12s"><span class="dot"></span><span class="st">2단계 : 2027</span><h3>지방해경청 관할 권역 확대</h3><p>동·서·남해 주요 해양경찰서 관할 주요 항만 및 취약 도서 거점으로 확대 배치하고, 경비함정 탑재형 모바일 독(Dock) 운용을 실증합니다.</p></article><article class="rs2 fade" style="transition-delay:0.24s"><span class="dot"></span><span class="st">3단계 : 2028+</span><h3>전국 연안 통합 스마트 안전망</h3><p>해양경찰청 중앙상황실과 전국 VTS를 잇는 DJI Dock 4 네트워크를 확립하여 출항부터 수색까지 100% 무인 자동화 입체 치안망을 완성합니다.</p></article></div></section>
+<section class="blk end"><div class="rv"><span class="eyebrow">Conclusion & Partnership</span></div><h2 class="rv"><span>바다의 생명을 지키는 차세대 스마트 해양 치안 파트너</span></h2><blockquote class="fade">&quot;DJI Dock 4 도입은 해양 치안을 <b>&#x27;사고 발생 후 함정 출항&#x27;에서 &#x27;AI 드론 24시간 상시 감시 및 선제 구조 체계&#x27;</b>로 전환하는 획기적 혁신입니다. 웰컴드론이 해양 환경에 최적화된 하드웨어 세팅과 맞춤형 운영 솔루션을 전담 지원하겠습니다.&quot;</blockquote><div class="row fade"><a class="btnSol" href="contact.html">해양경찰 솔루션 도입 문의</a><a class="btnG" href="solution.html">무인화 솔루션 메인으로 돌아가기</a></div></section>
+</main><style>
+body{background:#050505}
+:root{--wd-gold:#D4AF37}
+.zoom{position:relative;height:250vh}.zoom.story{height:210vh}
+.zoom .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.zoom .win{position:absolute;inset:0;clip-path:inset(20vh 27vw round 22px);will-change:clip-path}
+.zoom .m{position:absolute;inset:0}
+.zoom .m video{width:100%;height:100%;object-fit:cover;display:block;transform:scale(var(--s,1.18))}
+.zoom .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.25),rgba(5,5,5,.05) 35%,rgba(5,5,5,.6) 75%,rgba(5,5,5,.92));opacity:var(--e,0)}
+.zoom .ov{position:absolute;left:var(--side);right:var(--side);bottom:clamp(48px,10vh,110px);opacity:clamp(0,(var(--e,0) - .62) * 3.2,1);transform:translateY(calc((1 - var(--e,0)) * 40px))}
+.zoom .pre{position:absolute;left:0;right:0;text-align:center;opacity:clamp(0,1 - var(--e,0) * 2.4,1);transform:translateY(calc(var(--e,0) * -60px))}
+.sol-z .pre{top:clamp(92px,13vh,140px);padding:0 var(--side)}
+.sol-z .pre .eyebrow{color:var(--wd-gold)}
+.sol-z .pre h1{font-size:clamp(30px,3.9vw,62px);line-height:1.14;letter-spacing:-.04em;font-weight:500;margin-top:16px}
+.sol-z .pre h1 em{font-style:normal;color:var(--wd-gold)}
+.sol-z .ov{text-align:center;top:50%;bottom:auto;transform:translateY(calc(-50% + (1 - var(--e,0)) * 40px))}
+.sol-z .ov .lead{max-width:820px;margin:0 auto;font-size:clamp(18px,1.9vw,28px);line-height:1.55;letter-spacing:-.02em;color:#f2f2f2}
+.sol-z .ov .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.sol-z .shade{background:rgba(5,5,5,.6)}
+.zoom .meta{font-size:12px;letter-spacing:.16em;color:var(--wd-gold);display:inline-flex;align-items:center;gap:10px;text-transform:uppercase}
+.live{width:8px;height:8px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 0 rgba(255,77,77,.6);animation:live 1.6s infinite}
+@keyframes live{70%{box-shadow:0 0 0 10px rgba(255,77,77,0)}100%{box-shadow:0 0 0 0 rgba(255,77,77,0)}}
+.btnSol{display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:26px;background:var(--wd-gold);color:#141414;font-weight:600;font-size:14.5px}
+.btnSol:hover{background:#B5952F}
+/* chapter rail */
+.chap{position:fixed;left:var(--pad);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:2px;opacity:0;pointer-events:none;transition:opacity .5s}
+.chap.on{opacity:1;pointer-events:auto}
+.chap a{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:12.5px;color:#6d6d72;transition:color .3s}
+.chap a b{font-weight:500;font-size:11px;letter-spacing:.1em;width:20px}
+.chap a span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .5s var(--out)}
+.chap:hover a span{max-width:160px}
+.chap:hover{background:rgba(5,5,5,.85);padding:10px 14px 10px 0;border-radius:0 12px 12px 0}
+.chap a.cur{color:var(--wd-gold)}
+.chap a:hover{color:#ddd}
+@media (max-width:1199px){.chap{display:none}}
+/* body */
+.sp{padding:0 var(--side)}
+.sp .blk{padding:clamp(90px,14vh,150px) 0 0}
+.sp .blk.tight{padding-bottom:clamp(30px,5vh,60px)}
+.sh{max-width:860px;margin-bottom:clamp(34px,6vh,60px)}
+.sh.c{margin-left:auto;margin-right:auto;text-align:center}
+.sh .eyebrow i{font-style:normal;color:var(--wd-gold);margin-right:12px;font-weight:600}
+.sh h2{font-size:clamp(28px,3.2vw,50px);line-height:1.2;letter-spacing:-.035em;font-weight:500;margin:14px 0 14px}
+.sh h2 em,.sp em{font-style:normal;color:var(--wd-gold)}
+.sh p{color:rgba(236,236,236,.68);font-size:clamp(14.5px,1.1vw,16.5px);line-height:1.8}
+.sp p b{color:#fff;font-weight:600}
+.bg2{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,4vw,64px);align-items:start}
+.bg2 p{font-size:15.5px;line-height:1.9;color:rgba(236,236,236,.72);margin-bottom:14px}
+.bg2 p.lead2{font-size:clamp(18px,1.5vw,22px);line-height:1.7;color:#ececec}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.vs>div{padding:18px;border-radius:14px;border:1px solid #222;background:#0b0b0d}
+.vs span{display:block;font-size:12px;letter-spacing:.06em;font-weight:600;margin-bottom:8px}
+.vs .before span{color:#ff7b72}.vs .after{border-color:rgba(212,175,55,.4)}.vs .after span{color:var(--wd-gold)}
+.vs p{font-size:13.5px!important;line-height:1.7!important;margin:0!important}
+.sum{padding:28px;border-radius:18px;border:1px solid #222;background:linear-gradient(180deg,#111,#080809)}
+.sum h3{font-size:18px;font-weight:500;padding-bottom:14px;border-bottom:1px solid #222;margin-bottom:16px}
+.sum li{list-style:none;position:relative;padding-left:18px;font-size:14.5px;line-height:1.8;color:rgba(236,236,236,.75);margin-bottom:10px}
+.sum li::before{content:"";position:absolute;left:0;top:.75em;width:6px;height:6px;border-radius:50%;background:var(--wd-gold)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.6vw,22px)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,1.6vw,22px)}
+.fc,.bc{padding:26px;border-radius:18px;border:1px solid #222;background:#0b0b0d;transition:border-color .4s,transform .5s var(--out)}
+.fc:hover,.bc:hover{border-color:rgba(212,175,55,.45);transform:translateY(-4px)}
+.fc .n{font-size:12px;letter-spacing:.16em;color:var(--wd-gold)}
+.fc h3{font-size:17.5px;font-weight:500;margin:10px 0 10px;line-height:1.4}
+.fc p,.bc p{font-size:14px;line-height:1.8;color:rgba(236,236,236,.66)}
+.bc .big{display:block;font-size:clamp(44px,4vw,64px);font-weight:500;letter-spacing:-.05em;line-height:1;background:linear-gradient(180deg,#f3cd6b,#c8962b 70%,rgba(200,150,43,.15));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bc h3{font-size:18px;font-weight:500;margin:16px 0 10px}
+.uc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,1.6vw,22px)}
+.ucr{display:flex;gap:20px;padding:28px;border-radius:18px;border:1px solid #222;background:#0b0b0d}
+.ucr .tag{flex:none;height:fit-content;font-size:11.5px;letter-spacing:.08em;padding:6px 10px;border-radius:20px;border:1px solid rgba(212,175,55,.45);color:var(--wd-gold);white-space:nowrap}
+.ucr h3{font-size:clamp(18px,1.5vw,22px);font-weight:500;line-height:1.4;margin-bottom:10px}
+.ucr p{font-size:14.5px;line-height:1.85;color:rgba(236,236,236,.68)}
+.ucr .note{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:var(--wd-gold)}
+.split2{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(28px,4vw,64px);align-items:center}
+.split2 .sh{margin-bottom:24px}
+.tl>div{padding:16px 0;border-top:1px solid #1d1d20}
+.tl h4{font-size:16px;font-weight:500;margin-bottom:6px}
+.tl p{font-size:14px;line-height:1.75;color:rgba(236,236,236,.66)}
+.tl .li{padding:8px 0;font-size:14px;color:rgba(236,236,236,.72)}
+.tv{position:relative;aspect-ratio:2/1;border-radius:18px;overflow:hidden;border:1px solid #222}
+.tv video{width:100%;height:100%;object-fit:cover}
+.tv .cap2{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 16px;font-size:13px;color:rgba(236,236,236,.85);background:linear-gradient(180deg,transparent,rgba(0,0,0,.85))}
+.basis{display:inline-block;margin:-20px 0 28px;padding:10px 16px;border-radius:12px;border:1px solid rgba(212,175,55,.3);font-size:13.5px;color:rgba(236,236,236,.8)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.6vw,22px);margin-bottom:28px}
+.kp{padding:26px;border-radius:18px;border:1px solid rgba(212,175,55,.35);background:radial-gradient(120% 120% at 0 0,rgba(212,175,55,.09),transparent 60%),#0b0b0d}
+.kp span{font-size:12px;letter-spacing:.12em;color:var(--wd-gold);text-transform:uppercase}
+.kp b{display:block;font-size:clamp(26px,2.5vw,38px);font-weight:500;letter-spacing:-.03em;margin:10px 0 10px}
+.kp p{font-size:13.5px;line-height:1.7;color:rgba(236,236,236,.62)}
+.tbl{overflow-x:auto;border-radius:18px;border:1px solid #222;margin-bottom:28px}
+.tbl table{width:100%;border-collapse:collapse;min-width:760px}
+.tbl th,.tbl td{padding:18px 20px;text-align:left;vertical-align:top;border-bottom:1px solid #1b1b1e;font-size:14px}
+.tbl th{font-size:12.5px;letter-spacing:.04em;color:rgba(236,236,236,.6);font-weight:500;background:#0d0d10}
+.tbl th.c2{color:var(--wd-gold)}
+.tbl td .m{font-weight:600;color:#fff;margin-bottom:4px}
+.tbl td.c0 .m{color:#ececec}.tbl td .s{font-size:12px;color:rgba(236,236,236,.45)}
+.tbl td.c2{background:rgba(212,175,55,.04)}.tbl td.c2 .m{color:var(--wd-gold)}
+.tbl td.c3 .m{color:#9fd3ff}
+.tbl ul{list-style:none}.tbl li{font-size:12.5px;line-height:1.7;color:rgba(236,236,236,.58)}
+.tbl tr.tot td{background:#0d0d10;font-size:15px}.tbl tr.tot td .m{font-size:15.5px}
+.rs{margin-bottom:28px}
+.viz{padding:28px;border-radius:18px;border:1px solid #222;background:#09090b}
+.viz .vh{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.viz h3{font-size:18px;font-weight:500}.viz .vh p{font-size:13px;color:rgba(236,236,236,.55);margin-top:4px}
+.viz .lg{display:flex;gap:16px;font-size:12.5px;color:rgba(236,236,236,.65);align-items:center}
+.viz .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.viz .lg .o i{background:#4a4a50}.viz .lg .n i{background:var(--wd-gold)}
+.vi{margin-top:20px}.vt{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:10px;flex-wrap:wrap}
+.vt span{color:rgba(236,236,236,.78)}.vt b{color:var(--wd-gold);font-weight:500}
+.bar{position:relative;height:30px;border-radius:8px;background:#141417;overflow:hidden;margin-bottom:6px}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;transition:width 1.4s var(--out)}
+.viz.in .bar i{width:var(--w)}
+.bar.o i{background:#3b3b41}.bar.n i{background:linear-gradient(90deg,#c8962b,#f3cd6b)}
+.bar span{position:relative;z-index:1;display:block;padding:0 12px;line-height:30px;font-size:12px;white-space:nowrap;color:#fff}
+.bar.n span{color:#141414;font-weight:600}
+.gc{display:grid;gap:14px}
+.gcr{display:grid;grid-template-columns:210px 1fr;gap:clamp(20px,3vw,48px);padding:28px;border-radius:18px;border:1px solid #222;background:#0b0b0d;align-items:start}
+.gcr .rg span{display:block;font-size:12px;letter-spacing:.16em;color:var(--wd-gold);text-transform:uppercase}
+.gcr .rg b{display:block;font-size:clamp(44px,4vw,64px);font-weight:500;letter-spacing:-.05em;color:#2a2a2e;line-height:1;margin-top:8px}
+.gcr .org{font-size:12.5px;color:rgba(236,236,236,.55)}
+.gcr h3{font-size:clamp(18px,1.6vw,23px);font-weight:500;margin:8px 0 10px}
+.gcr p{font-size:14.5px;line-height:1.85;color:rgba(236,236,236,.68)}
+.rmap{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,32px);padding-top:26px}
+.rmap .line{position:absolute;left:0;right:0;top:6px;height:1px;background:linear-gradient(90deg,var(--wd-gold),rgba(212,175,55,.15))}
+.rs2{position:relative}
+.rs2 .dot{position:absolute;top:-26px;left:0;width:13px;height:13px;border-radius:50%;background:#050505;border:2px solid var(--wd-gold)}
+.rs2 .st{font-size:12.5px;letter-spacing:.1em;color:var(--wd-gold)}
+.rs2 h3{font-size:clamp(18px,1.6vw,22px);font-weight:500;margin:10px 0 10px}
+.rs2 p{font-size:14.5px;line-height:1.85;color:rgba(236,236,236,.68)}
+.end{text-align:center;padding-bottom:clamp(90px,14vh,150px)!important}
+.end h2{font-size:clamp(28px,3.4vw,52px);font-weight:500;letter-spacing:-.035em;margin:16px auto 26px;max-width:900px}
+.end blockquote{max-width:860px;margin:0 auto 34px;font-size:clamp(16px,1.4vw,20px);line-height:1.85;color:rgba(236,236,236,.78)}
+.end blockquote b{color:var(--wd-gold);font-weight:500}
+.end .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media (max-width:1000px){.bg2,.split2{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.g3,.kpi,.uc{grid-template-columns:1fr}.gcr{grid-template-columns:1fr}.rmap{grid-template-columns:1fr}.rmap .line{display:none}.rs2 .dot{display:none}}
+@media (max-width:600px){.g4{grid-template-columns:1fr}.vs{grid-template-columns:1fr}.zoom{height:210vh}}
+</style>
+<footer>
+  <div class="lg"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><b>DJI Enterprise &amp; Agriculture<br>Authorized Dealer</b></div>
+  <div>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971<br>주소: 충청남도 보령시 보령북로 81<br>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</div>
+  <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="contact.html">오시는 길 / 문의</a></div>
+  <div class="copy">Copyright © 2026 WelcomeDrone. All rights reserved.</div>
+</footer>
+<script src="site.js"></script>
+<script>
+(function(){
+  const Z=[...document.querySelectorAll('.zoom')], ease=t=>1-Math.pow(1-t,3); let tick=false;
+  function upd(){ tick=false; const vh=innerHeight, vw=innerWidth, mob=vw<860;
+    Z.forEach(z=>{ const r=z.getBoundingClientRect(); if(r.bottom<-vh||r.top>vh*1.5) return;
+      const len=z.offsetHeight-vh, p=Math.min(1,Math.max(0,-r.top/len)), e=ease(Math.min(1,p/.62));
+      const it=+z.dataset.it*vh, ib=+z.dataset.ib*vh, ix=+z.dataset.ix*(mob?.25:1)*vw;
+      z.querySelector('.win').style.clipPath=`inset(${(1-e)*it}px ${(1-e)*ix}px ${(1-e)*ib}px round ${(1-e)*22}px)`;
+      z.style.setProperty('--e',e.toFixed(4)); z.style.setProperty('--s',(1.18-.18*e).toFixed(4)); });
+    // chapter rail: show after the hero, highlight the section in view
+    const ch=document.getElementById('chap'); if(ch){ const hz=document.querySelector('.sol-z'); ch.classList.toggle('on', hz.getBoundingClientRect().bottom<vh*.6 && document.querySelector('.end').getBoundingClientRect().top>vh*.5);
+      let cur=null; ch.querySelectorAll('a').forEach(a=>{ const s=document.getElementById(a.dataset.i); if(s&&s.getBoundingClientRect().top<vh*.45) cur=a; });
+      ch.querySelectorAll('a').forEach(a=>a.classList.toggle('cur',a===cur)); }
+  }
+  const req=()=>{ if(!tick){ tick=true; requestAnimationFrame(upd); } };
+  addEventListener('scroll',req,{passive:true}); addEventListener('resize',req); upd();
+  const vo=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); vo.unobserve(e.target);} }),{threshold:.3});
+  document.querySelectorAll('.viz').forEach(v=>vo.observe(v));
+})();
+</script>
+<script src="ver.js"></script>
+</body>
+</html>
