@@ -404,6 +404,11 @@ body.fs .hint{transform:translate(-50%,70px)}
   .icard{flex:0 0 72%;scroll-snap-align:start}
 }
 html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+/* no text caret / selection flicker when clicking around the stage (inputs keep theirs) */
+body{caret-color:transparent;-webkit-tap-highlight-color:transparent}
+input,textarea,[contenteditable=true]{caret-color:auto}
+#layers,#layers *,.spot,.tag,#wordIn,#word,.hint,.arw,.mlist,.counter,.info{-webkit-user-select:none;user-select:none}
+button:focus:not(:focus-visible),.tag:focus:not(:focus-visible){outline:none}
 </style>
 </head>
 <body>
