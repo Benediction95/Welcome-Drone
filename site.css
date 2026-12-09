@@ -288,3 +288,6 @@ footer .copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:24px;
 .lnk:hover{text-decoration:underline}
 
 @media (max-width:860px){.split,.g3,.g2,.hrow,.frow{grid-template-columns:1fr} .split.rev>:first-child{order:0} .solist a{grid-template-columns:44px 1fr auto;gap:14px}}
+
+/* hide the scrollbar (scrolling still works) */
+html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
