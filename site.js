@@ -27,6 +27,10 @@ $$('h1 .rv,h2 .rv').forEach(e=>{ const i=[...e.parentElement.children].indexOf(e
 
 /* play videos only while on screen */
 const vio=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target; if(e.isIntersecting) v.play().catch(()=>{}); else v.pause(); }),{threshold:.12});
+
+/* start downloading a clip about one screen before it scrolls into view */
+const pio=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const v=e.target; if(v.preload==='none') v.preload='auto'; pio.unobserve(v);} }),{rootMargin:'0px 0px 100% 0px'});
+document.querySelectorAll('video').forEach(v=>pio.observe(v));
 $$('video:not(.keep)').forEach(v=>{ if(!v.closest('.hero')) vio.observe(v); });
 
 /* nav */
