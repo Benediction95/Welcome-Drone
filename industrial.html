@@ -137,7 +137,7 @@ nav .right{margin-left:auto;display:flex;align-items:center;gap:clamp(14px,1.6vw
 #addLook:hover{transform:rotate(90deg);background:var(--gold);border-color:var(--gold);color:#111}
 
 /* HANGING MONITOR */
-#screen{position:absolute;top:clamp(64px,8.5vh,92px);left:50%;transform:translateX(-50%);z-index:6;width:clamp(200px,17vw,270px);pointer-events:none}
+#screen{position:absolute;top:clamp(64px,8.5vh,92px);left:50%;transform:translateX(-50%);z-index:6;width:clamp(260px,23vw,380px);pointer-events:none}
 #screen .cab{position:absolute;bottom:100%;width:1px;height:120px;background:linear-gradient(to top,rgba(255,255,255,.35),rgba(255,255,255,0))}
 #screen .cab.l{left:14%} #screen .cab.r{right:14%}
 .scr{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 22px 50px -14px rgba(0,0,0,.85)}
@@ -512,13 +512,17 @@ function layout(){
   const qp=dock? Math.max(0, innerWidth - $('#bag').getBoundingClientRect().left) + 12 : 0;
   const vw=innerWidth-qp, vh=innerHeight, ph=innerWidth<640;
   CX=vw/2; ['#word','.beamW','#pool','#screen'].forEach(q=>{const e=$(q); if(e) e.style.left=CX+'px'}); $('#hint').style.left=Math.max(CX, 360)+'px';
-  const cy=(ph?.60:(CFG.cy||.62))*vh;
+  const cy=(ph?.62:(CFG.cy||.62)+.03)*vh;
+  // keep every drone below the field screen + its title/add button
+  const scrEl=$('#screen'), lim=(!ph&&scrEl&&!document.body.classList.contains('fs'))?scrEl.offsetTop+scrEl.offsetHeight+22:0;
   LOOKS.forEach(L=>{
-    const z=L.zoom||1, maxH=(ph?.26:.40)*vh*z, maxW=(ph?.94:.50)*vw*Math.min(z,1.2);
+    const z=L.zoom||1, maxH=(ph?.23:.34)*vh*z, maxW=(ph?.80:.43)*vw*Math.min(z,1.2);
     const [x0,y0,x1,y1]=L.box, sw=x1-x0, sh=y1-y0;
     let H=maxH/sh, W=H*L.W/L.H;
     if(W*sw>maxW){W=maxW/sw;H=W*L.H/L.W}
-    const left=vw/2-W*(x0+x1)/2, top=cy-H*(y0+y1)/2;
+    let top=cy-H*(y0+y1)/2;
+    if(lim && top+H*y0<lim){ const room=vh*.86-lim; if(H*sh>room){ const k=room/(H*sh); H*=k; W*=k; } top=lim-H*y0; }
+    const left=vw/2-W*(x0+x1)/2;
     Object.assign(L.fig.style,{left:left+'px',top:top+'px',width:W+'px',height:H+'px'});
     L.geo={left,top,W,H};
     const sd=L.fig.querySelector('.shadow'); const subW=W*sw;
