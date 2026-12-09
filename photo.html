@@ -1,209 +1,62 @@
 <!DOCTYPE html>
-<html lang="ko" class="scroll-smooth">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>전문 항공 촬영 - 웰컴드론</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Noto Sans KR"', 'sans-serif'], }, colors: { primary: '#D4AF37', primaryHover: '#B5952F', darkBg: '#050505', cardBg: '#111111', cardBorder: '#222222', } } } }
-    </script>
-    <style>
-        body { background-color: #000000; }
-        .glass-nav { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #222; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전문 항공 촬영 - 웰컴드론</title>
+<meta name="description" content="웰컴드론 전문 항공 촬영 서비스. 시네마틱 홍보 영상, FPV, 3D 맵핑·측량.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>#nav .links a.cur{opacity:1} #nav .links a.cur::after{transform:scaleX(1)}</style>
 </head>
-<body class="font-sans text-gray-300 bg-black antialiased flex flex-col min-h-screen">
-    <!-- Navigation -->
-    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="location.href='index.html'">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-16 w-auto object-contain">
-                    <div class="hidden md:flex flex-col ml-4 pl-4 border-l border-[#333] justify-center">
-                        <span class="text-gray-400 text-xs font-medium mb-0.5">대표자 : 최 용 진</span>
-                        <a href="tel:010-9420-9946" class="text-primary text-sm font-bold tracking-wide hover:text-white transition-colors"><i class="fa-solid fa-phone text-xs mr-1"></i>010 - 9420 - 9946</a>
-                    </div>
-                </div>
-                <div class="hidden lg:flex space-x-8 items-center">
-                    <a href="about.html" class="text-gray-300 hover:text-primary font-medium transition-colors">회사 소개</a>
-                    <a href="agri.html" class="text-gray-300 hover:text-primary font-medium transition-colors">농업용 드론</a>
-                    <a href="industrial.html" class="text-gray-300 hover:text-primary font-medium transition-colors">산업용 드론</a>
-                    <a href="solution.html" class="text-gray-300 hover:text-primary font-medium transition-colors">무인화 솔루션</a>
-                    <a href="photo.html" class="text-primary font-bold">항공 촬영</a>
-                    <a href="contact.html" class="bg-primary text-black px-6 py-2.5 rounded-full font-bold hover:bg-primaryHover transition-colors shadow-[0_0_15px_rgba(212,175,55,0.3)]">오시는 길 / 문의</a>
-                </div>
-                <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-primary focus:outline-none"><i class="fa-solid fa-bars text-2xl"></i></button>
-                </div>
-            </div>
-        </div>
-        <div id="mobile-menu" class="hidden lg:hidden bg-cardBg border-t border-cardBorder absolute w-full shadow-2xl">
-            <div class="px-4 pt-2 pb-6 space-y-2">
-                <a href="about.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">회사 소개</a>
-                <a href="agri.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">농업용 드론</a>
-                <a href="industrial.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">산업용 드론</a>
-                <a href="solution.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">무인화 솔루션</a>
-                <a href="photo.html" class="block px-3 py-3 rounded-md text-base font-bold text-primary bg-black">항공 촬영</a>
-                <a href="contact.html" class="block px-3 py-3 rounded-md text-base font-bold text-primary hover:bg-black">오시는 길 / 문의</a>
-            </div>
-        </div>
-    </nav>
+<body>
+<nav id="nav">
+  <a class="logo" href="index.html"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><span>WELCOME DRONE</span></a>
+  <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html" class="cur">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a></div>
+  <span class="tel">대표자 최용진 · <b>010-9420-9946</b></span>
+  <button id="menuBtn" aria-label="메뉴 열기"><span></span></button>
+</nav>
+<div id="mnav">
+  <button class="x" id="mClose" aria-label="메뉴 닫기"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  <a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a>
+  <a href="tel:01094209946" class="gold" style="font-size:18px;margin-top:16px">010-9420-9946</a>
+</div>
+<header class="hero sub">
+  <video id="heroV" src="https://cdn.pixabay.com/video/2026/10/12/382194_large.mp4" data-fb="vid/sol/photo.mp4" autoplay muted loop playsinline preload="auto"></video>
+  <div class="shade"></div>
+  <div class="hin">
+    <div class="rv"><span class="eyebrow">Aerial Photography</span></div>
+    <h1><span class="rv"><span>전문 항공 촬영 서비스</span></span></h1>
+    <div class="rv"><p class="lead">풍부한 비행 경험과 전문 촬영 노하우를 갖춘 전문가가 최상급 기체를 활용하여 차원이 다른 고품질의 결과물을 제공합니다.</p></div>
+    <div class="ctas fade"><a class="btnA" href="contact.html">촬영 단가 및 견적 문의하기<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></a></div>
+  </div>
+  <div class="scrollHint"></div>
+</header>
+<section class="sec wrap">
+  <div class="shead"><div><div class="rv"><span class="eyebrow">Why Aerial</span></div><h2><span class="rv"><span>드론 항공 촬영,</span></span><span class="rv"><span>왜 필요할까요?</span></span></h2></div></div>
+  <div class="g3"><article class="gcard fade" style="transition-delay:0.0s"><div class="b" style="padding:32px 30px 34px"><span class="big" style="font-size:56px">01</span><h3 style="margin-top:22px">압도적인 스케일과 시각적 효과</h3><p>지상에서는 결코 담을 수 없는 넓은 화각과 다이내믹한 앵글을 제공하여 기업 홍보, 부동산, 관광지 영상의 퀄리티와 몰입감을 극대화합니다.</p></div></article><article class="gcard fade" style="transition-delay:0.08s"><div class="b" style="padding:32px 30px 34px"><span class="big" style="font-size:56px">02</span><h3 style="margin-top:22px">안전하고 신속한 시설 점검</h3><p>사람이 접근하기 위험하거나 불가능한 고층 빌딩, 교량, 산업 설비 등을 안전하고 신속하게 근접 촬영하여 구조적 결함과 위험 요소를 파악합니다.</p></div></article><article class="gcard fade" style="transition-delay:0.16s"><div class="b" style="padding:32px 30px 34px"><span class="big" style="font-size:56px">03</span><h3 style="margin-top:22px">고정밀 3D 맵핑 데이터 구축</h3><p>단순한 영상 촬영을 넘어 넓은 지형과 구조물의 정확한 수치 데이터를 수집함으로써 지적 측량, 건설 현장 시공 진척도 관리에 필수적으로 활용됩니다.</p></div></article>
+  </div>
+</section>
+<section class="sec wrap">
+  <div class="shead"><div><div class="rv"><span class="eyebrow">Lineup</span></div><h2><span class="rv"><span>촬영 전문 기체 라인업</span></span></h2></div><p class="fade">웰컴드론은 현장 상황과 목적에 맞춰 최고의 결과물을 낼 수 있는 최상급 드론을 운용합니다.</p></div>
+  <div class="g3"><article class="gcard pcard fade" style="transition-delay:0.0s"><div class="m"><img class="" src="https://i.pinimg.com/736x/a0/d2/59/a0d259af725d4cf9e53140f5be73274d.jpg" data-fb="img/site/a0d259af725d4cf9e53140f5be73274d.jpg" alt="DJI Mavic 3 Pro" loading="lazy"></div><div class="b"><span class="tag">CINEMA</span><h3>DJI Mavic 3</h3><div class="sub">고해상도 시네마틱 영상 및 홍보물 특화</div><p>세계 최초로 3구경 카메라(핫셀블라드 광각, 미디엄 망원, 망원)를 탑재한 플래그십 기체입니다. 압도적인 색감과 화질로 5.1K 고해상도 촬영이 가능하며, 기업 홍보 영상, TV 프로그램, 고품질 유튜브 콘텐츠 등 최고의 영상미가 필요한 작업에 투입됩니다.</p></div></article><article class="gcard pcard fade" style="transition-delay:0.08s"><div class="m"><img class="" src="https://i.pinimg.com/736x/ab/39/f3/ab39f35441018fc5c77345bd440c2da7.jpg" data-fb="img/site/ab39f35441018fc5c77345bd440c2da7.jpg" alt="DJI Avata 360" loading="lazy"></div><div class="b"><span class="tag">FPV / 360</span><h3>DJI Avata 360</h3><div class="sub">실내외 다이내믹 1인칭(FPV) 비행 특화</div><p>협소한 공간을 넘나드는 빠르고 역동적인 1인칭 시점(FPV) 비행에 최적화되었습니다. 프로펠러 가드가 기본 장착되어 공장 내부나 실내 장애물이 많은 곳에서도 안전하게 비행하며, 마치 새가 되어 나는 듯한 몰입감 넘치는 360도 다이내믹 앵글을 연출합니다.</p></div></article><article class="gcard pcard fade" style="transition-delay:0.16s"><div class="m"><img class="" src="https://i.pinimg.com/736x/77/6e/f5/776ef5b624a742c7cef78117a24039c5.jpg" data-fb="img/site/776ef5b624a742c7cef78117a24039c5.jpg" alt="DJI Matrice 4E" loading="lazy"></div><div class="b"><span class="tag">MAPPING</span><h3>DJI Matrice 4E</h3><div class="sub">고정밀 측량 및 인프라 정밀 점검 특화</div><p>기계식 셔터와 고해상도 센서, 실시간 RTK 네트워크를 탑재하여 오차 없는 센티미터(cm)급 정밀도를 자랑합니다. 넓은 건설 현장의 2D/3D 맵핑, 지형 측량, 그리고 전문적인 인프라 데이터 수집에 필수적인 산업용 특화 장비입니다.</p></div></article>
+  </div>
+</section>
+<section class="ctaband wrap">
+  <div class="rv"><span class="eyebrow">Quote</span></div>
+  <h2><span class="rv"><span>촬영 단가 및 견적 문의</span></span></h2>
+  <div class="row fade"><a class="btnA" href="contact.html">촬영 단가 및 견적 문의하기<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></a><a class="btnG" href="tel:01094209946">010-9420-9946</a></div>
+</section>
+<footer>
+  <div class="lg"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><b>DJI Enterprise &amp; Agriculture<br>Authorized Dealer</b></div>
+  <div>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971<br>주소: 충청남도 보령시 보령북로 81<br>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</div>
+  <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="contact.html">오시는 길 / 문의</a></div>
+  <div class="copy">Copyright © 2026 WelcomeDrone. All rights reserved.</div>
+</footer>
+<script src="site.js"></script>
 
-    <!-- [새로 추가된 영역] 꽉 찬 동영상 헤더 -->
-    <header class="relative w-full h-[60vh] md:h-[80vh] flex items-center justify-center overflow-hidden">
-        <!-- 배경 동영상 (모바일 지원을 위해 playsinline 추가, 무한 반복) -->
-        <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover z-0">
-            <!-- 핀터레스트 영상은 직접 삽입이 어려워 원본 화질을 보장하기 위해 대체 고화질 드론 촬영 영상으로 셋팅해두었습니다. -->
-            <source src="https://cdn.pixabay.com/video/2026/10/12/382194_large.mp4">
-        </video>
-        <!-- 영상 위에 깔리는 검은색 반투명 오버레이 (글씨가 잘 보이도록) -->
-        <div class="absolute inset-0 bg-black/60 z-0"></div>
-        
-        <!-- 영상 위 텍스트 -->
-        <div class="relative z-10 text-center px-4">
-            <span class="inline-block mb-4 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary font-bold text-sm tracking-widest uppercase">
-                <i class="fa-solid fa-camera-retro mr-1"></i> Aerial Photography
-            </span>
-            <h1 class="text-4xl md:text-6xl font-black text-white leading-tight mb-6">전문 항공 촬영 서비스</h1>
-            <p class="text-lg md:text-xl text-gray-300 font-light max-w-2xl mx-auto drop-shadow-md">
-                풍부한 비행 경험과 전문 촬영 노하우를 갖춘 전문가가 최상급 기체를 활용하여 차원이 다른 고품질의 결과물을 제공합니다.
-            </p>
-        </div>
-    </header>
-
-    <main class="flex-grow pb-20 bg-darkBg relative overflow-hidden">
-        <div class="absolute top-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
-        
-        <section id="photo" class="py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
-                <!-- 1. 드론 항공 촬영이 필요한 이유 -->
-                <div class="mb-24">
-                    <h3 class="text-2xl md:text-3xl font-bold text-white mb-10 text-center">드론 항공 촬영, 왜 필요할까요?</h3>
-                    <div class="grid md:grid-cols-3 gap-6">
-                        <div class="bg-cardBg border border-cardBorder p-8 rounded-2xl hover:border-primary/50 transition-colors duration-300 text-center">
-                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6 mx-auto border border-primary/30">
-                                <i class="fa-solid fa-expand text-2xl"></i>
-                            </div>
-                            <h4 class="text-xl font-bold text-white mb-3">압도적인 스케일과 시각적 효과</h4>
-                            <p class="text-gray-400 text-sm leading-relaxed">지상에서는 결코 담을 수 없는 넓은 화각과 다이내믹한 앵글을 제공하여 기업 홍보, 부동산, 관광지 영상의 퀄리티와 몰입감을 극대화합니다.</p>
-                        </div>
-                        <div class="bg-cardBg border border-cardBorder p-8 rounded-2xl hover:border-primary/50 transition-colors duration-300 text-center">
-                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6 mx-auto border border-primary/30">
-                                <i class="fa-solid fa-shield-halved text-2xl"></i>
-                            </div>
-                            <h4 class="text-xl font-bold text-white mb-3">안전하고 신속한 시설 점검</h4>
-                            <p class="text-gray-400 text-sm leading-relaxed">사람이 접근하기 위험하거나 불가능한 고층 빌딩, 교량, 산업 설비 등을 안전하고 신속하게 근접 촬영하여 구조적 결함과 위험 요소를 파악합니다.</p>
-                        </div>
-                        <div class="bg-cardBg border border-cardBorder p-8 rounded-2xl hover:border-primary/50 transition-colors duration-300 text-center">
-                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6 mx-auto border border-primary/30">
-                                <i class="fa-solid fa-map-location-dot text-2xl"></i>
-                            </div>
-                            <h4 class="text-xl font-bold text-white mb-3">고정밀 3D 맵핑 데이터 구축</h4>
-                            <p class="text-gray-400 text-sm leading-relaxed">단순한 영상 촬영을 넘어 넓은 지형과 구조물의 정확한 수치 데이터를 수집함으로써 지적 측량, 건설 현장 시공 진척도 관리에 필수적으로 활용됩니다.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. 촬영 가능 기체 라인업 -->
-                <div class="pt-16 border-t border-[#333]">
-                    <h3 class="text-2xl md:text-3xl font-bold text-white mb-4 text-center">촬영 전문 기체 라인업</h3>
-                    <p class="text-gray-400 text-center max-w-2xl mx-auto mb-12">웰컴드론은 현장 상황과 목적에 맞춰 최고의 결과물을 낼 수 있는 최상급 드론을 운용합니다.</p>
-                    
-                    <div class="grid lg:grid-cols-3 gap-8">
-                        
-                        <!-- DJI Mavic 3 -->
-                        <div class="bg-[#0a0a0a] border border-[#333] rounded-3xl overflow-hidden shadow-2xl hover:border-primary/50 transition-colors duration-300 flex flex-col group">
-                            <div class="h-64 bg-[#111] relative overflow-hidden flex items-center justify-center p-6">
-                                <div class="absolute top-4 right-4 bg-primary/20 text-primary text-[10px] px-3 py-1.5 rounded-full font-bold border border-primary/30 z-10 tracking-widest">CINEMA</div>
-                                <img src="https://i.pinimg.com/736x/a0/d2/59/a0d259af725d4cf9e53140f5be73274d.jpg" alt="DJI Mavic 3 Pro" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500">
-                            </div>
-                            <div class="p-8 flex-grow flex flex-col">
-                                <h4 class="text-2xl font-bold text-white mb-2">DJI Mavic 3</h4>
-                                <p class="text-primary font-bold text-sm mb-4">고해상도 시네마틱 영상 및 홍보물 특화</p>
-                                <p class="text-gray-400 text-sm leading-relaxed flex-grow">
-                                    세계 최초로 3구경 카메라(핫셀블라드 광각, 미디엄 망원, 망원)를 탑재한 플래그십 기체입니다. 압도적인 색감과 화질로 5.1K 고해상도 촬영이 가능하며, 기업 홍보 영상, TV 프로그램, 고품질 유튜브 콘텐츠 등 최고의 영상미가 필요한 작업에 투입됩니다.
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- DJI Avata 360 -->
-                        <div class="bg-[#0a0a0a] border border-[#333] rounded-3xl overflow-hidden shadow-2xl hover:border-primary/50 transition-colors duration-300 flex flex-col group">
-                            <div class="h-64 bg-[#111] relative overflow-hidden flex items-center justify-center p-6">
-                                <div class="absolute top-4 right-4 bg-primary/20 text-primary text-[10px] px-3 py-1.5 rounded-full font-bold border border-primary/30 z-10 tracking-widest">FPV / 360</div>
-                                <img src="https://i.pinimg.com/736x/ab/39/f3/ab39f35441018fc5c77345bd440c2da7.jpg" alt="DJI Avata 360" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500">
-                            </div>
-                            <div class="p-8 flex-grow flex flex-col">
-                                <h4 class="text-2xl font-bold text-white mb-2">DJI Avata 360</h4>
-                                <p class="text-primary font-bold text-sm mb-4">실내외 다이내믹 1인칭(FPV) 비행 특화</p>
-                                <p class="text-gray-400 text-sm leading-relaxed flex-grow">
-                                    협소한 공간을 넘나드는 빠르고 역동적인 1인칭 시점(FPV) 비행에 최적화되었습니다. 프로펠러 가드가 기본 장착되어 공장 내부나 실내 장애물이 많은 곳에서도 안전하게 비행하며, 마치 새가 되어 나는 듯한 몰입감 넘치는 360도 다이내믹 앵글을 연출합니다.
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- DJI Matrice 4E -->
-                        <div class="bg-[#0a0a0a] border border-[#333] rounded-3xl overflow-hidden shadow-2xl hover:border-primary/50 transition-colors duration-300 flex flex-col group">
-                            <div class="h-64 bg-[#111] relative overflow-hidden flex items-center justify-center p-6">
-                                <div class="absolute top-4 right-4 bg-primary/20 text-primary text-[10px] px-3 py-1.5 rounded-full font-bold border border-primary/30 z-10 tracking-widest">MAPPING</div>
-                                <img src="https://i.pinimg.com/736x/77/6e/f5/776ef5b624a742c7cef78117a24039c5.jpg" alt="DJI Matrice 4E" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500">
-                            </div>
-                            <div class="p-8 flex-grow flex flex-col">
-                                <h4 class="text-2xl font-bold text-white mb-2">DJI Matrice 4E</h4>
-                                <p class="text-primary font-bold text-sm mb-4">고정밀 측량 및 인프라 정밀 점검 특화</p>
-                                <p class="text-gray-400 text-sm leading-relaxed flex-grow">
-                                    기계식 셔터와 고해상도 센서, 실시간 RTK 네트워크를 탑재하여 오차 없는 센티미터(cm)급 정밀도를 자랑합니다. 넓은 건설 현장의 2D/3D 맵핑, 지형 측량, 그리고 전문적인 인프라 데이터 수집에 필수적인 산업용 특화 장비입니다.
-                                </p>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- 문의하기 유도 버튼 -->
-                <div class="mt-20 text-center">
-                    <button onclick="location.href='contact.html'" class="bg-primary text-black px-8 py-4 rounded-xl font-bold text-lg hover:bg-primaryHover transition-all shadow-[0_0_20px_rgba(212,175,55,0.4)] flex items-center justify-center mx-auto">
-                        촬영 단가 및 견적 문의하기 <i class="fa-solid fa-arrow-right ml-2"></i>
-                    </button>
-                </div>
-
-            </div>
-        </section>
-    </main>
-
-    <footer class="bg-[#050505] text-gray-500 py-12 border-t border-[#1a1a1a]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
-                <div class="flex flex-col items-center md:items-start">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-12 w-auto opacity-50 grayscale hover:grayscale-0 transition-all mb-4">
-                    <p class="text-sm">DJI Enterprise & Agriculture Authorized Dealer</p>
-                </div>
-                <div class="text-sm text-center md:text-right space-y-1">
-                    <p>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971</p>
-                    <p>주소: 충청남도 보령시 보령북로 81</p>
-                    <p>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</p>
-                    <p class="mt-4 text-[#444]">Copyright © 2026 WelcomeDrone. All rights reserved.</p>
-                </div>
-            </div>
-        </div>
-    </footer>
-    <script>
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => { document.getElementById('mobile-menu').classList.toggle('hidden'); });
-        
-        // 스크롤 시 네비게이션 바 블러 효과
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 20) {
-                nav.style.background = 'rgba(5, 5, 5, 0.9)';
-                nav.classList.add('border-b', 'border-[#222]');
-            } else {
-                nav.style.background = 'rgba(0, 0, 0, 0.5)';
-                nav.classList.remove('border-b', 'border-[#222]');
-            }
-        });
-    </script>
+<script src="ver.js"></script>
 </body>
 </html>

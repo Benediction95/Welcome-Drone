@@ -1,418 +1,203 @@
 <!DOCTYPE html>
-<html lang="ko" class="scroll-smooth">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>오시는 길 / 견적 및 도입 문의 - 웰컴드론</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Pretendard"', 'sans-serif'], },
-                    colors: {
-                        primary: '#D4AF37',
-                        primaryHover: '#B5952F',
-                        darkBg: '#050505',
-                        cardBg: '#111111',
-                        cardBorder: '#222222',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { background-color: #000000; }
-        .glass-nav { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #222; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #000; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오시는 길 / 견적 및 도입 문의 - 웰컴드론</title>
+<meta name="description" content="웰컴드론 오시는 길과 맞춤 견적·도입 상담 신청. 충청남도 보령시 보령북로 81, 010-9420-9946.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>#nav .links a.cur{opacity:1} #nav .links a.cur::after{transform:scaleX(1)}</style>
 </head>
-<body class="font-sans text-gray-300 bg-black antialiased flex flex-col min-h-screen selection:bg-primary selection:text-black">
-
-    <!-- Global Navigation Bar -->
-    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="location.href='index.html'">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-16 w-auto object-contain" onerror="this.src='https://placehold.co/200x80/000000/D4AF37?text=WD+LOGO'">
-                    <div class="hidden md:flex flex-col ml-4 pl-4 border-l border-[#333] justify-center">
-                        <span class="text-gray-400 text-xs font-medium mb-0.5">대표자 : 최 용 진</span>
-                        <span class="text-primary text-sm font-bold tracking-wide"><i class="fa-solid fa-phone text-xs mr-1"></i>010 - 9420 - 9946</span>
-                    </div>
-                </div>
-                <div class="hidden lg:flex space-x-8 items-center">
-                    <a href="about.html" class="text-gray-300 hover:text-primary font-medium transition-colors">회사 소개</a>
-                    <a href="agri.html" class="text-gray-300 hover:text-primary font-medium transition-colors">농업용 드론</a>
-                    <a href="industrial.html" class="text-gray-300 hover:text-primary font-medium transition-colors">산업용 드론</a>
-                    <a href="solution.html" class="text-gray-300 hover:text-primary font-medium transition-colors">무인화 솔루션</a>
-                    <a href="photo.html" class="text-gray-300 hover:text-primary font-medium transition-colors">항공 촬영</a>
-                    <a href="contact.html" class="bg-primary text-black px-6 py-2.5 rounded-full font-bold hover:bg-primaryHover transition-colors shadow-[0_0_15px_rgba(212,175,55,0.3)]">오시는 길 / 문의</a>
-                </div>
-                <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-primary focus:outline-none"><i class="fa-solid fa-bars text-2xl"></i></button>
-                </div>
-            </div>
+<body>
+<nav id="nav">
+  <a class="logo" href="index.html"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><span>WELCOME DRONE</span></a>
+  <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html" class="cur">오시는 길 / 문의</a></div>
+  <span class="tel">대표자 최용진 · <b>010-9420-9946</b></span>
+  <button id="menuBtn" aria-label="메뉴 열기"><span></span></button>
+</nav>
+<div id="mnav">
+  <button class="x" id="mClose" aria-label="메뉴 닫기"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  <a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a>
+  <a href="tel:01094209946" class="gold" style="font-size:18px;margin-top:16px">010-9420-9946</a>
+</div>
+<header class="hero sub" style="height:auto;min-height:0;padding-top:clamp(140px,20vh,200px);padding-bottom:clamp(50px,8vh,80px)">
+  <div class="shade" style="background:radial-gradient(60% 90% at 30% 0%,rgba(212,175,55,.1),transparent 70%)"></div>
+  <div class="hin" style="padding-bottom:0">
+    <div class="rv"><span class="eyebrow">Contact &amp; Quote Inquiry</span></div>
+    <h1><span class="rv"><span>오시는 길 및</span></span><span class="rv"><span><em>공식 도입 문의</em></span></span></h1>
+    <div class="rv"><p class="lead">산업용·농업용 드론 구매, 공공기관 나라장터 조달 견적, DJI Dock 무인 관제 솔루션 구축까지 웰컴드론이 빠르고 정확하게 안내해 드립니다.</p></div>
+  </div>
+</header>
+<section class="wrap" style="padding-bottom:clamp(90px,13vh,150px)">
+  <div style="display:grid;grid-template-columns:5fr 7fr;gap:22px;align-items:start" class="cgrid" id="inquiry-section">
+    <div class="glass fade">
+      <span class="eyebrow">Direct Contact</span>
+      <h2 style="font-size:24px;font-weight:500;margin:10px 0 6px;letter-spacing:-.02em">직통 상담 및 매장 안내</h2>
+      <p style="font-size:13.5px;color:var(--mute);margin-bottom:22px;line-height:1.7">전화나 문자로 문의주시면 현장 실사 및 맞춤 견적서를 즉시 발송해 드립니다.</p>
+      <div class="ctl">
+        <div class="citem"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg></div><div><small>대표 직통 전화 (최용진 대표)</small><a class="tel" href="tel:010-9420-9946">010 - 9420 - 9946</a><span>평일/주말 긴급 기술 및 견적 상담 가능</span></div></div>
+        <div class="citem"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><small>공식 이메일 (견적서·제안서 요청)</small><a href="mailto:oogoo1818@naver.com">oogoo1818@naver.com</a><span>사업자등록증 첨부 시 전자세금계산서·조달 견적 즉시 발행</span></div></div>
+        <div class="citem"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><div><small>본사 및 전시장 주소</small><b>충청남도 보령시 보령북로 81 (웰컴드론)</b><span>방문 전 연락 주시면 기체 실물 시연 및 맞춤 상담이 가능합니다.</span></div></div>
+      </div>
+      <a class="btnL" style="margin-top:18px" href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%82%A8%EB%8F%84%20%EB%B3%B4%EB%A0%B9%EC%8B%9C%20%EB%B3%B4%EB%A0%B9%EB%B6%81%EB%A1%9C%2081" target="_blank" rel="noopener noreferrer"><span class="gold" style="display:flex"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></span>네이버 지도로 길찾기 (보령북로 81)</a>
+    </div>
+    <div class="glass hl fade" style="transition-delay:.08s">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px">
+        <div><span class="eyebrow">Online Estimate &amp; Inquiry</span><h2 style="font-size:24px;font-weight:500;margin-top:8px;letter-spacing:-.02em">맞춤 견적 및 도입 상담 신청서</h2></div>
+        <a id="btn-back-to-quote" class="lnk" href="industrial.html"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>견적 계산기로 다시 선택하기</a>
+      </div>
+      <div id="auto-quote-banner" class="qbanner hidden" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+          <div><span class="k">스마트 견적 계산기 연동 완료</span><h4 id="banner-quote-title">선택하신 기체 및 옵션 견적 내역이 아래 문의 칸에 자동 입력되었습니다!</h4><p id="banner-quote-sub"></p></div>
+          <button type="button" onclick="clearSavedQuote()" style="font-size:12px;color:var(--mute);white-space:nowrap">비우기</button>
         </div>
-        <div id="mobile-menu" class="hidden lg:hidden bg-cardBg border-t border-cardBorder absolute w-full shadow-2xl">
-            <div class="px-4 pt-2 pb-6 space-y-2">
-                <a href="about.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">회사 소개</a>
-                <a href="agri.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">농업용 드론</a>
-                <a href="industrial.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">산업용 드론</a>
-                <a href="solution.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">무인화 솔루션</a>
-                <a href="photo.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">항공 촬영</a>
-                <a href="contact.html" class="block px-3 py-3 rounded-md text-base font-bold text-primary bg-black">오시는 길 / 문의</a>
-            </div>
+      </div>
+      <div id="submit-success-banner" class="okbanner hidden" style="margin-bottom:16px">
+        <b>공식 상담 및 견적 문의가 정상적으로 접수되었습니다!</b>
+        <p>담당자 확인 후 기재하신 연락처로 빠르게 회신드리겠습니다. 급하신 문의는 직통 전화(<strong>010-9420-9946</strong>)로 연락해 주세요.</p>
+      </div>
+      <form id="contact-form" onsubmit="handleFormSubmit(event)" style="display:grid;gap:16px">
+        <div class="frow">
+          <div class="field"><label for="input-name">성함 / 담당자명 <em>*</em></label><input type="text" id="input-name" required placeholder="예: 홍길동 주무관 / 김철수 팀장"></div>
+          <div class="field"><label for="input-phone">연락처 <em>*</em></label><input type="tel" id="input-phone" required placeholder="예: 010-1234-5678"></div>
         </div>
-    </nav>
-
-    <!-- Header -->
-    <header class="pt-32 pb-16 bg-gradient-to-b from-[#0f0f0f] to-darkBg border-b border-cardBorder text-center px-4">
-        <div class="max-w-4xl mx-auto">
-            <span class="inline-block mb-3 px-4 py-1 rounded-full border border-primary/40 bg-primary/10 text-primary font-bold text-xs tracking-widest uppercase">
-                Contact & Quote Inquiry
-            </span>
-            <h1 class="text-3xl sm:text-5xl font-black text-white mb-4">오시는 길 및 공식 도입 문의</h1>
-            <p class="text-gray-400 text-sm sm:text-lg max-w-2xl mx-auto font-light">
-                산업용·농업용 드론 구매, 공공기관 나라장터 조달 견적, DJI Dock 무인 관제 솔루션 구축까지 웰컴드론이 빠르고 정확하게 안내해 드립니다.
-            </p>
+        <div class="frow">
+          <div class="field"><label for="input-org">소속 기관 / 기업명</label><input type="text" id="input-org" placeholder="예: 산림청 / 한국전력 / OO건설"></div>
+          <div class="field"><label for="input-category">문의 분야 <em>*</em></label><select id="input-category">
+            <option value="산업용 드론 맞춤형 견적 및 구매 문의">산업용 드론 맞춤형 견적 및 구매 문의</option>
+            <option value="DJI Dock 무인 자동화 스테이션 구축 문의">DJI Dock 무인 자동화 스테이션 구축 문의</option>
+            <option value="공공기관 나라장터 조달 구매 문의">공공기관 나라장터 조달 구매 문의</option>
+            <option value="농업용 드론 (T70P / T25P / T25) 구매 문의">농업용 드론 (T70P / T25P / T25) 구매 문의</option>
+            <option value="항공 촬영 및 기타 기술 지원 문의">항공 촬영 및 기타 기술 지원 문의</option>
+          </select></div>
         </div>
-    </header>
-
-    <main class="flex-grow py-16 bg-darkBg relative overflow-hidden">
-        <div class="absolute top-20 left-0 w-96 h-96 bg-primary/5 rounded-full blur-[130px] pointer-events-none"></div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            
-            <div class="grid lg:grid-cols-12 gap-10 items-start" id="inquiry-section">
-
-                <!-- [좌측] 연락처 및 오시는 길 안내 (5칸) -->
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="bg-cardBg border border-cardBorder rounded-3xl p-7 sm:p-8 shadow-xl space-y-6">
-                        <div>
-                            <span class="text-xs text-primary font-bold uppercase tracking-wider">Direct Contact</span>
-                            <h2 class="text-2xl font-black text-white mt-1">직통 상담 및 매장 안내</h2>
-                            <p class="text-xs text-gray-400 mt-1">전화나 문자로 문의주시면 현장 실사 및 맞춤 견적서를 즉시 발송해 드립니다.</p>
-                        </div>
-
-                        <div class="space-y-4 pt-2">
-                            <div class="flex items-start space-x-4 bg-black/50 p-4 rounded-2xl border border-[#222]">
-                                <div class="w-11 h-11 rounded-xl bg-primary/20 text-primary flex items-center justify-center flex-shrink-0 text-lg border border-primary/30">
-                                    <i class="fa-solid fa-phone-volume"></i>
-                                </div>
-                                <div>
-                                    <span class="text-xs text-gray-400 block">대표 직통 전화 (최용진 대표)</span>
-                                    <a href="tel:010-9420-9946" class="text-xl font-black text-primary hover:underline">010 - 9420 - 9946</a>
-                                    <span class="block text-[11px] text-gray-500 mt-0.5">평일/주말 긴급 기술 및 견적 상담 가능</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start space-x-4 bg-black/50 p-4 rounded-2xl border border-[#222]">
-                                <div class="w-11 h-11 rounded-xl bg-primary/20 text-primary flex items-center justify-center flex-shrink-0 text-lg border border-primary/30">
-                                    <i class="fa-solid fa-envelope"></i>
-                                </div>
-                                <div>
-                                    <span class="text-xs text-gray-400 block">공식 이메일 (견적서·제안서 요청)</span>
-                                    <a href="mailto:oogoo1818@naver.com" class="text-base font-bold text-white hover:text-primary transition-colors">oogoo1818@naver.com</a>
-                                    <span class="block text-[11px] text-gray-500 mt-0.5">사업자등록증 첨부 시 전자세금계산서·조달 견적 즉시 발행</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start space-x-4 bg-black/50 p-4 rounded-2xl border border-[#222]">
-                                <div class="w-11 h-11 rounded-xl bg-primary/20 text-primary flex items-center justify-center flex-shrink-0 text-lg border border-primary/30">
-                                    <i class="fa-solid fa-location-dot"></i>
-                                </div>
-                                <div>
-                                    <span class="text-xs text-gray-400 block">본사 및 전시장 주소</span>
-                                    <p class="text-sm font-bold text-white mt-0.5">충청남도 보령시 보령북로 81 (웰컴드론)</p>
-                                    <span class="block text-[11px] text-gray-500 mt-0.5">방문 전 연락 주시면 기체 실물 시연 및 맞춤 상담이 가능합니다.</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 지도 바로가기 버튼 -->
-                        <div class="pt-2">
-                            <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%82%A8%EB%8F%84%20%EB%B3%B4%EB%A0%B9%EC%8B%9C%20%EB%B3%B4%EB%A0%B9%EB%B6%81%EB%A1%9C%2081" target="_blank" rel="noopener noreferrer" class="w-full bg-[#1a1a1a] hover:bg-primary hover:text-black text-white border border-[#333] py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center">
-                                <i class="fa-solid fa-map-location-dot mr-2 text-primary"></i> 네이버 지도로 길찾기 (보령북로 81)
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- [우측] 견적 자동 연동 온라인 문의 폼 (7칸) -->
-                <div class="lg:col-span-7">
-                    <div class="bg-cardBg border-2 border-primary/40 rounded-3xl p-7 sm:p-10 shadow-[0_0_50px_rgba(212,175,55,0.12)] space-y-6">
-                        
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#222]">
-                            <div>
-                                <span class="text-xs text-primary font-bold uppercase tracking-wider">Online Estimate & Inquiry</span>
-                                <h2 class="text-2xl font-black text-white mt-0.5">맞춤 견적 및 도입 상담 신청서</h2>
-                            </div>
-                            <a id="btn-back-to-quote" href="industrial.html" class="text-xs text-primary hover:underline font-bold flex items-center">
-                                <i class="fa-solid fa-calculator mr-1.5"></i>견적 계산기로 다시 선택하기
-                            </a>
-                        </div>
-
-                        <!-- [자동 연동 알림 배너] 견적 페이지에서 선택해 넘어온 경우 자동 활성화 -->
-                        <div id="auto-quote-banner" class="hidden bg-gradient-to-r from-primary/20 via-primary/10 to-black border border-primary/50 rounded-2xl p-4 sm:p-5">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex items-start space-x-3">
-                                    <div class="w-9 h-9 rounded-xl bg-primary text-black flex items-center justify-center font-black flex-shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check"></i>
-                                    </div>
-                                    <div>
-                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-primary block">스마트 견적 계산기 연동 완료</span>
-                                        <h4 id="banner-quote-title" class="text-white font-bold text-sm sm:text-base mt-0.5">선택하신 기체 및 옵션 견적 내역이 아래 문의 칸에 자동 입력되었습니다!</h4>
-                                        <p id="banner-quote-sub" class="text-xs text-gray-300 mt-1"></p>
-                                    </div>
-                                </div>
-                                <button type="button" onclick="clearSavedQuote()" class="text-xs text-gray-400 hover:text-white whitespace-nowrap">
-                                    <i class="fa-solid fa-xmark mr-1"></i>비우기
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 접수 완료 안내 배너 -->
-                        <div id="submit-success-banner" class="hidden bg-green-950/60 border border-green-500/50 rounded-2xl p-5 space-y-1.5">
-                            <div class="flex items-center space-x-2 text-green-400 font-bold text-sm">
-                                <i class="fa-solid fa-circle-check text-lg"></i>
-                                <span>공식 상담 및 견적 문의가 정상적으로 접수되었습니다!</span>
-                            </div>
-                            <p class="text-xs text-gray-300 leading-relaxed">
-                                담당자 확인 후 기재하신 연락처로 빠르게 회신드리겠습니다. 급하신 문의는 직통 전화(<strong class="text-white">010-9420-9946</strong>)로 연락해 주세요.
-                            </p>
-                        </div>
-
-                        <!-- 문의 입력 폼 -->
-                        <form id="contact-form" class="space-y-5" onsubmit="handleFormSubmit(event)">
-                            <div class="grid sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-300 mb-2">성함 / 담당자명 <span class="text-primary">*</span></label>
-                                    <input type="text" id="input-name" required placeholder="예: 홍길동 주무관 / 김철수 팀장" class="w-full bg-black border border-[#333] focus:border-primary rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none transition-colors">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-300 mb-2">연락처 <span class="text-primary">*</span></label>
-                                    <input type="tel" id="input-phone" required placeholder="예: 010-1234-5678" class="w-full bg-black border border-[#333] focus:border-primary rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none transition-colors">
-                                </div>
-                            </div>
-
-                            <div class="grid sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-300 mb-2">소속 기관 / 기업명</label>
-                                    <input type="text" id="input-org" placeholder="예: 산림청 / 한국전력 / OO건설" class="w-full bg-black border border-[#333] focus:border-primary rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none transition-colors">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-300 mb-2">문의 분야 <span class="text-primary">*</span></label>
-                                    <select id="input-category" class="w-full bg-black border border-[#333] focus:border-primary rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-colors">
-                                        <option value="산업용 드론 맞춤형 견적 및 구매 문의">산업용 드론 맞춤형 견적 및 구매 문의</option>
-                                        <option value="DJI Dock 무인 자동화 스테이션 구축 문의">DJI Dock 무인 자동화 스테이션 구축 문의</option>
-                                        <option value="공공기관 나라장터 조달 구매 문의">공공기관 나라장터 조달 구매 문의</option>
-                                        <option value="농업용 드론 (T70P / T25) 구매 문의">농업용 드론 (T70P / T25) 구매 문의</option>
-                                        <option value="항공 촬영 및 기타 기술 지원 문의">항공 촬영 및 기타 기술 지원 문의</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- 견적 내역이 자동으로 채워지는 상세 문의 내용 칸 -->
-                            <div>
-                                <div class="flex justify-between items-center mb-2">
-                                    <label for="input-message" class="block text-xs font-bold text-gray-300">
-                                        상세 문의 내용 및 선택 견적 내역 <span class="text-primary">*</span>
-                                    </label>
-                                    <button type="button" onclick="copyMessageContent()" class="text-xs text-primary hover:underline font-semibold flex items-center">
-                                        <i class="fa-regular fa-copy mr-1"></i>견적 내용 복사하기
-                                    </button>
-                                </div>
-                                <textarea id="input-message" rows="12" required placeholder="문의하실 내용을 입력해 주세요. (농업용, 산업용 드론 페이지에서 견적을 산출하고 오시면 이곳에 선택 기체와 옵션 내역이 자동으로 입력됩니다.)" class="w-full bg-black border border-[#333] focus:border-primary rounded-2xl p-4 text-sm text-gray-200 font-mono leading-relaxed placeholder-gray-600 focus:outline-none transition-colors"></textarea>
-                            </div>
-
-                            <!-- 전송 버튼 그룹 (원클릭 즉시 접수 / 문자 / 전화) -->
-                            <div class="pt-2 space-y-3">
-                                <button type="submit" id="btn-submit-form" class="w-full bg-primary text-black py-4 rounded-2xl font-black text-base hover:bg-primaryHover transition-all shadow-[0_0_25px_rgba(212,175,55,0.35)] flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed">
-                                    <i class="fa-solid fa-paper-plane mr-2"></i> 위 견적 및 내용으로 공식 상담 접수하기
-                                </button>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                    <button type="button" onclick="sendViaSMS()" class="w-full bg-[#161616] hover:bg-[#222] text-white border border-[#333] hover:border-primary py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center">
-                                        <i class="fa-solid fa-comment-sms text-primary mr-2 text-base"></i> 모바일 문자(SMS)로 견적 바로 전송
-                                    </button>
-                                    <a href="tel:010-9420-9946" class="w-full bg-[#161616] hover:bg-[#222] text-white border border-[#333] hover:border-primary py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center">
-                                        <i class="fa-solid fa-phone-volume text-primary mr-2 text-base"></i> 대표 직통 전화 바로 연결
-                                    </a>
-                                </div>
-                            </div>
-                        </form>
-
-                    </div>
-                </div>
-
-            </div>
-
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><label for="input-message" style="margin:0">상세 문의 내용 및 선택 견적 내역 <em>*</em></label><button type="button" class="lnk" onclick="copyMessageContent()"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>견적 내용 복사하기</button></div>
+          <textarea id="input-message" rows="12" required placeholder="문의하실 내용을 입력해 주세요. (농업용, 산업용 드론 페이지에서 견적을 산출하고 오시면 이곳에 선택 기체와 옵션 내역이 자동으로 입력됩니다.)"></textarea>
         </div>
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-[#050505] text-gray-500 py-12 border-t border-[#1a1a1a]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
-                <div class="flex flex-col items-center md:items-start">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-12 w-auto opacity-50 grayscale hover:grayscale-0 transition-all mb-4" onerror="this.src='https://placehold.co/150x60/000000/D4AF37?text=WD+LOGO'">
-                    <p class="text-sm">DJI Enterprise & Agriculture Authorized Dealer</p>
-                </div>
-                <div class="text-sm text-center md:text-right space-y-1">
-                    <p>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971</p>
-                    <p>주소: 충청남도 보령시 보령북로 81</p>
-                    <p>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</p>
-                    <p class="mt-4 text-[#444]">Copyright © 2026 WelcomeDrone. All rights reserved.</p>
-                </div>
-            </div>
+        <button type="submit" id="btn-submit-form" class="btnS"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 3L3 10l7 3 3 7 8-17zM10 13l5-5"/></svg> 위 견적 및 내용으로 공식 상담 접수하기</button>
+        <div class="frow">
+          <button type="button" class="btnL" onclick="sendViaSMS()"><span class="gold" style="display:flex"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/><path d="M8 10h8M8 13h5"/></svg></span>모바일 문자(SMS)로 견적 바로 전송</button>
+          <a class="btnL" href="tel:010-9420-9946"><span class="gold" style="display:flex"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg></span>대표 직통 전화 바로 연결</a>
         </div>
-    </footer>
+      </form>
+    </div>
+  </div>
+</section>
+<style>@media (max-width:980px){.cgrid{grid-template-columns:1fr!important}}</style>
+<footer>
+  <div class="lg"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><b>DJI Enterprise &amp; Agriculture<br>Authorized Dealer</b></div>
+  <div>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971<br>주소: 충청남도 보령시 보령북로 81<br>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</div>
+  <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="contact.html">오시는 길 / 문의</a></div>
+  <div class="copy">Copyright © 2026 WelcomeDrone. All rights reserved.</div>
+</footer>
+<script src="site.js"></script>
+<script>
+/* ---- carried over unchanged from the live contact page (only the lookbook page names differ) ---- */
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw75mFY4rxLNn_J_1vcqrNHsKN0LBfB8_EQ2UguA6LyhCCeYkPFpJx-g3_n3OZRu28/exec';
+const AGRI_PAGE = 'agri.html', IND_PAGE = 'industrial.html';
+let loadedQuoteData = null;
+const SPIN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M12 3a9 9 0 109 9"/></svg>';
+document.head.insertAdjacentHTML('beforeend','<style>@keyframes spin{to{transform:rotate(360deg)}}</style>');
 
-    <!-- 견적 데이터 자동 수신 및 구글 Apps Script 즉시 전송 스크립트 -->
-    <script>
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw75mFY4rxLNn_J_1vcqrNHsKN0LBfB8_EQ2UguA6LyhCCeYkPFpJx-g3_n3OZRu28/exec';
-        let loadedQuoteData = null;
-
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => { 
-            document.getElementById('mobile-menu').classList.toggle('hidden'); 
-        });
-
-        // 페이지 로드 시 localStorage에 저장된 견적 데이터 확인 후 문의 내용 칸에 자동 입력
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedQuoteRaw = localStorage.getItem('welcomeDroneQuote');
-            if (!savedQuoteRaw) return;
-
-            try {
-                const quote = JSON.parse(savedQuoteRaw);
-                if (quote && quote.formattedMessage) {
-                    loadedQuoteData = quote;
-
-                    const messageTextarea = document.getElementById('input-message');
-                    const categorySelect = document.getElementById('input-category');
-                    const backToQuoteBtn = document.getElementById('btn-back-to-quote');
-                    const banner = document.getElementById('auto-quote-banner');
-                    const bannerTitle = document.getElementById('banner-quote-title');
-                    const bannerSub = document.getElementById('banner-quote-sub');
-
-                    // 1. 문의 내용 텍스트 영역에 견적서 자동 채우기
-                    messageTextarea.value = quote.formattedMessage;
-
-                    // 2. 선택한 기체 그룹(농업용 / Dock 호환 / 산업용)에 맞춰 문의 유형 및 되돌아가기 링크 자동 설정
-                    if (quote.group === 'agri' || quote.group === 'agriculture') {
-                        categorySelect.value = '농업용 드론 (T70P / T25) 구매 문의';
-                        if (backToQuoteBtn) backToQuoteBtn.href = 'agri.html';
-                    } else if (quote.group === 'dock') {
-                        categorySelect.value = 'DJI Dock 무인 자동화 스테이션 구축 문의';
-                        if (backToQuoteBtn) backToQuoteBtn.href = 'industrial.html#section-dock';
-                    } else {
-                        categorySelect.value = '산업용 드론 맞춤형 견적 및 구매 문의';
-                        if (backToQuoteBtn) backToQuoteBtn.href = 'industrial.html';
-                    }
-
-                    // 3. 상단 안내 배너 활성화
-                    banner.classList.remove('hidden');
-                    bannerTitle.textContent = `${quote.droneName} (${quote.droneQty}대) 견적이 자동 입력되었습니다.`;
-                    bannerSub.textContent = `추가 옵션 ${quote.optionsCount}종 포함 · 총 예상 견적가: ${quote.grandTotalFormatted}`;
-                }
-            } catch (e) {
-                console.error('견적 데이터 로드 중 오류:', e);
-            }
-        });
-
-        // 자동 입력된 견적 비우기
-        function clearSavedQuote() {
-            loadedQuoteData = null;
-            localStorage.removeItem('welcomeDroneQuote');
-            document.getElementById('input-message').value = '';
-            document.getElementById('auto-quote-banner').classList.add('hidden');
+window.addEventListener('DOMContentLoaded', () => {
+    let savedQuoteRaw = null; try { savedQuoteRaw = localStorage.getItem('welcomeDroneQuote'); } catch (e) {}
+    if (!savedQuoteRaw) return;
+    try {
+        const quote = JSON.parse(savedQuoteRaw);
+        if (quote && quote.formattedMessage) {
+            loadedQuoteData = quote;
+            const messageTextarea = document.getElementById('input-message');
+            const categorySelect = document.getElementById('input-category');
             const backToQuoteBtn = document.getElementById('btn-back-to-quote');
-            if (backToQuoteBtn) backToQuoteBtn.href = 'industrial.html';
-        }
-
-        // 문의 내용 클립보드 복사
-        function copyMessageContent() {
-            const msg = document.getElementById('input-message').value;
-            if (!msg.trim()) {
-                alert('복사할 견적 또는 문의 내용이 없습니다.');
-                return;
+            const banner = document.getElementById('auto-quote-banner');
+            const bannerTitle = document.getElementById('banner-quote-title');
+            const bannerSub = document.getElementById('banner-quote-sub');
+            messageTextarea.value = quote.formattedMessage;
+            if (quote.group === 'agri' || quote.group === 'agriculture') {
+                categorySelect.value = '농업용 드론 (T70P / T25P / T25) 구매 문의';
+                if (backToQuoteBtn) backToQuoteBtn.href = AGRI_PAGE;
+            } else if (quote.group === 'dock') {
+                categorySelect.value = 'DJI Dock 무인 자동화 스테이션 구축 문의';
+                if (backToQuoteBtn) backToQuoteBtn.href = IND_PAGE;
+            } else {
+                categorySelect.value = '산업용 드론 맞춤형 견적 및 구매 문의';
+                if (backToQuoteBtn) backToQuoteBtn.href = IND_PAGE;
             }
-            navigator.clipboard.writeText(msg).then(() => {
-                alert('견적 및 문의 내역이 클립보드에 복사되었습니다.');
-            });
+            banner.classList.remove('hidden');
+            bannerTitle.textContent = `${quote.droneName} (${quote.droneQty}대) 견적이 자동 입력되었습니다.`;
+            const isAgri = (quote.group === 'agri' || quote.group === 'agriculture');
+            bannerSub.textContent = isAgri
+                ? `추가 옵션 ${quote.optionsCount}종 포함 · 가격은 상담 후 공식 견적서로 안내드립니다.`
+                : `추가 옵션 ${quote.optionsCount}종 포함 · 총 예상 견적가: ${quote.grandTotalFormatted}`;
         }
+    } catch (e) { console.error('견적 데이터 로드 중 오류:', e); }
+});
 
-        // 원클릭 즉시 접수 (구글 시트 저장 + 텍스트 & 공식 견적서 PDF 첨부 이메일 자동 발송)
-        async function handleFormSubmit(e) {
-            e.preventDefault();
+function clearSavedQuote() {
+    loadedQuoteData = null;
+    try { localStorage.removeItem('welcomeDroneQuote'); } catch (e) {}
+    document.getElementById('input-message').value = '';
+    document.getElementById('auto-quote-banner').classList.add('hidden');
+    const backToQuoteBtn = document.getElementById('btn-back-to-quote');
+    if (backToQuoteBtn) backToQuoteBtn.href = IND_PAGE;
+}
 
-            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('여기에_구글_웹앱_URL')) {
-                alert('아직 구글 Apps Script 웹 앱 URL이 설정되지 않았습니다.\ncontact.html 코드 상단의 GOOGLE_SCRIPT_URL에 배포 주소를 입력해 주세요.');
-                return;
-            }
+function copyMessageContent() {
+    const msg = document.getElementById('input-message').value;
+    if (!msg.trim()) { alert('복사할 견적 또는 문의 내용이 없습니다.'); return; }
+    navigator.clipboard.writeText(msg).then(() => { alert('견적 및 문의 내역이 클립보드에 복사되었습니다.'); });
+}
 
-            const submitBtn = document.getElementById('btn-submit-form');
-            const successBanner = document.getElementById('submit-success-banner');
-            const originalBtnHtml = submitBtn.innerHTML;
+async function handleFormSubmit(e) {
+    e.preventDefault();
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('여기에_구글_웹앱_URL')) {
+        alert('아직 구글 Apps Script 웹 앱 URL이 설정되지 않았습니다.\ncontact.html 코드 상단의 GOOGLE_SCRIPT_URL에 배포 주소를 입력해 주세요.');
+        return;
+    }
+    const submitBtn = document.getElementById('btn-submit-form');
+    const successBanner = document.getElementById('submit-success-banner');
+    const originalBtnHtml = submitBtn.innerHTML;
+    const payload = {
+        name: document.getElementById('input-name').value.trim(),
+        phone: document.getElementById('input-phone').value.trim(),
+        org: document.getElementById('input-org').value.trim() || '미기재',
+        category: document.getElementById('input-category').value,
+        message: document.getElementById('input-message').value.trim(),
+        quote: loadedQuoteData
+    };
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = SPIN + ' 공식 상담 접수 및 견적서 생성 중...';
+    try {
+        await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+        successBanner.classList.remove('hidden');
+        successBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        loadedQuoteData = null;
+        try { localStorage.removeItem('welcomeDroneQuote'); } catch (e) {}
+        document.getElementById('auto-quote-banner').classList.add('hidden');
+        document.getElementById('contact-form').reset();
+    } catch (error) {
+        console.error('전송 오류:', error);
+        alert('일시적인 네트워크 오류로 접수에 실패했습니다.\n잠시 후 다시 시도하시거나 직통 전화(010-9420-9946)로 연락해 주세요.');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
+    }
+}
 
-            const payload = {
-                name: document.getElementById('input-name').value.trim(),
-                phone: document.getElementById('input-phone').value.trim(),
-                org: document.getElementById('input-org').value.trim() || '미기재',
-                category: document.getElementById('input-category').value,
-                message: document.getElementById('input-message').value.trim(),
-                quote: loadedQuoteData
-            };
-
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> 공식 상담 접수 및 견적서 생성 중...';
-
-            try {
-                await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8'
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                // 접수 완료 처리
-                successBanner.classList.remove('hidden');
-                successBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                loadedQuoteData = null;
-                localStorage.removeItem('welcomeDroneQuote');
-                document.getElementById('auto-quote-banner').classList.add('hidden');
-                document.getElementById('contact-form').reset();
-                alert('공식 상담 및 견적 문의가 정상적으로 접수되었습니다.\n빠른 시일 내에 연락드리겠습니다.');
-            } catch (error) {
-                console.error('전송 오류:', error);
-                alert('일시적인 네트워크 오류로 접수에 실패했습니다.\n잠시 후 다시 시도하시거나 직통 전화(010-9420-9946)로 연락해 주세요.');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnHtml;
-            }
-        }
-
-        // 모바일 문자(SMS)로 견적 내역 바로 전송
-        function sendViaSMS() {
-            const name = document.getElementById('input-name').value.trim() || '고객';
-            const org = document.getElementById('input-org').value.trim();
-            const message = document.getElementById('input-message').value.trim();
-
-            if (!message) {
-                alert('전송할 문의 또는 견적 내용을 입력해 주세요.');
-                return;
-            }
-
-            const senderInfo = org ? `[${org} / ${name}]` : `[${name}]`;
-            const smsBody = encodeURIComponent(`${senderInfo} 웰컴드론 견적 상담 요청\n\n${message}`);
-            window.location.href = `sms:010-9420-9946?body=${smsBody}`;
-        }
-    </script>
+function sendViaSMS() {
+    const name = document.getElementById('input-name').value.trim() || '고객';
+    const org = document.getElementById('input-org').value.trim();
+    const message = document.getElementById('input-message').value.trim();
+    if (!message) { alert('전송할 문의 또는 견적 내용을 입력해 주세요.'); return; }
+    const senderInfo = org ? `[${org} / ${name}]` : `[${name}]`;
+    const smsBody = encodeURIComponent(`${senderInfo} 웰컴드론 견적 상담 요청\n\n${message}`);
+    window.location.href = `sms:010-9420-9946?body=${smsBody}`;
+}
+</script>
+<script src="ver.js"></script>
 </body>
 </html>

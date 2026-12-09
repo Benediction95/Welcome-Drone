@@ -1,206 +1,290 @@
 <!DOCTYPE html>
-<html lang="ko" class="scroll-smooth">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>회사 소개 - 웰컴드론</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Noto Sans KR"', 'sans-serif'], }, colors: { primary: '#D4AF37', primaryHover: '#B5952F', darkBg: '#050505', cardBg: '#111111', cardBorder: '#222222', } } } }
-    </script>
-    <style>
-        body { background-color: #000000; }
-        .glass-nav { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #222; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>회사 소개 - 웰컴드론</title>
+<meta name="description" content="충남 보령 거점 DJI 산업용·농업용 드론 전문 딜러샵 웰컴드론. 신속한 A/S와 체계적인 교육 인프라.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>#nav .links a.cur{opacity:1} #nav .links a.cur::after{transform:scaleX(1)}</style>
 </head>
-<body class="font-sans text-gray-300 bg-black antialiased flex flex-col min-h-screen">
-    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="location.href='index.html'">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-16 w-auto object-contain" onerror="this.src='https://placehold.co/200x80/000000/D4AF37?text=WD+LOGO'">
-                    <div class="hidden md:flex flex-col ml-4 pl-4 border-l border-[#333] justify-center">
-                        <span class="text-gray-400 text-xs font-medium mb-0.5">대표자 : 최 용 진</span>
-                        <a href="tel:010-9420-9946" class="text-primary text-sm font-bold tracking-wide hover:text-white transition-colors"><i class="fa-solid fa-phone text-xs mr-1"></i>010 - 9420 - 9946</a>
-                    </div>
-                </div>
-                <div class="hidden lg:flex space-x-8 items-center">
-                    <a href="about.html" class="text-primary font-bold">회사 소개</a>
-                    <a href="agri.html" class="text-gray-300 hover:text-primary font-medium transition-colors">농업용 드론</a>
-                    <a href="industrial.html" class="text-gray-300 hover:text-primary font-medium transition-colors">산업용 드론</a>
-                    <a href="solution.html" class="text-gray-300 hover:text-primary font-medium transition-colors">무인화 솔루션</a>
-                    <a href="photo.html" class="text-gray-300 hover:text-primary font-medium transition-colors">항공 촬영</a>
-                    <a href="contact.html" class="bg-primary text-black px-6 py-2.5 rounded-full font-bold hover:bg-primaryHover transition-colors shadow-[0_0_15px_rgba(212,175,55,0.3)]">오시는 길 / 문의</a>
-                </div>
-                <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-primary focus:outline-none"><i class="fa-solid fa-bars text-2xl"></i></button>
-                </div>
-            </div>
-        </div>
-        <div id="mobile-menu" class="hidden lg:hidden bg-cardBg border-t border-cardBorder absolute w-full shadow-2xl">
-            <div class="px-4 pt-2 pb-6 space-y-2">
-                <a href="about.html" class="block px-3 py-3 rounded-md text-base font-bold text-primary bg-black">회사 소개</a>
-                <a href="agri.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">농업용 드론</a>
-                <a href="industrial.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">산업용 드론</a>
-                <a href="solution.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">무인화 솔루션</a>
-                <a href="photo.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">항공 촬영</a>
-                <a href="contact.html" class="block px-3 py-3 rounded-md text-base font-bold text-primary hover:bg-black">오시는 길 / 문의</a>
-            </div>
-        </div>
-    </nav>
+<body>
+<nav id="nav">
+  <a class="logo" href="index.html"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><span>WELCOME DRONE</span></a>
+  <div class="links"><a href="about.html" class="cur">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a></div>
+  <span class="tel">대표자 최용진 · <b>010-9420-9946</b></span>
+  <button id="menuBtn" aria-label="메뉴 열기"><span></span></button>
+</nav>
+<div id="mnav">
+  <button class="x" id="mClose" aria-label="메뉴 닫기"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  <a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a>
+  <a href="tel:01094209946" class="gold" style="font-size:18px;margin-top:16px">010-9420-9946</a>
+</div>
+<div id="drone" aria-hidden="true"><div class="rig"><svg viewBox="0 0 1600 720">
+<g class="far">
+  <!-- rear-left arm + motor -->
+  <path d="M640,175 L175,150 M640,195 L178,176"/>
+  <path d="M40,135 Q40,118 60,116 L150,116 Q178,118 180,140 L180,205 Q176,222 150,222 L60,222 Q40,220 40,200 Z"/>
+  <path d="M75,222 L70,300 Q66,330 50,360 L40,420 Q48,440 70,436 L95,380 Q104,330 102,300 L104,222"/>
+  <!-- rear-right arm + motor -->
+  <path d="M1010,140 L1230,118 M1010,165 L1232,142"/>
+  <path d="M1210,80 Q1210,62 1232,60 L1340,60 Q1366,62 1368,84 L1368,150 Q1364,168 1340,168 L1236,168 Q1210,166 1210,148 Z"/>
+</g>
+<g class="near">
+  <!-- front-left arm + motor pod -->
+  <path d="M760,262 L400,300 M760,288 L402,328"/>
+  <path d="M198,272 Q198,240 236,236 L320,232 Q362,234 380,262 L432,296 Q440,330 418,346 L240,362 Q200,360 196,328 Z"/>
+  <path d="M235,236 L235,212 Q240,200 270,198 L300,198 Q326,200 328,214 L328,232"/>
+  <!-- front-right arm + motor pod -->
+  <path d="M1118,238 L1420,250 M1118,262 L1420,276"/>
+  <path d="M1460,200 Q1462,186 1490,184 L1550,186 Q1568,192 1568,214 L1568,290 Q1564,306 1544,308 L1400,302 Q1380,300 1380,282 L1382,258 Q1396,244 1440,242 Z"/>
+  <path d="M1310,300 L1306,340 Q1300,372 1316,384 Q1340,388 1346,360 L1350,302"/>
+  <!-- tank (top) -->
+  <path class="body" d="M688,110 Q690,86 720,84 L900,80 L1010,82 Q1030,86 1030,110 L1032,178 L780,178 Q740,180 720,200 L690,200 Q684,160 688,110 Z"/>
+  <!-- tower -->
+  <path class="body" d="M918,62 L1012,62 L1012,186 Q965,198 918,186 Z"/>
+  <path d="M894,46 Q900,30 940,30 L990,30 Q1004,36 1006,52 L1004,62 L896,62 Z"/>
+  <!-- front body face -->
+  <path class="body" d="M776,196 Q782,176 810,176 L1104,176 Q1124,180 1126,204 L1126,330 Q1122,352 1100,354 L800,356 Q778,354 776,334 Z"/>
+  <path d="M776,300 L1126,300" class="thin"/>
+  <!-- headlight pairs -->
+  <rect x="914" y="226" width="58" height="36" rx="16"/><circle class="lamp" cx="931" cy="244" r="7"/><circle class="lamp" cx="955" cy="244" r="7"/>
+  <rect x="1078" y="226" width="44" height="36" rx="16"/><circle class="lamp" cx="1092" cy="244" r="6"/><circle class="lamp" cx="1110" cy="244" r="6"/>
+  <!-- lower tank + fpv -->
+  <path d="M770,356 L776,430 Q790,460 840,462 L930,462 Q952,456 956,430 L960,356"/>
+  <circle cx="985" cy="382" r="20"/><circle class="lamp" cx="985" cy="382" r="7"/>
+  <path d="M650,488 Q650,466 676,466 L770,466 Q792,470 792,494 L792,534 Q790,556 766,556 L676,556 Q650,554 650,534 Z"/>
+  <!-- landing gear -->
+  <path d="M612,300 C602,420 580,520 574,600 C570,642 596,656 622,640 Q660,612 698,622 Q732,632 752,652 C776,646 780,606 782,566 L806,330"/>
+  <path d="M836,360 C842,470 846,560 848,610 C850,650 878,664 904,648 Q946,622 990,632 Q1026,642 1046,660 C1070,652 1074,612 1072,570 L1066,340"/>
+  <path d="M584,470 L790,462 M846,480 L1070,474" class="thin"/>
+</g>
+<!-- props -->
+<g class="prop" transform="translate(110,110)"><ellipse class="disc" rx="250" ry="16"/><line class="blade" x1="-250" x2="250"/></g>
+<g class="prop" transform="translate(1290,54)"><ellipse class="disc" rx="230" ry="14"/><line class="blade bd2" x1="-230" x2="230"/></g>
+<g class="prop near" transform="translate(282,196)"><ellipse class="disc" rx="280" ry="20"/><line class="blade bd1" x1="-280" x2="280"/></g>
+<g class="prop near" transform="translate(1515,182)"><ellipse class="disc" rx="270" ry="18"/><line class="blade bd3" x1="-270" x2="270"/></g>
+<circle class="navr" cx="200" cy="300" r="8"/><circle class="navg" cx="1560" cy="250" r="8"/>
+</svg></div></div><header class="dh">
+  <canvas id="mx" aria-hidden="true"></canvas>
+  <div id="dslot"></div>
+  <div class="rv"><span class="eyebrow">About Us · Welcome Drone</span></div>
+  <h1><span class="rv"><span>충남 지역 거점</span></span><span class="rv"><span>드론 센터</span></span></h1>
+  <div class="rv"><p class="lead amber">신속한 A/S와 체계적인 교육 인프라 완비</p></div>
+  <div class="row fade"><a class="btnA" href="contact.html">상담 문의<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></a><a class="btnG" href="#projects">주요 사업 실적</a></div>
+  <div class="dhint fade"><span>SCROLL</span><i></i></div>
+</header>
+<main class="dpage">
+<section class="blk" data-side="l"><div class="rv"><span class="eyebrow">About Us</span></div><h2><span class="rv"><span>성공적인 비즈니스를 위한</span></span><span class="rv"><span>최고의 드론 파트너, <span class="gold">웰컴드론</span></span></span></h2><p class="fade">웰컴드론은 <b>충청남도 보령시</b>를 거점으로 활동하는 DJI 산업용 및 농업용 드론 전문 딜러샵 입니다. 단순한 기체 판매를 넘어, 기체 구매에 필요한 행정 절차 지원부터 사후 관리(A/S), DJI Dock을 활용한 무인화 솔루션 컨설팅까지 원스톱으로 제공합니다.</p><div class="fade"><ul class="chk"><li><i><svg class="ic" viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4"/></svg></i><span>DJI 산업용/농업용 기체 맞춤 컨설팅 및 판매</span></li><li><i><svg class="ic" viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4"/></svg></i><span>농업용 드론 구매 행정 절차(계약서, 서약서 등) 완벽 지원</span></li></ul></div><div class="frame fade"><img class="" src="웰컴드론.jpg" data-fb="img/site/hq.jpg" alt="웰컴드론 통합지휘소 차량" loading="lazy"><span class="cap">웰컴드론 통합지휘소 차량</span></div></section>
+<section class="blk q" data-side="r"><p class="fade">웰컴드론은<br><em>대한민국 어디든</em><br>직접 방문하는 서비스를 합니다.</p><small class="fade">기체 시연부터 납품, 현장 교육, 그리고 철저한 사후 관리까지<br>고객님이 계신 곳이라면 어디든 찾아갑니다.</small></section>
+<section class="blk card" data-side="l"><div class="rv"><span class="eyebrow">Field Records</span></div><h2><span class="rv"><span>웰컴드론 현장 소식</span></span></h2><div class="frame fade"><video class="" src="https://pixabay.com/videos/download/video-383656_medium.mp4" data-fb="vid/home/news2.mp4" muted loop playsinline preload="metadata"></video></div><span class="meta fade">Notice · 2026. 10. 19 · 보령</span><h3 class="fade">보령시 해양경찰서 X 웰컴드론 합동작전</h3><p class="fade">보령 해양경찰서와 웰컴드론이 함께 선상 낚시객의 안전을 지키기 위한 합동 작전을 전개했습니다. 바다 위 생명줄인 구명조끼 착용의 중요성을 적극적으로 알리고, DJI Matrice 4E를 활용하여 안내방송을 진행하였습니다.</p></section>
+<section class="blk card" data-side="r"><div class="frame fade"><video class="" src="https://cdn.pixabay.com/video/2026/10/12/382196_large.mp4" data-fb="vid/home/news4.mp4" muted loop playsinline preload="metadata"></video></div><span class="meta fade">Event · 2026. 09. 09 · 태안</span><h3 class="fade">태안군 재선충 드론 항공방제</h3><p class="fade">웰컴드론은 최근 급속히 확산하는 소나무재선충병을 막고 태안 지역 소나무림을 보호하기 위해 드론을 활용한 항공방제를 실시했습니다.</p></section>
+<section class="blk card" data-side="l"><div class="frame fade"><video class="" src="https://pixabay.com/videos/download/video-390853_source.mp4" data-fb="vid/home/news1.mp4" muted loop playsinline preload="metadata"></video></div><span class="meta fade">Education · 2026. 11. 12 · 당진</span><h3 class="fade">신성대학교 DJI Dock 3 교육</h3><p class="fade">웰컴드론이 신성대학교를 대상으로 차세대 무인 자동화 드론 스테이션인 'DJI Dock 3' 전문 교육을 성공적으로 진행했습니다. 시스템의 핵심 작동 원리부터 원격 자동 비행 스케줄링, 실시간 관제 소프트웨어 운용까지 실무 중심의 교육을 진행했습니다.</p></section>
+<section class="blk card" data-side="r"><div class="frame fade"><video class="" src="https://pixabay.com/videos/download/video-383665_large.mp4" data-fb="vid/home/news3.mp4" muted loop playsinline preload="metadata"></video></div><span class="meta fade">Project · 2026. 09. 28 · 충남</span><h3 class="fade">DJI Dock 3 시연</h3><p class="fade">웰컴드론이 차량 탑재와 신속 배치가 가능한 차세대 드론 스테이션 'DJI Dock 3' 현장 시연을 성공적으로 진행했습니다.</p></section>
+<section class="blk card" data-side="l" id="projects"><div class="rv"><span class="eyebrow">Our Projects</span></div><h2><span class="rv"><span>웰컴드론 주요 사업 실적</span></span></h2><p class="fade intro">현장에서 검증된 기술력. 다양한 산업 분야에서 성공적으로 임무를 완수한 웰컴드론의 핵심 프로젝트를 소개합니다.</p><div class="frame fade"><img class="" src="https://i.pinimg.com/736x/ee/42/0f/ee420fa2b5f9e69cde09c2aecb3924e7.jpg" data-fb="img/site/ee420fa2b5f9e69cde09c2aecb3924e7.jpg" alt="독 스테이션 시스템 운용" loading="lazy"></div><span class="pn fade">01</span><h3 class="fade">독 스테이션 시스템 운용</h3><p class="fade">DJI Dock 무인화 드론 스테이션을 현장에 성공적으로 구축 및 운용하여, 인력 투입 없이도 24시간 자율 비행과 원격 관제 임무를 완벽하게 수행했습니다.</p></section>
+<section class="blk card" data-side="r"><div class="frame fade"><img class="" src="https://i.pinimg.com/736x/5d/46/04/5d460449f70a3b2ba4d0171f7b762aae.jpg" data-fb="img/site/5d460449f70a3b2ba4d0171f7b762aae.jpg" alt="드론 방제" loading="lazy"></div><span class="pn fade">02</span><h3 class="fade">드론 방제</h3><p class="fade">대규모 농지 및 까다로운 지형의 과수원을 대상으로 최신 농업용 드론(DJI Agras 시리즈)을 활용한 정밀 방제 작업을 진행하여 작업 효율을 극대화했습니다.</p></section>
+<section class="blk card" data-side="l"><div class="frame fade"><img class="" src="https://i.pinimg.com/736x/82/ee/83/82ee83d7785f15a5c7861e603b437b12.jpg" data-fb="img/site/82ee83d7785f15a5c7861e603b437b12.jpg" alt="시설 점검" loading="lazy"></div><span class="pn fade">03</span><h3 class="fade">시설 점검</h3><p class="fade">고해상도 광학 및 열화상 카메라를 탑재한 산업용 드론을 투입하여 고압 송전탑, 태양광 패널 등의 결함을 안전하고 신속하게 탐지했습니다.</p></section>
+<section class="blk card" data-side="r"><div class="frame fade"><img class="" src="https://i.pinimg.com/736x/22/55/f5/2255f5a96ba4c47de356751daaafd158.jpg" data-fb="img/site/2255f5a96ba4c47de356751daaafd158.jpg" alt="드론 해양 안전관리" loading="lazy"></div><span class="pn fade">04</span><h3 class="fade">드론 해양 안전관리</h3><p class="fade">해수욕장 및 연안 지역에서 실시간 드론 모니터링과 스피커 방송 시스템을 운용해 사각지대 없는 효율적인 순찰망을 구축했습니다.</p></section>
+<section class="blk cta" data-side="c"><div class="pad" aria-hidden="true"></div><div class="rv"><span class="eyebrow">Contact</span></div><h2><span class="rv"><span>도입 상담부터 교육, A/S까지</span></span><span class="rv"><span>한 번에 문의하세요</span></span></h2><div class="row fade"><a class="btnA" href="contact.html">상담 문의<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></a><a class="btnG" href="tel:01094209946">010-9420-9946</a></div></section>
+</main>
+<style>
+.dh{position:relative;overflow:hidden;min-height:min(88svh,860px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:96px var(--side) 64px;
+  background:radial-gradient(40% 38% at 50% 30%,rgba(230,170,40,.13),transparent 70%),radial-gradient(80% 60% at 50% 100%,rgba(212,175,55,.05),transparent 70%)}
+#dslot{width:150px;height:80px;margin-bottom:14px;flex:none}
+#mx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9;-webkit-mask-image:radial-gradient(60% 52% at 50% 56%,rgba(0,0,0,.12) 0,rgba(0,0,0,.35) 45%,#000 80%),linear-gradient(180deg,#000 75%,transparent);-webkit-mask-composite:source-in;mask-image:radial-gradient(60% 52% at 50% 56%,rgba(0,0,0,.12) 0,rgba(0,0,0,.35) 45%,#000 80%),linear-gradient(180deg,#000 75%,transparent);mask-composite:intersect}
+.dh>*:not(#mx){position:relative;z-index:1}
+.dh h1{font-size:clamp(46px,6.4vw,104px);line-height:1;letter-spacing:-.05em;font-weight:500;margin:18px 0 18px}
+.dh .lead.amber{font-size:clamp(16px,1.5vw,22px);color:#f0c35a}
+.dh .row{display:flex;gap:10px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.dhint{margin-top:44px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.3em;color:rgba(236,236,236,.45)}
+.dhint i{width:1px;height:38px;background:linear-gradient(180deg,rgba(240,195,90,.9),transparent)}
+/* drone */
+#drone{position:fixed;left:0;top:0;z-index:30;width:clamp(104px,8vw,128px);pointer-events:none;will-change:transform;
+  filter:drop-shadow(0 0 2px rgba(255,226,150,.95)) drop-shadow(0 0 9px rgba(255,180,40,.55)) drop-shadow(0 0 30px rgba(255,150,0,.22))}
+#drone .rig{transform:rotate(var(--bank,0deg));transform-origin:58% 40%}
+#drone svg{display:block;width:100%;overflow:visible}
+#drone svg *{fill:none;stroke:#ffdc8a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#drone .far{opacity:.5}
+#drone .body{fill:rgba(255,196,70,.07)}
+#drone .thin{opacity:.45}
+#drone .lamp{fill:#fff4d6;stroke:none}
+#drone .disc{opacity:.28} #drone .far2{opacity:.5} #drone .dots circle{fill:#fff4d6;stroke:none}
+#drone .blade{stroke:#fff0c4;transform-box:fill-box;transform-origin:center;animation:blade 1.1s linear infinite}
+#drone .bd1{animation-delay:-.3s}#drone .bd2{animation-delay:-.55s}#drone .bd3{animation-delay:-.8s}
+@keyframes blade{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+#drone .navr{fill:#ff5a4d;stroke:none;animation:blink 2.2s steps(1) infinite}
+#drone .navg{fill:#4dff95;stroke:none;animation:blink 2.2s steps(1) -1.1s infinite}
+@keyframes blink{0%{opacity:1}50%{opacity:.2}}
+/* fading trail */
+#trail{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+/* content */
+.dpage{position:relative;padding:clamp(20px,4vh,40px) var(--side) clamp(40px,6vh,64px)}
+.blk{position:relative;z-index:2;width:min(54%,660px)}
+.blk[data-side="r"]{margin-left:auto}
+.blk+.blk{margin-top:clamp(90px,15vh,160px)}
+.blk h2{font-size:clamp(30px,3.2vw,50px);line-height:1.15;letter-spacing:-.035em;font-weight:500;margin:14px 0 22px}
+.blk>p{font-size:15.5px;line-height:1.85;color:rgba(236,236,236,.74)}
+.blk .chk{margin:22px 0 30px}
+.blk .frame{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/10;margin-top:6px}
+.blk .frame img,.blk .frame video{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.14);transition:transform 1.8s var(--out)}
+.blk .frame.in img,.blk .frame.in video{transform:scale(1)}
+.blk .frame .cap{position:absolute;left:14px;bottom:12px;font-size:12px;padding:6px 11px;border-radius:20px;background:rgba(8,8,10,.6);backdrop-filter:blur(8px);color:rgba(236,236,236,.85)}
+.blk.q p{font-size:clamp(34px,4.6vw,76px);font-weight:500;letter-spacing:-.045em;line-height:1.06}
+.blk.q p em{font-style:normal;color:#f0c35a}
+.blk.q small{display:block;margin-top:24px;color:rgba(236,236,236,.65);font-size:15.5px;line-height:1.85}
+.blk.card .meta{display:block;margin-top:22px;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.blk.card h3{font-size:clamp(22px,2vw,30px);font-weight:500;letter-spacing:-.025em;margin:10px 0 12px}
+.blk.card .intro{margin-bottom:28px}
+.blk .pn{display:block;margin-top:22px;font-size:clamp(54px,5.5vw,92px);font-weight:500;letter-spacing:-.05em;line-height:.9;background:linear-gradient(180deg,#f3cd6b,#c8962b 70%,rgba(200,150,43,.15));-webkit-background-clip:text;background-clip:text;color:transparent}
+.blk .fade{transition-delay:.08s}
+.blk.cta{width:100%;text-align:center}
+.blk.cta .pad{height:clamp(150px,20vh,200px)}
+.blk.cta .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+@media (max-width:860px){
+  #drone{width:80px}
+  #dslot{width:150px;height:100px}
+  .dh{min-height:auto;padding:110px var(--pad) 56px}
+  .blk{width:auto;padding:0 34px}
+  .blk+.blk{margin-top:90px}
+  .blk.cta .pad{height:120px}
+}
+@media (prefers-reduced-motion:reduce){ #drone .blade{animation:none} }
+</style>
+<footer>
+  <div class="lg"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><b>DJI Enterprise &amp; Agriculture<br>Authorized Dealer</b></div>
+  <div>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971<br>주소: 충청남도 보령시 보령북로 81<br>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</div>
+  <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="contact.html">오시는 길 / 문의</a></div>
+  <div class="copy">Copyright © 2026 WelcomeDrone. All rights reserved.</div>
+</footer>
+<script src="site.js"></script>
+<script>
+/* matrix: "웰컴드론에 오신 것을 환영합니다" in many languages, typed downward */
+(function(){
+  const cv=document.getElementById('mx'); if(!cv) return; const cx=cv.getContext('2d');
+  const P=['웰컴드론에 오신 것을 환영합니다','Welcome to Welcome Drone','ウェルカムドローンへようこそ','欢迎来到 Welcome Drone','歡迎光臨 Welcome Drone',
+    'Bienvenido a Welcome Drone','Bienvenue chez Welcome Drone','Willkommen bei Welcome Drone','Benvenuti da Welcome Drone','Bem-vindo à Welcome Drone',
+    'Добро пожаловать в Welcome Drone','Ласкаво просимо до Welcome Drone','مرحبًا بكم في Welcome Drone','ברוכים הבאים ל־Welcome Drone','Welcome Drone में आपका स्वागत है',
+    'ยินดีต้อนรับสู่ Welcome Drone','Chào mừng đến với Welcome Drone','Selamat datang di Welcome Drone',"Welcome Drone'a hoş geldiniz",'Welkom bij Welcome Drone',
+    'Välkommen till Welcome Drone','Witamy w Welcome Drone','Καλώς ήρθατε στο Welcome Drone','Welcome Drone-д тавтай морилно уу','Maligayang pagdating sa Welcome Drone',
+    'Karibu Welcome Drone','به Welcome Drone خوش آمدید','Welcome Drone-এ স্বাগতম','Tervetuloa Welcome Droneen','Velkommen til Welcome Drone'];
+  const seg=('Segmenter' in Intl)?new Intl.Segmenter():null;
+  const split=t=>seg?[...seg.segment(t)].map(x=>x.segment):[...t];
+  const G=P.map(t=>split(t));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const D=Math.min(devicePixelRatio||1,2); let W,H,FS,CW,cols=[];
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function newCol(c,first){ c.g=G[(Math.random()*G.length)|0]; c.i=0; c.row=Math.floor(rnd(first?-4:-2, first?H/FS*.6:H/FS*.35)); c.wait=rnd(first?0:600,first?2600:4200); c.step=rnd(70,140); c.t=0; c.prev=null; }
+  function size(){
+    const r=cv.getBoundingClientRect(); W=r.width; H=r.height; cv.width=W*D; cv.height=H*D;
+    FS=W<700?13:15; CW=FS*1.75; cols=[];
+    for(let x=CW*.5;x<W;x+=CW){ if(Math.random()<.62){ const c={x}; newCol(c,true); cols.push(c); } }
+    cx.setTransform(D,0,0,D,0,0); cx.textAlign='center'; cx.textBaseline='middle';
+  }
+  let last=performance.now(), acc=0;
+  function frame(now){
+    const dt=Math.min(64,now-last); last=now; acc+=dt;
+    if(acc>=40){ // fade old glyphs ~25 times a second
+      cx.globalCompositeOperation='destination-out'; cx.fillStyle='rgba(0,0,0,.055)'; cx.fillRect(0,0,W,H); cx.globalCompositeOperation='source-over'; acc=0;
+    }
+    cx.font=`500 ${FS}px "Wanted Sans Variable","Wanted Sans",system-ui,sans-serif`;
+    for(const c of cols){
+      if(c.wait>0){ c.wait-=dt; continue; }
+      c.t+=dt; if(c.t<c.step) continue; c.t=0;
+      if(c.prev){ cx.shadowBlur=0; cx.fillStyle='rgba(212,175,55,.62)'; cx.clearRect(c.x-CW/2,c.prev.y-FS*.6,CW,FS*1.2); cx.fillText(c.prev.ch,c.x,c.prev.y); }
+      if(c.i>=c.g.length){ c.prev=null; newCol(c,false); continue; }
+      const ch=c.g[c.i++], y=(c.row++)*FS*1.25+FS;
+      if(y>H+FS){ c.prev=null; newCol(c,false); continue; }
+      if(ch.trim()){ cx.fillStyle='#fff6da'; cx.shadowColor='rgba(255,200,80,.9)'; cx.shadowBlur=10; cx.fillText(ch,c.x,y); c.prev={ch,y}; }
+      else c.prev=null;
+    }
+    cx.shadowBlur=0;
+    requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize',()=>{ clearTimeout(size.t); size.t=setTimeout(size,200); });
+  if(!reduce) requestAnimationFrame(frame);
+})();
 
-    <main class="flex-grow pt-24 pb-20 bg-black">
-        <!-- 기존 회사 소개 섹션 -->
-        <section id="about" class="py-12">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid lg:grid-cols-2 gap-12 items-center mb-16">
-                    <div class="order-2 lg:order-1 relative rounded-2xl overflow-hidden shadow-2xl border border-cardBorder group bg-[#0a0a0a]">
-                        <div class="aspect-[4/3] flex items-center justify-center p-10">
-                            <img src="https://cdn.ttlnews.com/news/photo/202607/3124367_723129_346.jpg" alt="웰컴드론 인프라">
-                        </div>
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent pointer-events-none"></div>
-                        <div class="absolute bottom-6 left-6 right-6">
-                            <div class="bg-black/80 backdrop-blur-md border border-primary/20 p-4 rounded-xl">
-                                <p class="text-primary font-bold text-lg">충남 지역 거점 드론 센터</p>
-                                <p class="text-gray-300 text-sm mt-1">신속한 A/S와 체계적인 교육 인프라 완비</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="order-1 lg:order-2">
-                        <h2 class="text-primary font-bold tracking-wider uppercase text-sm mb-2">About Us</h2>
-                        <h3 class="text-3xl md:text-4xl font-bold text-white mb-6">성공적인 비즈니스를 위한<br/><span class="text-primary">최고의 드론 파트너, 웰컴드론</span></h3>
-                        <p class="text-gray-400 leading-relaxed mb-6 text-lg">
-                            웰컴드론은 <strong>충청남도 보령시</strong>를 거점으로 활동하는 DJI 산업용 및 농업용 드론 전문 딜러샵 입니다. 
-                            단순한 기체 판매를 넘어, 기체 구매에 필요한 행정 절차 지원부터 사후 관리(A/S), DJI Dock을 활용한 무인화 솔루션 컨설팅까지 원스톱으로 제공합니다.
-                        </p>
-                        <ul class="space-y-4 mb-8">
-                            <li class="flex items-start">
-                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary mt-1 border border-primary/30"><i class="fa-solid fa-check text-xs"></i></div>
-                                <span class="ml-3 text-gray-300 text-lg">DJI 산업용/농업용 기체 맞춤 컨설팅 및 판매</span>
-                            </li>
-                            <li class="flex items-start">
-                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary mt-1 border border-primary/30"><i class="fa-solid fa-check text-xs"></i></div>
-                                <span class="ml-3 text-gray-300 text-lg">농업용 드론 구매 행정 절차(계약서, 서약서 등) 완벽 지원</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- [새로 추가된 배너] 전국 방문 서비스 -->
-                <div class="relative w-full h-[350px] md:h-[450px] rounded-3xl overflow-hidden shadow-[0_0_30px_rgba(212,175,55,0.1)] border border-cardBorder group mt-10">
-                    <img src="웰컴드론.jpg" alt="웰컴드론 통합지휘소 차량" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                    <!-- 글씨가 잘 보이도록 어두운 레이어 추가 -->
-                    <div class="absolute inset-0 bg-black/50 z-0 transition-opacity duration-500 group-hover:bg-black/60"></div>
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-0"></div>
-                    
-                    <div class="relative z-10 flex flex-col items-center justify-center h-full text-center px-6">
-                        <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center text-primary mb-6 border border-primary/30 backdrop-blur-sm">
-                            <i class="fa-solid fa-truck-fast text-2xl"></i>
-                        </div>
-                        <h3 class="text-3xl md:text-4xl lg:text-5xl font-black text-white leading-tight mb-4 drop-shadow-lg">
-                            웰컴드론은 <span class="text-primary">대한민국 어디든</span><br class="hidden sm:block"> 직접 방문하는 서비스를 합니다.
-                        </h3>
-                        <p class="text-gray-300 text-lg md:text-xl font-medium drop-shadow-md">
-                            기체 시연부터 납품, 현장 교육, 그리고 철저한 사후 관리까지<br class="hidden sm:block"> 고객님이 계신 곳이라면 어디든 찾아갑니다.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 주요 사업 실적 섹션 -->
-        <section id="projects" class="py-20 bg-darkBg border-t border-cardBorder relative">
-            <div class="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
-
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div class="text-center mb-16">
-                    <span class="text-primary font-bold tracking-wider uppercase text-sm mb-2 block"><i class="fa-solid fa-briefcase mr-1"></i> Our Projects</span>
-                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">웰컴드론 주요 사업 실적</h2>
-                    <p class="text-gray-400 max-w-2xl mx-auto text-lg">현장에서 검증된 기술력. 다양한 산업 분야에서 성공적으로 임무를 완수한 웰컴드론의 핵심 프로젝트를 소개합니다.</p>
-                </div>
-
-                <div class="space-y-12">
-                    <div class="flex flex-col md:flex-row bg-cardBg border border-cardBorder rounded-3xl overflow-hidden group hover:border-primary/50 transition-colors duration-300 shadow-lg hover:shadow-[0_0_30px_rgba(212,175,55,0.1)]">
-                        <div class="w-full md:w-1/2 h-64 md:h-auto overflow-hidden relative bg-[#111] flex-shrink-0">
-                            <img src="https://i.pinimg.com/736x/ee/42/0f/ee420fa2b5f9e69cde09c2aecb3924e7.jpg" alt="" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
-                            <div class="absolute inset-0 bg-gradient-to-r from-transparent to-cardBg hidden md:block"></div>
-                            <div class="absolute inset-0 bg-gradient-to-t from-cardBg to-transparent md:hidden"></div>
-                        </div>
-                        <div class="w-full md:w-1/2 p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-                            <div class="w-12 h-12 bg-black border border-primary/30 rounded-full flex items-center justify-center text-primary mb-6 shadow-inner"><i class="fa-solid fa-satellite-dish text-xl"></i></div>
-                            <h3 class="text-2xl md:text-3xl font-bold text-white mb-4 group-hover:text-primary transition-colors">1. 독 스테이션 시스템 운용</h3>
-                            <p class="text-gray-400 leading-relaxed text-lg">DJI Dock 무인화 드론 스테이션을 현장에 성공적으로 구축 및 운용하여, 인력 투입 없이도 24시간 자율 비행과 원격 관제 임무를 완벽하게 수행했습니다.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col md:flex-row-reverse bg-cardBg border border-cardBorder rounded-3xl overflow-hidden group hover:border-primary/50 transition-colors duration-300 shadow-lg hover:shadow-[0_0_30px_rgba(212,175,55,0.1)]">
-                        <div class="w-full md:w-1/2 h-64 md:h-auto overflow-hidden relative bg-[#111] flex-shrink-0">
-                            <img src="https://i.pinimg.com/736x/5d/46/04/5d460449f70a3b2ba4d0171f7b762aae.jpg" alt="항공 드론 방제" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
-                            <div class="absolute inset-0 bg-gradient-to-l from-transparent to-cardBg hidden md:block"></div>
-                            <div class="absolute inset-0 bg-gradient-to-t from-cardBg to-transparent md:hidden"></div>
-                        </div>
-                        <div class="w-full md:w-1/2 p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-                            <div class="w-12 h-12 bg-black border border-primary/30 rounded-full flex items-center justify-center text-primary mb-6 shadow-inner"><i class="fa-solid fa-leaf text-xl"></i></div>
-                            <h3 class="text-2xl md:text-3xl font-bold text-white mb-4 group-hover:text-primary transition-colors">2. 드론 방제</h3>
-                            <p class="text-gray-400 leading-relaxed text-lg">대규모 농지 및 까다로운 지형의 과수원을 대상으로 최신 농업용 드론(DJI Agras 시리즈)을 활용한 정밀 방제 작업을 진행하여 작업 효율을 극대화했습니다.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col md:flex-row bg-cardBg border border-cardBorder rounded-3xl overflow-hidden group hover:border-primary/50 transition-colors duration-300 shadow-lg hover:shadow-[0_0_30px_rgba(212,175,55,0.1)]">
-                        <div class="w-full md:w-1/2 h-64 md:h-auto overflow-hidden relative bg-[#111] flex-shrink-0">
-                            <img src="https://i.pinimg.com/736x/82/ee/83/82ee83d7785f15a5c7861e603b437b12.jpg" alt="시설물 점검" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
-                            <div class="absolute inset-0 bg-gradient-to-r from-transparent to-cardBg hidden md:block"></div>
-                            <div class="absolute inset-0 bg-gradient-to-t from-cardBg to-transparent md:hidden"></div>
-                        </div>
-                        <div class="w-full md:w-1/2 p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-                            <div class="w-12 h-12 bg-black border border-primary/30 rounded-full flex items-center justify-center text-primary mb-6 shadow-inner"><i class="fa-solid fa-tower-cell text-xl"></i></div>
-                            <h3 class="text-2xl md:text-3xl font-bold text-white mb-4 group-hover:text-primary transition-colors">3. 시설 점검</h3>
-                            <p class="text-gray-400 leading-relaxed text-lg">고해상도 광학 및 열화상 카메라를 탑재한 산업용 드론을 투입하여 고압 송전탑, 태양광 패널 등의 결함을 안전하고 신속하게 탐지했습니다.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col md:flex-row-reverse bg-cardBg border border-cardBorder rounded-3xl overflow-hidden group hover:border-primary/50 transition-colors duration-300 shadow-lg hover:shadow-[0_0_30px_rgba(212,175,55,0.1)]">
-                        <div class="w-full md:w-1/2 h-64 md:h-auto overflow-hidden relative bg-[#111] flex-shrink-0">
-                            <img src="https://i.pinimg.com/736x/22/55/f5/2255f5a96ba4c47de356751daaafd158.jpg" alt="드론 해양 안전관리" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
-                            <div class="absolute inset-0 bg-gradient-to-l from-transparent to-cardBg hidden md:block"></div>
-                            <div class="absolute inset-0 bg-gradient-to-t from-cardBg to-transparent md:hidden"></div>
-                        </div>
-                        <div class="w-full md:w-1/2 p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-                            <div class="w-12 h-12 bg-black border border-primary/30 rounded-full flex items-center justify-center text-primary mb-6 shadow-inner"><i class="fa-solid fa-life-ring text-xl"></i></div>
-                            <h3 class="text-2xl md:text-3xl font-bold text-white mb-4 group-hover:text-primary transition-colors">4. 드론 해양 안전관리</h3>
-                            <p class="text-gray-400 leading-relaxed text-lg">해수욕장 및 연안 지역에서 실시간 드론 모니터링과 스피커 방송 시스템을 운용해 사각지대 없는 효율적인 순찰망을 구축했습니다.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="bg-[#050505] text-gray-500 py-12 border-t border-[#1a1a1a]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
-                <div class="flex flex-col items-center md:items-start">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-12 w-auto opacity-50 grayscale hover:grayscale-0 transition-all mb-4">
-                    <p class="text-sm">DJI Enterprise & Agriculture Authorized Dealer</p>
-                </div>
-                <div class="text-sm text-center md:text-right space-y-1">
-                    <p>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971</p>
-                    <p>주소: 충청남도 보령시 보령북로 81</p>
-                    <p>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</p>
-                    <p class="mt-4 text-[#444]">Copyright © 2026 WelcomeDrone. All rights reserved.</p>
-                </div>
-            </div>
-        </div>
-    </footer>
-    <script>
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => { document.getElementById('mobile-menu').classList.toggle('hidden'); });
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 20) { nav.style.background = 'rgba(5, 5, 5, 0.9)'; nav.classList.add('border-b', 'border-[#222]'); }
-            else { nav.style.background = 'rgba(0, 0, 0, 0.5)'; nav.classList.remove('border-b', 'border-[#222]'); }
-        });
-    </script>
+(function(){
+  const dr=document.getElementById('drone'), slot=document.getElementById('dslot'), NS='http://www.w3.org/2000/svg';
+  const cv=document.createElement('canvas'); cv.id='trail'; document.body.appendChild(cv); const cx=cv.getContext('2d');
+  const DPR=Math.min(devicePixelRatio||1,2), LIFE=1700; let hist=[];
+  const sizeCv=()=>{ cv.width=innerWidth*DPR; cv.height=innerHeight*DPR; };
+  sizeCv(); addEventListener('resize',sizeCv);
+  function drawTrail(now){
+    hist=hist.filter(p=>now-p.t<LIFE);
+    cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,innerWidth,innerHeight);
+    if(hist.length<2) return;
+    cx.lineCap='round'; cx.lineJoin='round';
+    for(const pass of [0,1]){
+      for(let k=1;k<hist.length;k++){
+        const a=hist[k-1], b=hist[k], f=1-(now-b.t)/LIFE, e=f*f;
+        cx.beginPath(); cx.moveTo(a.x,a.y-scrollY); cx.lineTo(b.x,b.y-scrollY);
+        if(pass===0){ cx.strokeStyle=`rgba(255,170,30,${.35*e})`; cx.lineWidth=2+7*e; cx.shadowBlur=0; }
+        else { cx.strokeStyle=`rgba(255,240,200,${.95*e})`; cx.lineWidth=.6+1.8*e; cx.shadowColor='rgba(255,180,40,.9)'; cx.shadowBlur=10*e; }
+        cx.stroke();
+      }
+    }
+    cx.shadowBlur=0;
+  }
+  const STEP=6; let pts=[], cum=[], startY=0, endY=0, W=0, mob=false;
+  const box=el=>{ const r=el.getBoundingClientRect(); return [r.left, r.top+scrollY, r.right, r.bottom+scrollY]; };
+  const ease=t=>t*t*t*(t*(t*6-15)+10);
+  function build(){
+    W=document.documentElement.clientWidth; mob=W<860;
+    const s=box(slot); startY=(s[1]+s[3])/2; const wp=[[W/2,startY]];
+    document.querySelectorAll('.blk').forEach(b=>{
+      const [l,t,r,bt]=box(b), side=b.dataset.side, h=bt-t;
+      if(side==='c'){ const pad=box(b.querySelector('.pad')); endY=(pad[1]+pad[3])/2; wp.push([W/2,endY]); return; }
+      const x=mob?(side==='l'?W-22:22):(side==='l'?(r+(W-l))/2:((W-r)+l)/2);
+      wp.push([x,t+h*.2],[x,bt-h*.2]);
+    });
+    if(!endY) endY=wp[wp.length-1][1];
+    pts=[]; cum=[]; let L=0, i=0;
+    for(let y=startY;y<=endY;y+=STEP){
+      while(i<wp.length-2&&y>wp[i+1][1]) i++;
+      const a=wp[i], b=wp[i+1], t=b[1]>a[1]?Math.min(1,Math.max(0,(y-a[1])/(b[1]-a[1]))):1;
+      const fade=Math.min(1,(y-startY)/260,(endY-y)/260);
+      const x=a[0]+(b[0]-a[0])*ease(t)+Math.sin(y/220)*(mob?3:10)*fade;
+      if(pts.length){ const p=pts[pts.length-1]; L+=Math.hypot(x-p[0],y-p[1]); }
+      pts.push([x,y]); cum.push(L);
+    }
+  }
+  function target(){
+    const vh=innerHeight, k=Math.min(1,scrollY/(vh*.5)), vy=startY+(vh*.46-startY)*k;
+    return Math.min(endY,Math.max(startY,scrollY+vy));
+  }
+  let cur=null, px=null, bank=0, yaw=0, spd=0;
+  function tick(now){
+    if(pts.length){
+      const tg=target(); if(cur===null) cur=tg;
+      const off=cur-scrollY, behind=off<-30||off>innerHeight+30;
+      const k=behind?.012:.0035, c=2*Math.sqrt(k);
+      spd+=(tg-cur)*k-spd*c; const cap=behind?28:8; spd=Math.max(-cap,Math.min(cap,spd)); cur+=spd;
+      if(Math.abs(tg-cur)<.05&&Math.abs(spd)<.01){ cur=tg; spd=0; }
+      const i=Math.max(0,Math.min(pts.length-1,Math.round((cur-startY)/STEP)));
+      const x=pts[i][0], L=cum[i];
+      if(px===null) px=x; const dx=x-px; px=x;
+      bank+=(Math.max(-10,Math.min(10,dx*1.8))-bank)*.035;
+      yaw+=(Math.max(-10,Math.min(10,dx*1.4))-yaw)*.03;
+      const bob=Math.sin(now/1100)*3;
+      dr.style.transform=`translate(${x}px,${cur-scrollY+bob}px) translate(-50%,-50%)`;
+      dr.style.setProperty('--bank',bank.toFixed(2)+'deg'); 
+      const last=hist[hist.length-1];
+      if(!last||Math.hypot(last.x-x,last.y-cur)>1.5) hist.push({x,y:cur,t:now});
+    }
+    drawTrail(now);
+    requestAnimationFrame(tick);
+  }
+  let rq=0; const rebuild=()=>{ cancelAnimationFrame(rq); rq=requestAnimationFrame(build); };
+  build(); requestAnimationFrame(tick);
+  addEventListener('resize',rebuild); addEventListener('load',rebuild);
+  if(document.fonts) document.fonts.ready.then(rebuild);
+  new ResizeObserver(rebuild).observe(document.querySelector('.dpage'));
+})();
+</script>
+<script src="ver.js"></script>
 </body>
 </html>

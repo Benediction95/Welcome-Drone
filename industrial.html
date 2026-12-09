@@ -1,1100 +1,1016 @@
 <!DOCTYPE html>
-<html lang="ko" class="scroll-smooth">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>산업용 드론 라인업 및 실시간 견적 - 웰컴드론</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet">
-    <script>
-        tailwind.config = { 
-            theme: { 
-                extend: { 
-                    fontFamily: { sans: ['"Pretendard"', 'sans-serif'], }, 
-                    colors: { 
-                        primary: '#D4AF37', 
-                        primaryHover: '#B5952F', 
-                        dockAccent: '#38BDF8',
-                        darkBg: '#050505', 
-                        cardBg: '#111111', 
-                        cardBorder: '#222222', 
-                    } 
-                } 
-            } 
-        }
-    </script>
-    <style>
-        body { background-color: #000000; }
-        .glass-nav { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #222; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #000; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
-        
-        /* 아코디언 애니메이션 */
-        .accordion-panel {
-            max-height: 0;
-            overflow: hidden;
-            opacity: 0;
-            transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
-        }
-        .accordion-panel.open {
-            max-height: 2500px;
-            opacity: 1;
-        }
-        .drone-card-wrapper.active-card {
-            border-color: #D4AF37;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.15);
-        }
-        .drone-card-wrapper.active-dock-card {
-            border-color: #38BDF8;
-            box-shadow: 0 0 35px rgba(56, 189, 248, 0.15);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>산업용 드론 라인업 · 실시간 견적 - 웰컴드론</title>
+<meta name="description" content="DJI Matrice 산업용 드론과 Dock 호환 기체 라인업, 호환 옵션 실시간 견적. 웰컴드론 DJI 공식 대리점.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505; --ink:#ececec; --mute:#7d7d80; --line:rgba(255,255,255,.14);
+  --accent:#D4AF37; --gold:#D4AF37; --tag:rgba(16,16,18,.72); --panel:#0e0e10;
+  --ease:cubic-bezier(.77,0,.18,1); --out:cubic-bezier(.16,1,.3,1); --exit:cubic-bezier(.7,0,.84,0);
+  --pad:clamp(16px,2.6vw,38px);
+  --font:"Wanted Sans Variable","Wanted Sans","Pretendard","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+::selection{background:var(--gold);color:#111}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.price{color:var(--accent);font-variant-numeric:tabular-nums}
 
-        /* 인쇄 및 PDF 저장 전용 스타일 */
-        @media print {
-            html, body {
-                background: #ffffff !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            body > *:not(#official-quote-print-area) {
-                display: none !important;
-            }
-            #official-quote-print-area {
-                display: block !important;
-                position: static !important;
-                width: 100% !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            #official-quote-print-area * {
-                color: #000000 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            #official-quote-print-area .quote-table {
-                width: 100% !important;
-                border-collapse: collapse !important;
-                border-spacing: 0 !important;
-                border: 1.5px solid #000000 !important;
-            }
-            #official-quote-print-area .quote-table th,
-            #official-quote-print-area .quote-table td {
-                border: 1px solid #000000 !important;
-                padding: 6px 8px !important;
-                vertical-align: middle !important;
-            }
-            #official-quote-print-area .quote-table thead th {
-                background-color: #e5e7eb !important;
-                border-bottom: 1.5px solid #000000 !important;
-            }
-            #official-quote-print-area .quote-table tfoot td {
-                background-color: #f3f4f6 !important;
-                border-top: 1.5px solid #000000 !important;
-            }
-            @page {
-                size: A4;
-                margin: 12mm;
-            }
-            table, tr, td, th {
-                page-break-inside: avoid !important;
-            }
-        }
-    </style>
+/* STAGE */
+.stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(70% 80% at 50% 52%,#18181b 0%,#0b0b0d 45%,#030303 100%);touch-action:pan-y}
+/* single overhead spotlight */
+.beamW{position:absolute;left:50%;top:-14vh;width:min(90vw,1400px);height:116vh;transform:translateX(-50%);pointer-events:none;z-index:1;filter:blur(38px);animation:flick 9s ease-in-out infinite alternate}
+.beamW i{position:absolute;inset:0;clip-path:polygon(42% 0,58% 0,84% 100%,16% 100%);
+  background:linear-gradient(to bottom,rgba(255,248,232,.22),rgba(255,248,232,.08) 50%,rgba(255,248,232,0) 90%)}
+.beamW b{position:absolute;inset:0;clip-path:polygon(46% 0,54% 0,66% 100%,34% 100%);background:linear-gradient(to bottom,rgba(255,250,240,.14),rgba(255,250,240,0) 75%)}
+@keyframes flick{0%{opacity:.92}50%{opacity:1}100%{opacity:.88}}
+#pool{position:absolute;left:50%;top:88%;width:min(70vw,1000px);height:16vh;transform:translate(-50%,-50%);pointer-events:none;z-index:1;
+  background:radial-gradient(closest-side,rgba(255,246,226,.13),rgba(255,246,226,.04) 60%,transparent);filter:blur(10px)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:screen;z-index:3;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#word{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;z-index:2}
+#wordIn{font-weight:500;letter-spacing:-.065em;line-height:.8;color:rgba(255,255,255,.055);font-size:clamp(120px,21vw,420px)}
+#wordIn .ch{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.04em}
+#wordIn .ch i{display:inline-block;font-style:normal}
+#wordIn .ch.x i{font-weight:200}
+#layers{position:absolute;inset:0;z-index:4;transform-origin:50% 88%;transition:transform 1s var(--ease)}
+.layer{position:absolute;inset:0;visibility:hidden;will-change:clip-path}
+.fig{will-change:transform,opacity}
+.layer.on{visibility:visible}
+.fig{position:absolute;will-change:transform}
+.fig-in{position:relative;width:100%;height:100%}
+.fig img.main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.shadow{display:none}
+.fig img.main{filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.hit{position:absolute;cursor:grab}
+
+/* HOTSPOTS */
+.spot{position:absolute;width:0;height:0;z-index:3}
+.acc{position:absolute;height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 18px 18px rgba(0,0,0,.55)) brightness(.92)}
+.spot .dot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25);transform:scale(0)}
+.spot .dot::before{content:"";position:absolute;left:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#111}
+.spot .dot::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid #fff;animation:ping 2.4s infinite}
+@keyframes ping{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.9);opacity:0}}
+.spot .legs{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.spot .legs path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.tag{position:absolute;top:-24px;width:186px;padding:10px 30px 10px 12px;border-radius:3px;text-align:left;
+  background:var(--tag);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.07);transition:box-shadow .4s;clip-path:inset(0 0 0 100%)}
+.spot.L .tag,.spot.R .tag{right:auto}
+.tag .nm,.tag .pr{display:block;font-size:12.5px;line-height:1.35}
+.tag .nm{font-weight:500}
+.tag .ct{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.tag .car{position:absolute;right:12px;top:16px;width:0;height:0;border-left:5px solid var(--ink);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .4s var(--out)}
+.tag .sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;height:0;margin-top:0;overflow:hidden;transition:height .45s var(--out),margin .45s var(--out)}
+.tag .sizes span{display:flex;align-items:center;justify-content:center;font-size:10.5px;border:1px solid var(--line);border-radius:2px;transition:background .2s,color .2s,transform .15s}
+.tag .sizes span:hover{background:var(--ink);color:#111}
+.tag .sizes span:active{transform:scale(.85)}
+.spot.open .tag{box-shadow:0 18px 40px -12px rgba(0,0,0,.8),inset 0 0 0 1px rgba(212,175,55,.35);z-index:5}
+.spot.open .tag .sizes{height:27px;margin-top:10px}
+.spot.open .tag .car{transform:translateX(3px)}
+.spot.open{z-index:6}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;padding:24px var(--pad);font-size:13px}
+nav .logo{display:flex;align-items:center;gap:10px;width:clamp(150px,17.5vw,250px);font-weight:600;font-size:13.5px;letter-spacing:.02em}
+nav .logo img{width:26px;height:26px;border-radius:50%}
+.nv{display:inline-block;overflow:hidden;vertical-align:top}
+.nv>*{display:inline-flex;align-items:center}
+.ib{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:background .3s}
+.ib:hover{background:rgba(255,255,255,.08)}
+.grid9{display:grid;grid-template-columns:repeat(3,3px);gap:3px}
+.grid9 i{width:3px;height:3px;background:var(--ink);border-radius:50%}
+.tl{position:relative;padding:2px 0}
+.tl::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+.tl:hover::after,.tl.cur::after{transform:scaleX(1);transform-origin:left}
+nav .mid{display:flex;align-items:center;gap:6px}
+#fsBtn{margin-left:clamp(20px,6vw,90px)}
+nav .right{margin-left:auto;display:flex;align-items:center;gap:clamp(14px,1.6vw,26px)}
+@media (max-width:1280px){#fsBtn{display:none}}
+.roll{display:inline-block;overflow:hidden;vertical-align:top;height:1.25em;line-height:1.25em}
+.roll>span{display:block}
+#bagBtn .num{display:inline-block;overflow:hidden;vertical-align:top;height:1.25em;line-height:1.25em;min-width:.6em;text-align:center}
+#bagBtn .num b{display:block;font-weight:400}
+.vatWrap{position:relative}
+.vatMenu{position:absolute;top:calc(100% + 10px);right:-12px;min-width:150px;background:rgba(20,20,22,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:3px;padding:6px;box-shadow:0 14px 40px -14px rgba(0,0,0,.35);clip-path:inset(0 0 100% 0);transition:clip-path .5s var(--ease)}
+.vatWrap.open .vatMenu{clip-path:inset(0)}
+.vatMenu button{display:flex;justify-content:space-between;width:100%;padding:8px 10px;border-radius:2px;font-size:12.5px}
+.vatMenu button:hover,.vatMenu button.on{background:rgba(255,255,255,.07)}
+.caret{display:inline-block;margin-left:4px;transition:transform .5s var(--ease);font-size:9px}
+.vatWrap.open .caret{transform:rotate(180deg)}
+
+/* COUNTER */
+.counter{position:fixed;left:var(--pad);top:clamp(86px,11.5vh,120px);z-index:10;display:flex;align-items:flex-end;gap:6px}
+.reels{display:flex;font-weight:200;font-size:clamp(46px,5.6vw,84px);letter-spacing:-.04em;line-height:1}
+.reel{height:1em;overflow:hidden}
+.reel div{display:flex;flex-direction:column}
+.reel span{height:1em;line-height:1em}
+.ctot{font-weight:300;font-size:clamp(16px,1.6vw,22px);margin-bottom:.4em}
+.prog{position:fixed;left:var(--pad);top:calc(clamp(86px,11.5vh,120px) + clamp(56px,6.6vw,96px));width:clamp(60px,6vw,92px);height:1px;background:var(--line);z-index:10}
+.prog i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0);transition:transform 1.1s var(--ease)}
+.pageTag{position:fixed;left:var(--pad);top:calc(clamp(86px,11.5vh,120px) + clamp(70px,7.6vw,112px));z-index:10;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+
+/* ARROWS */
+.arw{position:fixed;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;z-index:10;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.arw:hover{background:rgba(255,255,255,.08)}
+.arw i{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .4s var(--out)}
+#prev{left:calc(var(--pad) - 14px)} #prev i{border-right:7px solid var(--ink)} #prev:hover i{transform:translateX(-3px)}
+#next{right:calc(var(--pad) - 14px)} #next i{border-left:7px solid var(--ink)} #next:hover i{transform:translateX(3px)}
+
+/* INFO */
+.info{position:fixed;left:var(--pad);bottom:clamp(26px,4.2vh,44px);width:clamp(240px,20vw,300px);z-index:10}
+.ln{display:block;overflow:hidden}
+.ln>span{display:block}
+.info .big{font-weight:500;font-size:clamp(17px,1.45vw,21px);line-height:1.18;letter-spacing:-.01em}
+.info .sm{font-size:13px;color:var(--mute);line-height:1.5}
+.info .sm button{color:var(--mute);text-align:left}
+.info .sm button:hover{color:var(--ink)}
+.info .tot{margin-top:clamp(20px,4vh,46px);display:flex;align-items:center;justify-content:space-between;font-size:13.5px;border-top:1px solid var(--line);padding-top:10px}
+#addLook{width:26px;height:26px;border-radius:50%;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:300;transition:transform .5s var(--ease),background .3s,color .3s}
+#addLook:hover{transform:rotate(90deg);background:var(--gold);border-color:var(--gold);color:#111}
+
+/* HANGING MONITOR */
+#screen{position:absolute;top:clamp(64px,8.5vh,92px);left:50%;transform:translateX(-50%);z-index:6;width:clamp(200px,17vw,270px);pointer-events:none}
+#screen .cab{position:absolute;bottom:100%;width:1px;height:120px;background:linear-gradient(to top,rgba(255,255,255,.35),rgba(255,255,255,0))}
+#screen .cab.l{left:14%} #screen .cab.r{right:14%}
+.scr{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 22px 50px -14px rgba(0,0,0,.85)}
+.scr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s cubic-bezier(.4,0,.2,1)}
+.scr video.on{opacity:.92}
+.scr .nm{transition:opacity .35s}
+.scr::after{content:"";position:absolute;inset:0;background:linear-gradient(150deg,rgba(255,255,255,.12),transparent 40%),repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);pointer-events:none}
+.scr .rec{position:absolute;left:8px;top:7px;z-index:2;font-size:9px;letter-spacing:.14em;color:#eee;display:flex;align-items:center;gap:5px;text-shadow:0 1px 2px #000}
+.scr .rec i{width:6px;height:6px;border-radius:50%;background:#e33;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.scr .nm{position:absolute;right:8px;bottom:6px;z-index:2;font-size:9px;letter-spacing:.14em;color:#ddd;text-shadow:0 1px 2px #000}
+body.fs #screen{opacity:0;transition:opacity .6s}
+.scrInfo{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:auto;text-align:center}
+.scrInfo .ln{overflow:hidden}
+.scrInfo .sn{font-size:clamp(15px,1.25vw,19px);font-weight:500;letter-spacing:-.01em;white-space:nowrap}
+.scrInfo .sp{font-size:12.5px;color:var(--mute)}
+#scrAdd{margin-top:8px;height:42px;padding:0 6px 0 20px;border-radius:24px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.07);backdrop-filter:blur(6px);color:#e6c860;font-size:13.5px;font-weight:500;letter-spacing:.01em;display:inline-flex;align-items:center;gap:12px;transition:background .35s,color .35s,border-color .35s,transform .3s var(--out)}
+#scrAdd .c{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#141414;display:flex;align-items:center;justify-content:center;font-size:17px;font-style:normal;line-height:1;transition:transform .5s var(--ease),background .35s,color .35s}
+#scrAdd:hover{background:var(--gold);color:#141414;border-color:var(--gold)}
+#scrAdd:hover .c{background:#141414;color:var(--gold);transform:rotate(90deg)}
+#scrAdd.ok .c{transform:none}
+#scrAdd:active{transform:scale(.96)}
+@media (max-width:640px){#screen{top:128px;width:52vw}}
+
+/* MODEL LIST (left) */
+.mlist{position:fixed;left:var(--pad);top:calc(clamp(86px,11.5vh,120px) + clamp(100px,10.5vw,140px));z-index:10;display:flex;flex-direction:column;gap:1px;max-height:calc(100vh - 470px);overflow:auto;scrollbar-width:none}
+.mlist::-webkit-scrollbar{display:none}
+.mlist .gh{font-size:10px;letter-spacing:.16em;color:#55555a;text-transform:uppercase;margin:10px 0 4px}
+.mlist .gh:first-child{margin-top:0}
+.mlist button{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13.5px;color:#76767b;text-align:left;transition:color .3s}
+.mlist button i{display:block;width:12px;height:1px;background:#3c3c40;transition:width .5s var(--ease),background .4s}
+.mlist button:hover{color:#cfcfcf}
+.mlist button:hover i{width:18px;background:#8a8a8e}
+.mlist button.on{color:var(--ink);font-weight:500}
+.mlist button.on i{width:26px;background:var(--gold)}
+.mlist button small{font-size:10.5px;color:#55555a;font-weight:400}
+body.fs .mlist{clip-path:inset(0 100% 0 0)}
+.mlist{transition:clip-path .75s var(--ease)}
+@media (max-width:640px){.mlist{display:none}}
+@media (max-height:700px){.mlist{max-height:calc(100vh - 400px)}}
+
+/* MARK / HINT */
+.mark{position:fixed;right:var(--pad);bottom:clamp(26px,4.2vh,44px);z-index:10;text-align:center;font-size:11px;letter-spacing:.24em;color:#5f5f63;font-weight:500;line-height:1.7}
+.hint{position:fixed;left:50%;bottom:clamp(26px,4.2vh,44px);transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:18px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.hint b{color:var(--ink);font-weight:500}
+.dots{display:flex;gap:6px}
+.dots button{width:18px;height:14px;display:flex;align-items:center}
+.dots button i{display:block;width:100%;height:1px;background:#4a4a4e;transition:height .4s,background .4s}
+.dots button.on i{height:2px;background:var(--ink)}
+
+/* SEAM */
+#seam{position:fixed;top:0;bottom:0;left:0;width:1px;background:rgba(255,255,255,.4);z-index:9;opacity:0;pointer-events:none}
+#seam span{position:absolute;top:50%;left:10px;font-size:10px;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase}
+
+/* SCRIM / DRAWERS */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;clip-path:inset(0 0 0 100%);transition:clip-path .8s var(--ease);pointer-events:none}
+#scrim.on{clip-path:inset(0);pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--panel);border-left:1px solid var(--line);z-index:40;transform:translateX(102%);transition:transform .85s var(--ease);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:22px 26px;font-size:13px;border-bottom:1px solid var(--line)}
+.xbtn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:300;transition:transform .5s var(--ease),background .3s}
+.xbtn:hover{transform:rotate(90deg);background:rgba(255,255,255,.08)}
+.dbody{flex:1;overflow:auto;padding:0 26px 26px}
+.crop{position:relative;overflow:hidden}
+.crop img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none}
+.qv-img{height:min(42vh,400px);margin:0 -26px;background:radial-gradient(60% 70% at 50% 35%,#26262a,#060607)}
+.qv-img .pan{position:absolute;inset:0;animation:pan 9s ease-in-out infinite alternate}
+@keyframes pan{from{transform:translate(-2%,-1%)}to{transform:translate(2%,1%)}}
+.qv-img .lbl{position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:.16em;color:var(--mute)}
+.qv-code{margin-top:22px;font-size:11px;letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
+.qv-name{font-size:24px;font-weight:500;letter-spacing:-.025em;margin-top:6px;line-height:1.2}
+.qv-price{font-size:15px;margin-top:6px}
+.qv-desc{font-size:13px;color:#a0a0a4;max-width:44ch;margin-top:14px;line-height:1.6}
+.qv-lab{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;margin-top:24px;margin-bottom:10px;text-transform:uppercase}
+.qv-lab em{font-style:normal;letter-spacing:0;text-transform:none;color:var(--mute);transition:color .3s}
+.qv-lab em.err{color:#d23}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.qgrid button{height:40px;border:1px solid var(--line);border-radius:2px;font-size:13px;transition:background .25s,color .25s}
+.qgrid button.on{background:var(--ink);color:#111}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.addBtn{position:relative;overflow:hidden;width:100%;height:52px;margin-top:20px;background:var(--ink);color:#111;border-radius:2px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;padding:0 18px}
+.addBtn .fill{position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+.addBtn.done .fill{transform:scaleX(1)}
+.addBtn span{position:relative}
+.addBtn.done{color:#111}
+details{border-top:1px solid var(--line);padding:14px 0;font-size:13px}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;transition:transform .4s var(--ease)}
+details[open] summary i{transform:rotate(45deg)}
+details p{color:#a0a0a4;margin-top:10px;line-height:1.6}
+.rise{animation:rise .9s var(--out) both}
+@keyframes rise{from{transform:translateY(24px);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0 0 -10% 0)}}
+
+/* ZENMUSE PICKER */
+.tag.pick{box-shadow:0 10px 30px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(212,175,55,.45)}
+.tag.pick .nm{color:var(--gold)}
+.pk-intro{font-size:12.5px;color:#a0a0a4;margin:16px 0 4px;line-height:1.6}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pcard{position:relative;text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px 10px 12px;background:rgba(255,255,255,.025);transition:border-color .3s,background .3s;display:flex;flex-direction:column}
+.pcard:hover{border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.04)}
+.pcard .crop{aspect-ratio:1/1;border-radius:6px;background:radial-gradient(60% 70% at 50% 35%,#26262a,#060607)}
+.pcard .n{font-size:13px;font-weight:500;margin-top:8px;line-height:1.3}
+.pcard .d{font-size:11px;color:var(--mute);margin-top:3px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px}
+.pcard .pr{font-size:12.5px;margin-top:6px}
+.pcard .go{margin-top:8px;height:32px;border-radius:16px;border:1px solid rgba(212,175,55,.55);color:var(--gold);font-size:12px;transition:background .3s,color .3s}
+.pcard .go:hover{background:var(--gold);color:#111}
+.pcard .go.done{background:var(--gold);color:#111}
+
+/* centred vector +/−/✓ (font glyphs sit off-centre) */
+.ic{width:12px;height:12px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#scrAdd .c .ic{width:13px;height:13px}
+
+/* BAG */
+.brow{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);overflow:hidden}
+.brow .crop{width:76px;height:96px;flex-shrink:0;background:radial-gradient(#222226,#070708)}
+.brow .meta{flex:1;font-size:13px;min-width:0}
+.brow .meta .n{font-weight:500}
+.brow .meta .m{color:var(--mute);font-size:11.5px;margin-top:2px}
+.qty{display:flex;align-items:center;gap:8px;margin-top:10px}
+.qty button{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font-size:13px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.qty button .ic{width:10px;height:10px}
+.brow .rt{text-align:right;font-size:13px;display:flex;flex-direction:column;justify-content:space-between}
+.brow .rm{font-size:11.5px;color:var(--mute);text-decoration:underline}
+.bfoot{padding:18px 26px 24px;border-top:1px solid var(--line);font-size:13px}
+.bfoot .r{display:flex;justify-content:space-between;padding:3px 0;color:#9a9a9e}
+.bfoot .r.t{color:var(--ink);font-weight:600;font-size:15px;margin-top:6px}
+.bfoot .note{font-size:11.5px;color:var(--mute);margin-top:8px;line-height:1.5}
+.ck{width:100%;height:50px;margin-top:14px;background:var(--gold);color:#111;font-weight:600;border-radius:2px;font-size:13.5px}
+.ck2{width:100%;height:44px;margin-top:8px;border:1px solid var(--ink);border-radius:2px;font-size:12.5px}
+.empty{color:var(--mute);font-size:13px;padding:40px 0;line-height:1.6}
+
+/* DOCKED QUOTE PANEL (desktop) */
+:root{--qpw:clamp(290px,23vw,350px)}
+body.qdock #bag{top:84px;right:var(--pad);bottom:22px;height:auto;width:var(--qpw);transform:none;z-index:15;border-radius:14px;
+  background:linear-gradient(180deg,rgba(28,28,32,.46),rgba(10,10,12,.58));backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden;transition:box-shadow .5s}
+body.qdock #bag .xbtn{display:none}
+body.qdock #bag .dhead{padding:16px 18px;font-weight:500}
+body.qdock #bag .dbody{padding:0 18px 12px}
+body.qdock #bag .bfoot{padding:14px 18px 18px;background:rgba(0,0,0,.25)}
+body.qdock #bag .brow{padding:12px 0;gap:12px}
+body.qdock #bag .brow .crop{width:56px;height:64px;border-radius:6px}
+body.qdock #bag .empty{padding:26px 0;font-size:12.5px}
+body.qdock #bag .ck{height:46px;margin-top:12px} body.qdock #bag .ck2{height:40px}
+body.qdock #bag.pulse{box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(212,175,55,.55),0 0 40px -6px rgba(212,175,55,.35)}
+body.qdock .mark{display:none}
+body.qdock #next{right:calc(var(--qpw) + var(--pad) + 6px)}
+.dhead .clr{font-size:11px;color:var(--mute);text-decoration:underline;margin-left:auto;margin-right:8px}
+.brow.flash{animation:flash 1.4s var(--out)}
+@keyframes flash{0%{background:rgba(212,175,55,.28)}100%{background:transparent}}
+.flyer{position:fixed;left:0;top:0;width:76px;height:76px;border-radius:50%;overflow:hidden;z-index:80;pointer-events:none;
+  background:radial-gradient(60% 70% at 50% 35%,#2b2b30,#060607);box-shadow:0 0 0 1.5px var(--gold),0 0 26px 2px rgba(212,175,55,.45),0 16px 30px -10px rgba(0,0,0,.8)}
+.flyer .crop{position:absolute;inset:0}
+.crop.thumb img{position:absolute;left:8%;top:8%;width:84%;height:84%;object-fit:contain;transform:none!important;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.qv-thumb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.qv-thumb img{position:relative!important;left:auto!important;top:auto!important;max-width:62%!important;max-height:78%;object-fit:contain;filter:drop-shadow(0 24px 30px rgba(0,0,0,.7));animation:qvin 1.4s var(--out) both}
+@keyframes qvin{from{transform:scale(1.18) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.flyer::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.25),transparent 45%)}
+
+/* SEARCH */
+#search{position:fixed;left:0;right:0;top:0;max-height:100vh;background:#0c0c0d;z-index:40;clip-path:inset(0 0 100% 0);transition:clip-path .9s var(--ease);padding:24px var(--pad) 40px;overflow:auto}
+#search.on{clip-path:inset(0)}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+#sInput{width:100%;margin-top:28px;border:0;border-bottom:1px solid var(--ink);background:none;font:inherit;font-weight:300;font-size:clamp(34px,5vw,72px);letter-spacing:-.04em;padding:6px 0;outline:none}
+#sCount{margin:16px 0 20px;font-size:10.5px;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.sres{text-align:left;font-size:12.5px}
+.sres .crop{aspect-ratio:4/5;background:radial-gradient(60% 70% at 50% 35%,#242428,#070708)}
+.sres .crop img{transition:transform .8s var(--out)}
+.sres:hover .crop img{transform:translate(var(--tx),var(--ty)) scale(1.08)!important}
+.sres .n{margin-top:8px;font-weight:500;line-height:1.3}
+.sres .c{font-size:10.5px;color:var(--mute);letter-spacing:.06em;margin-top:2px}
+
+/* INDEX */
+#index{position:fixed;inset:0;background:#08080a;z-index:40;clip-path:inset(100% 0 0 0);transition:clip-path 1s var(--ease);padding:24px var(--pad);display:flex;flex-direction:column}
+#index.on{clip-path:inset(0)}
+.igrid{flex:1;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:14px;margin-top:26px;min-height:0}
+.icard{display:flex;flex-direction:column;text-align:left;min-height:0}
+.icard .box{flex:1;min-height:120px;position:relative;overflow:hidden;background:radial-gradient(55% 75% at 50% 30%,#2a2a2e,#070708 80%);outline:1px solid transparent;transition:outline-color .3s}
+.icard.on .box{outline-color:var(--ink)}
+.icard .box img{position:absolute;left:4%;right:4%;width:92%;height:92%;top:4%;object-fit:contain;transition:transform 1s var(--out)}
+.icard:hover .box img{transform:scale(1.05) translateY(-2%)}
+.icard .no{font-weight:200;font-size:clamp(28px,3vw,46px);letter-spacing:-.04em;margin-top:10px;line-height:1}
+.icard .mt{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.4}
+.icard .mt b{color:var(--ink);font-weight:500}
+
+/* LENS */
+#lens{position:fixed;width:230px;height:230px;margin:-115px 0 0 -115px;z-index:25;pointer-events:none;left:0;top:0}
+#lens .c{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#0b0b0c;transform:scale(0);transition:transform .5s var(--out);
+  box-shadow:0 26px 60px -16px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.9),0 0 0 5px rgba(0,0,0,.18)}
+#lens.on .c{transform:scale(1)}
+#lens img{position:absolute;max-width:none}
+#lens .chip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--ink);color:#111;font-size:10px;padding:3px 8px;border-radius:10px;letter-spacing:.08em}
+
+/* CURSOR */
+#cur,#curL{position:fixed;left:0;top:0;pointer-events:none;z-index:100}
+#cur{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(240,240,240,.75);transition:width .3s var(--out),height .3s var(--out),margin .3s var(--out),background .3s,border .3s}
+#cur.btn{width:40px;height:40px;margin:-20px 0 0 -20px;background:rgba(255,255,255,.04);border:1px solid rgba(240,240,240,.6)}
+#cur.down{width:8px;height:8px;margin:-4px 0 0 -4px}
+#curL{background:var(--ink);color:#111;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px;border-radius:12px;white-space:nowrap;clip-path:inset(0 100% 0 0);transition:clip-path .45s var(--ease)}
+#curL.on{clip-path:inset(0)}
+@media (pointer:fine){body.cc,body.cc *{cursor:none!important}}
+@media (pointer:coarse){#cur,#curL{display:none}}
+
+/* TOAST */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 40px));background:var(--ink);color:#111;font-size:12.5px;padding:11px 18px;border-radius:30px;z-index:60;display:flex;align-items:center;gap:10px;transition:transform .6s var(--ease);white-space:nowrap;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast i{width:7px;height:7px;border-radius:50%;background:#3ad36b;flex-shrink:0}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center;color:#eee}
+#loader .w{position:relative;width:clamp(230px,30vw,420px);aspect-ratio:786/426}
+#loader .w img{position:absolute;inset:0;width:100%;height:100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 42%,#000 58%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 42%,#000 58%,transparent 100%);
+  -webkit-mask-size:62% 100%;mask-size:62% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:-163% 0;mask-position:-163% 0;animation:lgSpot 1.05s .05s cubic-bezier(.45,0,.55,1) forwards}
+#loader .w .glow{-webkit-mask-image:none;mask-image:none;animation:none;opacity:.07;filter:saturate(.6)}
+@keyframes lgSpot{to{-webkit-mask-position:263% 0;mask-position:263% 0}}
+#loader .pc{position:absolute;right:var(--pad);bottom:24px;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.1em}
+#loader .sub{position:absolute;left:var(--pad);bottom:24px;font-size:10.5px;letter-spacing:.16em;color:#888}
+
+/* FULLSCREEN */
+.info,.counter,.prog,.pageTag,.mark,nav .right,.arw{transition:clip-path .75s var(--ease)}
+.hint{transition:transform 1s var(--ease)}
+body.fs #layers{transform:scale(1.14)}
+body.fs .info,body.fs .mark{clip-path:inset(100% 0 0 0)}
+body.fs .counter,body.fs .prog,body.fs .pageTag{clip-path:inset(0 0 100% 0)}
+body.fs nav .right{clip-path:inset(0 0 0 100%)}
+body.fs .hint{transform:translate(-50%,70px)}
+
+/* PRINT */
+#printArea{display:none}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;color:#000;font-family:"Wanted Sans Variable","Wanted Sans",sans-serif;font-size:11px}
+  #printArea h1{text-align:center;font-size:22px;border-bottom:2px solid #000;padding-bottom:6px}
+  #printArea .top{display:flex;justify-content:space-between;margin:10px 0}
+  #printArea .sup{border:1px solid #000;padding:8px;font-size:10.5px;line-height:1.5}
+  #printArea table{width:100%;border-collapse:collapse;margin-top:10px}
+  #printArea th,#printArea td{border:1px solid #000;padding:6px 7px}
+  #printArea th{background:#e5e7eb}
+  #printArea .r{text-align:right}
+  #printArea .notes{border:1px solid #000;padding:8px;margin-top:10px;line-height:1.6}
+  @page{size:A4;margin:12mm}
+}
+
+/* RESPONSIVE */
+@media (max-width:1100px){.hint .dr{display:none}}
+@media (max-width:900px){.hint .hz{display:none} #fsBtn{margin-left:14px} nav .logo{width:auto;margin-right:14px} nav .right .opt{display:none}}
+@media (max-width:640px){
+  nav{padding:18px 16px} nav .logo span{display:none} #fsBtn{display:none} nav .right{gap:16px} nav .right .opt2{display:none}
+  .counter{top:70px} .prog{top:124px} .pageTag{display:none}
+  .info{left:16px;right:16px;bottom:20px;width:auto} .info .big{font-size:16px} .info .tot{margin-top:12px}
+  .mark{display:none}
+  .hint{left:auto;right:16px;bottom:auto;top:84px;transform:none} .hint .dr,.hint .hz{display:none}
+  body.fs .hint{transform:translateY(-200px)}
+  .spot .tag,.spot .legs{display:none} .spot .dot{width:22px;height:22px;left:-11px;top:-11px} .spot .dot::before{left:8px;top:8px}
+  .arw{top:40%}
+  .igrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+  .icard{flex:0 0 72%;scroll-snap-align:start}
+}
+</style>
 </head>
-<body class="font-sans text-gray-300 bg-black antialiased flex flex-col min-h-screen selection:bg-primary selection:text-black">
+<body>
+<div id="loader"><div class="w" id="ldW"></div><div class="sub">DJI AUTHORIZED DEALER · BORYEONG</div><div class="pc" id="ldP">000</div></div>
+
+<div class="stage" id="stage">
+  <div class="beamW"><i></i><b></b></div><div id="pool"></div>
+  <div id="screen"><div class="scr"><video id="scrV" class="sv on" muted loop playsinline autoplay preload="auto"></video><video id="scrV2" class="sv" muted loop playsinline preload="auto"></video><span class="rec"><i></i>DJI FIELD</span><span class="nm" id="scrN"></span></div><div class="scrInfo"><div class="sn ln"><span id="scrName"></span></div><div class="sp ln"><span id="scrPrice"></span></div><button id="scrAdd" data-cur="Add"><span class="t">견적함에 담기</span><i class="c"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></i></button></div></div>
+  <div id="word"><div id="wordIn"></div></div>
+  <div id="layers"></div>
+</div>
+<div id="seam"><span id="seamL"></span></div>
+
+<nav id="nav">
+  <a class="logo nv" href="index.html"><span style="display:inline-flex;align-items:center;gap:10px"><img src="Welcome Drone WD 로고.png" alt="웰컴드론" onerror="this.style.display='none'"><span>WELCOME DRONE</span></span></a>
+  <div class="mid">
+    <span class="nv"><button class="ib" id="idxBtn" data-cur="Index" aria-label="인덱스"><span class="grid9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></span>
+    <span class="nv"><button class="ib" id="srchBtn" data-cur="Search" aria-label="검색"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.8 8.8L12 12"/></svg></button></span>
+    <span class="nv"><button class="tl" id="fsBtn"><span class="roll"><span id="fsTxt">Fullscreen</span></span></button></span>
+  </div>
+  <div class="right">
     
-    <!-- Navigation -->
-    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="location.href='index.html'">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-16 w-auto object-contain" onerror="this.src='https://placehold.co/200x80/000000/D4AF37?text=WD+LOGO'">
-                    <div class="hidden md:flex flex-col ml-4 pl-4 border-l border-[#333] justify-center">
-                        <span class="text-gray-400 text-xs font-medium mb-0.5">대표자 : 최 용 진</span>
-                        <span class="text-primary text-sm font-bold tracking-wide"><i class="fa-solid fa-phone text-xs mr-1"></i>010 - 9420 - 9946</span>
-                    </div>
-                </div>
-                <div class="hidden lg:flex space-x-8 items-center">
-                    <a href="about.html" class="text-gray-300 hover:text-primary font-medium transition-colors">회사 소개</a>
-                    <a href="agri.html" class="text-gray-300 hover:text-primary font-medium transition-colors">농업용 드론</a>
-                    <a href="industrial.html" class="text-primary font-bold">산업용 드론</a>
-                    <a href="solution.html" class="text-gray-300 hover:text-primary font-medium transition-colors">무인화 솔루션</a>
-                    <a href="photo.html" class="text-gray-300 hover:text-primary font-medium transition-colors">항공 촬영</a>
-                    <a href="contact.html" class="bg-primary text-black px-6 py-2.5 rounded-full font-bold hover:bg-primaryHover transition-colors shadow-[0_0_15px_rgba(212,175,55,0.3)]">오시는 길 / 문의</a>
-                </div>
-                <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-primary focus:outline-none"><i class="fa-solid fa-bars text-2xl"></i></button>
-                </div>
-            </div>
-        </div>
-        <div id="mobile-menu" class="hidden lg:hidden bg-cardBg border-t border-cardBorder absolute w-full shadow-2xl">
-            <div class="px-4 pt-2 pb-6 space-y-2">
-                <a href="about.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">회사 소개</a>
-                <a href="agri.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">농업용 드론</a>
-                <a href="industrial.html" class="block px-3 py-3 rounded-md text-base font-bold text-primary bg-black">산업용 드론</a>
-                <a href="solution.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">무인화 솔루션</a>
-                <a href="photo.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">항공 촬영</a>
-                <a href="contact.html" class="block px-3 py-3 rounded-md text-base font-bold text-primary hover:bg-black">오시는 길 / 문의</a>
-            </div>
-        </div>
-    </nav>
+    <span class="nv opt"><a class="tl" href="about.html">회사 소개</a></span>
+    <span class="nv opt"><a class="tl " href="agri.html">농업용 드론</a></span>
+    <span class="nv opt"><a class="tl cur" href="industrial.html">산업용 드론</a></span>
+    <span class="nv opt"><a class="tl" href="solution.html">무인화 솔루션</a></span>
+    <span class="nv opt"><a class="tl" href="photo.html">항공 촬영</a></span>
+    <span class="nv opt2"><a class="tl" href="contact.html">문의</a></span>
+    <span class="nv"><button class="tl" id="bagBtn">견적함 (<span class="num"><b id="bagN">0</b></span>)</button></span>
+  </div>
+</nav>
 
-    <!-- 상단 헤더 -->
-    <header class="relative w-full h-[45vh] md:h-[52vh] flex items-center justify-center overflow-hidden pt-20 border-b border-cardBorder">
-        <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover z-0">
-            <source src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/581da91d-232b-484b-a48a-d87fbe7e7083.mp4?w=1184&h=1200" type="video/mp4">
-        </video>
-        <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/65 to-darkBg z-0"></div>
-        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
-            <span class="inline-block mb-3 px-4 py-1.5 rounded-full border border-primary/40 bg-primary/10 text-primary font-bold text-xs sm:text-sm tracking-widest uppercase">
-                <i class="fa-solid fa-sliders mr-1"></i> DJI Enterprise Official Lineup & Estimator
-            </span>
-            <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-4">산업용 드론 라인업 및 스마트 견적 시스템</h1>
-            <p class="text-sm sm:text-lg text-gray-300 font-light max-w-2xl mx-auto">
-                생생한 기체 운용 루프 영상과 함께 사양을 비교하고, 카드를 클릭하여 <strong class="text-primary font-semibold">전용 페이로드·배터리</strong>를 조합해 실시간 합산 견적을 확인하세요.
-            </p>
-        </div>
-    </header>
+<div class="counter" id="counter"><div class="reels"><div class="reel"><div id="r0"></div></div><div class="reel"><div id="r1"></div></div></div><div class="ctot" id="ctot"></div></div>
+<div class="prog" id="prog"><i id="progI"></i></div>
+<div class="pageTag" id="pageTag">ENTERPRISE · 산업용 드론</div>
+<div class="mlist" id="mlist" role="navigation" aria-label="기체 목록"></div>
+<button class="arw" id="prev" data-cur="Prev" aria-label="이전"><i></i></button>
+<button class="arw" id="next" data-cur="Next" aria-label="다음"><i></i></button>
 
-    <!-- 메인 컨텐츠 -->
-    <main class="flex-grow py-12 bg-darkBg relative">
-        <div class="absolute top-20 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[140px] pointer-events-none"></div>
-        
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            
-            <!-- 상단 카테고리 퀵 이동 & 안내 바 -->
-            <div class="mb-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-cardBg border border-[#2a2a2a] p-4 sm:px-6 rounded-2xl">
-                <div class="flex flex-wrap items-center gap-2">
-                    <a href="#section-standard" class="px-4 py-2 rounded-xl bg-primary/15 border border-primary/40 text-primary font-bold text-xs sm:text-sm hover:bg-primary hover:text-black transition-all">
-                        <i class="fa-solid fa-helicopter mr-1.5"></i>현장 투입형 산업용 드론 (5종)
-                    </a>
-                    <a href="#section-dock" class="px-4 py-2 rounded-xl bg-dockAccent/15 border border-dockAccent/40 text-dockAccent font-bold text-xs sm:text-sm hover:bg-dockAccent hover:text-black transition-all">
-                        <i class="fa-solid fa-warehouse mr-1.5"></i>DJI Dock 스테이션 호환 드론 (3종)
-                    </a>
-                </div>
-                <div class="text-xs text-gray-400 flex items-center">
-                    <i class="fa-solid fa-circle-play text-primary mr-1.5"></i>
-                    모든 기체 카드는 루프 영상을 지원하며 클릭 시 호환 옵션이 펼쳐집니다.
-                </div>
-            </div>
+<div class="info" id="info">
+  <span class="ln"><span class="big" id="i1"></span></span>
+  <span class="ln"><span class="big" id="i2" style="color:#8a8a8e"></span></span>
+  <span class="ln" style="margin-top:12px"><span class="sm" id="i3"></span></span>
+  <span class="ln"><span class="sm" id="i4"></span></span>
+</div>
+<div class="mark" id="mark"></div>
+<div class="hint" id="hint"><span class="dr"><b>SELECT</b> FROM LIST</span><div class="dots" id="dots"></div><span class="hz"><b>HOLD</b> TO ZOOM</span></div>
 
-            <!-- 전체 그리드: 좌측 드론 리스트(8칸) + 우측 고정 견적함(4칸) -->
-            <div class="grid lg:grid-cols-12 gap-8 items-start">
-                
-                <!-- [좌측] 세로형 산업용 드론 리스트 영역 -->
-                <div class="lg:col-span-8 space-y-12">
-                    
-                    <!-- 그룹 1: 현장 운용 산업용 드론 -->
-                    <section id="section-standard" class="space-y-6 scroll-mt-24">
-                        <div class="border-l-4 border-primary pl-4 py-1">
-                            <span class="text-xs font-extrabold uppercase tracking-widest text-primary">PART 01 · FIELD ENTERPRISE SERIES</span>
-                            <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">현장 투입형 산업용 드론 라인업</h2>
-                            <p class="text-xs sm:text-sm text-gray-400 mt-1">조종기 기반 현장 즉시 투입, 정밀 측량, 열화상 점검 및 대형 페이로드 장착용 기체 (M5T · M400 · M350 · M4T · M4E)</p>
-                        </div>
-                        <div class="space-y-6" id="standard-drone-container">
-                            <!-- JS 렌더링 -->
-                        </div>
-                    </section>
+<div id="scrim"></div>
+<aside class="drawer" id="qv"><div class="dhead"><span id="qvHead"></span><button class="xbtn" data-close aria-label="닫기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div><div class="dbody" id="qvBody"></div></aside>
+<aside class="drawer" id="bag"><div class="dhead"><span id="bagHead">견적함 (0)</span><button class="clr" id="bagClr">비우기</button><button class="xbtn" data-close aria-label="닫기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div><div class="dbody" id="bagBody"></div><div class="bfoot" id="bagFoot"></div></aside>
+<section id="search"><div class="shead"><span>Search · 기체·옵션 검색</span><button class="xbtn" data-close aria-label="닫기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div><input id="sInput" placeholder="H30T, 배터리, Dock…" autocomplete="off"><div id="sCount"></div><div class="sgrid" id="sGrid"></div></section>
+<section id="index"><div class="shead"><span>Index — DJI ENTERPRISE · DOCK 호환 라인업</span><button class="xbtn" data-close aria-label="닫기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div><div class="igrid" id="iGrid"></div></section>
+<div id="lens"><div class="c"><img id="lensImg" alt=""><span class="chip">2.4×</span></div></div>
+<div id="toast"><i></i><span id="toastT"></span></div>
+<div id="cur"></div><div id="curL"></div>
+<div id="printArea"></div>
 
-                    <!-- 그룹 2: 독 스테이션 호환 전용 드론 -->
-                    <section id="section-dock" class="space-y-6 pt-6 border-t border-[#222] scroll-mt-24">
-                        <div class="bg-gradient-to-r from-dockAccent/15 via-cardBg to-cardBg border border-dockAccent/40 p-6 rounded-3xl">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div>
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-dockAccent text-black mb-2">
-                                        <i class="fa-solid fa-robot mr-1.5"></i>PART 02 · DJI DOCK AUTOMATION SERIES
-                                    </span>
-                                    <h2 class="text-2xl sm:text-3xl font-black text-white">무인 도킹 스테이션(DJI Dock) 호환 라인업</h2>
-                                    <p class="text-xs sm:text-sm text-gray-300 mt-1">
-                                        24시간 무인 자동 이착륙·충전·배터리 스왑 스테이션(<strong class="text-dockAccent">DJI Dock 4 / Dock 3</strong>) 연동 및 단독 운용 겸용 기체 (M5TD · M4TD · M4D)
-                                    </p>
-                                </div>
-                                <a href="solution.html" class="text-xs font-bold text-dockAccent hover:underline whitespace-nowrap flex items-center">
-                                    무인화 솔루션 자세히 보기 <i class="fa-solid fa-arrow-right ml-1"></i>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="space-y-6" id="dock-drone-container">
-                            <!-- JS 렌더링 -->
-                        </div>
-                    </section>
+<script>
+const CFG = {"priced": true, "looks": [{"id": "m5t", "name": "DJI Matrice 5T", "short": "MATRICE 5T", "word": "M5T", "tagline": "컴팩트 멀티센서·라이다", "price": 11622600, "specs": ["열화상 + 멀티카메라 · LiDAR·레이더", "IP55 · O4 Enterprise · 215Wh"], "mark": ["DJI", "MATRICE", "5T"], "img": "img/m5t.webp", "items": [{"id": "m5_bat", "cat": "배터리/전원", "name": "Matrice 5 배터리 (215Wh)", "desc": "Matrice 5T 전용 6S 리튬이온 스마트 배터리 (저온 자체 발열 지원).", "price": 651200, "side": "left", "z": 2.4, "thumb": "img/opt/m5_bat.webp", "x": 0.58, "y": 0.25}, {"id": "m5_hub", "cat": "배터리/전원", "name": "Matrice 5 충전 허브 (515W)", "desc": "Matrice 5 시리즈 배터리 다중 충전 및 관리 허브.", "price": 139700, "side": "left", "z": 2.4, "thumb": "img/opt/m5_hub.webp"}, {"id": "al2", "cat": "페이로드", "name": "AL2 스포트라이트", "desc": "야간 수색 및 현장 조명용 고출력 스포트라이트 모듈.", "price": 684200, "side": "right", "z": 2.4, "thumb": "img/opt/al2.webp", "x": 0.47, "y": 0.5}, {"id": "as2", "cat": "페이로드", "name": "AS2 스피커", "desc": "35W 고출력 · 1m 기준 최대 120dB, 약 400m 방송. IP55, AL2 스포트라이트와 동시 장착 가능.", "price": 481800, "side": "left", "z": 2.4, "thumb": "img/opt/as2.webp", "x": 0.56, "y": 0.53}, {"id": "drtk3_5t", "cat": "측량/액세서리", "name": "D-RTK 3 다기능 스테이션", "desc": "센티미터급 고정밀 위치 보정 및 통신 중계 스테이션.", "price": 2112000, "side": "right", "z": 2.0, "thumb": "img/opt/drtk3_5t.webp", "x": 0.09, "y": 0.8649673202614379, "acc": {"x": 0.03, "y": 0.7708496732026143, "w": 0.12}}, {"id": "drtk3tri_5t", "cat": "측량/액세서리", "name": "D-RTK 3 측량 폴·삼각대 키트", "desc": "야외 현장 RTK 스테이션 고정 설치 키트.", "price": 418000, "side": "left", "z": 2.4, "thumb": "img/opt/drtk3tri_5t.webp"}, {"id": "m5_prop", "cat": "안전/액세서리", "name": "Matrice 5 프로펠러 (1460F)", "desc": "정품 예비 프로펠러 세트.", "price": 33000, "side": "right", "z": 2.0, "x": 0.05, "y": 0.47}, {"id": "m5_ice", "cat": "안전/액세서리", "name": "결빙방지 프로펠러 (Anti-Ice)", "desc": "동절기·저온 환경 결빙 방지용 프로펠러 세트.", "price": 51700, "side": "left", "z": 2.4}], "videoFb": "vid/m5t.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/b400a399-6861-4470-a5a3-cad7dee6b5c6.mp4", "W": 1600, "H": 918, "box": [0.024, 0.042, 0.976, 0.958]}, {"id": "m400", "name": "DJI Matrice 400", "short": "MATRICE 400", "word": "M400", "tagline": "차세대 대형 플래그십", "price": 12100000, "specs": ["최대 59분 비행 · 페이로드 6kg", "IP55 · O4 Enterprise · RC Plus 포함"], "mark": ["DJI", "MATRICE", "400"], "img": "img/m400.webp", "items": [{"id": "tb100", "cat": "배터리/전원", "name": "TB100 배터리", "desc": "Matrice 400 전용 고에너지 셀 (최대 400회 충전 사이클).", "price": 1820500, "side": "left", "z": 2.4, "thumb": "img/opt/tb100.webp", "x": 0.47, "y": 0.12}, {"id": "tb100c", "cat": "배터리/전원", "name": "TB100C Tethered 배터리", "desc": "장시간 공중 조명 및 통신 중계용 테더드 배터리.", "price": 2150500, "side": "left", "z": 2.4, "thumb": "img/opt/tb100c.webp"}, {"id": "bs100", "cat": "배터리/전원", "name": "BS100 배터리 스테이션 (KR)", "desc": "고속 충전·저소음 모드, 360° 휠 장착 전용 충전함.", "price": 1522400, "side": "right", "z": 2.0, "thumb": "img/opt/bs100.webp", "x": 0.9149999999999999, "y": 0.8153968253968253, "acc": {"x": 0.84, "y": 0.6725396825396825, "w": 0.15}, "accImg": "img/opt/bs100_big.webp"}, {"id": "zpick_400", "cat": "페이로드", "name": "Zenmuse 페이로드 선택", "desc": "", "price": null, "side": "right", "z": 2.4, "pick": true, "x": 0.47, "y": 0.5}, {"id": "h30t", "cat": "페이로드", "name": "Zenmuse H30T", "desc": "40MP 광각·고배율 줌·열화상·레이저 거리측정기 올인원.", "price": 15627000, "side": "left", "z": 2.4, "thumb": "img/opt/h30t.webp"}, {"id": "l3", "cat": "페이로드", "name": "Zenmuse L3 LiDAR", "desc": "1535nm 장거리 LiDAR + 듀얼 100MP RGB 매핑 시스템.", "price": 22385000, "side": "left", "z": 2.4, "thumb": "img/opt/l3.webp"}, {"id": "l2_400", "cat": "페이로드", "name": "Zenmuse L2 LiDAR", "desc": "레이저 포인트클라우드 + RGB 통합 3D 공간 데이터 수집.", "price": 11284900, "side": "left", "z": 2.4, "thumb": "img/opt/l2_400.webp"}, {"id": "p1_400", "cat": "페이로드", "name": "Zenmuse P1 45MP", "desc": "풀프레임 센서와 3축 짐벌의 정밀 사진측량 장비.", "price": 7025000, "side": "left", "z": 2.4, "thumb": "img/opt/p1_400.webp"}, {"id": "s1_400", "cat": "페이로드", "name": "Zenmuse S1 스포트라이트", "desc": "야간 수색 및 재난 현장 고휘도 조명 모듈.", "price": 1716000, "side": "left", "z": 2.4, "thumb": "img/opt/s1_400.webp"}, {"id": "v1_400", "cat": "페이로드", "name": "Zenmuse V1 스피커", "desc": "원거리 고출력 비상 방송 및 계도용 확성기.", "price": 1298000, "side": "left", "z": 2.4, "thumb": "img/opt/v1_400.webp"}, {"id": "drtk3r", "cat": "측량/액세서리", "name": "D-RTK 3 릴레이 고정 배치", "desc": "센티미터급 위치 보정 및 통신 릴레이 스테이션.", "price": 3256000, "side": "left", "z": 2.4, "thumb": "img/opt/drtk3r.webp", "acc": {"x": 0.02, "y": 0.736031746031746, "w": 0.12}, "x": 0.08, "y": 0.8503174603174604}, {"id": "mani3", "cat": "측량/액세서리", "name": "Manifold 3 온보드 컴퓨터", "desc": "고성능 AI 엣지 컴퓨팅 파워 박스.", "price": 1947000, "side": "right", "z": 2.4, "thumb": "img/opt/mani3.webp", "x": 0.58, "y": 0.24}, {"id": "dual_g", "cat": "측량/액세서리", "name": "듀얼 짐벌 커넥터", "desc": "하단 듀얼 페이로드 동시 장착용 브라켓.", "price": 290400, "side": "left", "z": 2.4, "thumb": "img/opt/dual_g.webp"}, {"id": "third_g", "cat": "측량/액세서리", "name": "서드 짐벌 커넥터", "desc": "트리플 페이로드 확장 장착용 커넥터.", "price": 173800, "side": "left", "z": 2.4, "thumb": "img/opt/third_g.webp"}, {"id": "skyport", "cat": "측량/액세서리", "name": "SKYPORT V3 어댑터 세트", "desc": "서드파티 페이로드 호환 장착 어댑터.", "price": 524700, "side": "left", "z": 2.4, "thumb": "img/opt/skyport.webp"}, {"id": "m400_prop", "cat": "측량/액세서리", "name": "2510F 프로펠러 (예비)", "desc": "정품 예비 프로펠러 세트.", "price": 48400, "side": "right", "z": 2.0, "thumb": "img/opt/m400_prop.webp", "x": 0.04, "y": 0.44}], "videoFb": "vid/m400.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/39844bb8-ade7-4447-bbea-090ab2f09efe.mp4", "W": 1600, "H": 756, "box": [0.019, 0.033, 0.981, 0.968]}, {"id": "m350", "name": "DJI Matrice 350 RTK", "short": "MATRICE 350 RTK", "word": "M350", "tagline": "정밀 측량·점검 표준 플랫폼", "price": 10800000, "specs": ["최대 55분 비행 · 페이로드 2.7kg", "IP55 · O3 Enterprise · 야간 FPV"], "mark": ["DJI", "MATRICE", "350 RTK"], "img": "img/m350.webp", "items": [{"id": "tb65", "cat": "배터리/전원", "name": "TB65 배터리 (1개)", "desc": "M350 RTK 전용 배터리 (1회 비행 시 2개 1조 장착).", "price": 1110000, "side": "left", "z": 2.4, "thumb": "img/opt/tb65.webp", "x": 0.47, "y": 0.2}, {"id": "bs65", "cat": "배터리/전원", "name": "BS65 배터리 스테이션", "desc": "TB65 8개·WB37 4개 통합 스마트 충전함.", "price": 1480000, "side": "right", "z": 2.0, "thumb": "img/opt/bs65.webp", "x": 0.10500000000000001, "y": 0.8029999999999999, "acc": {"x": 0.02, "y": 0.6499999999999999, "w": 0.17}, "accImg": "img/opt/bs65_big.webp"}, {"id": "wb37", "cat": "배터리/전원", "name": "WB37 조종기 배터리", "desc": "RC Plus 조종기 및 D-RTK 외부 전원 배터리.", "price": 84240, "side": "left", "z": 2.4, "thumb": "img/opt/wb37.webp"}, {"id": "zpick_350", "cat": "페이로드", "name": "Zenmuse 페이로드 선택", "desc": "", "price": null, "side": "right", "z": 2.4, "pick": true, "x": 0.46, "y": 0.37}, {"id": "l2_350", "cat": "페이로드", "name": "Zenmuse L2 LiDAR", "desc": "레이저 포인트클라우드 + RGB 통합 3D 공간 데이터 수집.", "price": 11284900, "side": "left", "z": 2.4, "thumb": "img/opt/l2_350.webp"}, {"id": "h30t_350", "cat": "페이로드", "name": "Zenmuse H30T", "desc": "40MP 광각·고배율 줌·열화상·레이저 거리측정기 올인원.", "price": 15627000, "side": "left", "z": 2.4, "thumb": "img/opt/h30t_350.webp"}, {"id": "h20t", "cat": "페이로드", "name": "Zenmuse H20T", "desc": "광각·23배 하이브리드 줌·열화상·거리측정 쿼드 센서.", "price": 13020000, "side": "left", "z": 2.4, "thumb": "img/opt/h20t.webp"}, {"id": "p1_350", "cat": "페이로드", "name": "Zenmuse P1 45MP", "desc": "풀프레임 센서와 3축 짐벌의 정밀 사진측량 장비.", "price": 7025000, "side": "left", "z": 2.4, "thumb": "img/opt/p1_350.webp"}, {"id": "h30", "cat": "페이로드", "name": "Zenmuse H30", "desc": "광각·줌·레이저 거리측정·나이트비전 결합 점검 카메라.", "price": 5097000, "side": "left", "z": 2.4, "thumb": "img/opt/h30.webp"}, {"id": "h20", "cat": "페이로드", "name": "Zenmuse H20", "desc": "광각·줌·레이저 거리측정 결합 현장 점검 카메라.", "price": 3400000, "side": "left", "z": 2.4, "thumb": "img/opt/h20.webp"}, {"id": "lp35", "cat": "페이로드", "name": "[CZI] LP35 서치라이트·스피커", "desc": "야간 조명 및 고출력 방송 일체형 페이로드.", "price": 3690000, "side": "left", "z": 2.4}, {"id": "gl60", "cat": "페이로드", "name": "[CZI] GL60 Plus 서치라이트", "desc": "카메라 시선 연동 3축 짐벌 고출력 탐조등.", "price": 2500000, "side": "left", "z": 2.4}, {"id": "s1_350", "cat": "페이로드", "name": "Zenmuse S1 스포트라이트", "desc": "DJI 정품 대형 플랫폼 전용 고휘도 스포트라이트.", "price": 1716000, "side": "left", "z": 2.4, "thumb": "img/opt/s1_350.webp"}, {"id": "v1_350", "cat": "페이로드", "name": "Zenmuse V1 스피커", "desc": "DJI 정품 대형 플랫폼 전용 고출력 안내 방송 스피커.", "price": 1298000, "side": "left", "z": 2.4, "thumb": "img/opt/v1_350.webp"}, {"id": "rcplus_350", "cat": "측량/액세서리", "name": "RC Plus 추가 조종기", "desc": "2인 교대 제어(Dual Operator) 운용용 추가 조종기.", "price": 1900000, "side": "left", "z": 2.4, "thumb": "img/opt/rcplus_350.webp"}], "videoFb": "vid/m350.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/a5456273-cef8-4201-8dda-73831d2fdbb7.webm", "W": 1800, "H": 900, "box": [0.138, 0.039, 0.873, 0.953]}, {"id": "m4t", "name": "DJI Matrice 4T", "short": "MATRICE 4T", "word": "M4T", "tagline": "AI 컴팩트 열화상 멀티센서", "price": 9250000, "specs": ["최대 49분 비행 · 약 1,219g", "열화상+광각+중망원+망원 · 레이저 거리측정"], "mark": ["DJI", "MATRICE", "4T"], "img": "img/m4t.webp", "items": [{"id": "m4bat_t", "cat": "배터리/전원", "name": "Matrice 4 배터리", "desc": "Matrice 4T / 4E 전용 고용량 지능형 비행 배터리.", "price": 253000, "side": "left", "z": 2.4, "thumb": "img/opt/m4bat_t.webp", "x": 0.6, "y": 0.42}, {"id": "al1_t", "cat": "페이로드", "name": "AL1 스포트라이트", "desc": "상시 점등·스트로브 지원, 짐벌 연동 야간 수색 조명.", "price": 418000, "side": "right", "z": 2.4, "thumb": "img/opt/al1_t.webp", "x": 0.36, "y": 0.15}, {"id": "as1_t", "cat": "페이로드", "name": "AS1 스피커", "desc": "1m 기준 114dB, 최대 300m 방송 송출 및 TTS 지원.", "price": 319000, "side": "left", "z": 2.0, "thumb": "img/opt/as1_t.webp", "x": 0.46, "y": 0.12}, {"id": "drtk3_t", "cat": "측량/액세서리", "name": "D-RTK 3 다기능 스테이션", "desc": "고정밀 RTK 위치 보정 및 신호 중계 스테이션.", "price": 2112000, "side": "right", "z": 2.0, "thumb": "img/opt/drtk3_t.webp", "x": 0.16999999999999998, "y": 0.8504933333333333, "acc": {"x": 0.12, "y": 0.7445333333333333, "w": 0.1}}, {"id": "drtk3tri_t", "cat": "측량/액세서리", "name": "D-RTK 3 측량 폴·삼각대 키트", "desc": "야외 현장 RTK 스테이션 고정 설치 키트.", "price": 418000, "side": "left", "z": 2.4, "thumb": "img/opt/drtk3tri_t.webp"}, {"id": "rcp2_t", "cat": "측량/액세서리", "name": "RC Plus 2 Enterprise", "desc": "고휘도 디스플레이, O4 Enterprise 전송 지원 추가 조종기.", "price": 1900000, "side": "left", "z": 2.4, "thumb": "img/opt/rcp2_t.webp"}], "videoFb": "vid/m4t.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/14d594f2-22d8-4daa-a66c-02524d86eac9.mp4", "W": 1766, "H": 750, "box": [0.035, 0.081, 0.966, 0.92]}, {"id": "m4e", "name": "DJI Matrice 4E", "short": "MATRICE 4E", "word": "M4E", "tagline": "AI 초고속 정밀 측량·매핑", "price": 7000000, "specs": ["최대 49분 비행 · 0.5초 인터벌 촬영", "기계식 셔터 광각 · 5방향 사선 촬영"], "mark": ["DJI", "MATRICE", "4E"], "img": "img/m4e.webp", "items": [{"id": "m4bat_e", "cat": "배터리/전원", "name": "Matrice 4 배터리", "desc": "Matrice 4E / 4T 전용 고용량 지능형 비행 배터리.", "price": 253000, "side": "left", "z": 2.4, "thumb": "img/opt/m4bat_e.webp", "x": 0.6, "y": 0.38}, {"id": "drtk3_e", "cat": "측량/액세서리", "name": "D-RTK 3 다기능 스테이션", "desc": "무기준점(GCP) 정밀 측량을 위한 필수 RTK 기준국.", "price": 2112000, "side": "right", "z": 2.0, "thumb": "img/opt/drtk3_e.webp", "x": 0.16999999999999998, "y": 0.8331157270029673, "acc": {"x": 0.12, "y": 0.7129376854599406, "w": 0.1}}, {"id": "drtk3tri_e", "cat": "측량/액세서리", "name": "D-RTK 3 측량 폴·삼각대 키트", "desc": "야외 현장 RTK 스테이션 안정적 거치 키트.", "price": 418000, "side": "left", "z": 2.4, "thumb": "img/opt/drtk3tri_e.webp"}, {"id": "al1_e", "cat": "페이로드", "name": "AL1 스포트라이트", "desc": "어두운 시설물 점검 및 야간 비행 보조 조명.", "price": 418000, "side": "right", "z": 2.4, "thumb": "img/opt/al1_e.webp", "x": 0.43, "y": 0.12}, {"id": "as1_e", "cat": "페이로드", "name": "AS1 스피커", "desc": "현장 안전 계도 및 경고 방송용 스피커.", "price": 319000, "side": "left", "z": 2.4, "thumb": "img/opt/as1_e.webp"}, {"id": "rcp2_e", "cat": "측량/액세서리", "name": "RC Plus 2 Enterprise", "desc": "고휘도 산업용 스마트 조종기 추가 구성.", "price": 1900000, "side": "left", "z": 2.4, "thumb": "img/opt/rcp2_e.webp"}], "videoFb": "vid/m4e.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/0f34d610-6471-4f07-a277-6a4a29130070.mp4", "W": 1800, "H": 674, "box": [0.032, 0.085, 0.969, 0.917]}, {"id": "m5td", "dock": true, "name": "DJI Matrice 5TD", "short": "MATRICE 5TD", "word": "M5TD", "tagline": "Dock 4 호환 · 45초 배터리 스왑", "price": 14171800, "specs": ["3×50MP + 열화상 + LiDAR·레이더", "O4 지상국 포함 · Dock 4 연동"], "mark": ["DOCK 4", "MATRICE", "5TD"], "img": "img/m5td.webp", "items": [{"id": "dock4", "cat": "도킹 스테이션", "name": "DJI Dock 4 KR SP Plus", "desc": "45초 자동 배터리 스왑으로 24시간 무중단 연속 임무를 지원하는 차세대 스테이션 (IP56).", "price": 18374400, "side": "right", "z": 1.6, "thumb": "img/opt/dock4.webp", "x": 0.5, "y": 0.9}, {"id": "m5td_bat", "cat": "배터리/전원", "name": "Matrice 5TD 배터리 (260Wh)", "desc": "Dock 4 자동 교체 수납부 및 M5TD 전용 대용량 배터리.", "price": 729300, "side": "left", "z": 2.4, "thumb": "img/opt/m5td_bat.webp", "x": 0.55, "y": 0.4}, {"id": "al2d", "cat": "페이로드", "name": "AL2D 조명 + AS2D 스피커 번들", "desc": "야간 고휘도 조명과 원거리 음성 방송 동시 구성.", "price": 926200, "side": "right", "z": 2.4, "thumb": "img/opt/al2d.webp", "x": 0.48, "y": 0.36}, {"id": "ap1", "cat": "안전/액세서리", "name": "AP1 비상 낙하산 번들", "desc": "도심·중요 시설 상공 비행 안전을 위한 정품 낙하산 키트.", "price": 540100, "side": "left", "z": 2.4, "thumb": "img/opt/ap1.webp"}, {"id": "m5td_ice", "cat": "안전/액세서리", "name": "저소음 방빙 프로펠러", "desc": "동절기 결빙 방지 및 저소음 비행용 프로펠러 세트.", "price": 42900, "side": "right", "z": 2.0, "x": 0.06, "y": 0.28}], "videoFb": "vid/m5td.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/1915a283-4058-4ed7-92b2-2fd26e0b833c.mp4", "W": 1327, "H": 635, "box": [0.023, 0.049, 0.977, 0.951]}, {"id": "m4td", "dock": true, "name": "DJI Matrice 4TD", "short": "MATRICE 4TD", "word": "M4TD", "tagline": "Dock 3 호환 · 전천후 열화상", "price": 12400000, "specs": ["최대 54분 비행 · IP55", "열화상 + 20배 광학줌 · RC Plus 2 포함"], "mark": ["DOCK 3", "MATRICE", "4TD"], "img": "img/m4td.webp", "items": [{"id": "o4gs_td", "cat": "도킹/통신", "name": "O4 Ground Station", "desc": "원격 자동 이착륙·고속 충전 연동 및 7km 반경 제어 스테이션 (IP55).", "price": 3256000, "side": "left", "z": 2.4, "thumb": "img/opt/o4gs_td.webp"}, {"id": "drtk3r_td", "cat": "도킹/통신", "name": "D-RTK 3 릴레이 고정 배치", "desc": "음영지역 통신 릴레이 및 고정밀 RTK 위치 보정.", "price": 3256000, "side": "left", "z": 2.4, "thumb": "img/opt/drtk3r_td.webp", "acc": {"x": 0.05, "y": 0.7644325481798715, "w": 0.12}, "x": 0.11, "y": 0.8569379014989293}, {"id": "m4dbat_td", "cat": "배터리/전원", "name": "Matrice 4D / 4TD 배터리", "desc": "54분 장시간 체공 및 고속 충전 지원 배터리.", "price": 407300, "side": "left", "z": 2.4, "thumb": "img/opt/m4dbat_td.webp", "x": 0.53, "y": 0.55}, {"id": "al1_td", "cat": "페이로드", "name": "AL1 스포트라이트", "desc": "야간 무인 순찰 및 수색용 짐벌 연동 조명.", "price": 418000, "side": "right", "z": 2.4, "thumb": "img/opt/al1_td.webp", "x": 0.47, "y": 0.43}, {"id": "as1_td", "cat": "페이로드", "name": "AS1 스피커", "desc": "원격 계도 방송 및 비상 경고음 송출 스피커.", "price": 319000, "side": "left", "z": 2.4, "thumb": "img/opt/as1_td.webp"}, {"id": "case_td", "cat": "안전/액세서리", "name": "Matrice 4D 하드케이스", "desc": "현장 이동 및 단독 작전 시 기체 보호 캐리 케이스.", "price": 198000, "side": "left", "z": 2.4, "thumb": "img/opt/case_td.webp"}], "videoFb": "vid/m4td.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/55a44641-a6c9-4912-97f8-40fd3e9d37d4.mp4", "W": 1600, "H": 934, "box": [0.018, 0.032, 0.982, 0.968]}, {"id": "m4d", "dock": true, "name": "DJI Matrice 4D", "short": "MATRICE 4D", "word": "M4D", "tagline": "Dock 3 호환 · 무인 광학 매핑", "price": 9521000, "specs": ["최대 54분 비행 · IP55", "기계식 셔터 광각 + 중망원 + 망원"], "mark": ["DOCK 3", "MATRICE", "4D"], "img": "img/m4d.webp", "items": [{"id": "o4gs_d", "cat": "도킹/통신", "name": "O4 Ground Station", "desc": "원격 자동 이착륙·고속 충전 연동 및 7km 반경 제어 스테이션 (IP55).", "price": 3256000, "side": "left", "z": 2.4, "thumb": "img/opt/o4gs_d.webp"}, {"id": "drtk3r_d", "cat": "도킹/통신", "name": "D-RTK 3 릴레이 고정 배치", "desc": "센티미터급 무인 자동 측량용 고정형 RTK 기준국.", "price": 3256000, "side": "left", "z": 2.4, "thumb": "img/opt/drtk3r_d.webp", "acc": {"x": 0.05, "y": 0.7635483870967742, "w": 0.12}, "x": 0.11, "y": 0.8564516129032258}, {"id": "m4dbat_d", "cat": "배터리/전원", "name": "Matrice 4D / 4TD 배터리", "desc": "장시간 비행과 안정적 전력 공급을 위한 배터리.", "price": 407300, "side": "left", "z": 2.4, "thumb": "img/opt/m4dbat_d.webp", "x": 0.53, "y": 0.55}, {"id": "al1_d", "cat": "페이로드", "name": "AL1 스포트라이트", "desc": "시설물 암부 촬영 및 야간 비행 보조 조명.", "price": 418000, "side": "right", "z": 2.4, "thumb": "img/opt/al1_d.webp", "x": 0.47, "y": 0.43}, {"id": "as1_d", "cat": "페이로드", "name": "AS1 스피커", "desc": "산업 현장 안전 안내 방송용 고출력 스피커.", "price": 319000, "side": "left", "z": 2.4, "thumb": "img/opt/as1_d.webp"}, {"id": "case_d", "cat": "안전/액세서리", "name": "Matrice 4D 하드케이스", "desc": "전문가용 드론 운반 보호 하드케이스.", "price": 198000, "side": "left", "z": 2.4, "thumb": "img/opt/case_d.webp"}], "videoFb": "vid/m4d.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/61ab1dcd-23ae-49b1-9ada-6dda5936644d.mp4", "W": 1600, "H": 930, "box": [0.018, 0.032, 0.982, 0.968]}], "quoteTitle": "산업용 드론 스마트 견적 산출 내역", "quoteAsk": "• 도입 예정 기관/업체명 : \n• 희망 납품 일정 또는 문의사항을 아래에 적어주세요.\n", "docPrefix": "WD-EST", "printTitle": "산업용 드론 공식견적서", "printNotes": ["본 견적서의 합계 및 총 금액은 공급가액과 부가가치세(VAT 10%)가 합산된 금액입니다.", "나라장터 종합쇼핑몰 조달 계약 및 수의계약 진행 시 규격서 및 공급자 증빙서류가 제공됩니다.", "견적 유효기간: 발행일로부터 30일"], "accordion": [["조달·구매 방식", "나라장터 종합쇼핑몰 조달, 수의계약, 지자체 보조사업 모두 대응합니다. 규격서와 공급자 증빙서류를 제공합니다."], ["납품·교육", "전국 직접 방문 납품, 현장 세팅 및 운용 교육, DJI Dock 현장 시공까지 원스톱으로 지원합니다."], ["사후 관리", "DJI 공식 대리점 A/S 접수와 Care Enterprise 연계를 지원합니다."]]};
+const LOOKS = CFG.looks, N = LOOKS.length, PRICED = CFG.priced;
+const EASE='cubic-bezier(.77,0,.18,1)', OUT='cubic-bezier(.16,1,.3,1)', EXIT='cubic-bezier(.7,0,.84,0)';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const REC = location.search.includes('rec');
+let cur=0, busy=false, vatIncl=true, cart=[], overlay=null, CX=innerWidth/2;
 
-                </div>
+/* ---------- price ---------- */
+const disp = v => vatIncl ? v : Math.round(v/1.1);
+const won = v => '₩' + Math.round(v).toLocaleString('ko-KR');
+function priceHTML(v){ return v==null ? '<span class="price">견적 문의</span>' : `<span class="price" data-krw="${v}">${won(disp(v))}</span>`; }
+function recountPrices(from){
+  $$('[data-krw]').forEach(el=>{
+    const base=+el.dataset.krw, a=from? base : Math.round(base/1.1), b=disp(base);
+    countTo(el,a,b);
+  });
+  renderBagFoot(true);
+}
+function countTo(el,a,b,fmt=won){
+  const t0=performance.now();
+  (function f(t){const p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,4);el.textContent=fmt(a+(b-a)*e);if(p<1)requestAnimationFrame(f)})(t0);
+}
 
-                <!-- [우측] 실시간 견적 합산 사이드바 (Sticky) -->
-                <div class="lg:col-span-4 lg:sticky lg:top-28">
-                    <div class="bg-cardBg border-2 border-primary/50 rounded-3xl p-6 sm:p-7 shadow-[0_0_50px_rgba(212,175,55,0.15)] space-y-6">
-                        
-                        <!-- 헤더 -->
-                        <div class="flex items-center justify-between pb-4 border-b border-[#262626]">
-                            <div class="flex items-center space-x-2.5">
-                                <i class="fa-solid fa-calculator text-primary text-xl"></i>
-                                <h2 class="text-lg font-black text-white">실시간 견적 계산기</h2>
-                            </div>
-                            <span class="text-[11px] bg-primary text-black px-2.5 py-0.5 rounded-full font-extrabold tracking-wider">LIVE QUOTE</span>
-                        </div>
+/* ---------- build layers ---------- */
+const layersEl=$('#layers');
+LOOKS.forEach((L,li)=>{
+  const layer=document.createElement('div'); layer.className='layer'+(li===0?' on':'');
+  layer.innerHTML=`<div class="fig"><div class="fig-in"><div class="shadow"></div><img class="main" src="${L.img}" alt="${L.name}" draggable="false"><div class="hit" data-cur="Hold · Zoom"></div></div></div>`;
+  const figIn=layer.querySelector('.fig-in');
+  L.items.forEach(it=>{ if(it.acc){ const im=document.createElement('img'); im.className='acc'; im.src=it.accImg||it.thumb; im.alt=it.name; im.draggable=false; Object.assign(im.style,{left:it.acc.x*100+'%',top:it.acc.y*100+'%',width:it.acc.w*100+'%'}); figIn.appendChild(im);} });
+  L.items.forEach((it,ii)=>{
+    if(it.x==null) return;
+    const s=document.createElement('div'); s.className='spot '+(it.side==='right'?'R':'L'); s.dataset.side=it.side; s.dataset.i=ii;
+    s.style.left=(it.x*100)+'%'; s.style.top=(it.y*100)+'%';
+    const npick=L.items.filter(x=>!x.pick&&x.cat==='페이로드').length;
+    s.innerHTML=`<span class="dot"></span><svg class="legs" width="1" height="1"><path pathLength="1"/></svg>`+(it.pick
+      ? `<button class="tag pick" data-cur="Choose"><span class="ct">PAYLOAD · 짐벌</span><span class="nm">Zenmuse 페이로드 선택</span><span class="pr"><span class="price">${npick}종 비교하고 고르기 →</span></span><i class="car"></i></button>`
+      : `<button class="tag" data-cur="Quick view"><span class="ct">${it.cat}</span><span class="nm">${it.name}</span><span class="pr">${priceHTML(it.price)}</span><i class="car"></i><span class="sizes">${[1,2,3,4].map(q=>`<span data-q="${q}" data-cur="Add ${q}">${q}개</span>`).join('')}</span></button>`);
+    figIn.appendChild(s);
+  });
+  layersEl.appendChild(layer); L.el=layer; L.fig=layer.querySelector('.fig'); L.figIn=figIn;
+});
 
-                        <!-- 선택한 기체 요약 -->
-                        <div class="bg-black/60 p-4 rounded-2xl border border-[#2a2a2a]">
-                            <div class="flex items-center justify-between mb-1">
-                                <span id="quote-category-tag" class="text-[11px] text-gray-400 font-bold">선택된 기본 기체 없음</span>
-                                <button type="button" onclick="deselectCurrentDrone()" id="btn-deselect-drone" class="hidden text-[11px] text-gray-400 hover:text-primary transition-colors">
-                                    <i class="fa-solid fa-rotate-left mr-1"></i>기체 선택 해제
-                                </button>
-                            </div>
-                            <div class="flex justify-between items-start gap-2">
-                                <div>
-                                    <h3 id="quote-drone-name" class="text-white font-bold text-base leading-snug">선택된 기체가 없습니다.</h3>
-                                    <span id="quote-drone-unit-price" class="text-xs text-gray-500">좌측에서 기체를 선택해 주세요.</span>
-                                </div>
-                                <span id="quote-drone-qty-badge" class="hidden bg-primary/20 text-primary border border-primary/40 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap">0대</span>
-                            </div>
-                            <div class="mt-3 pt-3 border-t border-[#222] flex justify-between items-center">
-                                <span class="text-xs text-gray-400">기체 합계 금액</span>
-                                <span id="quote-drone-subtotal" class="text-white font-extrabold text-base">0원</span>
-                            </div>
-                        </div>
-
-                        <!-- 선택한 호환 옵션 리스트 -->
-                        <div>
-                            <div class="flex justify-between items-center mb-2.5">
-                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">선택한 추가 옵션 내역</span>
-                                <button type="button" onclick="resetAllOptions()" class="text-[11px] text-gray-400 hover:text-primary transition-colors">
-                                    <i class="fa-solid fa-rotate-left mr-1"></i>옵션 초기화
-                                </button>
-                            </div>
-                            <div id="quote-options-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
-                                <div class="text-center py-6 bg-black/30 rounded-xl border border-[#1f1f1f] text-gray-500 italic">선택된 추가 옵션이 없습니다.</div>
-                            </div>
-                        </div>
-
-                        <!-- 총 합산 금액 -->
-                        <div class="pt-5 border-t-2 border-[#2a2a2a] space-y-2">
-                            <div class="flex justify-between items-center text-xs text-gray-400">
-                                <span>옵션 추가 합계</span>
-                                <span id="quote-options-subtotal" class="text-gray-200 font-semibold">+0원</span>
-                            </div>
-                            <div class="flex justify-between items-baseline pt-2">
-                                <span class="text-sm font-bold text-white">총 예상 견적가</span>
-                                <div class="text-right">
-                                    <span id="quote-grand-total" class="text-2xl sm:text-3xl font-black text-primary">0원</span>
-                                    <span class="block text-[11px] text-gray-400 mt-0.5">(VAT 포함 기준가)</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 안내 문구 -->
-                        <div class="bg-black/40 p-3.5 rounded-xl border border-[#222] text-[11px] text-gray-400 leading-relaxed">
-                            <i class="fa-solid fa-circle-info text-primary mr-1"></i>
-                            공공기관 나라장터 조달 구매, 지자체 보조사업 및 도킹 스테이션 현장 시공비는 상담을 통해 맞춤 안내해 드립니다.
-                        </div>
-
-                        <!-- 액션 버튼 -->
-                        <div class="space-y-2.5">
-                            <button type="button" onclick="submitEstimate()" class="w-full bg-primary text-black py-4 rounded-2xl font-black text-base hover:bg-primaryHover transition-all shadow-[0_0_25px_rgba(212,175,55,0.35)] flex items-center justify-center">
-                                <i class="fa-solid fa-paper-plane mr-2"></i> 이 견적으로 도입 상담 신청
-                            </button>
-                            
-                            <!-- 공공기관 제출용 공식 견적서 인쇄 / PDF 저장 버튼 -->
-                            <button type="button" onclick="printOfficialEstimate()" class="w-full bg-white text-black hover:bg-gray-200 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center shadow-md">
-                                <i class="fa-solid fa-file-pdf mr-2 text-red-600 text-base"></i> 공공기관 제출용 공식 견적서 인쇄 / PDF 저장
-                            </button>
-
-                            <a href="tel:010-9420-9946" class="w-full bg-black border border-[#333] hover:border-primary text-gray-200 hover:text-primary py-3 rounded-2xl font-bold text-sm transition-all flex items-center justify-center">
-                                <i class="fa-solid fa-phone mr-2 text-primary"></i> 전화 즉시 상담 : 010-9420-9946
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </main>
-
-    <!-- 공공기관 제출용 인쇄 전용 양식 (제품 - 수량 - 단가 - 공급가액 - 세액 - 합계 / 총 금액) -->
-    <div id="official-quote-print-area" class="hidden bg-white text-black p-4 font-sans text-xs">
-        <div class="max-w-4xl mx-auto space-y-4 text-black">
-            <!-- 문서 제목 -->
-            <div class="text-center border-b-2 border-black pb-2">
-                <h1 class="text-2xl font-extrabold tracking-wider text-black">산업용 드론 공식견적서</h1>
-                <p class="text-[11px] text-black mt-0.5">OFFICIAL ESTIMATE SHEET</p>
-            </div>
-
-            <!-- 공급자 정보 및 발행일 -->
-            <div class="flex justify-between items-start text-xs pt-1 text-black">
-                <div>
-                    <p id="print-date" class="font-semibold text-black">발행일자: 2026년 __월 __일</p>
-                    <p class="mt-0.5 text-black">문서번호: WD-EST-2026-001</p>
-                </div>
-                <div class="text-right border border-black p-2.5 bg-gray-50 text-[11px] leading-tight text-black">
-                    <p class="font-bold text-xs mb-0.5 text-black">공급자 정보</p>
-                    <p class="text-black">상호: 웰컴드론 (Welcome Drone)</p>
-                    <p class="text-black">대표자: 최 용 진 (인)</p>
-                    <p class="text-black">사업자등록번호: 317-06-01971</p>
-                    <p class="text-black">주소: 충청남도 보령시 보령북로 81</p>
-                    <p class="text-black">연락처: 010-9420-9946 | 이메일: oogoo1818@naver.com</p>
-                </div>
-            </div>
-
-            <!-- 수신자 안내 및 합계금액 -->
-            <div class="border border-black p-2.5 text-xs bg-gray-50 flex justify-between items-center text-black">
-                <div>
-                    <p class="font-bold text-black">귀하 (수신처)</p>
-                    <p class="text-black text-[11px]">아래와 같이 견적합니다.</p>
-                </div>
-                <div class="text-right">
-                    <span class="text-black text-[11px] block">총 금액 (VAT 포함)</span>
-                    <span id="print-grand-total" class="text-black font-extrabold text-base">0원</span>
-                </div>
-            </div>
-
-            <!-- 품목 상세 테이블 (제품 - 수량 - 단가 - 공급가액 - 세액 - 합계) -->
-            <table class="quote-table w-full text-[10px] text-left text-black">
-                <thead>
-                    <tr class="text-center font-bold text-black">
-                        <th>제품</th>
-                        <th class="w-14">수량</th>
-                        <th class="w-24">단가</th>
-                        <th class="w-24">공급가액</th>
-                        <th class="w-24">세액</th>
-                        <th class="w-28">합계</th>
-                    </tr>
-                </thead>
-                <tbody id="print-table-body" class="text-black">
-                    <!-- 자바스크립트로 동적 삽입 -->
-                </tbody>
-                <tfoot class="font-bold text-black">
-                    <tr>
-                        <td colspan="3" class="text-center tracking-widest text-black">총 금액</td>
-                        <td id="print-total-supply" class="text-right text-black">0원</td>
-                        <td id="print-total-vat" class="text-right text-black">0원</td>
-                        <td id="print-total-sum" class="text-right text-black text-xs">0원</td>
-                    </tr>
-                </tfoot>
-            </table>
-
-            <!-- 하단 특기사항 -->
-            <div class="border border-black p-2.5 text-[10px] space-y-1 bg-gray-50 text-black">
-                <p class="font-bold text-xs text-black">특기 및 조달 참고사항:</p>
-                <ul class="list-disc list-inside space-y-0.5 text-black">
-                    <li>본 견적서의 합계 및 총 금액은 <strong>공급가액과 부가가치세(VAT 10%)가 합산된 최종 부가세 포함 금액</strong>입니다.</li>
-                    <li>본 견적서는 웰컴드론 스마트 견적 시스템을 통해 공공기관 제출용으로 자동 발행되었습니다.</li>
-                    <li>나라장터 종합쇼핑몰 조달 계약 및 수의계약 진행 시 규격서 및 공급자 증빙서류가 제공됩니다.</li>
-                    <li>견적 유효기간: 발행일로부터 30일</li>
-                </ul>
-            </div>
-
-            <div class="text-center pt-4 text-black">
-                <h2 class="text-lg font-bold tracking-widest text-black">웰 컴 드 론</h2>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="bg-[#050505] text-gray-500 py-12 border-t border-[#1a1a1a]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
-                <div class="flex flex-col items-center md:items-start">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-12 w-auto opacity-50 grayscale hover:grayscale-0 transition-all mb-4" onerror="this.src='https://placehold.co/150x60/000000/D4AF37?text=WD+LOGO'">
-                    <p class="text-sm">DJI Enterprise & Agriculture Authorized Dealer</p>
-                </div>
-                <div class="text-sm text-center md:text-right space-y-1">
-                    <p>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971</p>
-                    <p>주소: 충청남도 보령시 보령북로 81</p>
-                    <p>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</p>
-                    <p class="mt-4 text-[#444]">Copyright © 2026 WelcomeDrone. All rights reserved.</p>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <!-- 견적 시스템 전체 데이터 및 동작 스크립트 -->
-    <script>
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => { 
-            document.getElementById('mobile-menu').classList.toggle('hidden'); 
-        });
-
-        const droneDatabase = [
-            {
-                id: 'm5t',
-                group: 'standard',
-                badge: '01 · 차세대 컴팩트 멀티센서·라이다',
-                name: 'DJI Matrice 5T (M5T)',
-                desc: '컴팩트한 기체 설계에 고해상도 열화상·광학 센서와 LiDAR·mmWave 레이더 및 전방위 감지 시스템을 통합하여 공공 안전, 시설물 점검, 정밀 공간 데이터 수집에 대응하는 차세대 산업용 드론입니다.',
-                weight: '컴팩트 고기동 설계 / IP55 방수방진',
-                specs: '열화상 + 멀티카메라 짐벌 · LiDAR & 레이더 센싱 · O4 Enterprise 전송 · 215Wh 배터리',
-                price: 11622600,
-                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/b400a399-6861-4470-a5a3-cad7dee6b5c6.mp4?w=2560&h=1440',
-                options: [
-                    { id: 'm5_bat_215wh', category: '배터리/전원', name: '[DJI] Matrice 5 시리즈 인텔리전트 플라이트 배터리 (215Wh)', desc: 'Matrice 5T 전용 6S 리튬이온 스마트 배터리 (저온 자체 발열 지원)', price: 651200 },
-                    { id: 'm5_charging_hub', category: '배터리/전원', name: '[DJI] Matrice 5 충전 허브 (515W)', desc: 'Matrice 5 시리즈 배터리 다중 충전 및 관리 허브', price: 139700 },
-                    { id: 'al2_spotlight', category: '페이로드', name: '[DJI] AL2 스포트라이트', desc: '야간 수색 및 현장 조명용 고출력 스포트라이트 모듈', price: 684200 },
-                    { id: 'drtk3_station_5t', category: '측량/액세서리', name: '[DJI] D-RTK 3 다기능 고정밀 스테이션', desc: '센티미터급 고정밀 위치 보정 및 통신 중계 스테이션', price: 2112000 },
-                    { id: 'drtk3_tripod_5t', category: '측량/액세서리', name: '[DJI] D-RTK 3 측량 폴 및 삼각대 키트', desc: '야외 현장 RTK 스테이션 고정 설치 키트', price: 418000 },
-                    { id: 'm5_prop_1460f', category: '안전/액세서리', name: '[DJI] Matrice 5 프로펠러 (1460F)', desc: '정품 예비 프로펠러 세트', price: 33000 },
-                    { id: 'm5_anti_ice_prop', category: '안전/액세서리', name: '[DJI] Matrice 5 결빙방지 프로펠러 (Anti-Ice)', desc: '동절기 및 저온 환경 결빙 방지용 프로펠러 세트', price: 51700 }
-                ]
-            },
-            {
-                id: 'm400',
-                group: 'standard',
-                badge: '02 · 차세대 대형 플래그십',
-                name: 'DJI Matrice 400',
-                desc: '최대 59분 비행과 6kg 페이로드 탑재를 지원하는 차세대 대형 산업용 플래그십 플랫폼입니다. 장거리 LiDAR(젠뮤즈 L3), 고출력 스피커, 스포트라이트 등 다중 임무 장비를 동시에 장착할 수 있습니다.',
-                weight: '약 6.4 kg (배터리 포함) / 최대 페이로드 6 kg',
-                specs: '최대 59분 비행 · IP55 방수방진 · O4 Enterprise 전송 · RC Plus 포함',
-                price: 12100000,
-                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/39844bb8-ade7-4447-bbea-090ab2f09efe.mp4?w=1386&h=1040',
-                options: [
-                    { id: 'tb100_bat', category: '배터리/전원', name: '[DJI] TB100 인텔리전트 플라이트 배터리', desc: 'Matrice 400 전용 고에너지 셀 (최대 400회 충전 사이클)', price: 1820500 },
-                    { id: 'tb100c_tether', category: '배터리/전원', name: '[DJI] TB100C Tethered 배터리 (유선 전원용)', desc: '장시간 공중 조명 및 통신 중계용 테더드 배터리', price: 2150500 },
-                    { id: 'bs100_station', category: '배터리/전원', name: '[DJI] BS100 인텔리전트 배터리 스테이션 (KR)', desc: '고속 충전 및 저소음 모드, 360° 휠 장착 전용 충전함', price: 1522400 },
-                    { id: 'zenmuse_h30t', category: '페이로드', name: '[DJI] Zenmuse H30T 플래그십 멀티센서 열화상 카메라', desc: '40MP 광각·고배율 줌·적외선 열화상·레이저 거리측정기 올인원', price: 15627000 },
-                    { id: 'zenmuse_l3', category: '페이로드', name: '[DJI] ZENMUSE L3 장거리 고정밀 라이다(LiDAR)', desc: '1535nm 장거리 LiDAR + 듀얼 100MP RGB 매핑 시스템', price: 22385000 },
-                    { id: 'zenmuse_l2', category: '페이로드', name: '[DJI] Zenmuse L2 고정밀 라이다(LiDAR) 측량 페이로드', desc: '레이저 포인트클라우드 + RGB 통합 3D 공간 데이터 수집', price: 20020000 },
-                    { id: 'zenmuse_p1', category: '페이로드', name: '[DJI] Zenmuse P1 45MP 풀프레임 항공측량 카메라', desc: '4500만 화소 풀프레임 센서 및 3축 짐벌 정밀 사진측량 장비', price: 7025000 },
-                    { id: 'zenmuse_s1', category: '페이로드', name: '[DJI] Zenmuse S1 대형 플랫폼 전용 스포트라이트', desc: '야간 수색 및 재난 현장 고휘도 조명 모듈', price: 1716000 },
-                    { id: 'zenmuse_v1', category: '페이로드', name: '[DJI] Zenmuse V1 대형 플랫폼 전용 스피커', desc: '원거리 고출력 비상 방송 및 계도용 확성기', price: 1298000 },
-                    { id: 'drtk3_relay', category: '측량/액세서리', name: '[DJI] D-RTK 3 릴레이 고정 배치 버전', desc: '센티미터급 고정밀 위치 보정 및 통신 릴레이 스테이션', price: 3256000 },
-                    { id: 'manifold3', category: '측량/액세서리', name: '[DJI] Manifold 3 고성능 온보드 컴퓨터', desc: '고성능 AI 엣지 컴퓨팅 파워 박스', price: 1947000 },
-                    { id: 'm400_dual_gimbal', category: '측량/액세서리', name: '[DJI] Matrice 400 듀얼 짐벌 커넥터', desc: '하단 듀얼 페이로드 동시 장착용 브라켓', price: 290400 },
-                    { id: 'm400_third_gimbal', category: '측량/액세서리', name: '[DJI] Matrice 400 서드(3rd) 짐벌 커넥터', desc: '트리플 페이로드 확장 장착용 커넥터', price: 173800 },
-                    { id: 'skyport_v3', category: '측량/액세서리', name: '[DJI] SKYPORT V3 어댑터 세트', desc: '서드파티 페이로드 호환 장착 어댑터', price: 524700 },
-                    { id: 'm400_prop', category: '측량/액세서리', name: '[DJI] Matrice 400 2510F 프로펠러 (예비)', desc: '정품 예비 프로펠러 세트', price: 48400 }
-                ]
-            },
-            {
-                id: 'm350',
-                group: 'standard',
-                badge: '03 · 정밀 측량·점검 표준 플랫폼',
-                name: 'DJI Matrice 350 RTK (M350 RTK)',
-                desc: '고정밀 RTK 측량, 라이다(L2) 지형 모델링, 시설물 정밀 진단(H30T/H20T) 등 가장 폭넓은 페이로드 호환성을 자랑하는 베스트셀러 대형 산업용 드론입니다.',
-                weight: '약 6.47 kg (TB65 배터리 2개 포함) / 최대 페이로드 2.7 kg',
-                specs: '최대 55분 비행 · IP55 보호등급 · O3 Enterprise 전송 · 야간 FPV 카메라',
-                price: 10800000,
-                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/a5456273-cef8-4201-8dda-73831d2fdbb7.webm',
-                options: [
-                    { id: 'tb65_bat', category: '배터리/전원', name: '[DJI] TB65 인텔리전트 플라이트 배터리 (1개)', desc: 'M350 RTK 전용 배터리 (기체 1회 비행 시 2개 1조 장착)', price: 1110000 },
-                    { id: 'bs65_station', category: '배터리/전원', name: '[DJI] BS65 인텔리전트 배터리 스테이션', desc: 'TB65 배터리 8개 및 WB37 배터리 4개 통합 스마트 충전함', price: 1480000 },
-                    { id: 'wb37_bat_350', category: '배터리/전원', name: '[DJI] WB37 조종기용 인텔리전트 배터리', desc: 'RC Plus 조종기 및 D-RTK 스테이션 외부 전원 배터리', price: 84240 },
-                    { id: 'zenmuse_l2', category: '페이로드', name: '[DJI] Zenmuse L2 고정밀 라이다(LiDAR) 측량 페이로드', desc: '레이저 포인트클라우드 + RGB 통합 3D 공간 데이터 수집', price: 20020000 },
-                    { id: 'zenmuse_h30t', category: '페이로드', name: '[DJI] Zenmuse H30T 플래그십 멀티센서 열화상 카메라', desc: '40MP 광각·고배율 줌·적외선 열화상·레이저 거리측정기 올인원', price: 15627000 },
-                    { id: 'zenmuse_h20t', category: '페이로드', name: '[DJI] Zenmuse H20T 열화상 멀티센서 카메라', desc: '광각·23배 하이브리드 줌·열화상·거리측정 쿼드 센서', price: 13020000 },
-                    { id: 'zenmuse_p1', category: '페이로드', name: '[DJI] Zenmuse P1 45MP 풀프레임 항공측량 카메라', desc: '4500만 화소 풀프레임 센서 및 3축 짐벌 정밀 사진측량 장비', price: 7025000 },
-                    { id: 'zenmuse_h30', category: '페이로드', name: '[DJI] Zenmuse H30 주야간 멀티센서 광학 카메라', desc: '광각·줌·레이저 거리측정·나이트비전 결합 점검 카메라', price: 5097000 },
-                    { id: 'zenmuse_h20', category: '페이로드', name: '[DJI] Zenmuse H20 트리플 센서 광학 카메라', desc: '광각·줌·레이저 거리측정 결합 현장 점검 카메라', price: 3400000 },
-                    { id: 'czi_lp35', category: '페이로드', name: '[CZI] LP35 서치라이트·방송 스피커 일체형', desc: 'M350 RTK 호환 야간 조명 및 고출력 방송 일체형 페이로드', price: 3690000 },
-                    { id: 'czi_gl60_plus', category: '페이로드', name: '[CZI] GL60 Plus 짐벌 서치라이트', desc: '카메라 시선 연동 3축 짐벌 고출력 탐조등', price: 2500000 },
-                    { id: 'zenmuse_s1_350', category: '페이로드', name: '[DJI] Zenmuse S1 스포트라이트', desc: 'DJI 정품 대형 플랫폼 전용 고휘도 스포트라이트', price: 1716000 },
-                    { id: 'zenmuse_v1_350', category: '페이로드', name: '[DJI] Zenmuse V1 방송 스피커', desc: 'DJI 정품 대형 플랫폼 전용 고출력 안내 방송 스피커', price: 1298000 },
-                    { id: 'rc_plus_350', category: '측량/액세서리', name: '[DJI] RC Plus 전문가용 스마트 조종기 (추가)', desc: '2인 교대 제어(Dual Operator) 운용을 위한 추가 조종기', price: 1900000 }
-                ]
-            },
-            {
-                id: 'm4t',
-                group: 'standard',
-                badge: '04 · AI 컴팩트 열화상 멀티센서',
-                name: '[DJI] Matrice 4T 열화상드론',
-                desc: '신속한 초동 출동이 필요한 산불 감시, 주야간 실종자 수색, 송배전 설비 열화상 진단에 최적화된 차세대 인텔리전트 멀티 센서 컴팩트 플래그십 드론입니다.',
-                weight: '약 1,219 g (초경량 폴딩 바디)',
-                specs: '최대 49분 비행 · 열화상+광각+중망원+망원+레이저 거리측정기+NIR 보조등 · Care Plus 포함',
-                price: 9250000,
-                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/14d594f2-22d8-4daa-a66c-02524d86eac9.mp4?w=1184&h=800',
-                options: [
-                    { id: 'm4_bat_t', category: '배터리/전원', name: '[DJI] 매트리스 4 시리즈 인텔리전트 배터리', desc: 'Matrice 4T / 4E 전용 고용량 지능형 비행 배터리', price: 253000 },
-                    { id: 'al1_spotlight_t', category: '페이로드', name: '[DJI] AL1 전용 스포트라이트', desc: '상시 점등 및 스트로브 지원, 짐벌 연동 야간 수색 조명', price: 418000 },
-                    { id: 'as1_speaker_t', category: '페이로드', name: '[DJI] AS1 전용 고출력 스피커', desc: '1m 기준 114dB 음량, 최대 300m 방송 송출 및 TTS 지원', price: 319000 },
-                    { id: 'drtk3_station_t', category: '측량/액세서리', name: '[DJI] D-RTK 3 다기능 고정밀 스테이션', desc: '고정밀 RTK 위치 보정 및 신호 중계 스테이션', price: 2112000 },
-                    { id: 'drtk3_tripod_t', category: '측량/액세서리', name: '[DJI] D-RTK 3 측량 폴 및 삼각대 키트', desc: '야외 현장 RTK 스테이션 고정 설치 키트', price: 418000 },
-                    { id: 'rc_plus2_t', category: '측량/액세서리', name: '[DJI] RC Plus 2 Enterprise 추가 조종기', desc: '고휘도 디스플레이, O4 Enterprise 전송 지원 추가 조종기', price: 1900000 }
-                ]
-            },
-            {
-                id: 'm4e',
-                group: 'standard',
-                badge: '05 · AI 초고속 정밀 측량·매핑',
-                name: '[DJI] Matrice 4E 측량드론',
-                desc: '토목 시공 측량, 3D 디지털 트윈 모델링, 광역 정사영상 제작을 위해 기계식 셔터 광각 카메라와 다방향 사선 촬영 기능을 탑재한 고정밀 측량 특화 드론입니다.',
-                weight: '약 1,219 g (기계식 셔터 매핑 카메라 내장)',
-                specs: '최대 49분 비행 · 0.5초 초고속 인터벌 촬영 · 5방향 사선 촬영 · Care Plus 기본 포함',
-                price: 7000000,
-                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/0f34d610-6471-4f07-a277-6a4a29130070.mp4?w=1184&h=800',
-                options: [
-                    { id: 'm4_bat_e', category: '배터리/전원', name: '[DJI] 매트리스 4 시리즈 인텔리전트 배터리', desc: 'Matrice 4E / 4T 전용 고용량 지능형 비행 배터리', price: 253000 },
-                    { id: 'drtk3_station_e', category: '측량/액세서리', name: '[DJI] D-RTK 3 다기능 고정밀 스테이션', desc: '무기준점(GCP) 정밀 측량을 위한 필수 RTK 기준국', price: 2112000 },
-                    { id: 'drtk3_tripod_e', category: '측량/액세서리', name: '[DJI] D-RTK 3 측량 폴 및 삼각대 키트', desc: '야외 현장 RTK 스테이션 안정적 거치 키트', price: 418000 },
-                    { id: 'al1_spotlight_e', category: '페이로드', name: '[DJI] AL1 전용 스포트라이트', desc: '어두운 시설물 점검 및 야간 비행 보조 조명', price: 418000 },
-                    { id: 'as1_speaker_e', category: '페이로드', name: '[DJI] AS1 전용 고출력 스피커', desc: '현장 안전 계도 및 경고 방송용 스피커', price: 319000 },
-                    { id: 'rc_plus2_e', category: '측량/액세서리', name: '[DJI] RC Plus 2 Enterprise 추가 조종기', desc: '고휘도 산업용 스마트 조종기 추가 구성', price: 1900000 }
-                ]
-            },
-
-            // =========================================================================
-            // PART 2. 무인 도킹 스테이션(DJI Dock) 호환 전용 라인업 (M5TD -> M4TD -> M4D)
-            // =========================================================================
-            {
-                id: 'm5td',
-                group: 'dock',
-                badge: 'DOCK 4 호환 · 25초 자동 배터리 스왑',
-                name: 'DJI Matrice 5TD + O4 Ground Station KR SP Plus',
-                desc: '차세대 자동 배터리 교체 스테이션(DJI Dock 4)과 완벽히 연동되는 최상위 멀티센서 무인 드론입니다. 3개의 50MP 카메라, 고해상도 열화상, 회전식 LiDAR 및 mmWave 레이더를 통합 탑재했습니다.',
-                weight: 'Dock 4 전용 고내구 설계 / 12138mAh 대용량 배터리',
-                specs: '3×50MP(광각·중망원·망원) + 열화상 + LiDAR/레이더 · O4 지상국 포함 · Dock 4 연동',
-                price: 14171800,
-                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/1915a283-4058-4ed7-92b2-2fd26e0b833c.mp4?w=2400&h=1200',
-                options: [
-                    { id: 'dji_dock4', category: '도킹 스테이션', name: '[DJI] DJI Dock 4 KR SP Plus (자동 배터리 교체 도크)', desc: '25초 자동 배터리 스왑으로 24시간 무중단 연속 임무를 지원하는 차세대 스테이션 (IP56, -40~50°C)', price: 18374400 },
-                    { id: 'm5td_bat', category: '배터리/전원', name: '[DJI] Matrice 5TD 전용 인텔리전트 배터리 (260Wh)', desc: 'Dock 4 자동 교체 수납부 및 M5TD 전용 대용량 배터리 (12,138mAh)', price: 729300 },
-                    { id: 'al2d_as2d_bundle', category: '페이로드', name: '[DJI] AL2D 조명 + AS2D 스피커 + 마운트 번들', desc: '야간 고휘도 조명과 원거리 음성 방송을 동시에 구성하는 M5TD 전용 번들', price: 926200 },
-                    { id: 'ap1_parachute', category: '안전/액세서리', name: '[DJI] AP1 비상 낙하산 + 액세서리 마운트 번들', desc: '도심 및 중요 시설 상공 비행 안전성을 보장하는 M5TD 정품 낙하산 키트', price: 540100 },
-                    { id: 'm5td_ice_prop', category: '안전/액세서리', name: '[DJI] Matrice 5TD 저소음 방빙(Anti-icing) 프로펠러', desc: '동절기 결빙 방지 및 저소음 비행을 위한 전용 프로펠러 세트', price: 42900 }
-                ]
-            },
-            {
-                id: 'm4td',
-                group: 'dock',
-                badge: 'DOCK 3 호환 · 전천후 열화상 무인기',
-                name: 'DJI Matrice 4TD (RC Plus 2 포함) SP Plus+',
-                desc: 'DJI Dock 3 무인 스테이션 및 차량 탑재 이동형 스테이션과 완벽히 호환되는 전천후 열화상·광학 멀티 드론입니다. 산불 초동 감시, 국경·해안 경비, 전력 설비 무인 진단에 최적화되어 있습니다.',
-                weight: '약 1,850 g (IP55 전천후 방수·방진 바디)',
-                specs: '최대 54분 비행 · IP55 등급 · 열화상+20배 광학줌+AI 분석 · RC Plus 2 기본 포함',
-                price: 12400000,
-                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/55a44641-a6c9-4912-97f8-40fd3e9d37d4.mp4?w=1386&h=1040',
-                options: [
-                    { id: 'o4_ground_td', category: '도킹/통신스테이션', name: '[DJI] O4 Ground Station (원격 자동 임무 지상국)', desc: 'M4D/M4TD 원격 자동 이착륙·고속 충전 연동 및 7km 반경 제어 스테이션 (IP55)', price: 3256000 },
-                    { id: 'drtk3_relay_td', category: '도킹/통신스테이션', name: '[DJI] D-RTK 3 릴레이 고정 배치 버전', desc: '산악·도심 음영지역 통신 릴레이 및 고정밀 RTK 위치 보정 스테이션', price: 3256000 },
-                    { id: 'm4d_bat_td', category: '배터리/전원', name: '[DJI] Matrice 4D / 4TD 전용 인텔리전트 배터리', desc: '54분 장시간 체공 및 고속 충전을 지원하는 전용 배터리', price: 407300 },
-                    { id: 'al1_spot_td', category: '페이로드', name: '[DJI] AL1 전용 스포트라이트', desc: '야간 무인 순찰 및 수색용 짐벌 연동 고휘도 조명', price: 418000 },
-                    { id: 'as1_spk_td', category: '페이로드', name: '[DJI] AS1 전용 고출력 스피커', desc: '원격 계도 방송 및 비상 경고음 송출 스피커', price: 319000 },
-                    { id: 'm4d_case_td', category: '안전/액세서리', name: '[DJI] Matrice 4D 시리즈 전용 휴대용 하드케이스', desc: '현장 이동 및 단독 작전 시 기체를 안전하게 보호하는 캐리 케이스', price: 198000 }
-                ]
-            },
-            {
-                id: 'm4d',
-                group: 'dock',
-                badge: 'DOCK 3 호환 · 무인 광학·정밀 매핑',
-                name: 'DJI Matrice 4D (RC Plus 2 포함) SP Plus+',
-                desc: 'DJI Dock 3와 연동하여 대규모 건설 현장 공정 관리, 댐·교량 등 국가 기반시설의 정기적 3D 디지털 트윈 구축 및 자동 순찰을 수행하는 고정밀 광학 무인 드론입니다.',
-                weight: '약 1,850 g (IP55 전천후 방수·방진 바디)',
-                specs: '최대 54분 비행 · 고정밀 광각(기계식 셔터)+중망원+망원 · O4 Enterprise · RC Plus 2 포함',
-                price: 9521000,
-                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/61ab1dcd-23ae-49b1-9ada-6dda5936644d.mp4?w=1386&h=1040',
-                options: [
-                    { id: 'o4_ground_d', category: '도킹/통신스테이션', name: '[DJI] O4 Ground Station (원격 자동 임무 지상국)', desc: 'M4D/M4TD 원격 자동 이착륙·고속 충전 연동 및 7km 반경 제어 스테이션 (IP55)', price: 3256000 },
-                    { id: 'drtk3_relay_d', category: '도킹/통신스테이션', name: '[DJI] D-RTK 3 릴레이 고정 배치 버전', desc: '센티미터급 고정밀 무인 자동 측량을 위한 고정형 RTK 기준국', price: 3256000 },
-                    { id: 'm4d_bat_d', category: '배터리/전원', name: '[DJI] Matrice 4D / 4TD 전용 인텔리전트 배터리', desc: '장시간 비행과 안정적 전력 공급을 위한 전용 배터리', price: 407300 },
-                    { id: 'al1_spot_d', category: '페이로드', name: '[DJI] AL1 전용 스포트라이트', desc: '시설물 암부 촬영 및 야간 비행 보조 조명', price: 418000 },
-                    { id: 'as1_spk_d', category: '페이로드', name: '[DJI] AS1 전용 고출력 스피커', desc: '산업 현장 안전 안내 방송용 고출력 스피커', price: 319000 },
-                    { id: 'm4d_case_d', category: '안전/액세서리', name: '[DJI] Matrice 4D 시리즈 전용 휴대용 하드케이스', desc: '전문가용 드론 운반 보호 하드케이스', price: 198000 }
-                ]
-            }
-        ];
-
-        let currentDroneId = null; // 초기 선택 없음
-        let state = {};
-
-        droneDatabase.forEach(drone => {
-            state[drone.id] = {
-                droneQty: 1,
-                options: {}
-            };
-            drone.options.forEach(opt => {
-                state[drone.id].options[opt.id] = 0;
-            });
-        });
-
-        function formatKRW(num) {
-            return num.toLocaleString('ko-KR') + '원';
+/* ---------- layout ---------- */
+function layout(){
+  const dock=innerWidth>=1024; document.body.classList.toggle('qdock',dock); if(dock) $('#bag').classList.add('on');
+  const qp=dock? Math.max(0, innerWidth - $('#bag').getBoundingClientRect().left) + 12 : 0;
+  const vw=innerWidth-qp, vh=innerHeight, ph=innerWidth<640;
+  CX=vw/2; ['#word','.beamW','#pool','#screen'].forEach(q=>{const e=$(q); if(e) e.style.left=CX+'px'}); $('#hint').style.left=Math.max(CX, 360)+'px';
+  const cy=(ph?.60:(CFG.cy||.62))*vh;
+  LOOKS.forEach(L=>{
+    const z=L.zoom||1, maxH=(ph?.26:.40)*vh*z, maxW=(ph?.94:.50)*vw*Math.min(z,1.2);
+    const [x0,y0,x1,y1]=L.box, sw=x1-x0, sh=y1-y0;
+    let H=maxH/sh, W=H*L.W/L.H;
+    if(W*sw>maxW){W=maxW/sw;H=W*L.H/L.W}
+    const left=vw/2-W*(x0+x1)/2, top=cy-H*(y0+y1)/2;
+    Object.assign(L.fig.style,{left:left+'px',top:top+'px',width:W+'px',height:H+'px'});
+    L.geo={left,top,W,H};
+    const sd=L.fig.querySelector('.shadow'); const subW=W*sw;
+    Object.assign(sd.style,{left:(W*(x0+x1)/2)+'px',top:(H*y1)+'px',width:(subW*.9)+'px',height:(subW*.9*.13)+'px'});
+    const hit=L.fig.querySelector('.hit');
+    Object.assign(hit.style,{left:W*x0+'px',top:H*y0+'px',width:W*sw+'px',height:H*sh+'px'});
+    // place option tags OUTSIDE the drone silhouette, joined by long hairlines
+    const ml=$('#mlist'), mlOn=!ph && ml && getComputedStyle(ml).display!=='none';
+    const mlBox = mlOn ? (()=>{const r=[...ml.children].map(c=>c.getBoundingClientRect()); return {r:Math.max(...r.map(x=>x.right))+22, b:Math.max(...r.map(x=>x.bottom))+10, t:Math.min(...r.map(x=>x.top))-10};})() : null;
+    const padX=ph?8:28, infoTop=innerHeight-(ph?150:150);
+    const accL=Math.min(x0,...L.items.filter(i=>i.acc).map(i=>i.acc.x)), subjL=left+W*accL, subjR=left+W*x1, gapOut=ph?6:26, maxX=vw-12, tw=ph?150:186, th=62, gap=16;
+    const minXat=(y0)=> (mlBox && y0 < mlBox.b && y0+th > mlBox.t) ? mlBox.r : padX;
+    const spots=[...L.figIn.querySelectorAll('.spot')].map(s=>({s,it:L.items[s.dataset.i]})).sort((p,q)=>p.it.y-q.it.y);
+    const placed=[];
+    spots.forEach(({s,it},idx)=>{
+      const dx=left+it.x*W, dy=top+it.y*H, yOff=(idx%2?18:-18);
+      const th=Math.max(62, s.querySelector('.tag').offsetHeight||62);   /* real height: two-line names are taller */
+      const tryside=(side,ys)=>{
+        let y0=(ys==null? dy-31+yOff : ys), sh=0, x0, x1;
+        for(let k=0;k<10;k++){
+          const mx=minXat(y0+sh);
+          if(side==='left'){ x1=Math.min(subjL-gapOut, dx-56); x0=x1-tw; if(x0<mx){x0=mx;x1=mx+tw} }
+          else { x0=Math.max(subjR+gapOut, dx+56); x1=x0+tw; if(x1>maxX){x1=maxX;x0=maxX-tw} }
+          const hit=placed.find(r=>x0<r.x1&&x1>r.x0&&y0+sh<r.y1+gap&&y0+sh+th+gap>r.y0);
+          if(!hit) break; sh=hit.y1+gap-y0;
         }
+        const ok = side==='left' ? x1<=dx-28 : x0>=dx+28;
+        const bad = (y0+sh+th>infoTop && x0<360) ? 1 : 0;
+        return {side,x0,x1,y0:y0+sh,ok:ok&&!bad};
+      };
+      const pref = it.force || (it.x < (x0+x1)/2 ? 'left' : 'right');
+      let a=tryside(pref);
+      if(!a.ok && pref==='left' && mlBox){
+        // left side blocked by the drone list: slide the tag just above or below the list instead
+        const topLim=Math.max(84,...['#counter','#pageTag'].map(q=>{const e=$(q);return e?e.getBoundingClientRect().bottom+8:0}));
+        const alts=[mlBox.b+2, mlBox.t-th-2].filter(y=>y>topLim && y+th<infoTop).map(y=>tryside('left',y)).filter(r=>r.ok);
+        alts.sort((p,q)=>Math.abs(p.y0-dy)-Math.abs(q.y0-dy)); if(alts[0]) a=alts[0];
+      }
+      const b=tryside(pref==='left'?'right':'left'), c=a.ok?a:(b.ok?b:a);
+      placed.push({x0:c.x0,x1:c.x1,y0:c.y0,y1:c.y0+th});
+      const isL=c.side==='left', tag=s.querySelector('.tag');
+      s.classList.toggle('L',isL); s.classList.toggle('R',!isL); s.dataset.side=c.side;
+      // tag position relative to the dot
+      const relTop=c.y0-dy, relX = isL ? (c.x1-dx) : (c.x0-dx);
+      tag.style.marginLeft=''; tag.style.top=relTop+'px';
+      tag.style.left = isL ? (relX-tw)+'px' : relX+'px'; tag.style.right='';
+      // elbow leader: out, diagonal, out
+      const ey=relTop+31, sx=isL?-1:1, run=Math.abs(relX), a1=Math.min(18,run*.2), diag=Math.max(0,Math.min(Math.abs(ey), run-a1-24));
+      s.querySelector('.legs path').setAttribute('d',`M${sx*7},0 H${sx*(7+a1)} L${sx*(7+a1+diag)},${ey} H${sx*run}`);
+    });
+  });
+  fitWord();
+}
+addEventListener('resize',layout);
 
-        function createDroneCardHTML(drone) {
-            const isSelected = (drone.id === currentDroneId);
-            const isDock = (drone.group === 'dock');
-            const accentColor = isDock ? 'text-dockAccent' : 'text-primary';
-            const accentBorder = isDock ? 'border-dockAccent/40' : 'border-primary/40';
-            const accentBg = isDock ? 'bg-dockAccent/15' : 'bg-primary/15';
-            const activeCardClass = isDock ? 'active-dock-card' : 'active-card';
-            const droneQty = state[drone.id].droneQty;
-            const videoMimeType = drone.video.includes('.webm') ? 'video/webm' : 'video/mp4';
+/* ---------- wordmark ---------- */
+const wordIn=$('#wordIn');
+function buildWord(t){
+  wordIn.style.fontSize='';
+  wordIn.innerHTML=[...t].map(c=>c===' '?'<span class="ch"><i>&nbsp;</i></span>':`<span class="ch${c==='×'?' x':''}"><i>${c}</i></span>`).join('');
+  fitWord();
+}
+function fitWord(){
+  wordIn.style.fontSize='';
+  const lim=CX*2*(document.body.classList.contains('fs')?1.25:.94);
+  let fs=parseFloat(getComputedStyle(wordIn).fontSize);
+  for(let k=0;k<30&&wordIn.scrollWidth>lim;k++){fs*=.95;wordIn.style.fontSize=fs+'px'}
+}
+function wordIn_(dir,stag=28,dur=900){
+  $$('#wordIn .ch i').forEach((i,k)=>i.animate([{transform:`translateY(${dir*105}%)`},{transform:'none'}],{duration:dur,delay:k*stag,easing:OUT,fill:'backwards'}));
+}
+function rollWord(t,dir){
+  const ins=$$('#wordIn .ch i');
+  ins.forEach((i,k)=>i.animate([{transform:'none'},{transform:`translateY(${-dir*105}%)`}],{duration:520,delay:k*18,easing:EXIT,fill:'forwards'}));
+  setTimeout(()=>{buildWord(t);wordIn_(dir)},420+ins.length*10);
+}
 
-            let optionsHtml = '';
-            drone.options.forEach(opt => {
-                const optQty = state[drone.id].options[opt.id] || 0;
-                optionsHtml += `
-                    <div class="bg-black/60 border border-[#2a2a2a] hover:border-primary/40 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all">
-                        <div class="space-y-1">
-                            <div class="flex items-center space-x-2">
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${accentBg} ${accentColor} border ${accentBorder}">${opt.category}</span>
-                                <h5 class="text-white font-bold text-sm">${opt.name}</h5>
-                            </div>
-                            <p class="text-gray-400 text-xs">${opt.desc}</p>
-                        </div>
-                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#222]">
-                            <span class="${accentColor} font-bold text-sm whitespace-nowrap">+${formatKRW(opt.price)}</span>
-                            <div class="flex items-center space-x-2 bg-[#141414] px-2.5 py-1.5 rounded-xl border border-[#333]" onclick="event.stopPropagation()">
-                                <button type="button" onclick="updateOptionQty('${drone.id}', '${opt.id}', -1)" class="w-7 h-7 rounded-lg bg-[#222] hover:bg-primary hover:text-black text-white font-bold transition-colors flex items-center justify-center text-xs">
-                                    <i class="fa-solid fa-minus"></i>
-                                </button>
-                                <span id="opt-qty-${drone.id}-${opt.id}" class="text-white font-extrabold text-sm w-6 text-center">${optQty}</span>
-                                <button type="button" onclick="updateOptionQty('${drone.id}', '${opt.id}', 1)" class="w-7 h-7 rounded-lg bg-[#222] hover:bg-primary hover:text-black text-white font-bold transition-colors flex items-center justify-center text-xs">
-                                    <i class="fa-solid fa-plus"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
+/* ---------- counter ---------- */
+['r0','r1'].forEach(id=>{$('#'+id).innerHTML=[...Array(10)].map((_,d)=>`<span>${d}</span>`).join('')});
+$('#ctot').textContent='/'+String(N).padStart(2,'0');
+function setCounter(n,anim=true){
+  const s=String(n+1).padStart(2,'0');
+  [0,1].forEach(k=>{const r=$('#r'+k), y=`translateY(${-(+s[k])}em)`;
+    if(anim){r.animate([{transform:getComputedStyle(r).transform},{transform:y}],{duration:1000,delay:k*70,easing:EASE,fill:'forwards'})} else r.style.transform=y;
+    r.style.transform=y;});
+  $('#progI').style.transform=`scaleX(${(n+1)/N})`;
+}
 
-            return `
-                <div id="card-${drone.id}" class="drone-card-wrapper bg-cardBg border-2 ${isSelected ? activeCardClass : 'border-cardBorder'} rounded-3xl overflow-hidden transition-all duration-300">
-                    
-                    <div class="p-6 sm:p-8 cursor-pointer hover:bg-white/[0.01] transition-colors" onclick="selectDroneCard('${drone.id}')">
-                        <div class="flex flex-col md:flex-row gap-6 items-center">
-                            
-                            <div class="w-full md:w-2/5 aspect-[4/3] rounded-2xl overflow-hidden bg-black border border-[#2a2a2a] relative flex-shrink-0 group">
-                                <video autoplay loop muted playsinline preload="auto" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                                    <source src="${drone.video}" type="${videoMimeType}">
-                                </video>
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
-                                <div class="absolute top-3 left-3 bg-black/85 backdrop-blur-md border ${accentBorder} ${accentColor} text-[11px] font-bold px-3 py-1 rounded-full">
-                                    ${drone.badge}
-                                </div>
-                                <div class="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md border border-white/10 text-gray-200 text-[10px] font-semibold px-2.5 py-1 rounded-md flex items-center space-x-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-                                    <span>LIVE PREVIEW</span>
-                                </div>
-                                ${isDock ? `<div class="absolute bottom-3 right-3 bg-dockAccent text-black text-[10px] font-black px-2.5 py-1 rounded-md shadow-lg"><i class="fa-solid fa-warehouse mr-1"></i>DOCK 호환</div>` : ''}
-                            </div>
+/* ---------- info ---------- */
+const infoTexts=L=>[L.name,L.tagline,L.specs[0],L.specs[1]];
+function setInfo(L){ infoTexts(L).forEach((t,k)=>{$('#i'+(k+1)).innerHTML=t}); $('#mark').innerHTML=L.mark.join('<br>'); }
+function swapInfo(L,dir){
+  const ids=[1,2,3,4], tx=infoTexts(L);
+  ids.forEach((id,k)=>{const el=$('#i'+id);
+    el.animate([{transform:'none'},{transform:`translateY(${-dir*110}%)`}],{duration:420,delay:k*55,easing:EXIT,fill:'forwards'}).onfinish=a=>{
+      el.innerHTML=tx[k];
+      el.getAnimations().forEach(x=>x.cancel());
+      el.animate([{transform:`translateY(${dir*110}%)`},{transform:'none'}],{duration:760,easing:OUT});
+    };});
+  const m=$('#mark');
+  m.animate([{clipPath:'inset(0)'},{clipPath:'inset(0 0 100% 0)'}],{duration:450,easing:EXIT,fill:'forwards'}).onfinish=()=>{
+    m.innerHTML=L.mark.join('<br>'); m.getAnimations().forEach(x=>x.cancel());
+    m.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0)'}],{duration:700,easing:OUT});};
+}
 
-                            <div class="w-full md:w-3/5 flex flex-col justify-between space-y-4">
-                                <div>
-                                    <div class="flex items-start justify-between gap-2">
-                                        <h3 class="text-xl sm:text-2xl font-black text-white leading-snug">${drone.name}</h3>
-                                        <div id="radio-indicator-${drone.id}" class="w-6 h-6 rounded-full border-2 ${isSelected ? 'border-primary bg-primary text-black' : 'border-gray-600 text-transparent'} flex items-center justify-center flex-shrink-0 mt-1 transition-all">
-                                            <i class="fa-solid fa-check text-xs"></i>
-                                        </div>
-                                    </div>
-                                    <p class="text-gray-400 text-xs sm:text-sm leading-relaxed mt-2">${drone.desc}</p>
-                                </div>
+/* ---------- dots ---------- */
+$('#dots').innerHTML=LOOKS.map((L,i)=>`<button data-i="${i}" data-cur="${String(i+1).padStart(2,'0')}"><i></i></button>`).join('');
+function setDots(n){$$('#dots button').forEach((b,i)=>b.classList.toggle('on',i===n)); $$('#mlist button').forEach((b,i)=>b.classList.toggle('on',i===n))}
+(function(){ let h='', inDock=false; const anyDock=LOOKS.some(L=>L.dock);
+  LOOKS.forEach((L,i)=>{ if(anyDock&&i===0) h+='<div class="gh">현장 투입형</div>'; if(L.dock&&!inDock){inDock=true;h+='<div class="gh">DJI Dock 호환</div>'}
+    h+=`<button data-i="${i}" data-cur="View"><i></i>${L.name.replace('DJI ','')}</button>`; });
+  $('#mlist').innerHTML=h; })();
+$('#mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTo(+b.dataset.i)});
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTo(+b.dataset.i)});
 
-                                <div class="bg-black/70 border border-[#262626] rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm">
-                                    <div class="flex items-center justify-between border-b border-[#1f1f1f] pb-2 gap-2">
-                                        <span class="text-gray-400 font-medium whitespace-nowrap"><i class="fa-solid fa-weight-hanging ${accentColor} mr-2 w-4 text-center"></i>무게/하중</span>
-                                        <span class="text-gray-200 font-semibold text-right">${drone.weight}</span>
-                                    </div>
-                                    <div class="flex items-center justify-between border-b border-[#1f1f1f] pb-2 gap-2">
-                                        <span class="text-gray-400 font-medium whitespace-nowrap"><i class="fa-solid fa-microchip ${accentColor} mr-2 w-4 text-center"></i>핵심 사양</span>
-                                        <span class="text-gray-200 font-semibold text-right">${drone.specs}</span>
-                                    </div>
-                                    <div class="flex items-center justify-between pt-1">
-                                        <span class="text-gray-400 font-medium"><i class="fa-solid fa-won-sign ${accentColor} mr-2 w-4 text-center"></i>기준 금액</span>
-                                        <span class="${accentColor} font-black text-lg">${formatKRW(drone.price)}</span>
-                                    </div>
-                                </div>
+/* ---------- hotspots ---------- */
+function spotsIn(L,base=0){
+  L.figIn.querySelectorAll('.spot').forEach((s,k)=>{
+    const d=base+k*140, L_=s.dataset.side==='left', tag=s.querySelector('.tag');
+    [s.querySelector('.dot'),s.querySelector('.legs path'),tag,tag.querySelector('.nm'),tag.querySelector('.pr')].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+    s.querySelector('.dot').animate([{transform:'scale(0)'},{transform:'scale(1.25)',offset:.6},{transform:'scale(1)'}],{duration:620,delay:d,easing:OUT,fill:'both'});
+    s.querySelector('.legs path').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:650,delay:d+160,easing:OUT,fill:'both'});
+    tag.animate([{clipPath:L_?'inset(0 0 0 100%)':'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:800,delay:d+320,easing:EASE,fill:'both'});
+    const sx=L_?14:-14;
+    tag.querySelector('.nm').animate([{transform:`translateX(${sx}px)`},{transform:'none'}],{duration:900,delay:d+380,easing:OUT,fill:'both'});
+    tag.querySelector('.pr').animate([{transform:`translateX(${sx}px)`},{transform:'none'}],{duration:900,delay:d+440,easing:OUT,fill:'both'});
+  });
+}
+function spotsOut(L){
+  L.figIn.querySelectorAll('.spot').forEach(s=>{
+    s.classList.remove('open');
+    const L_=s.dataset.side==='left', tag=s.querySelector('.tag');
+    [s.querySelector('.dot'),s.querySelector('.legs path'),tag].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+    tag.animate([{clipPath:'inset(0)'},{clipPath:L_?'inset(0 0 0 100%)':'inset(0 100% 0 0)'}],{duration:320,easing:EXIT,fill:'forwards'});
+    s.querySelector('.legs path').animate([{strokeDashoffset:0},{strokeDashoffset:1}],{duration:300,delay:100,easing:EXIT,fill:'forwards'});
+    s.querySelector('.dot').animate([{transform:'scale(1)'},{transform:'scale(0)'}],{duration:300,delay:200,easing:EXIT,fill:'forwards'});
+  });
+}
+layersEl.addEventListener('mouseover',e=>{
+  const s=e.target.closest('.spot'); if(!s) return;
+  $$('.spot.open').forEach(o=>{if(o!==s)o.classList.remove('open')}); s.classList.add('open');
+});
+layersEl.addEventListener('mouseout',e=>{
+  const s=e.target.closest('.spot'); if(s&&!s.contains(e.relatedTarget)) s.classList.remove('open');
+});
+layersEl.addEventListener('click',e=>{
+  const s=e.target.closest('.spot'); if(!s) return;
+  const q=e.target.closest('[data-q]');
+  if(LOOKS[cur].items[s.dataset.i].pick){ openPicker(cur); return; }
+  if(q){ e.stopPropagation(); addToBag(cur,+s.dataset.i,+q.dataset.q,q); return; }
+  openQV(cur,+s.dataset.i);
+});
 
-                                <div class="flex items-center justify-between text-xs pt-1">
-                                    <span class="${accentColor} font-bold flex items-center">
-                                        <i class="fa-solid fa-layer-group mr-1.5"></i> 호환 페이로드·배터리 옵션 ${drone.options.length}종
-                                    </span>
-                                    <span id="toggle-text-${drone.id}" class="text-gray-400 font-medium flex items-center">
-                                        ${isSelected ? '옵션 접기 <i class="fa-solid fa-chevron-up ml-1.5 text-primary"></i>' : '클릭하여 옵션 및 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>'}
-                                    </span>
-                                </div>
-                            </div>
+/* ---------- go ---------- */
+const D=1150;
+function goTo(n){ if(n===cur) return; go(n, n>cur?1:-1); }
+function go(n,dir){
+  if(busy||n===cur||overlay) return; busy=true;
+  n=(n+N)%N;
+  const O=LOOKS[cur], Nw=LOOKS[n];
+  closeLens();
+  Nw.el.classList.add('on'); Nw.el.style.zIndex=2; O.el.style.zIndex=1;
+  Nw.fig.style.transform=''; O.fig.style.transform='';
+  const a1=Nw.el.animate([{clipPath:dir>0?'inset(0 0 0 100%)':'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:D,easing:EASE,fill:'forwards'});
+  const a2=O.el.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:dir>0?'inset(0 100% 0 0)':'inset(0 0 0 100%)'}],{duration:D,easing:EASE,fill:'forwards'});
+  Nw.fig.animate([{transform:`translateX(${dir*16}vw) scale(1.06)`,opacity:.35},{transform:'none',opacity:1}],{duration:D+150,easing:EASE});
+  O.fig.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*22}vw) scale(.94)`,opacity:.35}],{duration:D,easing:EASE,fill:'forwards'});
+  const seam=$('#seam'), vw=innerWidth;
+  $('#seamL').textContent=`${String(n+1).padStart(2,'0')} — ${Nw.short}`;
+  seam.animate([{transform:`translateX(${dir>0?vw:0}px)`,opacity:1},{transform:`translateX(${dir>0?0:vw}px)`,opacity:1}],{duration:D,easing:EASE});
+  rollWord(Nw.word,dir); setCounter(n); swapInfo(Nw,dir); setDots(n); setScreen(Nw,dir);
+  spotsOut(O); spotsIn(Nw,D-380);
+  cur=n;
+  setTimeout(()=>{
+    O.el.classList.remove('on'); [a1,a2].forEach(a=>a.cancel()); O.fig.getAnimations().forEach(a=>a.cancel());
+    O.el.style.zIndex=''; busy=false;
+  },D+160);
+}
+$('#prev').onclick=()=>go(cur-1,-1); $('#next').onclick=()=>go(cur+1,1);
+addEventListener('keydown',e=>{
+  if(e.key==='Escape') return closeAll();
+  if(overlay||e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowRight') go(cur+1,1); else if(e.key==='ArrowLeft') go(cur-1,-1); else if(e.key==='f'||e.key==='F') toggleFS();
+});
 
-                        </div>
-                    </div>
 
-                    <div id="panel-${drone.id}" class="accordion-panel ${isSelected ? 'open' : ''} bg-[#0a0a0a] border-t border-[#262626]">
-                        <div class="p-6 sm:p-8 space-y-6">
-                            
-                            <div class="bg-[#121212] border ${accentBorder} p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                                <div>
-                                    <span class="text-xs ${accentColor} font-bold uppercase">STEP 1. 기체 수량</span>
-                                    <h4 class="text-white font-bold text-base mt-0.5">${drone.name} 도입 대수</h4>
-                                </div>
-                                <div class="flex items-center space-x-3 bg-black px-4 py-2 rounded-xl border border-[#333]" onclick="event.stopPropagation()">
-                                    <button type="button" onclick="updateDroneQty('${drone.id}', -1)" class="w-8 h-8 rounded-lg bg-[#222] hover:bg-primary hover:text-black text-white font-bold transition-colors flex items-center justify-center">
-                                        <i class="fa-solid fa-minus text-xs"></i>
-                                    </button>
-                                    <span id="drone-qty-${drone.id}" class="text-white font-black text-lg w-8 text-center">${droneQty}</span>
-                                    <button type="button" onclick="updateDroneQty('${drone.id}', 1)" class="w-8 h-8 rounded-lg bg-[#222] hover:bg-primary hover:text-black text-white font-bold transition-colors flex items-center justify-center">
-                                        <i class="fa-solid fa-plus text-xs"></i>
-                                    </button>
-                                </div>
-                            </div>
+/* ---------- parallax ---------- */
+let mx=0,my=0,sx=0,sy=0,dragX=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+(function loop(){
+  sx+=(mx-sx)*.06; sy+=(my-sy)*.06;
+  const T=`translate3d(${sx*-18}px,${sy*-10}px,0) perspective(1400px) rotateY(${sx*4}deg)`;
+  LOOKS.forEach(L=>{ if(L.el.classList.contains('on')) L.figIn.style.transform=T; });
+  wordIn.parentElement.style.transform=`translate(calc(-50% + ${sx*46 - dragX*.08}px),calc(-50% + ${sy*22}px))`;
+  requestAnimationFrame(loop);
+})();
 
-                            <div>
-                                <div class="mb-3 flex items-center justify-between">
-                                    <div>
-                                        <span class="text-xs ${accentColor} font-bold uppercase">STEP 2. 호환 옵션 추가</span>
-                                        <h4 class="text-white font-bold text-base mt-0.5">전용 배터리 · 페이로드 · 스테이션 수량 선택</h4>
-                                    </div>
-                                    <span class="text-xs text-gray-400">복수 선택 및 수량 조절 가능</span>
-                                </div>
-                                <div class="space-y-3">
-                                    ${optionsHtml}
-                                </div>
-                            </div>
+/* ---------- drag + hold zoom ---------- */
+const stage=$('#stage'); let pd=null, holdT=null, lensOn=false;
+stage.addEventListener('pointerdown',e=>{
+  if(overlay||busy||e.target.closest('.tag')) return;
+  pd={x:e.clientX,y:e.clientY,drag:false,id:e.pointerId};
+  document.body.classList.add('pressed'); $('#cur').classList.add('down');
+  if(e.target.closest('.hit')) holdT=setTimeout(()=>{if(pd&&!pd.drag){openLens(e.clientX,e.clientY)}},200);
+});
+addEventListener('pointermove',e=>{
+  if(lensOn){moveLens(e.clientX,e.clientY);return}
+  if(!pd) return; const dx=e.clientX-pd.x;
+  if(!pd.drag&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(e.clientY-pd.y)){pd.drag=true;clearTimeout(holdT)}
+});
+addEventListener('pointerup',e=>{
+  clearTimeout(holdT); $('#cur').classList.remove('down');
+  if(lensOn){closeLens();pd=null;return}
+  if(!pd) return; const dx=e.clientX-pd.x, wasDrag=pd.drag; pd=null; dragX=0;
+  if(!wasDrag) return;
+  const f=LOOKS[cur].fig;
+  setCurLabel(null);
+});
+function openLens(x,y){
+  const L=LOOKS[cur], img=L.fig.querySelector('img.main'), r=img.getBoundingClientRect(), li=$('#lensImg');
+  li.src=L.img; li.style.width=(r.width*2.4)+'px'; li.style.height=(r.height*2.4)+'px';
+  lensOn=true; $('#lens').classList.add('on'); setCurLabel('Zoom'); moveLens(x,y);
+}
+function moveLens(x,y){
+  const L=LOOKS[cur], r=L.fig.querySelector('img.main').getBoundingClientRect(), li=$('#lensImg');
+  $('#lens').style.transform=`translate(${x}px,${y}px)`;
+  li.style.left=(115-(x-r.left)*2.4)+'px'; li.style.top=(115-(y-r.top)*2.4)+'px';
+}
+function closeLens(){ if(!lensOn) return; lensOn=false; $('#lens').classList.remove('on'); setCurLabel(null); }
 
-                        </div>
-                    </div>
+/* ---------- crop helper ---------- */
+function crop(L,x,y,z,cls=''){
+  return `<div class="crop ${cls}"><img src="${L.img}" alt="" style="width:${z*100}%;transform:translate(${-x*100}%,${-y*100}%);--tx:${-x*100}%;--ty:${-y*100}%"></div>`;
+}
+function pic(i,z,cls=''){ return i.thumb ? `<div class="crop thumb ${cls}"><img src="${i.thumb}" alt=""></div>` : crop(i.L,i.pt[0],i.pt[1],z,cls); }
+const itemPt=(L,it)=> it.x==null ? [(L.box[0]+L.box[2])/2,(L.box[1]+L.box[3])/2,1.1] : [it.x,it.y,it.z||2.4];
 
-                </div>
-            `;
-        }
+/* ---------- overlays ---------- */
+const docked=()=>document.body.classList.contains('qdock');
+function openOverlay(name){
+  if(name==='bag'&&docked()){ pulseBag(); return; }
+  closeAll(true); overlay=name;
+  if(name==='qv'||name==='bag'){ $('#scrim').classList.add('on'); $('#'+name).classList.add('on'); }
+  else $('#'+name).classList.add('on');
+}
+function closeAll(silent){
+  ['qv','search','index'].forEach(i=>$('#'+i).classList.remove('on')); if(!docked()) $('#bag').classList.remove('on');
+  $('#scrim').classList.remove('on'); overlay=null;
+  $('.vatWrap')?.classList.remove('open');
+}
+$('#scrim').onclick=()=>closeAll(); $$('[data-close]').forEach(b=>b.onclick=()=>closeAll());
 
-        function renderAllDroneSections() {
-            const standardContainer = document.getElementById('standard-drone-container');
-            const dockContainer = document.getElementById('dock-drone-container');
+/* ---------- quick view ---------- */
+let qvSel=null;
+function openQV(li,ii){
+  $('#qvBody').onclick=null;
+  const L=LOOKS[li], it=L.items[ii], [x,y,z]=itemPt(L,it); qvSel=null;
+  $('#qvHead').textContent=`${L.short} — ${String(li+1).padStart(2,'0')}/${String(N).padStart(2,'0')}`;
+  $('#qvBody').innerHTML=`
+   <div class="qv-img crop" style="position:relative">${it.thumb?`<div class="qv-thumb"><img src="${it.thumb}" alt=""></div><span class="lbl">DJI OFFICIAL</span>`:`<div class="pan">${crop(L,x,y,z).replace('class="crop "','class="crop" style="position:absolute;inset:0"')}</div><span class="lbl">DETAIL · ${Math.round(z*100)}%</span>`}</div>
+   <div class="qv-code rise">${it.cat} · ${L.short}</div>
+   <div class="qv-name rise">${it.name}</div>
+   <div class="qv-price rise">${priceHTML(it.price)}${it.price!=null?' <span style="color:#999;font-size:12px">'+(vatIncl?'VAT 포함':'VAT 별도')+'</span>':''}</div>
+   <p class="qv-desc rise">${it.desc}</p>
+   <div class="qv-lab rise"><span>수량</span><em id="qvErr">견적함에서 추가 조정 가능</em></div>
+   <div class="qgrid rise" id="qvQ">${[1,2,3,4].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
+   <button class="addBtn rise" id="qvAdd"><i class="fill"></i><span id="qvAddL">견적함에 담기</span><span>${it.price==null?'견적 문의':`<span data-krw="${it.price}">${won(disp(it.price))}</span>`}</span></button>
+   ${CFG.accordion.map(a=>`<details class="rise"><summary>${a[0]}<i><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></i></summary><p>${a[1]}</p></details>`).join('')}`;
+  $$('#qvBody .rise').forEach((el,k)=>el.style.animationDelay=(k*45)+'ms');
+  const im=$('#qvBody .qv-img .pan img'); if(im) im.animate([{transform:`translate(${-x*100}%,${-y*100}%) scale(1.25)`},{transform:`translate(${-x*100}%,${-y*100}%) scale(1)`}],{duration:1400,easing:OUT});
+  $('#qvQ').onclick=e=>{const b=e.target.closest('button');if(!b)return;qvSel=+b.dataset.q;$$('#qvQ button').forEach(x=>x.classList.toggle('on',x===b));$('#qvErr').textContent='견적함에서 추가 조정 가능';$('#qvErr').classList.remove('err')};
+  $('#qvAdd').onclick=()=>{
+    if(!qvSel){const g=$('#qvQ');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');$('#qvErr').textContent='수량을 선택해 주세요';$('#qvErr').classList.add('err');return}
+    const b=$('#qvAdd'); b.classList.add('done'); $('#qvAddL').textContent='담았습니다 ✓';
+    addToBag(li,ii,qvSel,$('#qvBody .qv-img'));
+    setTimeout(()=>{b.classList.remove('done');$('#qvAddL').textContent='견적함에 담기'},1800);
+  };
+  openOverlay('qv');
+}
 
-            let standardHtml = '';
-            let dockHtml = '';
+/* ---------- bag ---------- */
+function keyOf(li,ii){return LOOKS[li].id+':'+(ii<0?'drone':LOOKS[li].items[ii].id)}
+function entryInfo(e){const L=LOOKS[e.li]; return e.ii<0?{L,name:L.name,cat:'기체',price:L.price,pt:[(L.box[0]+L.box[2])/2,(L.box[1]+L.box[3])/2,1.1],thumb:L.img}:{L,name:L.items[e.ii].name,cat:L.items[e.ii].cat,price:L.items[e.ii].price,pt:itemPt(L,L.items[e.ii]),thumb:L.items[e.ii].thumb}}
+function addToBag(li,ii,q,srcEl){
+  const k=keyOf(li,ii), ex=cart.find(c=>c.k===k);
+  if(ex) ex.q+=q; else cart.push({k,li,ii,q});
+  const inf=entryInfo({li,ii});
+  fly(srcEl,inf, ()=>{ setBagCount(); toast(`담았습니다 — ${inf.name} × ${q}`); renderBag(k); if(docked()) pulseBag(); });
+}
+function fly(srcEl,inf,done){
+  const r=(srcEl||LOOKS[cur].fig).getBoundingClientRect();
+  const tgt=docked()? ($('#bagBody .brow:last-child')||$('#bagHead')) : $('#bagBtn'); const t=tgt.getBoundingClientRect();
+  const el=document.createElement('div'); el.className='flyer'; const [x,y,z]=inf.pt;
+  el.innerHTML=pic(inf,z*.75); document.body.appendChild(el);
+  const sx=r.left+r.width/2-38, sy=r.top+r.height/2-38, ex=(docked()?t.left+40:t.left+t.width/2)-38, ey=t.top+t.height/2-38;
+  el.animate([{transform:`translate(${sx}px,${sy}px) scale(.2)`,opacity:0},{transform:`translate(${sx}px,${sy}px) scale(1.08)`,opacity:1,offset:.14},
+    {transform:`translate(${(sx+ex)/2}px,${Math.min(sy,ey)-90}px) scale(.85)`,opacity:1,offset:.55},{transform:`translate(${ex}px,${ey}px) scale(.35)`,opacity:.0}],
+    {duration:1000,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).onfinish=()=>{el.remove();done()};
+}
+function pulseBag(){ const b=$('#bag'); b.classList.add('pulse'); setTimeout(()=>b.classList.remove('pulse'),700); }
+let bagShown=0;
+function setBagCount(){
+  const n=cart.reduce((a,c)=>a+c.q,0), b=$('#bagN');
+  $('#bagHead').textContent=`견적함 (${n})`;
+  if(n===bagShown) return; bagShown=n;
+  b.animate([{transform:'none'},{transform:'translateY(-110%)'}],{duration:280,easing:EXIT}).onfinish=()=>{b.textContent=n;b.animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:520,easing:OUT})};
+  $('#bagBtn').animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:500,easing:OUT});
+}
+function totals(){ let t=0; cart.forEach(c=>{const p=entryInfo(c).price; if(p!=null) t+=p*c.q}); return t; }
+function renderBag(flashK){
+  const body=$('#bagBody');
+  if(!cart.length){ body.innerHTML=`<p class="empty">견적함이 비어 있습니다.<br>기체 위 핫스팟에 마우스를 올리고 수량을 누르거나, 좌측 하단 + 로 기체를 담아보세요.</p>`; renderBagFoot(); return; }
+  body.innerHTML=cart.map((c,k)=>{const i=entryInfo(c);const [x,y,z]=i.pt;return `<div class="brow" data-k="${k}" ${flashK===undefined?`style="animation:rowIn .7s ${k*70}ms var(--out) both"`:""}>${pic(i,z*.8)}
+    <div class="meta"><div class="n">${i.name}</div><div class="m">${i.L.short} · ${i.cat}</div><div class="qty"><button data-a="-" aria-label="수량 줄이기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button><span>${c.q}</span><button data-a="+" aria-label="수량 늘리기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></button></div></div>
+    <div class="rt"><span>${i.price==null?'<span class="price">문의</span>':`<span class="price" data-krw="${i.price*c.q}">${won(disp(i.price*c.q))}</span>`}</span><button class="rm" data-a="x">삭제</button></div></div>`}).join('');
+  renderBagFoot();
+  if(flashK){ const k=cart.findIndex(c=>c.k===flashK); const row=$(`#bagBody .brow[data-k="${k}"]`); if(row){row.classList.add('flash');row.scrollIntoView({block:'nearest',behavior:'smooth'})} }
+}
+const st=document.createElement('style');st.textContent='@keyframes rowIn{from{transform:translateX(40px);clip-path:inset(0 0 0 100%)}to{transform:none;clip-path:inset(0)}}';document.head.appendChild(st);
+$('#bagBody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]'); if(!b) return; const row=b.closest('.brow'), k=+row.dataset.k, c=cart[k];
+  if(b.dataset.a==='+') c.q++; else if(b.dataset.a==='-') c.q=Math.max(1,c.q-1);
+  else { row.animate([{height:row.offsetHeight+'px',transform:'none'},{height:'0px',paddingTop:0,paddingBottom:0,transform:'translateX(40px)'}],{duration:450,easing:EASE,fill:'forwards'}).onfinish=()=>{cart.splice(k,1);setBagCount();renderBag(null)}; return; }
+  setBagCount(); renderBag(null);
+});
+function renderBagFoot(countAnim){
+  const f=$('#bagFoot'), n=cart.reduce((a,c)=>a+c.q,0);
+  if(!PRICED){
+    f.innerHTML=`<div class="r"><span>선택 품목</span><span>${n}개</span></div><div class="r t"><span>공식 견적가</span><span>별도 문의</span></div>
+     <p class="note">제조사 정책상 농업용 드론 가격은 온라인에 공개되지 않습니다. 담은 품목으로 문의하시면 지자체 보조사업·융자 기준에 맞춘 공식 견적서를 보내드립니다.</p>
+     <button class="ck" id="ckBtn">견적 문의하기 →</button><button class="ck2" id="prBtn">견적 요청서 인쇄 / PDF 저장</button>`;
+  } else {
+    const t=totals(), sup=Math.round(t/1.1);
+    f.innerHTML=`<div class="r"><span>공급가액</span><span>${won(sup)}</span></div><div class="r"><span>부가세 (10%)</span><span>${won(t-sup)}</span></div>
+     <div class="r t"><span>합계 (VAT 포함)</span><span class="price" id="bagTot">${won(t)}</span></div>
+     <p class="note">공공기관 나라장터 조달, 지자체 보조사업, 도킹 스테이션 현장 시공비는 상담 후 맞춤 안내해 드립니다.</p>
+     <button class="ck" id="ckBtn">이 견적으로 도입 상담 신청 →</button><button class="ck2" id="prBtn">공식 견적서 인쇄 / PDF 저장</button>`;
+  }
+  $('#ckBtn').onclick=checkout; $('#prBtn').onclick=printQuote;
+}
+$('#bagBtn').onclick=()=>{renderBag();openOverlay('bag')};
+$('#bagClr').onclick=()=>{cart=[];setBagCount();renderBag(null)};
+$('#scrAdd').onclick=()=>{ const b=$('#scrAdd'); addToBag(cur,-1,1,b); b.classList.add('ok'); b.querySelector('.t').textContent='담았습니다'; b.querySelector('.c').innerHTML='<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3l2.6 2.6L10 3.4"/></svg>'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('ok'); b.querySelector('.t').textContent='견적함에 담기'; b.querySelector('.c').innerHTML='<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg>'; },1500); };
 
-            droneDatabase.forEach(drone => {
-                if (drone.group === 'dock') {
-                    dockHtml += createDroneCardHTML(drone);
-                } else {
-                    standardHtml += createDroneCardHTML(drone);
-                }
-            });
+/* ---------- checkout -> contact.html ---------- */
+function checkout(){
+  if(!cart.length){toast('견적함에 담긴 품목이 없습니다');return}
+  const drones=cart.filter(c=>c.ii<0), opts=cart.filter(c=>c.ii>=0);
+  const t=totals();
+  let m=`[${CFG.quoteTitle}]\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+  m+=`■ 선택 기체 :\n`+(drones.length?drones.map(c=>`  • ${LOOKS[c.li].name} × ${c.q}대${PRICED?` (${won(LOOKS[c.li].price*c.q)})`:''}`).join('\n'):'  • (기체 미선택 — 옵션만 문의)')+'\n\n';
+  m+=`■ 선택 옵션 (${opts.length}종) :\n`+(opts.length?opts.map(c=>{const i=entryInfo(c);return `  • [${i.L.short}] ${i.name} × ${c.q}개${PRICED?` (+${won(i.price*c.q)})`:''}`}).join('\n'):'  • 선택된 추가 옵션 없음')+'\n';
+  m+=`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+  m+= PRICED ? `★ 총 예상 견적금액 : ${won(t)} (VAT 포함 기준)\n` : `※ 제조사 정책상 농업용 드론 가격은 상담 후 공식 견적서로 안내됩니다.\n`;
+  m+=`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n[추가 문의 및 요청사항]\n${CFG.quoteAsk}`;
+  const dock = cart.some(c=>LOOKS[c.li].dock);
+  const payload={timestamp:new Date().toLocaleString('ko-KR'),group:PRICED?(dock?'dock':'standard'):'agri',
+    droneName:drones.length?drones.map(c=>LOOKS[c.li].name).join(', '):'옵션 단품 문의',droneSpecs:drones.length?LOOKS[drones[0].li].specs.join(' · '):'',
+    droneQty:drones.reduce((a,c)=>a+c.q,0),selectedOptions:opts.map(c=>{const i=entryInfo(c);return{name:i.name,category:i.cat,unitPrice:i.price,qty:c.q,lineTotal:i.price==null?null:i.price*c.q}}),
+    optionsCount:opts.length,grandTotalFormatted:PRICED?won(t):'상담 후 공식 견적서 별도 안내',formattedMessage:m};
+  try{localStorage.setItem('welcomeDroneQuote',JSON.stringify(payload))}catch(e){}
+  location.href='contact.html?from=quote#inquiry-section';
+}
 
-            standardContainer.innerHTML = standardHtml;
-            dockContainer.innerHTML = dockHtml;
-        }
+/* ---------- print ---------- */
+function printQuote(){
+  if(!cart.length){toast('견적함에 담긴 품목이 없습니다');return}
+  const d=new Date(), p=x=>String(x).padStart(2,'0'), no=`${CFG.docPrefix}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  let rows='',ts=0,tv=0,tt=0;
+  cart.forEach(c=>{const i=entryInfo(c), qty=c.q+(c.ii<0?'대':'개');
+    if(PRICED){const lt=i.price*c.q, ls=Math.round(lt/1.1); ts+=ls;tv+=lt-ls;tt+=lt;
+      rows+=`<tr><td>${c.ii<0?'<b>'+i.name+'</b>':'[호환옵션] '+i.name}<br><small>${i.L.short} · ${i.cat}</small></td><td style="text-align:center">${qty}</td><td class="r">${won(Math.round(i.price/1.1))}</td><td class="r">${won(ls)}</td><td class="r">${won(lt-ls)}</td><td class="r"><b>${won(lt)}</b></td></tr>`;}
+    else rows+=`<tr><td style="text-align:center">${c.ii<0?'기본 기체':i.cat}</td><td>${i.name}<br><small>${i.L.short}</small></td><td style="text-align:center">${qty}</td><td style="text-align:center">별도 안내</td></tr>`;});
+  const head=PRICED?'<tr><th>제품</th><th>수량</th><th>단가</th><th>공급가액</th><th>세액</th><th>합계</th></tr>':'<tr><th>구분</th><th>제품명</th><th>요청 수량</th><th>비고</th></tr>';
+  const foot=PRICED?`<tr><td colspan="3" style="text-align:center"><b>총 금액</b></td><td class="r">${won(ts)}</td><td class="r">${won(tv)}</td><td class="r"><b>${won(tt)}</b></td></tr>`:`<tr><td colspan="2" style="text-align:center"><b>총 요청 품목</b></td><td colspan="2" style="text-align:center">${cart.reduce((a,c)=>a+c.q,0)}개</td></tr>`;
+  $('#printArea').innerHTML=`<h1>${CFG.printTitle}</h1><div class="top"><div><b>발행일자: ${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</b><br>문서번호: ${no}</div>
+   <div class="sup"><b>공급자 정보</b><br>상호: 웰컴드론 (Welcome Drone)<br>대표자: 최 용 진 (인)<br>사업자등록번호: 317-06-01971<br>주소: 충청남도 보령시 보령북로 81<br>연락처: 010-9420-9946 | oogoo1818@naver.com</div></div>
+   ${PRICED?`<p style="border:1px solid #000;padding:8px;display:flex;justify-content:space-between"><span><b>귀하</b> — 아래와 같이 견적합니다.</span><span>총 금액 (VAT 포함) <b style="font-size:14px">${won(tt)}</b></span></p>`:''}
+   <table><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table>
+   <div class="notes">${CFG.printNotes.map(x=>'• '+x).join('<br>')}</div><h2 style="text-align:center;margin-top:16px;letter-spacing:.3em">웰 컴 드 론</h2>`;
+  window.print();
+}
 
-        function selectDroneCard(droneId) {
-            if (currentDroneId === droneId) {
-                currentDroneId = null;
-            } else {
-                currentDroneId = droneId;
-            }
+/* ---------- zenmuse picker ---------- */
+function openPicker(li){
+  const L=LOOKS[li], list=L.items.map((it,ii)=>({it,ii})).filter(o=>!o.it.pick&&o.it.cat==='페이로드');
+  $('#qvHead').textContent=`Zenmuse 페이로드 선택 — ${L.short}`;
+  $('#qvBody').innerHTML=`<p class="pk-intro rise">${L.name} 짐벌에 장착할 페이로드를 비교하고 골라 담으세요. 듀얼·트리플 장착은 견적함에서 수량으로 조정할 수 있어요.</p>
+   <div class="pgrid">${list.map(({it,ii},k)=>{const i={...entryInfo({li,ii})};return `<div class="pcard rise" style="animation-delay:${80+k*45}ms">${pic(i,2.2)}<div class="n">${it.name}</div><div class="d">${it.desc}</div><div class="pr">${priceHTML(it.price)}</div><button class="go" data-ii="${ii}" data-cur="Add">+ 견적함에 담기</button></div>`}).join('')}</div>`;
+  $('#qvBody').onclick=e=>{const b=e.target.closest('.go'); if(!b) return; addToBag(li,+b.dataset.ii,1,b); b.classList.add('done'); b.textContent='담았습니다 ✓'; setTimeout(()=>{b.classList.remove('done');b.textContent='+ 견적함에 담기'},1600);};
+  openOverlay('qv');
+}
 
-            droneDatabase.forEach(drone => {
-                const card = document.getElementById(`card-${drone.id}`);
-                const panel = document.getElementById(`panel-${drone.id}`);
-                const indicator = document.getElementById(`radio-indicator-${drone.id}`);
-                const toggleText = document.getElementById(`toggle-text-${drone.id}`);
-                const activeClass = (drone.group === 'dock') ? 'active-dock-card' : 'active-card';
+/* ---------- search ---------- */
+const ALL=[]; LOOKS.forEach((L,li)=>{ALL.push({li,ii:-1}); L.items.forEach((it,ii)=>{ if(!it.pick) ALL.push({li,ii}) })});
+function openSearch(q=''){ $('#sInput').value=q; renderSearch(true); openOverlay('search'); setTimeout(()=>$('#sInput').focus(),300); }
+function renderSearch(anim){
+  const q=$('#sInput').value.trim().toLowerCase();
+  const res=ALL.filter(r=>{const i=entryInfo(r);return !q||(i.name+' '+i.cat+' '+i.L.name+' '+i.L.short).toLowerCase().includes(q)});
+  $('#sCount').textContent=q?`"${$('#sInput').value.trim()}" 검색 결과 ${res.length}개`:`기체 ${N}종 · 옵션 ${ALL.length-N}종`;
+  $('#sGrid').innerHTML=res.map((r,k)=>{const i=entryInfo(r),[x,y,z]=i.pt;return `<button class="sres" data-li="${r.li}" data-ii="${r.ii}" data-cur="Open" ${anim?`style="animation:rise .9s ${k*40}ms var(--out) both"`:''}>${pic(i,z*.9)}<div class="n">${i.name}</div><div class="c">${i.L.short} · ${i.cat}</div><div style="margin-top:2px">${priceHTML(i.price)}</div></button>`}).join('');
+}
+$('#sInput').addEventListener('input',()=>renderSearch(false));
+$('#sGrid').addEventListener('click',e=>{const b=e.target.closest('.sres');if(!b)return;const li=+b.dataset.li,ii=+b.dataset.ii;closeAll();
+  const after=()=>{ if(ii>=0) openQV(li,ii); };
+  if(li!==cur){go(li,li>cur?1:-1);setTimeout(after,D+200)} else setTimeout(after,350);});
+$('#srchBtn').onclick=()=>openSearch();
 
-                if (drone.id === currentDroneId) {
-                    panel.classList.add('open');
-                    toggleText.innerHTML = '옵션 접기 <i class="fa-solid fa-chevron-up ml-1.5 text-primary"></i>';
-                    card.classList.add(activeClass);
-                    card.classList.remove('border-cardBorder');
-                    indicator.className = 'w-6 h-6 rounded-full border-2 border-primary bg-primary text-black flex items-center justify-center flex-shrink-0 mt-1 transition-all';
-                } else {
-                    panel.classList.remove('open');
-                    card.classList.remove('active-card', 'active-dock-card');
-                    card.classList.add('border-cardBorder');
-                    indicator.className = 'w-6 h-6 rounded-full border-2 border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 mt-1 transition-all';
-                    toggleText.innerHTML = '클릭하여 옵션 및 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>';
-                }
-            });
+/* ---------- index ---------- */
+$('#iGrid').style.setProperty('--cols',Math.min(N,4));
+$('#iGrid').innerHTML=LOOKS.map((L,i)=>`<button class="icard" data-i="${i}" data-cur="View"><div class="box"><img src="${L.img}" alt=""></div><div class="no">${String(i+1).padStart(2,'0')}</div><div class="mt"><b>${L.name}</b><br>${L.tagline} · 옵션 ${L.items.filter(x=>!x.pick).length}종</div></button>`).join('');
+if(N>4) $('#iGrid').style.gridTemplateRows=`repeat(${Math.ceil(N/4)},1fr)`;
+$('#idxBtn').onclick=()=>{ $$('.icard').forEach((c,i)=>c.classList.toggle('on',i===cur)); openOverlay('index');
+  $$('.icard .box img').forEach((im,k)=>im.animate([{transform:'translateY(30%)'},{transform:'none'}],{duration:1200,delay:k*70,easing:OUT}));
+  $$('.icard .no,.icard .mt').forEach((m,k)=>m.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],{duration:900,delay:300+k*35,easing:EASE,fill:'backwards'}));};
+$('#iGrid').addEventListener('click',e=>{const c=e.target.closest('.icard');if(!c)return;const i=+c.dataset.i;closeAll();if(i!==cur)setTimeout(()=>go(i,i>cur?1:-1),250)});
 
-            updateQuoteSidebar();
-        }
+/* ---------- VAT ---------- */
+const vw_=$('.vatWrap');
+if(vw_){ vw_.querySelector('.vb').onclick=e=>{e.stopPropagation();vw_.classList.toggle('open')};
+  vw_.querySelectorAll('.vatMenu button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v==='1'; vw_.classList.remove('open'); if(v===vatIncl) return;
+    const from=vatIncl; vatIncl=v; vw_.querySelectorAll('.vatMenu button').forEach(x=>x.classList.toggle('on',x===b));
+    const lab=$('#vatLab'); lab.animate([{transform:'none'},{transform:'translateY(-100%)'}],{duration:250,easing:EXIT}).onfinish=()=>{lab.textContent=v?'VAT 포함':'VAT 별도';lab.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:450,easing:OUT})};
+    recountPrices(from);});
+  addEventListener('click',()=>vw_.classList.remove('open')); }
 
-        function deselectCurrentDrone() {
-            currentDroneId = null;
-            droneDatabase.forEach(drone => {
-                const card = document.getElementById(`card-${drone.id}`);
-                const panel = document.getElementById(`panel-${drone.id}`);
-                const indicator = document.getElementById(`radio-indicator-${drone.id}`);
-                const toggleText = document.getElementById(`toggle-text-${drone.id}`);
+/* ---------- fullscreen ---------- */
+function toggleFS(){ document.body.classList.toggle('fs'); const t=$('#fsTxt'), fs=document.body.classList.contains('fs');
+  t.animate([{transform:'none'},{transform:'translateY(-100%)'}],{duration:260,easing:EXIT}).onfinish=()=>{t.textContent=fs?'Exit fullscreen':'Fullscreen';t.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:450,easing:OUT})};
+  setTimeout(fitWord,50); }
+$('#fsBtn').onclick=toggleFS;
 
-                panel.classList.remove('open');
-                card.classList.remove('active-card', 'active-dock-card');
-                card.classList.add('border-cardBorder');
-                indicator.className = 'w-6 h-6 rounded-full border-2 border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 mt-1 transition-all';
-                toggleText.innerHTML = '클릭하여 옵션 및 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>';
-            });
-            updateQuoteSidebar();
-        }
+/* ---------- toast ---------- */
+let toastT; function toast(t){ $('#toastT').textContent=t; $('#toast').classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>$('#toast').classList.remove('on'),2200); }
 
-        function updateDroneQty(droneId, delta) {
-            let nextQty = state[droneId].droneQty + delta;
-            if (nextQty < 1) nextQty = 1;
-            if (nextQty > 50) nextQty = 50;
-            state[droneId].droneQty = nextQty;
+/* ---------- cursor ---------- */
+const C=$('#cur'), CL=$('#curL'); let curForced=null;
+if(matchMedia('(pointer:fine)').matches){ document.body.classList.add('cc');
+  if(REC){C.style.cssText+='width:50px;height:50px;margin:-25px 0 0 -25px;background:rgba(40,40,40,.42);border:2px solid #fff';CL.style.fontSize='12px'}
+  addEventListener('pointermove',e=>{const ox=REC?36:16, oy=REC?26:12; C.style.transform=`translate(${e.clientX}px,${e.clientY}px)`; CL.style.transform=`translate(${e.clientX+ox}px,${e.clientY+oy}px)`;
+    if(curForced) return; const t=e.target.closest('[data-cur],button,a,.tag');
+    C.classList.toggle('btn',!!(t&&(t.tagName==='BUTTON'||t.tagName==='A')&&!t.classList.contains('hit')));
+    const lab=e.target.closest('[data-cur]')?.dataset.cur; showLabel(lab);});
+}
+function showLabel(l){ if(l){CL.textContent=l;CL.classList.add('on')} else CL.classList.remove('on'); }
+function setCurLabel(l){ curForced=l; showLabel(l); }
 
-            const qtyEl = document.getElementById(`drone-qty-${droneId}`);
-            if (qtyEl) qtyEl.textContent = nextQty;
-
-            if (currentDroneId !== droneId) {
-                selectDroneCard(droneId);
-            } else {
-                updateQuoteSidebar();
-            }
-        }
-
-        function updateOptionQty(droneId, optId, delta) {
-            let currentQty = state[droneId].options[optId] || 0;
-            let nextQty = currentQty + delta;
-            if (nextQty < 0) nextQty = 0;
-            if (nextQty > 99) nextQty = 99;
-            state[droneId].options[optId] = nextQty;
-
-            const optQtyEl = document.getElementById(`opt-qty-${droneId}-${optId}`);
-            if (optQtyEl) optQtyEl.textContent = nextQty;
-
-            if (currentDroneId !== droneId) {
-                selectDroneCard(droneId);
-            } else {
-                updateQuoteSidebar();
-            }
-        }
-
-        function resetAllOptions() {
-            if (!currentDroneId) return;
-            const drone = droneDatabase.find(d => d.id === currentDroneId);
-            if (!drone) return;
-
-            drone.options.forEach(opt => {
-                state[currentDroneId].options[opt.id] = 0;
-                const el = document.getElementById(`opt-qty-${currentDroneId}-${opt.id}`);
-                if (el) el.textContent = 0;
-            });
-
-            updateQuoteSidebar();
-        }
-
-        function updateQuoteSidebar() {
-            const tagEl = document.getElementById('quote-category-tag');
-            const nameEl = document.getElementById('quote-drone-name');
-            const unitPriceEl = document.getElementById('quote-drone-unit-price');
-            const qtyBadgeEl = document.getElementById('quote-drone-qty-badge');
-            const subtotalEl = document.getElementById('quote-drone-subtotal');
-            const deselectBtn = document.getElementById('btn-deselect-drone');
-            const listContainer = document.getElementById('quote-options-list');
-            const optionsSubtotalEl = document.getElementById('quote-options-subtotal');
-            const grandTotalEl = document.getElementById('quote-grand-total');
-
-            if (!currentDroneId) {
-                tagEl.textContent = '선택된 기본 기체 없음';
-                tagEl.className = 'text-[11px] text-gray-400 font-bold';
-                nameEl.textContent = '선택된 기체가 없습니다.';
-                unitPriceEl.textContent = '좌측에서 기체를 선택해 주세요.';
-                qtyBadgeEl.classList.add('hidden');
-                deselectBtn.classList.add('hidden');
-                subtotalEl.textContent = '0원';
-                listContainer.innerHTML = `<div class="text-center py-6 bg-black/30 rounded-xl border border-[#1f1f1f] text-gray-500 italic">선택된 추가 옵션이 없습니다.</div>`;
-                optionsSubtotalEl.textContent = '+0원';
-                grandTotalEl.textContent = '0원';
-                return;
-            }
-
-            const drone = droneDatabase.find(d => d.id === currentDroneId);
-            if (!drone) return;
-
-            const droneQty = state[currentDroneId].droneQty;
-            const droneSubtotal = drone.price * droneQty;
-
-            if (drone.group === 'dock') {
-                tagEl.textContent = '선택 기체 (DJI Dock 호환 라인업)';
-                tagEl.className = 'text-[11px] text-dockAccent font-bold';
-            } else {
-                tagEl.textContent = '선택 기체 (현장 투입형 라인업)';
-                tagEl.className = 'text-[11px] text-primary font-bold';
-            }
-
-            nameEl.textContent = drone.name;
-            unitPriceEl.textContent = `기본 단가: ${formatKRW(drone.price)}`;
-            qtyBadgeEl.textContent = `${droneQty}대`;
-            qtyBadgeEl.classList.remove('hidden');
-            deselectBtn.classList.remove('hidden');
-            subtotalEl.textContent = formatKRW(droneSubtotal);
-
-            let optionsSubtotal = 0;
-            let optionsListHtml = '';
-
-            drone.options.forEach(opt => {
-                const qty = state[currentDroneId].options[opt.id] || 0;
-                if (qty > 0) {
-                    const lineTotal = opt.price * qty;
-                    optionsSubtotal += lineTotal;
-                    optionsListHtml += `
-                        <div class="flex justify-between items-center bg-black/40 px-3 py-2 rounded-xl border border-[#222]">
-                            <div class="pr-2">
-                                <span class="text-gray-200 font-medium block">${opt.name}</span>
-                                <span class="text-[11px] text-primary font-bold">수량: ${qty}개</span>
-                            </div>
-                            <span class="text-white font-bold whitespace-nowrap">+${formatKRW(lineTotal)}</span>
-                        </div>
-                    `;
-                }
-            });
-
-            if (optionsListHtml === '') {
-                listContainer.innerHTML = `<div class="text-center py-6 bg-black/30 rounded-xl border border-[#1f1f1f] text-gray-500 italic">선택된 추가 옵션이 없습니다.<br>좌측에서 필요한 옵션을 추가해 보세요.</div>`;
-            } else {
-                listContainer.innerHTML = optionsListHtml;
-            }
-
-            const grandTotal = droneSubtotal + optionsSubtotal;
-            optionsSubtotalEl.textContent = `+${formatKRW(optionsSubtotal)}`;
-            grandTotalEl.textContent = formatKRW(grandTotal);
-        }
-
-        function submitEstimate() {
-            if (!currentDroneId) {
-                alert('상담 신청하실 기체를 먼저 선택해 주세요.');
-                return;
-            }
-
-            const drone = droneDatabase.find(d => d.id === currentDroneId);
-            const droneQty = state[currentDroneId].droneQty;
-            const droneSubtotal = drone.price * droneQty;
-
-            let optionsSubtotal = 0;
-            let selectedOptions = [];
-
-            drone.options.forEach(opt => {
-                const q = state[currentDroneId].options[opt.id] || 0;
-                if (q > 0) {
-                    const lineTotal = opt.price * q;
-                    optionsSubtotal += lineTotal;
-                    selectedOptions.push({
-                        name: opt.name,
-                        desc: opt.desc,
-                        category: opt.category,
-                        unitPrice: opt.price,
-                        qty: q,
-                        lineTotal: lineTotal
-                    });
-                }
-            });
-
-            const grandTotal = droneSubtotal + optionsSubtotal;
-
-            let formattedText = `[산업용 드론 스마트 견적 산출 내역]\n`;
-            formattedText += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-            formattedText += `■ 선택 기체 : ${drone.name}\n`;
-            formattedText += `■ 도입 수량 : ${droneQty}대 (단가 ${formatKRW(drone.price)} / 소계 ${formatKRW(droneSubtotal)})\n\n`;
-            formattedText += `■ 선택 추가 옵션 (${selectedOptions.length}종) :\n`;
-
-            if (selectedOptions.length > 0) {
-                selectedOptions.forEach(item => {
-                    formattedText += `  • ${item.name} × ${item.qty}개 (+${formatKRW(item.lineTotal)})\n`;
-                });
-                formattedText += `  → 옵션 합계 : +${formatKRW(optionsSubtotal)}\n`;
-            } else {
-                formattedText += `  • 선택된 추가 옵션 없음\n`;
-            }
-
-            formattedText += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-            formattedText += `★ 총 예상 견적금액 : ${formatKRW(grandTotal)} (VAT 포함 기준)\n`;
-            formattedText += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-            formattedText += `[추가 문의 및 요청사항]\n`;
-            formattedText += `• 도입 예정 기관/업체명 : \n`;
-            formattedText += `• 희망 납품 일정 또는 문의사항을 아래에 적어주세요.\n`;
-
-            const quotePayload = {
-                timestamp: new Date().toLocaleString('ko-KR'),
-                group: drone.group,
-                droneName: drone.name,
-                droneSpecs: drone.specs,
-                droneUnitPrice: drone.price,
-                droneQty: droneQty,
-                droneSubtotalFormatted: formatKRW(droneSubtotal),
-                selectedOptions: selectedOptions,
-                optionsCount: selectedOptions.length,
-                optionsSubtotalFormatted: formatKRW(optionsSubtotal),
-                grandTotalFormatted: formatKRW(grandTotal),
-                formattedMessage: formattedText
-            };
-
-            localStorage.setItem('welcomeDroneQuote', JSON.stringify(quotePayload));
-            location.href = 'contact.html?from=quote#inquiry-section';
-        }
-
-        function printOfficialEstimate() {
-            if (!currentDroneId) {
-                alert('인쇄할 견적의 기체를 먼저 선택해 주세요.');
-                return;
-            }
-
-            const drone = droneDatabase.find(d => d.id === currentDroneId);
-            const droneQty = state[currentDroneId].droneQty;
-
-            let rowsHtml = '';
-            let totalSupply = 0;
-            let totalVat = 0;
-            let totalGrand = 0;
-
-            // 1. 기체 본체 역산 (VAT 포함가 -> 공급가액 + 세액 = 합계)
-            const droneLineTotal = drone.price * droneQty;
-            const droneLineSupply = Math.round(droneLineTotal / 1.1);
-            const droneLineVat = droneLineTotal - droneLineSupply;
-            const droneUnitSupply = Math.round(drone.price / 1.1);
-
-            totalSupply += droneLineSupply;
-            totalVat += droneLineVat;
-            totalGrand += droneLineTotal;
-
-            rowsHtml += `
-                <tr class="text-center text-black">
-                    <td class="text-left font-bold text-black">${drone.name}<br><span class="text-[9px] font-normal text-black">${drone.specs}</span></td>
-                    <td class="text-black">${droneQty}대</td>
-                    <td class="text-right text-black">${formatKRW(droneUnitSupply)}</td>
-                    <td class="text-right text-black">${formatKRW(droneLineSupply)}</td>
-                    <td class="text-right text-black">${formatKRW(droneLineVat)}</td>
-                    <td class="text-right font-bold text-black">${formatKRW(droneLineTotal)}</td>
-                </tr>
-            `;
-
-            // 2. 선택 호환 옵션 역산
-            drone.options.forEach(opt => {
-                const qty = state[currentDroneId].options[opt.id] || 0;
-                if (qty > 0) {
-                    const optLineTotal = opt.price * qty;
-                    const optLineSupply = Math.round(optLineTotal / 1.1);
-                    const optLineVat = optLineTotal - optLineSupply;
-                    const optUnitSupply = Math.round(opt.price / 1.1);
-
-                    totalSupply += optLineSupply;
-                    totalVat += optLineVat;
-                    totalGrand += optLineTotal;
-
-                    rowsHtml += `
-                        <tr class="text-center text-black">
-                            <td class="text-left text-black">[호환옵션] ${opt.name}<br><span class="text-[9px] text-black">${opt.desc}</span></td>
-                            <td class="text-black">${qty}개</td>
-                            <td class="text-right text-black">${formatKRW(optUnitSupply)}</td>
-                            <td class="text-right text-black">${formatKRW(optLineSupply)}</td>
-                            <td class="text-right text-black">${formatKRW(optLineVat)}</td>
-                            <td class="text-right font-bold text-black">${formatKRW(optLineTotal)}</td>
-                        </tr>
-                    `;
-                }
-            });
-
-            document.getElementById('print-table-body').innerHTML = rowsHtml;
-            document.getElementById('print-total-supply').textContent = formatKRW(totalSupply);
-            document.getElementById('print-total-vat').textContent = formatKRW(totalVat);
-            document.getElementById('print-total-sum').textContent = formatKRW(totalGrand);
-            document.getElementById('print-grand-total').textContent = formatKRW(totalGrand);
-
-            const today = new Date();
-            const dateStr = `발행일자: ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
-            document.getElementById('print-date').textContent = dateStr;
-
-            window.print();
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            currentDroneId = null;
-            renderAllDroneSections();
-            updateQuoteSidebar();
-        });
-    </script>
+/* ---------- intro ---------- */
+const imgs=LOOKS.map(L=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=L.img}));
+function setScreen(L,dir){
+  const cur=$('.scr video.on'), nx=[...$$('.scr video')].find(x=>x!==cur), nm=$('#scrN');
+  const apply=()=>{
+    if(!dir){ cur.onerror=()=>{ if(cur.src.indexOf(L.videoFb)<0){ cur.src=L.videoFb; cur.play().catch(()=>{}); } }; cur.src=L.video; nm.textContent=L.short; cur.play().catch(()=>{}); return; }
+    const tok=(setScreen.tok=(setScreen.tok||0)+1); nm.style.opacity=0;
+    nx.onerror=()=>{ if(nx.src.indexOf(L.videoFb)<0){ nx.src=L.videoFb; } }; nx.src=L.video; nx.currentTime=0;
+    const show=()=>{ if(tok!==setScreen.tok) return; nx.play().catch(()=>{}); nx.classList.add('on'); cur.classList.remove('on'); nm.textContent=L.short; nm.style.opacity=1; setTimeout(()=>{ if(tok===setScreen.tok) cur.pause(); },750); };
+    if(nx.readyState>=3) show(); else { nx.addEventListener('canplay',show,{once:true}); setTimeout(show,1400); }
+  };
+  const info=()=>{ $('#scrName').textContent=L.name; $('#scrPrice').innerHTML = L.price==null ? '기체 가격 · 견적 문의' : '기체 기준가 · '+priceHTML(L.price); };
+  if(!dir){ apply(); info(); return; }
+  ['#scrName','#scrPrice'].forEach((q,k)=>{const e=$(q); e.animate([{transform:'none'},{transform:`translateY(${-dir*110}%)`}],{duration:380,delay:k*60,easing:EXIT,fill:'forwards'}).onfinish=()=>{ if(k===0) info(); e.getAnimations().forEach(a=>a.cancel()); e.animate([{transform:`translateY(${dir*110}%)`},{transform:'none'}],{duration:700,easing:OUT}); };});
+  apply();
+}
+function initState(){
+  setScreen(LOOKS[0]);
+  buildWord(LOOKS[0].word); setCounter(0,false); setInfo(LOOKS[0]); setDots(0); layout();
+}
+function intro(){
+  const L=LOOKS[0];
+  L.fig.animate([{transform:'translateY(14vh) scale(1.08)',clipPath:'inset(100% 0 0 0)'},{transform:'none',clipPath:'inset(0 0 0 0)'}],{duration:1500,easing:OUT});
+  wordIn_(1,40,1100);
+  $$('#nav .nv>*').forEach((n,k)=>n.animate([{transform:'translateY(-120%)'},{transform:'none'}],{duration:900,delay:k*50,easing:OUT,fill:'backwards'}));
+  $$('.reel div').forEach((r,k)=>r.animate([{transform:'translateY(1em)'},{transform:getComputedStyle(r).transform}],{duration:1100,delay:200+k*70,easing:EASE,fill:'backwards'}));
+  [1,2,3,4].forEach((i,k)=>$('#i'+i).animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:900,delay:300+k*60,easing:OUT,fill:'backwards'}));
+  $('#screen').animate([{opacity:0,translate:'0 -14px'},{opacity:1,translate:'0 0'}],{duration:1100,delay:620,easing:OUT,fill:'backwards'});
+  ['#mark','#hint','#prev','#next','#prog','#pageTag','#mlist'].forEach((s,k)=>$(s).animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 -20% 0)'}],{duration:900,delay:500+k*60,easing:EASE,fill:'backwards'}));
+  spotsIn(L,900);
+}
+const ldW=$('#ldW'); ldW.innerHTML='<img class="glow" src="img/logo_full.webp" alt=""><img src="img/logo_full.webp" alt="웰컴드론">';
+initState();
+renderBag();
+$$('img').forEach(i=>{ if(i.decode) i.decode().catch(()=>{}); });
+LOOKS.forEach(L=>{ const l=document.createElement('link'); l.rel='preload'; l.as='video'; l.href=L.video; document.head.appendChild(l); });
+if(REC){ $('#loader').remove(); intro(); }
+else{
+  const t0=performance.now(); (function f(t){const p=Math.min(1,(t-t0)/1050);$('#ldP').textContent=String(Math.round(p*100)).padStart(3,'0');if(p<1)requestAnimationFrame(f)})(t0);
+  Promise.all([Promise.all(imgs),new Promise(r=>setTimeout(r,1100))]).then(()=>{
+    ldW.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.08)'}],{duration:350,easing:EXIT,fill:'forwards'});
+    setTimeout(()=>{const ld=$('#loader');ld.animate([{clipPath:'inset(0)'},{clipPath:'inset(0 0 100% 0)'}],{duration:750,easing:EASE,fill:'forwards'}).onfinish=()=>ld.remove();setTimeout(intro,300)},250);
+  });
+}
+</script>
+<script src="ver.js"></script>
 </body>
 </html>

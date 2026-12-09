@@ -1,420 +1,404 @@
 <!DOCTYPE html>
-<html lang="ko" class="scroll-smooth">
+<html lang="ko">
 <head>
-    <link rel="icon" href="/favicon.png" type="image/png">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>웰컴드론 - 공식 홈페이지</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Noto Sans KR"', 'sans-serif'], },
-                    colors: { primary: '#D4AF37', primaryHover: '#B5952F', darkBg: '#050505', cardBg: '#111111', cardBorder: '#222222', }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { background-color: #000000; }
-        .glass-nav { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #222; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #000; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
-        
-        /* 스크롤 인터랙션을 위한 커스텀 CSS */
-        .reveal-up {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        .reveal-up.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>웰컴드론 - 공식 홈페이지</title>
+<meta name="description" content="DJI 산업용 및 농업용 드론 공식 워런티 대리점 웰컴드론. 기체 판매부터 DJI Dock 자동화 솔루션, 전문 항공 촬영까지.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505; --ink:#ececec; --mute:#8a8a8e; --line:rgba(255,255,255,.12);
+  --gold:#D4AF37; --gold2:#e6c860; --panel:#0d0d0f;
+  --ease:cubic-bezier(.77,0,.18,1); --out:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(20px,4vw,64px);
+  --maxw:1240px; --side:max(var(--pad),calc((100vw - var(--maxw))/2));
+  --font:"Wanted Sans Variable","Wanted Sans","Pretendard","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden;word-break:keep-all}
+::selection{background:var(--gold);color:#111}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img,video{display:block}
+.gold{color:var(--gold)}
+.eyebrow{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.ic{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-        /* 팝업 애니메이션 */
-        @keyframes popupFadeIn {
-            from { opacity: 0; transform: scale(0.95) translateY(20px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .popup-animate {
-            animation: popupFadeIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-        }
-    </style>
+/* reveal */
+.rv{overflow:hidden}
+.rv>*{display:block;transform:translateY(105%);transition:transform 1.1s var(--out)}
+.rv.in>*{transform:none}
+.fade{opacity:0;transform:translateY(28px);transition:opacity 1s var(--out),transform 1.2s var(--out)}
+.fade.in{opacity:1;transform:none}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:28px;padding:18px var(--side);transition:background .5s,backdrop-filter .5s,transform .6s var(--ease),padding .5s}
+#nav.solid{background:rgba(8,8,10,.62);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#nav.hide{transform:translateY(-110%)}
+#nav .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13.5px;letter-spacing:.04em;margin-right:auto}
+#nav .logo img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+#nav .links{display:flex;gap:24px;font-size:14px}
+#nav .links a{position:relative;opacity:.82;transition:opacity .3s}
+#nav .links a::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+#nav .links a:hover{opacity:1}
+#nav .links a:hover::after{transform:scaleX(1);transform-origin:left}
+#nav .tel{font-size:13px;color:var(--mute);letter-spacing:.02em;white-space:nowrap}
+#nav .tel b{color:var(--ink);font-weight:500}
+#menuBtn{display:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);align-items:center;justify-content:center}
+#menuBtn span{width:14px;height:1.5px;background:currentColor;position:relative}
+#menuBtn span::before,#menuBtn span::after{content:"";position:absolute;left:0;width:14px;height:1.5px;background:currentColor}
+#menuBtn span::before{top:-5px}#menuBtn span::after{top:5px}
+#mnav{position:fixed;inset:0;z-index:60;background:rgba(5,5,6,.96);display:flex;flex-direction:column;justify-content:center;padding:0 32px;gap:22px;font-size:26px;clip-path:inset(0 0 100% 0);transition:clip-path .7s var(--ease)}
+#mnav.on{clip-path:inset(0)}
+#mnav .x{position:absolute;top:18px;right:20px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+#mnav .x .ic{width:14px;height:14px}
+
+/* BUTTONS (A안) */
+.btnA{height:48px;padding:0 7px 0 24px;border-radius:26px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.08);backdrop-filter:blur(8px);color:var(--gold2);font-size:14.5px;font-weight:500;display:inline-flex;align-items:center;gap:14px;transition:background .35s,color .35s,border-color .35s,transform .3s var(--out)}
+.btnA .c{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#141414;display:flex;align-items:center;justify-content:center;transition:transform .5s var(--ease),background .35s,color .35s}
+.btnA .c .ic{width:13px;height:13px}
+.btnA:hover{background:var(--gold);color:#141414;border-color:var(--gold)}
+.btnA:hover .c{background:#141414;color:var(--gold);transform:rotate(-45deg)}
+.btnG{height:48px;padding:0 22px;border-radius:26px;border:1px solid rgba(255,255,255,.22);font-size:14.5px;display:inline-flex;align-items:center;gap:10px;transition:border-color .3s,background .3s}
+.btnG:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+
+/* HERO */
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;display:flex;align-items:flex-end}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);will-change:transform}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.55) 0%,rgba(5,5,5,.05) 30%,rgba(5,5,5,.15) 55%,rgba(5,5,5,.92) 100%),radial-gradient(80% 60% at 20% 90%,rgba(5,5,5,.7),transparent 70%)}
+.hero .hin{position:relative;z-index:2;width:100%;padding:0 var(--side) clamp(40px,8vh,90px)}
+.hero h1{font-weight:500;font-size:clamp(40px,5.6vw,88px);line-height:1.02;letter-spacing:-.035em;margin:20px 0 26px}
+.hero h1 .rv{display:block}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#f1d77a,#D4AF37 60%,#b8912a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{max-width:560px;font-size:clamp(15px,1.15vw,18px);line-height:1.75;color:rgba(236,236,236,.78)}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero .meta{position:absolute;right:var(--side);bottom:clamp(40px,8vh,90px);z-index:2;text-align:right;font-size:12.5px;line-height:1.9;color:rgba(236,236,236,.6)}
+.hero .meta b{color:var(--ink);font-weight:500}
+.scrollHint{position:absolute;left:50%;bottom:22px;z-index:2;transform:translateX(-50%);width:1px;height:46px;background:rgba(255,255,255,.18);overflow:hidden}
+.scrollHint::after{content:"";position:absolute;left:0;top:-50%;width:1px;height:50%;background:var(--gold);animation:drip 2.2s var(--ease) infinite}
+@keyframes drip{to{top:110%}}
+
+/* SECTION HEAD */
+section{position:relative}
+section.wrap{padding-left:var(--side);padding-right:var(--side)}
+.shead{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+.shead h2{font-weight:500;font-size:clamp(30px,3.6vw,56px);letter-spacing:-.03em;line-height:1.08;margin-top:16px}
+.shead p{max-width:440px;color:var(--mute);font-size:15px;line-height:1.75}
+
+/* SERVICES */
+.svc{padding:clamp(90px,14vh,160px) 0 clamp(70px,10vh,120px)}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.scard{position:relative;display:block;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#0b0b0d;isolation:isolate}
+.scard video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;transform:scale(1.04);transition:opacity .8s,transform 1.4s var(--out)}
+.scard:hover video{opacity:.9;transform:scale(1.0)}
+.scard .g{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.1),rgba(5,5,5,.25) 45%,rgba(5,5,5,.92));z-index:1}
+.scard .t{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:28px}
+.scard .n{font-size:12px;letter-spacing:.2em;color:var(--gold)}
+.scard h3{font-size:clamp(22px,1.9vw,30px);font-weight:500;letter-spacing:-.02em;margin:12px 0 10px}
+.scard p{font-size:14px;line-height:1.7;color:rgba(236,236,236,.72);max-width:320px}
+.scard .go{margin-top:20px;display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--gold2)}
+.scard .go i{width:30px;height:30px;border-radius:50%;border:1px solid rgba(212,175,55,.55);display:flex;align-items:center;justify-content:center;transition:background .35s,color .35s,transform .5s var(--ease)}
+.scard:hover .go i{background:var(--gold);color:#141414;transform:rotate(-45deg)}
+.scard::after{content:"";position:absolute;inset:0;border-radius:16px;border:1px solid var(--line);z-index:3;pointer-events:none;transition:border-color .4s}
+.scard:hover::after{border-color:rgba(212,175,55,.45)}
+
+/* LINEUP */
+.lineup{padding:clamp(40px,6vh,80px) 0 clamp(90px,14vh,160px)}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lcard{position:relative;display:block;height:clamp(360px,44vw,560px);border-radius:18px;overflow:hidden;background:radial-gradient(70% 80% at 50% 45%,#1c1c20 0%,#0b0b0d 60%,#060606 100%);isolation:isolate}
+.lcard::before{content:"";position:absolute;left:50%;top:-30%;width:70%;height:120%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,246,226,.12),transparent);filter:blur(20px);pointer-events:none}
+.lcard img{position:absolute;left:50%;top:50%;width:78%;max-height:62%;object-fit:contain;transform:translate(-50%,-46%) scale(.96);transition:transform 1.4s var(--out);filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.lcard:hover img{transform:translate(-50%,-50%) scale(1.02)}
+.lcard .big{position:absolute;left:28px;right:28px;top:18px;font-size:clamp(64px,10vw,170px);font-weight:600;letter-spacing:-.05em;color:rgba(255,255,255,.04);line-height:1;pointer-events:none}
+.lcard .t{position:absolute;left:28px;right:28px;bottom:26px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.lcard h3{font-size:clamp(24px,2.2vw,34px);font-weight:500;letter-spacing:-.02em;margin-top:10px}
+.lcard p{color:var(--mute);font-size:13.5px;margin-top:8px}
+.lcard::after{content:"";position:absolute;inset:0;border-radius:18px;border:1px solid var(--line);pointer-events:none;transition:border-color .4s}
+.lcard:hover::after{border-color:rgba(212,175,55,.45)}
+
+/* NEWS */
+.news{padding:clamp(90px,14vh,160px) 0;border-top:1px solid var(--line)}
+.ngrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.ncard{display:flex;flex-direction:column}
+.ncard .m{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#0b0b0d}
+.ncard video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--out);filter:saturate(.9)}
+.ncard:hover video{transform:scale(1.05)}
+.ncard .tag{position:absolute;left:12px;top:12px;font-size:11px;letter-spacing:.12em;padding:5px 10px;border-radius:20px;background:rgba(8,8,10,.6);backdrop-filter:blur(8px);color:var(--gold2)}
+.ncard .d{font-size:12px;color:var(--mute);margin:18px 0 8px;letter-spacing:.04em}
+.ncard h3{font-size:17px;font-weight:500;line-height:1.45;letter-spacing:-.01em}
+.ncard p{font-size:13.5px;line-height:1.75;color:rgba(236,236,236,.62);margin-top:10px}
+.ncard .more{display:none}
+.ncard.open .more{display:inline}
+.ncard .tg{margin-top:12px;font-size:12.5px;color:var(--gold2);align-self:flex-start;border-bottom:1px solid rgba(212,175,55,.4);padding-bottom:2px}
+
+/* DOCK 4 */
+.dock{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;border-top:1px solid var(--line)}
+.dock video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.dock .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,5,.95) 0%,rgba(5,5,5,.75) 40%,rgba(5,5,5,.2) 75%),linear-gradient(0deg,rgba(5,5,5,.8),transparent 40%)}
+.dock .din{position:relative;z-index:2;width:100%;padding:clamp(100px,14vh,160px) var(--side)}
+.dock h2{font-weight:500;font-size:clamp(34px,4.6vw,72px);letter-spacing:-.035em;line-height:1.06;margin:18px 0 22px}
+.dock .lead{max-width:560px;color:rgba(236,236,236,.75);font-size:15.5px;line-height:1.8}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:48px 0 40px;max-width:1100px}
+.fcard{padding:24px;border-radius:14px;background:linear-gradient(180deg,rgba(28,28,32,.5),rgba(10,10,12,.6));border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.fcard .k{display:inline-block;font-size:10.5px;letter-spacing:.14em;color:var(--gold);border:1px solid rgba(212,175,55,.4);border-radius:20px;padding:3px 9px}
+.fcard h3{font-size:18px;font-weight:500;margin:14px 0 10px;letter-spacing:-.01em}
+.fcard p{font-size:13.5px;line-height:1.75;color:rgba(236,236,236,.66)}
+.dock .tagline{position:absolute;right:var(--side);bottom:40px;z-index:2;text-align:right}
+.dock .tagline b{display:block;font-size:13px;letter-spacing:.2em;color:var(--gold)}
+.dock .tagline span{font-size:clamp(18px,1.6vw,24px);font-weight:300;letter-spacing:-.01em}
+
+/* CONTACT BAND */
+.cta{padding:clamp(90px,14vh,160px) 0;text-align:center;border-top:1px solid var(--line);background:radial-gradient(50% 80% at 50% 0%,rgba(212,175,55,.08),transparent 70%)}
+.cta h2{font-weight:500;font-size:clamp(30px,4vw,62px);letter-spacing:-.03em;line-height:1.1;margin:18px 0 18px}
+.cta p{color:var(--mute);font-size:15px}
+.cta .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.cta .tel{font-size:clamp(26px,3vw,42px);font-weight:300;letter-spacing:.02em;margin-top:30px;display:inline-block}
+
+/* FOOTER */
+footer{border-top:1px solid var(--line);padding:56px var(--side) 40px;display:grid;grid-template-columns:auto 1fr auto;gap:40px;align-items:start;color:var(--mute);font-size:13px;line-height:1.9}
+footer .lg img{width:54px;height:54px;border-radius:50%;opacity:.7;filter:grayscale(1);transition:filter .4s,opacity .4s}
+footer .lg img:hover{filter:none;opacity:1}
+footer .lg b{display:block;color:var(--ink);font-weight:500;margin-top:14px;font-size:12px;letter-spacing:.06em}
+footer .links{display:flex;flex-direction:column;gap:4px;text-align:right}
+footer .links a:hover{color:var(--gold2)}
+footer .copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:24px;font-size:12px}
+
+/* NOTICE (former popup) */
+#notice{position:fixed;right:20px;bottom:20px;z-index:40;width:min(340px,calc(100vw - 40px));border-radius:16px;overflow:hidden;background:rgba(14,14,16,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(212,175,55,.3);box-shadow:0 30px 60px -20px rgba(0,0,0,.8);transform:translateY(140%);transition:transform .9s var(--out)}
+#notice.on{transform:none}
+#notice video{width:100%;aspect-ratio:16/8;object-fit:cover;opacity:.85}
+#notice .b{padding:16px 18px 14px}
+#notice .k{font-size:10.5px;letter-spacing:.18em;color:var(--gold)}
+#notice h4{font-size:16px;font-weight:500;margin:6px 0 6px}
+#notice p{font-size:12.5px;line-height:1.65;color:rgba(236,236,236,.68)}
+#notice .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px}
+#notice .row a{color:var(--gold2)}
+#notice .row button{color:var(--mute)}
+#notice .x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:clip-path .75s var(--ease)}
+#loader.out{clip-path:inset(0 0 100% 0);transition-delay:.1s}
+#loader .w{position:relative;width:clamp(230px,30vw,420px);aspect-ratio:786/426}
+#loader .w img{position:absolute;inset:0;width:100%;height:100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 42%,#000 58%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 42%,#000 58%,transparent 100%);
+  -webkit-mask-size:62% 100%;mask-size:62% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:-163% 0;mask-position:-163% 0;animation:lgSpot 1.05s .05s cubic-bezier(.45,0,.55,1) forwards}
+#loader .w .glow{-webkit-mask-image:none;mask-image:none;animation:none;opacity:.07;filter:saturate(.6)}
+@keyframes lgSpot{to{-webkit-mask-position:263% 0;mask-position:263% 0}}
+#loader.out .w{animation:lgOut .35s cubic-bezier(.7,0,.84,0) forwards}
+@keyframes lgIn{from{opacity:0;transform:scale(.86);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes lgOut{to{opacity:0;transform:scale(1.08)}}
+@keyframes sweep{to{transform:translateX(120%)}}
+
+
+@media (max-width:1100px){#nav .links{gap:18px;font-size:13px} #nav .tel{display:none} .ngrid{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+  #nav .links{display:none} #menuBtn{display:flex}
+  .sgrid,.lgrid,.fgrid{grid-template-columns:1fr} .scard{aspect-ratio:4/3}
+  .hero .meta{display:none} .dock .tagline{display:none}
+  footer{grid-template-columns:1fr} footer .links{text-align:left}
+}
+@media (max-width:520px){.ngrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.rv>*,.fade{transform:none!important;opacity:1!important;transition:none} .hero video{transform:none}}
+</style>
 </head>
-<body class="font-sans text-gray-300 bg-black antialiased selection:bg-primary selection:text-black flex flex-col min-h-screen">
+<body>
 
-    <!-- [신규 추가] 팝업창 영역 (크기 확대 및 동영상 적용) -->
-    <div id="welcome-popup" class="fixed inset-0 z-[100] flex items-center justify-center hidden transition-opacity duration-300 px-4">
-        <!-- 팝업 배경 (클릭 시 닫힘) -->
-        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closePopup()"></div>
-        
-        <!-- 팝업 콘텐츠 박스 (max-w-2xl로 대폭 확대) -->
-        <div class="relative bg-[#0a0a0a] border border-primary/40 rounded-3xl w-full max-w-2xl p-6 sm:p-10 shadow-[0_0_60px_rgba(212,175,55,0.25)] popup-animate">
-            <!-- 닫기 버튼 -->
-            <button onclick="closePopup()" class="absolute top-5 right-5 text-gray-500 hover:text-primary transition-colors focus:outline-none z-10 bg-black/50 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md">
-                <i class="fa-solid fa-xmark text-xl"></i>
-            </button>
-            
-            <div class="text-center mt-2 mb-6">
-                <span class="inline-block px-4 py-1.5 bg-primary/20 text-primary text-xs font-bold rounded-full border border-primary/30 tracking-widest mb-4">
-                    NEW RELEASE
-                </span>
-                <h3 class="text-3xl font-black text-white mb-3">DJI Dock 4 전격 출시</h3>
-                <p class="text-gray-400 text-base leading-relaxed mb-6">
-                    기다림 없는 45초 자동 배터리 스왑 시스템.<br>
-                    웰컴드론에서 차세대 무인화 솔루션을 만나보세요!
-                </p>
-                
-                <!-- 팝업 동영상 (16:9 비율 유지) -->
-                <div class="w-full aspect-video rounded-xl overflow-hidden border border-[#333] mb-8 relative bg-black">
-                    <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover">
-                        <!-- 영상 링크 교체 가능 -->
-                        <source src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/f1e137e5-62da-40bb-a525-69dd32830bc4.mp4?w=2560&h=1440" type="video/mp4">
-                    </video>
-                </div>
-                
-                <!-- 버튼 -->
-                <a href="solution.html" class="inline-flex w-full items-center justify-center bg-primary text-black py-4 rounded-xl font-bold text-lg hover:bg-primaryHover transition-colors shadow-[0_0_20px_rgba(212,175,55,0.3)]">
-                    상세 솔루션 확인하기 <i class="fa-solid fa-arrow-right ml-2"></i>
-                </a>
-            </div>
-            
-            <!-- 하단 옵션: 오늘 하루 보지 않기 -->
-            <div class="flex items-center justify-between border-t border-[#222] pt-5">
-                <label class="flex items-center text-sm text-gray-500 cursor-pointer hover:text-white transition-colors group">
-                    <input type="checkbox" id="hide-today" class="mr-2.5 w-4 h-4 accent-primary bg-[#111] border-gray-600 rounded cursor-pointer">
-                    <span class="group-hover:text-gray-300">오늘 하루 열지 않기</span>
-                </label>
-                <button onclick="closePopup()" class="text-sm text-gray-500 hover:text-white transition-colors font-medium">닫기</button>
-            </div>
-        </div>
+
+<nav id="nav">
+  <a class="logo" href="index.html"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><span>WELCOME DRONE</span></a>
+  <div class="links">
+    <a href="about.html">회사 소개</a>
+    <a href="agri.html">농업용 드론</a>
+    <a href="industrial.html">산업용 드론</a>
+    <a href="solution.html">무인화 솔루션</a>
+    <a href="photo.html">항공 촬영</a>
+    <a href="contact.html">오시는 길 / 문의</a>
+  </div>
+  <span class="tel">대표자 최용진 · <b>010-9420-9946</b></span>
+  <button id="menuBtn" aria-label="메뉴 열기"><span></span></button>
+</nav>
+<div id="mnav">
+  <button class="x" id="mClose" aria-label="메뉴 닫기"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  <a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a>
+  <a href="tel:01094209946" class="gold" style="font-size:18px;margin-top:16px">010-9420-9946</a>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <video id="heroV" src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/b400a399-6861-4470-a5a3-cad7dee6b5c6.mp4?w=2560&amp;h=1440" data-fb="vid/home/hero.mp4" autoplay muted loop playsinline preload="auto"></video>
+  <div class="shade"></div>
+  <div class="hin">
+    <div class="rv"><span class="eyebrow" style="letter-spacing:.08em;font-size:13px">DJI 산업용 및 농업용 드론 공식 워런티 대리점</span></div>
+    <h1><span class="rv"><span>최고의 비행 기술로 완성하는</span></span><span class="rv"><span><em>웰컴드론</em></span></span></h1>
+    <div class="rv"><p class="lead">웰컴드론은 기체 판매부터 DJI Dock 자동화 솔루션, 전문 항공 촬영까지 당신의 비즈니스에 필요한 모든 드론 서비스를 제공합니다.</p></div>
+    <div class="ctas fade">
+      <a class="btnA" href="contact.html">상담 문의<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></a>
+      <a class="btnG" href="#lineup">드론 라인업 보기</a>
     </div>
+  </div>
+  <div class="meta fade">충청남도 보령시 보령북로 81<br>대표자 최 용 진 · <b>010-9420-9946</b></div>
+  <div class="scrollHint"></div>
+</header>
 
-    <!-- Navigation -->
-    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="location.href='index.html'">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-16 w-auto object-contain" onerror="this.src='https://placehold.co/200x80/000000/D4AF37?text=WD+LOGO'">
-                    <div class="hidden md:flex flex-col ml-4 pl-4 border-l border-[#333] justify-center">
-                        <span class="text-gray-400 text-xs font-medium mb-0.5">대표자 : 최 용 진</span>
-                        <span class="text-primary text-sm font-bold tracking-wide"><i class="fa-solid fa-phone text-xs mr-1"></i>010 - 9420 - 9946</span>
-                    </div>
-                </div>
-                <div class="hidden lg:flex space-x-8 items-center">
-                    <a href="about.html" class="text-gray-300 hover:text-primary font-medium transition-colors">회사 소개</a>
-                    <a href="agri.html" class="text-gray-300 hover:text-primary font-medium transition-colors">농업용 드론</a>
-                    <a href="industrial.html" class="text-gray-300 hover:text-primary font-medium transition-colors">산업용 드론</a>
-                    <a href="solution.html" class="text-gray-300 hover:text-primary font-medium transition-colors">무인화 솔루션</a>
-                    <a href="photo.html" class="text-gray-300 hover:text-primary font-medium transition-colors">항공 촬영</a>
-                    <a href="contact.html" class="bg-primary text-black px-6 py-2.5 rounded-full font-bold hover:bg-primaryHover transition-colors shadow-[0_0_15px_rgba(212,175,55,0.3)]">오시는 길 / 문의</a>
-                </div>
-                <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-primary focus:outline-none"><i class="fa-solid fa-bars text-2xl"></i></button>
-                </div>
-            </div>
-        </div>
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-cardBg border-t border-cardBorder absolute w-full shadow-2xl">
-            <div class="px-4 pt-2 pb-6 space-y-2">
-                <a href="about.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">회사 소개</a>
-                <a href="agri.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">농업용 드론</a>
-                <a href="industrial.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">산업용 드론</a>
-                <a href="solution.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">무인화 솔루션</a>
-                <a href="photo.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">항공 촬영</a>
-                <a href="contact.html" class="block px-3 py-3 rounded-md text-base font-bold text-primary hover:bg-black">오시는 길 / 문의</a>
-            </div>
-        </div>
-    </nav>
+<!-- WHAT WE DO -->
+<section class="svc wrap" id="about">
+  <div class="shead">
+    <div><div class="rv"><span class="eyebrow">What we do</span></div><h2><span class="rv"><span>드론이 필요한 모든 순간,</span></span><span class="rv"><span>웰컴드론이 함께합니다</span></span></h2></div>
+    <p class="fade">기체 판매부터 DJI Dock 자동화 솔루션, 전문 항공 촬영까지 당신의 비즈니스에 필요한 모든 드론 서비스를 제공합니다.</p>
+  </div>
+  <div class="sgrid">
+    <a class="scard fade" href="#lineup"><video src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/7acc8aaa-a34f-4f9a-90ae-9617eddeb0d2.mp4" data-fb="vid/home/svc1.mp4" muted loop playsinline preload="metadata"></video><div class="g"></div>
+      <div class="t"><span class="n">01 · SALES</span><h3>기체 판매</h3><p>DJI 농업용(AGRAS)·산업용(Matrice) 드론 공식 워런티 대리점. 기체와 옵션을 비교하고 바로 견적을 받아보세요.</p><span class="go"><i><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i>라인업 보기</span></div></a>
+    <a class="scard fade" href="solution.html" style="transition-delay:.08s"><video src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/1915a283-4058-4ed7-92b2-2fd26e0b833c.mp4" data-fb="vid/home/svc2.mp4" muted loop playsinline preload="metadata"></video><div class="g"></div>
+      <div class="t"><span class="n">02 · AUTOMATION</span><h3>DJI Dock 자동화 솔루션</h3><p>드론 스테이션 기반 원격 자동 비행으로 산림·해양·전력·도로·수자원 현장을 24시간 지킵니다.</p><span class="go"><i><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i>무인화 솔루션</span></div></a>
+    <a class="scard fade" href="photo.html" style="transition-delay:.16s"><video src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/39844bb8-ade7-4447-bbea-090ab2f09efe.mp4" data-fb="vid/home/svc3.mp4" muted loop playsinline preload="metadata"></video><div class="g"></div>
+      <div class="t"><span class="n">03 · AERIAL</span><h3>전문 항공 촬영</h3><p>홍보 영상부터 측량·매핑 데이터까지, 현장에 맞는 기체로 직접 촬영해 드립니다.</p><span class="go"><i><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i>항공 촬영</span></div></a>
+  </div>
+</section>
 
-    <!-- Main Wrapper -->
-    <main class="flex-grow bg-black">
-        
-        <!-- 1. Hero Section -->
-        <section class="relative w-full h-screen flex items-center justify-center overflow-hidden border-b border-cardBorder">
-            <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover z-0">
-                <source src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/b400a399-6861-4470-a5a3-cad7dee6b5c6.mp4?w=2560&h=1440">
-            </video>
-            <div class="absolute inset-0 bg-black/60 z-0"></div>
+<!-- LINEUP -->
+<section class="lineup wrap" id="lineup">
+  <div class="shead">
+    <div><div class="rv"><span class="eyebrow">Lineup</span></div><h2><span class="rv"><span>기체를 직접 보고,</span></span><span class="rv"><span>옵션까지 골라 견적을 받으세요</span></span></h2></div>
+  </div>
+  <div class="lgrid">
+    <a class="lcard fade" href="agri.html"><span class="big">AGRAS</span><img src="img/t70p.webp" alt="DJI Agras T70P" loading="lazy">
+      <div class="t"><div><span class="eyebrow">Agriculture</span><h3>농업용 드론</h3><p>T25P · T70P · T25 — 방제·살포·파종</p></div><span class="btnA" style="pointer-events:none">보기<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></span></div></a>
+    <a class="lcard fade" href="industrial.html" style="transition-delay:.08s"><span class="big">MATRICE</span><img src="img/m400.webp" alt="DJI Matrice 400" loading="lazy">
+      <div class="t"><div><span class="eyebrow">Enterprise</span><h3>산업용 드론</h3><p>M5T · M400 · M350 RTK · M4 · Dock 시리즈</p></div><span class="btnA" style="pointer-events:none">보기<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></span></div></a>
+  </div>
+</section>
 
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center mt-20 reveal-up">
-                <div class="inline-block mb-4 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary font-semibold text-sm tracking-wide">
-                    DJI 산업용 및 농업용 드론 공식 워런티 대리점
-                </div>
-                <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-tight mb-6">
-                    최고의 비행 기술로 완성하는 <br/>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">웰컴드론</span>
-                </h1>
-                <p class="text-lg md:text-xl text-gray-400 mb-10 font-light max-w-2xl mx-auto">
-                    웰컴드론은 기체 판매부터 DJI Dock 자동화 솔루션, 전문 항공 촬영까지 당신의 비즈니스에 필요한 모든 드론 서비스를 제공합니다.
-                </p>
-                <div class="flex justify-center">
-                    <a href="contact.html" class="bg-primary text-black px-10 py-4 rounded-xl font-bold text-lg hover:bg-primaryHover transition-all shadow-[0_0_20px_rgba(212,175,55,0.4)] flex items-center justify-center">
-                        상담 문의 <i class="fa-solid fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-        </section>
+<!-- NEWS -->
+<section class="news wrap" id="news">
+  <div class="shead">
+    <div><div class="rv"><span class="eyebrow">Latest News</span></div><h2><span class="rv"><span>웰컴드론 소식</span></span></h2></div>
+    <p class="fade">새로운 기술 도입과 웰컴드론의 현장 프로젝트 스토리를 확인해보세요.</p>
+  </div>
+  <div class="ngrid">
+    <article class="ncard fade"><div class="m"><video src="https://pixabay.com/videos/download/video-390853_source.mp4" data-fb="vid/home/news1.mp4" muted loop playsinline preload="metadata"></video><span class="tag">Education</span></div>
+      <div class="d">2026. 11. 12</div><h3>웰컴드론에서 신성대학교를 대상으로 DJI Dock 3 교육을 진행하였습니다</h3>
+      <p>웰컴드론이 신성대학교를 대상으로 차세대 무인 자동화 드론 스테이션인 'DJI Dock 3' 전문 교육을 성공적으로 진행했습니다.<span class="more"> 시스템의 핵심 작동 원리부터 원격 자동 비행 스케줄링, 실시간 관제 소프트웨어 운용까지 실무 중심의 교육을 통해 미래 드론 산업을 이끌어갈 전문 인재 양성에 기여했습니다.</span></p><button class="tg">자세히</button></article>
+    <article class="ncard fade" style="transition-delay:.06s"><div class="m"><video src="https://pixabay.com/videos/download/video-383656_medium.mp4" data-fb="vid/home/news2.mp4" muted loop playsinline preload="metadata"></video><span class="tag">Notice</span></div>
+      <div class="d">2026. 10. 19</div><h3>보령시 해양경찰서 X 웰컴드론 합동작전</h3>
+      <p>보령 해양경찰서와 웰컴드론이 함께 선상 낚시객의 안전을 지키기 위한 합동 작전을 전개했습니다.<span class="more"> 바다 위 생명줄인 구명조끼 착용의 중요성을 적극적으로 알리고, DJI Matrice 4E를 활용하여 안내방송을 진행하였습니다. 앞으로도 모두가 안심하고 즐길 수 있는 해양 안전 문화 조성에 보탬이 되도록 최선을 다하겠습니다.</span></p><button class="tg">자세히</button></article>
+    <article class="ncard fade" style="transition-delay:.12s"><div class="m"><video src="https://pixabay.com/videos/download/video-383665_large.mp4" data-fb="vid/home/news3.mp4" muted loop playsinline preload="metadata"></video><span class="tag">Project</span></div>
+      <div class="d">2026. 09. 28</div><h3>DJI Dock 3 시연</h3>
+      <p>웰컴드론이 차량 탑재와 신속 배치가 가능한 차세대 드론 스테이션 'DJI Dock 3' 현장 시연을 성공적으로 진행했습니다.</p></article>
+    <article class="ncard fade" style="transition-delay:.18s"><div class="m"><video src="https://cdn.pixabay.com/video/2026/10/12/382196_large.mp4" data-fb="vid/home/news4.mp4" muted loop playsinline preload="metadata"></video><span class="tag">Event</span></div>
+      <div class="d">2026. 09. 09</div><h3>태안군 재선충 드론 항공방제</h3>
+      <p>웰컴드론은 최근 급속히 확산하는 소나무재선충병을 막고 태안 지역 소나무림을 보호하기 위해 드론을 활용한 항공방제를 실시했습니다.</p></article>
+  </div>
+</section>
 
-        <!-- 2. News Section (웰컴드론 소식) -->
-        <section class="py-24 bg-darkBg relative border-b border-cardBorder">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Section Header -->
-                <div class="text-center mb-16 reveal-up">
-                    <span class="text-primary font-bold tracking-wider uppercase text-sm mb-2 block"><i class="fa-regular fa-newspaper mr-1"></i> Latest News</span>
-                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">웰컴드론 소식</h2>
-                    <p class="text-gray-400 text-lg">새로운 기술 도입과 웰컴드론의 현장 프로젝트 스토리를 확인해보세요.</p>
-                </div>
+<!-- DOCK 4 -->
+<section class="dock" id="dock4">
+  <video src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/f1e137e5-62da-40bb-a525-69dd32830bc4.mp4?w=2560&amp;h=1440" data-fb="vid/home/dock4.mp4" muted loop playsinline preload="metadata"></video>
+  <div class="shade"></div>
+  <div class="din">
+    <div class="rv"><span class="eyebrow">New Release</span></div>
+    <h2><span class="rv"><span>미래를 앞당긴 스테이션,</span></span><span class="rv"><span class="gold">DJI Dock 4 전격 출시</span></span></h2>
+    <p class="lead fade">웰컴드론에서 차세대 무인화 솔루션 DJI Dock 4를 선보입니다. 기존 Dock 3 대비 압도적으로 진화한 배터리 자동 교체 시스템과 최첨단 센서로 24시간 끊김 없는 완벽한 원격 임무를 경험해 보십시오.</p>
+    <div class="fgrid">
+      <div class="fcard fade"><span class="k">VS Dock 3</span><h3>기다림 없는 45초 배터리 핫스왑</h3><p>기존 Dock 3의 고속 충전(약 30분 대기) 방식을 뛰어넘어, 기계식 배터리 자동 스왑 시스템을 채택하여 단 45초 만에 다음 비행을 시작합니다.</p></div>
+      <div class="fcard fade" style="transition-delay:.08s"><span class="k">VS Dock 3</span><h3>올인원 플래그십, Matrice 5TD 탑재</h3><p>Dock 3용 기체(M4D/M4TD)와 달리 광학, 열화상, LiDAR, 레이더 센서가 하나의 기체에 모두 통합된 M5TD 모델로 더욱 폭넓은 데이터 수집이 가능해졌습니다.</p></div>
+      <div class="fcard fade" style="transition-delay:.16s"><span class="k">Speed</span><h3>최대 21m/s 초고속 즉각 출동</h3><p>명령 하달 시 예열 지연 없이 커버 개방과 동시에 이륙하여 지상 대원보다 먼저 재난 현장에 도착해 초동 대처 능력을 극대화합니다.</p></div>
+    </div>
+    <div class="fade"><a class="btnA" href="solution.html">Dock 4 상세 보기<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></a></div>
+  </div>
+  <div class="tagline fade"><b>DJI DOCK 4</b><span>Always There, Always Ready.</span></div>
+</section>
 
-                <!-- News List (4 Items, Wide Cards) -->
-                <div class="flex flex-col gap-8">
-                    
-                    <!-- News Item 1 (신성대학교 DJI Dock 3 교육) -->
-                    <div class="bg-cardBg border border-cardBorder rounded-3xl overflow-hidden hover:border-primary/50 hover:shadow-[0_0_30px_rgba(212,175,55,0.15)] transition-all duration-300 flex flex-col md:flex-row group reveal-up" style="transition-delay: 100ms;">
-                        <div class="w-full md:w-5/12 relative overflow-hidden bg-[#111] aspect-video md:aspect-auto min-h-[250px] flex-shrink-0">
-                            <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                                <source src="https://pixabay.com/videos/download/video-390853_source.mp4" type="video/mp4">
-                            </video>
-                            <div class="absolute top-4 left-4 bg-primary text-black text-xs font-bold px-3 py-1 rounded shadow-md">Education</div>
-                        </div>
-                        <div class="w-full md:w-7/12 p-8 md:p-10 flex flex-col justify-center">
-                            <span class="text-primary text-sm font-bold mb-2">2026. 11. 12</span>
-                            <h4 class="text-2xl font-bold text-white mb-4">웰컴드론에서 신성대학교를 대상으로 DJI Dock 3 교육을 진행하였습니다</h4>
-                            <p class="text-gray-400 leading-relaxed">
-                                웰컴드론이 신성대학교를 대상으로 차세대 무인 자동화 드론 스테이션인 'DJI Dock 3' 전문 교육을 성공적으로 진행했습니다. 
-                                시스템의 핵심 작동 원리부터 원격 자동 비행 스케줄링, 실시간 관제 소프트웨어 운용까지 실무 중심의 교육을 통해 미래 드론 산업을 이끌어갈 전문 인재 양성에 기여했습니다.
-                            </p>
-                        </div>
-                    </div>
+<!-- CONTACT BAND -->
+<section class="cta wrap">
+  <div class="rv"><span class="eyebrow">Contact</span></div>
+  <h2><span class="rv"><span>도입 상담부터 교육, A/S까지</span></span><span class="rv"><span>한 번에 문의하세요</span></span></h2>
+  <p class="fade">충청남도 보령시 보령북로 81 · oogoo1818@naver.com</p>
+  <a class="tel fade" href="tel:01094209946">010 - 9420 - 9946</a>
+  <div class="row fade">
+    <a class="btnA" href="contact.html">상담 문의<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></a>
+    <a class="btnG" href="contact.html">오시는 길</a>
+  </div>
+</section>
 
-                    <!-- News Item 2 (기존 1번에서 이동) -->
-                    <div class="bg-cardBg border border-cardBorder rounded-3xl overflow-hidden hover:border-primary/50 hover:shadow-[0_0_30px_rgba(212,175,55,0.15)] transition-all duration-300 flex flex-col md:flex-row group reveal-up" style="transition-delay: 200ms;">
-                        <div class="w-full md:w-5/12 relative overflow-hidden bg-[#111] aspect-video md:aspect-auto min-h-[250px] flex-shrink-0">
-                            <!-- 관련 임시 영상 -->
-                            <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                                <source src="https://pixabay.com/videos/download/video-383656_medium.mp4" type="video/mp4">
-                            </video>
-                            <div class="absolute top-4 left-4 bg-primary text-black text-xs font-bold px-3 py-1 rounded shadow-md">Notice</div>
-                        </div>
-                        <div class="w-full md:w-7/12 p-8 md:p-10 flex flex-col justify-center">
-                            <span class="text-primary text-sm font-bold mb-2">2026. 10. 19</span>
-                            <h4 class="text-2xl font-bold text-white mb-4">보령시 해양경찰서 X 웰컴드론 합동작전</h4>
-                            <p class="text-gray-400 leading-relaxed">
-                               보령 해양경찰서와 웰컴드론이 함께 선상 낚시객의 안전을 지키기 위한 합동 작전을 전개했습니다.
-                               바다 위 생명줄인 구명조끼 착용의 중요성을 적극적으로 알리고, 
-                               DJI Matrice 4E를 활용하여 안내방송을 진행하였습니다.
-                               앞으로도 모두가 안심하고 즐길 수 있는 해양 안전 문화 조성에 보탬이 되도록 최선을 다하겠습니다.
-                            </p>
-                        </div>
-                    </div>
+<footer>
+  <div class="lg"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><b>DJI Enterprise &amp; Agriculture<br>Authorized Dealer</b></div>
+  <div>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971<br>주소: 충청남도 보령시 보령북로 81<br>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</div>
+  <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="contact.html">오시는 길 / 문의</a></div>
+  <div class="copy">Copyright © 2026 WelcomeDrone. All rights reserved.</div>
+</footer>
 
-                    <!-- News Item 3 (기존 2번에서 이동) -->
-                    <div class="bg-cardBg border border-cardBorder rounded-3xl overflow-hidden hover:border-primary/50 hover:shadow-[0_0_30px_rgba(212,175,55,0.15)] transition-all duration-300 flex flex-col md:flex-row group reveal-up" style="transition-delay: 300ms;">
-                        <div class="w-full md:w-5/12 relative overflow-hidden bg-[#111] aspect-video md:aspect-auto min-h-[250px] flex-shrink-0">
-                            <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                                <source src="https://pixabay.com/videos/download/video-383665_large.mp4">
-                            </video>
-                            <div class="absolute top-4 left-4 bg-primary text-black text-xs font-bold px-3 py-1 rounded shadow-md">Project</div>
-                        </div>
-                        <div class="w-full md:w-7/12 p-8 md:p-10 flex flex-col justify-center">
-                            <span class="text-primary text-sm font-bold mb-2">2026. 09. 28</span>
-                            <h4 class="text-2xl font-bold text-white mb-4">DJI Dock 3 시연</h4>
-                            <p class="text-gray-400 leading-relaxed">
-                                웰컴드론이 차량 탑재와 신속 배치가 가능한 차세대 드론 스테이션 'DJI Dock 3' 현장 시연을 성공적으로 진행했습니다.
-                            </p>
-                        </div>
-                    </div>
+<!-- former popup, now a corner card -->
+<aside id="notice" aria-label="새 소식">
+  <button class="x" id="nClose" aria-label="닫기"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  <video src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/f1e137e5-62da-40bb-a525-69dd32830bc4.mp4?w=2560&amp;h=1440" data-fb="vid/home/dock4.mp4" muted loop playsinline preload="none"></video>
+  <div class="b"><span class="k">NEW RELEASE</span><h4>DJI Dock 4 전격 출시</h4><p>기다림 없는 45초 자동 배터리 스왑 시스템. 웰컴드론에서 차세대 무인화 솔루션을 만나보세요!</p>
+    <div class="row"><a href="#dock4" id="nGo">상세 솔루션 확인하기 →</a><button id="nToday">오늘 하루 열지 않기</button></div></div>
+</aside>
 
-                    <!-- News Item 4 (기존 3번에서 이동) -->
-                    <div class="bg-cardBg border border-cardBorder rounded-3xl overflow-hidden hover:border-primary/50 hover:shadow-[0_0_30px_rgba(212,175,55,0.15)] transition-all duration-300 flex flex-col md:flex-row group reveal-up" style="transition-delay: 400ms;">
-                        <div class="w-full md:w-5/12 relative overflow-hidden bg-[#111] aspect-video md:aspect-auto min-h-[250px] flex-shrink-0">
-                            <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                                <source src="https://cdn.pixabay.com/video/2026/10/12/382196_large.mp4" type="video/mp4">
-                            </video>
-                            <div class="absolute top-4 left-4 bg-primary text-black text-xs font-bold px-3 py-1 rounded shadow-md">Event</div>
-                        </div>
-                        <div class="w-full md:w-7/12 p-8 md:p-10 flex flex-col justify-center">
-                            <span class="text-primary text-sm font-bold mb-2">2026. 09. 09</span>
-                            <h4 class="text-2xl font-bold text-white mb-4">태안군 재선충 드론 항공방제</h4>
-                            <p class="text-gray-400 leading-relaxed">
-                                웰컴드론은 최근 급속히 확산하는 소나무재선충병을 막고 태안 지역 소나무림을 보호하기 위해 드론을 활용한 항공방제를 실시했습니다.
-                            </p>
-                        </div>
-                    </div>
+<script>
+/* original video links first; if one can't load (e.g. a sandboxed preview), use the bundled copy */
+document.querySelectorAll('video[data-fb]').forEach(v=>{ const fb=()=>{ if(v.dataset.used) return; v.dataset.used=1; const p=!v.paused||v.autoplay; v.src=v.dataset.fb; v.load(); if(p) v.play().catch(()=>{}); }; v.addEventListener('error',fb); if(v.error) fb(); });
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-                </div>
-            </div>
-        </section>
+/* loader */
+const REC=/[?&]rec/.test(location.search);
+function start(){
+  const ld=$('#loader'); if(ld){ ld.classList.add('out'); setTimeout(()=>ld.remove(),1000); }
+  $$('.hero .rv').forEach((e,k)=>setTimeout(()=>e.classList.add('in'),250+k*110));
+  $$('.hero .fade').forEach((e,k)=>setTimeout(()=>e.classList.add('in'),700+k*120));
+  setTimeout(showNotice,2600);
+}
+if(REC){ $$('.hero .rv,.hero .fade').forEach(e=>e.classList.add('in')); }
+else start();
 
-        <!-- 3. DJI Dock 4 Release Section -->
-        <section class="py-24 relative overflow-hidden">
-            <!-- Background Glow -->
-            <div class="absolute top-1/2 left-0 w-96 h-96 bg-primary/10 rounded-full blur-[120px] pointer-events-none -translate-y-1/2"></div>
-            
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div class="grid lg:grid-cols-2 gap-16 items-center">
-                    
-                    <!-- Left: Text & Comparison Content -->
-                    <div class="order-2 lg:order-1 reveal-up">
-                        <span class="inline-block mb-4 px-3 py-1 bg-primary/20 text-primary text-xs font-bold rounded border border-primary/30 tracking-widest">
-                            <i class="fa-solid fa-satellite-dish mr-1"></i> NEW RELEASE
-                        </span>
-                        <h2 class="text-4xl md:text-5xl font-black text-white mb-6 leading-tight">
-                            미래를 앞당긴 스테이션, <br/><span class="text-primary">DJI Dock 4 전격 출시</span>
-                        </h2>
-                        <p class="text-gray-400 text-lg leading-relaxed mb-10">
-                            웰컴드론에서 차세대 무인화 솔루션 DJI Dock 4를 선보입니다. 기존 Dock 3 대비 압도적으로 진화한 배터리 자동 교체 시스템과 최첨단 센서로 24시간 끊김 없는 완벽한 원격 임무를 경험해 보십시오.
-                        </p>
-                        
-                        <!-- Dock 4 vs Dock 3 Highlight Points -->
-                        <div class="space-y-8 mb-12 border-t border-[#333] pt-8">
-                            <div class="flex items-start">
-                                <div class="w-12 h-12 rounded-2xl bg-black border border-primary/30 flex items-center justify-center text-primary mr-5 flex-shrink-0 shadow-[0_0_15px_rgba(212,175,55,0.2)]">
-                                    <i class="fa-solid fa-battery-three-quarters text-xl"></i>
-                                </div>
-                                <div>
-                                    <h4 class="text-white font-bold text-xl mb-2 flex items-center">
-                                        기다림 없는 45초 배터리 핫스왑
-                                        <span class="ml-3 bg-red-900/50 text-red-400 text-[10px] px-2 py-0.5 rounded border border-red-500/30">VS Dock 3</span>
-                                    </h4>
-                                    <p class="text-gray-400 text-sm leading-relaxed">기존 Dock 3의 고속 충전(약 30분 대기) 방식을 뛰어넘어, 기계식 배터리 자동 스왑 시스템을 채택하여 단 45초 만에 다음 비행을 시작합니다.</p>
-                                </div>
-                            </div>
-                            
-                            <div class="flex items-start">
-                                <div class="w-12 h-12 rounded-2xl bg-black border border-primary/30 flex items-center justify-center text-primary mr-5 flex-shrink-0 shadow-[0_0_15px_rgba(212,175,55,0.2)]">
-                                    <i class="fa-solid fa-camera text-xl"></i>
-                                </div>
-                                <div>
-                                    <h4 class="text-white font-bold text-xl mb-2 flex items-center">
-                                        올인원 플래그십, Matrice 5TD 탑재
-                                        <span class="ml-3 bg-red-900/50 text-red-400 text-[10px] px-2 py-0.5 rounded border border-red-500/30">VS Dock 3</span>
-                                    </h4>
-                                    <p class="text-gray-400 text-sm leading-relaxed">이전 모델(M3D/M3TD)과 달리 광학, 열화상, LiDAR, 레이더 센서가 하나의 기체에 모두 통합된 M5TD 모델로 더욱 폭넓은 데이터 수집이 가능해졌습니다.</p>
-                                </div>
-                            </div>
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
+$$('.rv,.fade').forEach(e=>{ if(!e.closest('.hero')) io.observe(e); });
+$$('h2 .rv').forEach((e,k)=>{ const sib=[...e.parentElement.children].indexOf(e); e.firstElementChild.style.transitionDelay=(sib*.1)+'s'; });
 
-                            <div class="flex items-start">
-                                <div class="w-12 h-12 rounded-2xl bg-black border border-primary/30 flex items-center justify-center text-primary mr-5 flex-shrink-0 shadow-[0_0_15px_rgba(212,175,55,0.2)]">
-                                    <i class="fa-solid fa-jet-fighter-up text-xl"></i>
-                                </div>
-                                <div>
-                                    <h4 class="text-white font-bold text-xl mb-2">최대 21m/s 초고속 즉각 출동</h4>
-                                    <p class="text-gray-400 text-sm leading-relaxed">명령 하달 시 예열 지연 없이 커버 개방과 동시에 이륙하여 지상 대원보다 먼저 재난 현장에 도착해 초동 대처 능력을 극대화합니다.</p>
-                                </div>
-                            </div>
-                        </div>
+/* play videos only while visible */
+const vio=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target; if(e.isIntersecting){ v.play().catch(()=>{}); } else v.pause(); }),{threshold:.15});
+$$('.scard video,.ncard video,.dock video').forEach(v=>vio.observe(v));
 
-                        <!-- CTA Button -->
-                        <a href="solution.html" class="inline-flex items-center justify-center bg-transparent border-2 border-primary text-primary px-8 py-4 rounded-xl font-bold text-lg hover:bg-primary hover:text-black transition-all shadow-[0_0_20px_rgba(212,175,55,0.2)]">
-                            Dock 4 상세 보기 <i class="fa-solid fa-arrow-right ml-2"></i>
-                        </a>
-                    </div>
+/* nav: solid after hero top, hide on scroll down */
+let lastY=0;
+addEventListener('scroll',()=>{
+  const y=scrollY, nav=$('#nav');
+  nav.classList.toggle('solid',y>40);
+  nav.classList.toggle('hide',y>innerHeight*.6 && y>lastY+4 && !$('#mnav').classList.contains('on'));
+  if(y<lastY-4) nav.classList.remove('hide');
+  lastY=y;
+  const d=$('#dock4').getBoundingClientRect(); if(d.top<innerHeight*.6 && d.bottom>0 && $('#notice').classList.contains('on')) hideNotice();
+  const h=$('#heroV'); if(y<innerHeight) h.style.transform=`scale(${1.08+y/innerHeight*.08}) translateY(${y*.18}px)`;
+},{passive:true});
 
-                    <!-- Right: Dock 4 Video -->
-                    <div class="order-1 lg:order-2 relative rounded-3xl overflow-hidden border border-[#333] shadow-[0_0_50px_rgba(212,175,55,0.2)] group aspect-[4/3] lg:aspect-auto lg:h-[650px] flex items-center justify-center bg-[#111] reveal-up" style="transition-delay: 200ms;">
-                        <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                            <source src="https://www-cdn.djiits.com/reactor/assets/_next/static/videos/f1e137e5-62da-40bb-a525-69dd32830bc4.mp4?w=2560&h=1440" type="video/mp4">
-                        </video>
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>
-                        <div class="absolute bottom-8 left-8 z-20">
-                            <h3 class="text-2xl font-black text-white">DJI Dock 4</h3>
-                            <p class="text-primary font-medium">Always There, Always Ready.</p>
-                        </div>
-                    </div>
+/* mobile menu */
+$('#menuBtn').onclick=()=>$('#mnav').classList.add('on');
+$('#mClose').onclick=()=>$('#mnav').classList.remove('on');
+$$('#mnav a').forEach(a=>a.addEventListener('click',()=>$('#mnav').classList.remove('on')));
 
-                </div>
-            </div>
-        </section>
+/* news read more */
+$$('.ncard .tg').forEach(b=>b.onclick=()=>{ const c=b.closest('.ncard'); c.classList.toggle('open'); b.textContent=c.classList.contains('open')?'접기':'자세히'; });
 
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-[#050505] text-gray-500 py-12 border-t border-[#1a1a1a]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
-                <div class="flex flex-col items-center md:items-start">
-                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-12 w-auto opacity-50 grayscale hover:grayscale-0 transition-all mb-4">
-                    <p class="text-sm">DJI Enterprise & Agriculture Authorized Dealer</p>
-                </div>
-                <div class="text-sm text-center md:text-right space-y-1">
-                    <p>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971</p>
-                    <p>주소: 충청남도 보령시 보령북로 81</p>
-                    <p>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</p>
-                    <p class="mt-4 text-[#444]">Copyright © 2026 WelcomeDrone. All rights reserved.</p>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // 모바일 메뉴 토글
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => { document.getElementById('mobile-menu').classList.toggle('hidden'); });
-        
-        // 네비게이션 바 블러 및 스크롤 디자인
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 20) { nav.style.background = 'rgba(5, 5, 5, 0.9)'; nav.classList.add('border-b', 'border-[#222]'); }
-            else { nav.style.background = 'rgba(0, 0, 0, 0.5)'; nav.classList.remove('border-b', 'border-[#222]'); }
-        });
-
-        // 스크롤 인터랙션 (Intersection Observer API)
-        document.addEventListener('DOMContentLoaded', () => {
-            const observerOptions = {
-                root: null,
-                rootMargin: '0px',
-                threshold: 0.15 // 요소가 15% 보일 때 애니메이션 실행
-            };
-
-            const observer = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, observerOptions);
-
-            document.querySelectorAll('.reveal-up').forEach(el => {
-                observer.observe(el);
-            });
-            
-            // --- 팝업 로직 추가 부분 ---
-            const popup = document.getElementById('welcome-popup');
-            const hideTodayCb = document.getElementById('hide-today');
-
-            // 브라우저 로컬 스토리지에 저장된 날짜 확인
-            const hidePopupDate = localStorage.getItem('hideWelcomePopup');
-            const today = new Date().toLocaleDateString();
-
-            if (hidePopupDate !== today) {
-                // 저장된 날짜가 오늘이 아니면 (또는 값이 없으면) 팝업을 보여줌 (0.5초 딜레이)
-                setTimeout(() => {
-                    popup.classList.remove('hidden');
-                }, 500);
-            }
-
-            // 팝업 닫기 함수 (전역)
-            window.closePopup = function() {
-                // '오늘 하루 열지 않기' 체크 시 로컬스토리지에 오늘 날짜 저장
-                if (hideTodayCb.checked) {
-                    localStorage.setItem('hideWelcomePopup', today);
-                }
-                
-                // 부드럽게 사라지는 효과
-                popup.style.opacity = '0';
-                setTimeout(() => {
-                    popup.classList.add('hidden');
-                    popup.style.opacity = '1'; // 다음 표시를 위해 투명도 초기화
-                }, 300);
-            }
-        });
-    </script>
+/* notice card (was the popup) */
+function showNotice(){
+  const today=new Date().toISOString().slice(0,10);
+  if(store.get('wdNoticeHide')===today) return;
+  const n=$('#notice'); n.classList.add('on'); const v=n.querySelector('video'); v.preload='auto'; v.play().catch(()=>{});
+}
+function hideNotice(){ const n=$('#notice'); n.classList.remove('on'); n.querySelector('video').pause(); }
+$('#nClose').onclick=hideNotice;
+$('#nGo').addEventListener('click',hideNotice);
+$('#nToday').onclick=()=>{ store.set('wdNoticeHide',new Date().toISOString().slice(0,10)); hideNotice(); };
+</script>
+<script src="ver.js"></script>
 </body>
 </html>

@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>농업용 드론 라인업 및 맞춤 견적 문의 - 웰컴드론</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet">
+    <script>
+        tailwind.config = { 
+            theme: { 
+                extend: { 
+                    fontFamily: { sans: ['"Pretendard"', 'sans-serif'], }, 
+                    colors: { 
+                        primary: '#D4AF37', 
+                        primaryHover: '#B5952F', 
+                        agriAccent: '#22C55E',
+                        darkBg: '#050505', 
+                        cardBg: '#111111', 
+                        cardBorder: '#222222', 
+                    } 
+                } 
+            } 
+        }
+    </script>
+    <style>
+        body { background-color: #000000; }
+        .glass-nav { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #222; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+        
+        .accordion-panel {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+        }
+        .accordion-panel.open {
+            max-height: 2500px;
+            opacity: 1;
+        }
+        .drone-card-wrapper.active-agri-card {
+            border-color: #22C55E;
+            box-shadow: 0 0 35px rgba(34, 197, 94, 0.15);
+        }
+
+        /* 인쇄 및 PDF 저장 전용 스타일 */
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body > *:not(#official-quote-print-area) {
+                display: none !important;
+            }
+            #official-quote-print-area {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #official-quote-print-area * {
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #official-quote-print-area .quote-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                border-spacing: 0 !important;
+                border: 1.5px solid #000000 !important;
+            }
+            #official-quote-print-area .quote-table th,
+            #official-quote-print-area .quote-table td {
+                border: 1px solid #000000 !important;
+                padding: 7px 8px !important;
+                vertical-align: middle !important;
+            }
+            #official-quote-print-area .quote-table thead th {
+                background-color: #e5e7eb !important;
+                border-bottom: 1.5px solid #000000 !important;
+            }
+            #official-quote-print-area .quote-table tfoot td {
+                background-color: #f3f4f6 !important;
+                border-top: 1.5px solid #000000 !important;
+            }
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+            table, tr, td, th {
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-300 bg-black antialiased flex flex-col min-h-screen selection:bg-agriAccent selection:text-black">
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="location.href='index.html'">
+                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-16 w-auto object-contain" onerror="this.src='https://placehold.co/200x80/000000/D4AF37?text=WD+LOGO'">
+                    <div class="hidden md:flex flex-col ml-4 pl-4 border-l border-[#333] justify-center">
+                        <span class="text-gray-400 text-xs font-medium mb-0.5">대표자 : 최 용 진</span>
+                        <span class="text-primary text-sm font-bold tracking-wide"><i class="fa-solid fa-phone text-xs mr-1"></i>010 - 9420 - 9946</span>
+                    </div>
+                </div>
+                <div class="hidden lg:flex space-x-8 items-center">
+                    <a href="about.html" class="text-gray-300 hover:text-primary font-medium transition-colors">회사 소개</a>
+                    <a href="agri.html" class="text-agriAccent font-bold">농업용 드론</a>
+                    <a href="industrial.html" class="text-gray-300 hover:text-primary font-medium transition-colors">산업용 드론</a>
+                    <a href="solution.html" class="text-gray-300 hover:text-primary font-medium transition-colors">무인화 솔루션</a>
+                    <a href="photo.html" class="text-gray-300 hover:text-primary font-medium transition-colors">항공 촬영</a>
+                    <a href="contact.html" class="bg-primary text-black px-6 py-2.5 rounded-full font-bold hover:bg-primaryHover transition-colors shadow-[0_0_15px_rgba(212,175,55,0.3)]">오시는 길 / 문의</a>
+                </div>
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-primary focus:outline-none"><i class="fa-solid fa-bars text-2xl"></i></button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden lg:hidden bg-cardBg border-t border-cardBorder absolute w-full shadow-2xl">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="about.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">회사 소개</a>
+                <a href="agri.html" class="block px-3 py-3 rounded-md text-base font-bold text-agriAccent bg-black">농업용 드론</a>
+                <a href="industrial.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">산업용 드론</a>
+                <a href="solution.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">무인화 솔루션</a>
+                <a href="photo.html" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:text-primary hover:bg-black">항공 촬영</a>
+                <a href="contact.html" class="block px-3 py-3 rounded-md text-base font-bold text-primary hover:bg-black">오시는 길 / 문의</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 상단 헤더 -->
+    <header class="relative w-full h-[45vh] md:h-[52vh] flex items-center justify-center overflow-hidden pt-20 border-b border-cardBorder">
+        <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover z-0">
+            <source src="https://cdn.pixabay.com/video/2026/10/12/382196_large.mp4">
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/65 to-darkBg z-0"></div>
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+            <span class="inline-block mb-3 px-4 py-1.5 rounded-full border border-agriAccent/40 bg-agriAccent/10 text-agriAccent font-bold text-xs sm:text-sm tracking-widest uppercase">
+                <i class="fa-solid fa-seedling mr-1"></i> DJI Agriculture Official Lineup & Quote Request
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-4">농업용 드론 라인업 및 맞춤 견적 문의</h1>
+            <p class="text-sm sm:text-lg text-gray-300 font-light max-w-2xl mx-auto">
+                고효율 방제·살포 플래그십 기체(T70P, T25P, T25)를 비교하고, 카드를 클릭하여 <strong class="text-agriAccent font-semibold">기체 대수와 전용 옵션 수량</strong>을 선택해 공식 견적서를 요청하세요.
+            </p>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="flex-grow py-12 bg-darkBg relative">
+        <div class="absolute top-20 right-0 w-[500px] h-[500px] bg-agriAccent/5 rounded-full blur-[140px] pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            
+            <div class="mb-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-cardBg border border-[#2a2a2a] p-4 sm:px-6 rounded-2xl">
+                <div class="flex items-center space-x-3">
+                    <span class="w-8 h-8 rounded-full bg-agriAccent/20 text-agriAccent flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-tractor"></i>
+                    </span>
+                    <p class="text-xs sm:text-sm text-gray-300">
+                        원하시는 <strong class="text-white">농업용 드론 카드를 클릭</strong>하여 기체 대수와 호환 방제 옵션 수량을 담아 견적 문의를 신청해 보세요.
+                    </p>
+                </div>
+                <span class="text-xs text-agriAccent bg-agriAccent/10 border border-agriAccent/30 px-3 py-1 rounded-full font-semibold">
+                    제조사 정책에 따라 공식 견적서 개별 안내
+                </span>
+            </div>
+
+            <!-- 전체 그리드: 좌측 드론 리스트(8칸) + 우측 고정 견적함(4칸) -->
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- [좌측] 세로형 농업용 드론 리스트 영역 -->
+                <div class="lg:col-span-8 space-y-6" id="agri-drone-container">
+                    <!-- JS 렌더링 -->
+                </div>
+
+                <!-- [우측] 선택 품목 및 견적 문의 사이드바 (Sticky) -->
+                <div class="lg:col-span-4 lg:sticky lg:top-28">
+                    <div class="bg-cardBg border-2 border-agriAccent/50 rounded-3xl p-6 sm:p-7 shadow-[0_0_50px_rgba(34,197,94,0.15)] space-y-6">
+                        
+                        <div class="flex items-center justify-between pb-4 border-b border-[#262626]">
+                            <div class="flex items-center space-x-2.5">
+                                <i class="fa-solid fa-clipboard-list text-agriAccent text-xl"></i>
+                                <h2 class="text-lg font-black text-white">선택 품목 견적함</h2>
+                            </div>
+                            <span class="text-[11px] bg-agriAccent text-black px-2.5 py-0.5 rounded-full font-extrabold tracking-wider">AGRI QUOTE</span>
+                        </div>
+
+                        <div class="bg-black/60 p-4 rounded-2xl border border-[#2a2a2a]">
+                            <div class="flex items-center justify-between mb-1">
+                                <span id="quote-category-tag" class="text-[11px] text-gray-400 font-bold">선택된 기본 기체 없음</span>
+                                <button type="button" onclick="deselectCurrentDrone()" id="btn-deselect-drone" class="hidden text-[11px] text-gray-400 hover:text-agriAccent transition-colors">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>기체 선택 해제
+                                </button>
+                            </div>
+                            <div class="flex justify-between items-start gap-2">
+                                <div>
+                                    <h3 id="quote-drone-name" class="text-white font-bold text-base leading-snug">선택된 기체가 없습니다.</h3>
+                                    <span id="quote-drone-subtext" class="text-xs text-gray-500">좌측에서 농업용 기체를 선택해 주세요.</span>
+                                </div>
+                                <span id="quote-drone-qty-badge" class="hidden bg-agriAccent/20 text-agriAccent border border-agriAccent/40 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap">0대</span>
+                            </div>
+                            <div class="mt-3 pt-3 border-t border-[#222] flex justify-between items-center">
+                                <span class="text-xs text-gray-400">견적 안내 방식</span>
+                                <span id="quote-price-policy" class="text-agriAccent font-bold text-xs">상담 후 공식 견적서 발행</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2.5">
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">선택한 추가 옵션 내역</span>
+                                <button type="button" onclick="resetAllOptions()" class="text-[11px] text-gray-400 hover:text-agriAccent transition-colors">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>옵션 초기화
+                                </button>
+                            </div>
+                            <div id="quote-options-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs">
+                                <div class="text-center py-6 bg-black/30 rounded-xl border border-[#1f1f1f] text-gray-500 italic">선택된 추가 옵션이 없습니다.</div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t-2 border-[#2a2a2a] space-y-2">
+                            <div class="flex justify-between items-center text-xs text-gray-400">
+                                <span>선택 품목 요약</span>
+                                <span id="quote-summary-count" class="text-gray-200 font-semibold">기체 0대 · 옵션 0개</span>
+                            </div>
+                            <div class="flex justify-between items-baseline pt-1">
+                                <span class="text-sm font-bold text-white">공식 견적가</span>
+                                <div class="text-right">
+                                    <span class="text-xl sm:text-2xl font-black text-agriAccent">별도 문의</span>
+                                    <span class="block text-[11px] text-gray-400 mt-0.5">(보조사업·농가 맞춤 견적서 발송)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 지자체 보조사업 신청 절차 상세 안내 박스 -->
+                        <div class="bg-black/50 p-4 rounded-2xl border border-agriAccent/30 space-y-2.5 text-xs">
+                            <div class="flex items-center space-x-2 text-agriAccent font-bold">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                                <span>지자체 보조사업 및 융자 지원 신청 절차</span>
+                            </div>
+                            <ol class="list-decimal list-inside space-y-1.5 text-gray-300 leading-relaxed text-[11px]">
+                                <li class="pl-1"><strong class="text-white">견적서 요청:</strong> 원하시는 기체 대수와 옵션 수량을 선택 후 <span class="text-agriAccent font-semibold">견적 문의 또는 요청서 PDF 저장</span></li>
+                                <li class="pl-1"><strong class="text-white">사업 신청:</strong> 관할 시·군·구청 또는 읍·면·동 행정복지센터 농업 관련 부서에 <strong class="text-white">보조사업 신청서 및 공식 견적서 제출</strong></li>
+                                <li class="pl-1"><strong class="text-white">대상자 선정:</strong> 지자체 심의 위원회 평가 후 최종 보조금 지원 대상자 확정 (보조금 확정 통보서 수령)</li>
+                                <li class="pl-1"><strong class="text-white">납품 및 계약:</strong> 웰컴드론과 최종 공급 계약 체결, 자부담금 납부 완료 후 <strong class="text-white">현장 인도 및 방제 비행 안전 교육 실시</strong></li>
+                            </ol>
+                            <p class="text-[10px] text-gray-400 pt-1 border-t border-white/10">
+                                ※ DJI 본사 정책상 농업용 드론의 온라인 가격 공개가 제한되어 있으며, 상담 신청 시 지자체 보조사업·융자 기준에 맞춘 공식 견적서를 신속히 발송해 드립니다.
+                            </p>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <button type="button" onclick="submitEstimate()" class="w-full bg-agriAccent text-black py-4 rounded-2xl font-black text-base hover:bg-green-400 transition-all shadow-[0_0_25px_rgba(34,197,94,0.35)] flex items-center justify-center">
+                                <i class="fa-solid fa-paper-plane mr-2"></i> 선택한 수량으로 견적 문의하기
+                            </button>
+
+                            <button type="button" onclick="printOfficialEstimate()" class="w-full bg-white text-black hover:bg-gray-200 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center shadow-md">
+                                <i class="fa-solid fa-file-pdf mr-2 text-red-600 text-base"></i> 견적 요청서 인쇄 / PDF 저장
+                            </button>
+
+                            <a href="tel:010-9420-9946" class="w-full bg-black border border-[#333] hover:border-agriAccent text-gray-200 hover:text-agriAccent py-3 rounded-2xl font-bold text-sm transition-all flex items-center justify-center">
+                                <i class="fa-solid fa-phone mr-2 text-agriAccent"></i> 전화 즉시 상담 : 010-9420-9946
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 인쇄 전용 농업용 드론 견적 요청서 양식 (금액 완전 제외 · 품목/수량 전용) -->
+    <div id="official-quote-print-area" class="hidden bg-white text-black p-4 font-sans text-xs">
+        <div class="max-w-4xl mx-auto space-y-4 text-black">
+            <div class="text-center border-b-2 border-black pb-2">
+                <h1 class="text-2xl font-extrabold tracking-wider text-black">농업용 드론 견적 요청서</h1>
+                <p class="text-[11px] text-black mt-0.5">AGRICULTURE DRONE ESTIMATE REQUEST - AGRAS SERIES</p>
+            </div>
+
+            <div class="flex justify-between items-start text-xs pt-1 text-black">
+                <div>
+                    <p id="print-date" class="font-semibold text-black">발행일자: 2026년 __월 __일</p>
+                    <p class="mt-0.5 text-black">문서번호: WD-AGRI-2026-001</p>
+                </div>
+                <div class="text-right border border-black p-2.5 bg-gray-50 text-[11px] leading-tight text-black">
+                    <p class="font-bold text-xs mb-0.5 text-black">공급자 정보</p>
+                    <p class="text-black">상호: 웰컴드론 (Welcome Drone)</p>
+                    <p class="text-black">대표자: 최 용 진 (인)</p>
+                    <p class="text-black">사업자등록번호: 317-06-01971</p>
+                    <p class="text-black">주소: 충청남도 보령시 보령북로 81</p>
+                    <p class="text-black">연락처: 010-9420-9946 | 이메일: oogoo1818@naver.com</p>
+                </div>
+            </div>
+
+            <div class="border border-black p-2.5 text-xs bg-gray-50 flex justify-between items-center text-black">
+                <div>
+                    <p class="font-bold text-black">귀하 (수신처 / 보조사업 대상자)</p>
+                    <p class="text-black text-[11px]">아래 품목 및 수량으로 공식 견적 상담을 요청합니다.</p>
+                </div>
+                <div class="text-right">
+                    <span class="text-black text-[11px] block">견적 안내 방식</span>
+                    <span class="text-black font-extrabold text-sm">상담 후 공식 견적서 개별 발행</span>
+                </div>
+            </div>
+
+            <table class="quote-table w-full text-[10px] text-left text-black">
+                <thead>
+                    <tr class="text-center font-bold text-black">
+                        <th class="w-24">구분</th>
+                        <th>제품명 및 주요 사양</th>
+                        <th class="w-20">요청 수량</th>
+                        <th class="w-24">비고</th>
+                    </tr>
+                </thead>
+                <tbody id="print-table-body" class="text-black">
+                    <!-- 동적 삽입 -->
+                </tbody>
+                <tfoot class="font-bold text-black">
+                    <tr>
+                        <td colspan="2" class="text-center tracking-widest text-black">총 요청 품목 요약</td>
+                        <td colspan="2" id="print-summary-count" class="text-center text-black text-xs">기체 0대 · 추가 옵션 0개</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="border border-black p-2.5 text-[10px] space-y-1 bg-gray-50 text-black">
+                <p class="font-bold text-xs text-black">보조사업 및 견적 안내사항:</p>
+                <ul class="list-disc list-inside space-y-0.5 text-black">
+                    <li>제조사 정책상 농업용 드론의 단가 및 금액은 본 요청서에 표기되지 않으며, 담당자 상담 후 공식 견적서로 안내됩니다.</li>
+                    <li>지자체 보조사업, 융자 지원 및 면세유 관리 대상 기체 등록을 위한 서류 발급을 지원합니다.</li>
+                    <li>빠른 견적 확인을 원하시면 직통 전화(010-9420-9946) 또는 홈페이지 온라인 문의를 이용해 주세요.</li>
+                </ul>
+            </div>
+
+            <div class="text-center pt-4 text-black">
+                <h2 class="text-lg font-bold tracking-widest text-black">웰 컴 드 론</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-[#050505] text-gray-500 py-12 border-t border-[#1a1a1a]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="flex flex-col items-center md:items-start">
+                    <img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" class="h-12 w-auto opacity-50 grayscale hover:grayscale-0 transition-all mb-4" onerror="this.src='https://placehold.co/150x60/000000/D4AF37?text=WD+LOGO'">
+                    <p class="text-sm">DJI Enterprise & Agriculture Authorized Dealer</p>
+                </div>
+                <div class="text-sm text-center md:text-right space-y-1">
+                    <p>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971</p>
+                    <p>주소: 충청남도 보령시 보령북로 81</p>
+                    <p>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</p>
+                    <p class="mt-4 text-[#444]">Copyright © 2026 WelcomeDrone. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => { 
+            document.getElementById('mobile-menu').classList.toggle('hidden'); 
+        });
+
+        // 농업용 드론 라인업 DB (제조사 정책에 따라 가격 비공개, 수량 선택 문의 전용)
+        const agriDroneDatabase = [
+            {
+                id: 't25p',
+                group: 'agri',
+                badge: '파워풀 업그레이드 스마트 방제',
+                name: 'DJI Agras T25P (차세대 파워풀 스마트 농업용 드론)',
+                desc: 'T25의 뛰어난 기동성에 모터 파워와 고출력 분사 펌프를 대폭 강화하여, 고밀도 과수원 방제와 급경사지 살포에서도 안정적인 침투력을 발휘하는 차세대 고성능 모델입니다.',
+                weight: '최대 액제 20L / 입제 25kg (모터 출력 및 펌프 압력 강화)',
+                specs: '고출력 듀얼 분무 노즐 · 강화형 능동 위상배열 레이더 · 4K FPV 짐벌 · 정밀 지형추적',
+                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/aa833fe1-23eb-4552-b988-273b4f783005.mp4',
+                options: [
+                    { id: 't25p_db1560_bat', category: '배터리/충전', name: '[DJI] DB1560 배터리', desc: 'T25P 호환 고효율 인텔리전트 플라이트 배터리' },
+                    { id: 't25p_c8000_charger', category: '배터리/충전', name: '[DJI] C8000 충전기', desc: '현장 급속 충전을 위한 정품 인버터/스마트 충전기' },
+                    { id: 't25p_spread', category: '살포시스템', name: '[DJI] 입제기', desc: '비료, 사료, 파종용 입제 살포 전용 모듈' },
+                    { id: 't25p_nozzle_ext', category: '살포시스템', name: '[DJI] 확장노즐', desc: '광역 살포 및 과수원 맞춤형 확장 노즐 세트' }
+                ]
+            },
+            {
+                id: 't25',
+                group: 'agri',
+                badge: '콤팩트 스마트 방제 표준',
+                name: 'DJI Agras T25 (경량형 다목적 농업용 드론)',
+                desc: '1인 조작이 용이한 컴팩트한 사이즈와 가벼운 기체 무게로 소규모 농가, 과수원, 논밭 방제에 가장 널리 쓰이는 표준형 농업용 드론입니다.',
+                weight: '최대 살포 하중 25kg 급 / 1인 휴대 용이',
+                specs: '컴팩트 폴딩 디자인 · 짐벌 카메라 탑재 · 자율 비행 방제 · 과수원 최적화',
+                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/5ac12019-f4cf-482c-a642-c46fd0ea42e6.webm',
+                options: [
+                    { id: 't25_db1560_bat', category: '배터리/충전', name: '[DJI] DB1560 배터리', desc: 'T25 호환 고효율 인텔리전트 플라이트 배터리' },
+                    { id: 'c8000_charger', category: '배터리/충전', name: '[DJI] C8000 충전기', desc: '현장 급속 충전을 위한 정품 인버터/스마트 충전기' },
+                    { id: 't25_spread', category: '살포시스템', name: '[DJI] 입제기', desc: '비료, 사료, 파종용 입제 살포 전용 모듈' },
+                    { id: 't25_nozzle_ext', category: '살포시스템', name: '[DJI] 확장노즐', desc: '광역 살포 및 과수원 맞춤형 확장 노즐 세트' }
+                ]
+            },
+            {
+                id: 't70p',
+                group: 'agri',
+                badge: '대용량 고효율 플래그십 방제',
+                name: 'DJI Agras T70P (농업용 방제·살포 드론)',
+                desc: '대규모 농경지 방제와 고효율 과수원 살포를 위한 플래그십 농업용 드론입니다. 대용량 살포 탱크와 고출력 분사 시스템을 탑재하여 압도적인 작업 속도를 자랑합니다.',
+                weight: '최대 살포/파종 하중 70kg 급',
+                specs: '초대용량 살포 탱크 · 고속 원심 분사 · 듀얼 레이더 및 야간 FPV',
+                video: 'https://www-cdn.djiits.com/reactor/assets/_next/static/videos/7acc8aaa-a34f-4f9a-90ae-9617eddeb0d2.mp4',
+                options: [
+                    { id: 't70_bat', category: '배터리/충전', name: '[DJI] 배터리', desc: 'T70P 전용 고출력 대용량 스마트 배터리' },
+                    { id: 'c8000_charger', category: '배터리/충전', name: '[DJI] C8000 충전기', desc: '현장 급속 충전을 위한 정품 인버터/스마트 충전기' },
+                    { id: 't70_spread', category: '살포시스템', name: '[DJI] 입제기', desc: '대용량 비료, 사료, 파종용 고효율 입제 살포 장치' },
+                    { id: 't70_nozzle_ext', category: '살포시스템', name: '[DJI] 확장노즐', desc: '광역 방제 및 작물 맞춤형 확장 노즐 세트' },
+                    { id: 'cable_adapter', category: '배터리/충전', name: '[DJI] 케이블 아답터', desc: '충전 및 전원 연결용 정품 케이블 아답터' }
+                ]
+            }
+        ];
+
+        let currentDroneId = null;
+        let state = {};
+
+        agriDroneDatabase.forEach(drone => {
+            state[drone.id] = {
+                droneQty: 1,
+                options: {}
+            };
+            drone.options.forEach(opt => {
+                state[drone.id].options[opt.id] = 0;
+            });
+        });
+
+        function createAgriCardHTML(drone) {
+            const isSelected = (drone.id === currentDroneId);
+            const droneQty = state[drone.id].droneQty;
+            const videoMimeType = drone.video.includes('.webm') ? 'video/webm' : 'video/mp4';
+
+            let optionsHtml = '';
+            drone.options.forEach(opt => {
+                const optQty = state[drone.id].options[opt.id] || 0;
+                optionsHtml += `
+                    <div class="bg-black/60 border border-[#2a2a2a] hover:border-agriAccent/40 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all">
+                        <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-agriAccent/15 text-agriAccent border border-agriAccent/30">${opt.category}</span>
+                                <h5 class="text-white font-bold text-sm">${opt.name}</h5>
+                            </div>
+                            <p class="text-gray-400 text-xs">${opt.desc}</p>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#222]">
+                            <span class="text-gray-400 font-medium text-xs whitespace-nowrap">수량 선택</span>
+                            <div class="flex items-center space-x-2 bg-[#141414] px-2.5 py-1.5 rounded-xl border border-[#333]" onclick="event.stopPropagation()">
+                                <button type="button" onclick="updateOptionQty('${drone.id}', '${opt.id}', -1)" class="w-7 h-7 rounded-lg bg-[#222] hover:bg-agriAccent hover:text-black text-white font-bold transition-colors flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-minus"></i>
+                                </button>
+                                <span id="opt-qty-${drone.id}-${opt.id}" class="text-white font-extrabold text-sm w-6 text-center">${optQty}</span>
+                                <button type="button" onclick="updateOptionQty('${drone.id}', '${opt.id}', 1)" class="w-7 h-7 rounded-lg bg-[#222] hover:bg-agriAccent hover:text-black text-white font-bold transition-colors flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            return `
+                <div id="card-${drone.id}" class="drone-card-wrapper bg-cardBg border-2 ${isSelected ? 'active-agri-card' : 'border-cardBorder'} rounded-3xl overflow-hidden transition-all duration-300">
+                    
+                    <div class="p-6 sm:p-8 cursor-pointer hover:bg-white/[0.01] transition-colors" onclick="selectAgriCard('${drone.id}')">
+                        <div class="flex flex-col md:flex-row gap-6 items-center">
+                            
+                            <div class="w-full md:w-2/5 aspect-[4/3] rounded-2xl overflow-hidden bg-black border border-[#2a2a2a] relative flex-shrink-0 group">
+                                <video autoplay loop muted playsinline preload="auto" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                    <source src="${drone.video}" type="${videoMimeType}">
+                                </video>
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+                                <div class="absolute top-3 left-3 bg-black/85 backdrop-blur-md border border-agriAccent/40 text-agriAccent text-[11px] font-bold px-3 py-1 rounded-full">
+                                    ${drone.badge}
+                                </div>
+                                <div class="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md border border-white/10 text-gray-200 text-[10px] font-semibold px-2.5 py-1 rounded-md flex items-center space-x-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                                    <span>LIVE PREVIEW</span>
+                                </div>
+                            </div>
+
+                            <div class="w-full md:w-3/5 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h3 class="text-xl sm:text-2xl font-black text-white leading-snug">${drone.name}</h3>
+                                        <div id="radio-indicator-${drone.id}" class="w-6 h-6 rounded-full border-2 ${isSelected ? 'border-agriAccent bg-agriAccent text-black' : 'border-gray-600 text-transparent'} flex items-center justify-center flex-shrink-0 mt-1 transition-all">
+                                            <i class="fa-solid fa-check text-xs"></i>
+                                        </div>
+                                    </div>
+                                    <p class="text-gray-400 text-xs sm:text-sm leading-relaxed mt-2">${drone.desc}</p>
+                                </div>
+
+                                <div class="bg-black/70 border border-[#262626] rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm">
+                                    <div class="flex items-center justify-between border-b border-[#1f1f1f] pb-2 gap-2">
+                                        <span class="text-gray-400 font-medium whitespace-nowrap"><i class="fa-solid fa-weight-hanging text-agriAccent mr-2 w-4 text-center"></i>적재/살포 용량</span>
+                                        <span class="text-gray-200 font-semibold text-right">${drone.weight}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between border-b border-[#1f1f1f] pb-2 gap-2">
+                                        <span class="text-gray-400 font-medium whitespace-nowrap"><i class="fa-solid fa-microchip text-agriAccent mr-2 w-4 text-center"></i>핵심 사양</span>
+                                        <span class="text-gray-200 font-semibold text-right">${drone.specs}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-1">
+                                        <span class="text-gray-400 font-medium"><i class="fa-solid fa-file-signature text-agriAccent mr-2 w-4 text-center"></i>가격 안내</span>
+                                        <span class="text-agriAccent font-bold text-sm sm:text-base">별도 문의 (공식 견적서 발행)</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between text-xs pt-1">
+                                    <span class="text-agriAccent font-bold flex items-center">
+                                        <i class="fa-solid fa-layer-group mr-1.5"></i> 전용 배터리·살포 옵션 ${drone.options.length}종
+                                    </span>
+                                    <span id="toggle-text-${drone.id}" class="text-gray-400 font-medium flex items-center">
+                                        ${isSelected ? '옵션 접기 <i class="fa-solid fa-chevron-up ml-1.5 text-agriAccent"></i>' : '클릭하여 기체·옵션 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>'}
+                                    </span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div id="panel-${drone.id}" class="accordion-panel ${isSelected ? 'open' : ''} bg-[#0a0a0a] border-t border-[#262626]">
+                        <div class="p-6 sm:p-8 space-y-6">
+                            
+                            <div class="bg-[#121212] border border-agriAccent/40 p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div>
+                                    <span class="text-xs text-agriAccent font-bold uppercase">STEP 1. 기체 수량</span>
+                                    <h4 class="text-white font-bold text-base mt-0.5">${drone.name} 도입 대수</h4>
+                                </div>
+                                <div class="flex items-center space-x-3 bg-black px-4 py-2 rounded-xl border border-[#333]" onclick="event.stopPropagation()">
+                                    <button type="button" onclick="updateDroneQty('${drone.id}', -1)" class="w-8 h-8 rounded-lg bg-[#222] hover:bg-agriAccent hover:text-black text-white font-bold transition-colors flex items-center justify-center">
+                                        <i class="fa-solid fa-minus text-xs"></i>
+                                    </button>
+                                    <span id="drone-qty-${drone.id}" class="text-white font-black text-lg w-8 text-center">${droneQty}</span>
+                                    <button type="button" onclick="updateDroneQty('${drone.id}', 1)" class="w-8 h-8 rounded-lg bg-[#222] hover:bg-agriAccent hover:text-black text-white font-bold transition-colors flex items-center justify-center">
+                                        <i class="fa-solid fa-plus text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="mb-3 flex items-center justify-between">
+                                    <div>
+                                        <span class="text-xs text-agriAccent font-bold uppercase">STEP 2. 호환 옵션 추가</span>
+                                        <h4 class="text-white font-bold text-base mt-0.5">전용 배터리 · 충전기 · 입제기 수량 선택</h4>
+                                    </div>
+                                    <span class="text-xs text-gray-400">복수 선택 및 수량 조절 가능</span>
+                                </div>
+                                <div class="space-y-3">
+                                    ${optionsHtml}
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        function renderAgriSections() {
+            const container = document.getElementById('agri-drone-container');
+            let html = '';
+            agriDroneDatabase.forEach(drone => {
+                html += createAgriCardHTML(drone);
+            });
+            container.innerHTML = html;
+        }
+
+        function selectAgriCard(droneId) {
+            if (currentDroneId === droneId) {
+                currentDroneId = null;
+            } else {
+                currentDroneId = droneId;
+            }
+
+            agriDroneDatabase.forEach(drone => {
+                const card = document.getElementById(`card-${drone.id}`);
+                const panel = document.getElementById(`panel-${drone.id}`);
+                const indicator = document.getElementById(`radio-indicator-${drone.id}`);
+                const toggleText = document.getElementById(`toggle-text-${drone.id}`);
+
+                if (drone.id === currentDroneId) {
+                    panel.classList.add('open');
+                    toggleText.innerHTML = '옵션 접기 <i class="fa-solid fa-chevron-up ml-1.5 text-agriAccent"></i>';
+                    card.classList.add('active-agri-card');
+                    card.classList.remove('border-cardBorder');
+                    indicator.className = 'w-6 h-6 rounded-full border-2 border-agriAccent bg-agriAccent text-black flex items-center justify-center flex-shrink-0 mt-1 transition-all';
+                } else {
+                    panel.classList.remove('open');
+                    card.classList.remove('active-agri-card');
+                    card.classList.add('border-cardBorder');
+                    indicator.className = 'w-6 h-6 rounded-full border-2 border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 mt-1 transition-all';
+                    toggleText.innerHTML = '클릭하여 기체·옵션 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>';
+                }
+            });
+
+            updateQuoteSidebar();
+        }
+
+        function deselectCurrentDrone() {
+            currentDroneId = null;
+            agriDroneDatabase.forEach(drone => {
+                const card = document.getElementById(`card-${drone.id}`);
+                const panel = document.getElementById(`panel-${drone.id}`);
+                const indicator = document.getElementById(`radio-indicator-${drone.id}`);
+                const toggleText = document.getElementById(`toggle-text-${drone.id}`);
+
+                panel.classList.remove('open');
+                card.classList.remove('active-agri-card');
+                card.classList.add('border-cardBorder');
+                indicator.className = 'w-6 h-6 rounded-full border-2 border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 mt-1 transition-all';
+                toggleText.innerHTML = '클릭하여 기체·옵션 수량 선택 <i class="fa-solid fa-chevron-down ml-1.5"></i>';
+            });
+            updateQuoteSidebar();
+        }
+
+        function updateDroneQty(droneId, delta) {
+            let nextQty = state[droneId].droneQty + delta;
+            if (nextQty < 1) nextQty = 1;
+            if (nextQty > 50) nextQty = 50;
+            state[droneId].droneQty = nextQty;
+
+            const qtyEl = document.getElementById(`drone-qty-${droneId}`);
+            if (qtyEl) qtyEl.textContent = nextQty;
+
+            if (currentDroneId !== droneId) {
+                selectAgriCard(droneId);
+            } else {
+                updateQuoteSidebar();
+            }
+        }
+
+        function updateOptionQty(droneId, optId, delta) {
+            let currentQty = state[droneId].options[optId] || 0;
+            let nextQty = currentQty + delta;
+            if (nextQty < 0) nextQty = 0;
+            if (nextQty > 99) nextQty = 99;
+            state[droneId].options[optId] = nextQty;
+
+            const optQtyEl = document.getElementById(`opt-qty-${droneId}-${optId}`);
+            if (optQtyEl) optQtyEl.textContent = nextQty;
+
+            if (currentDroneId !== droneId) {
+                selectAgriCard(droneId);
+            } else {
+                updateQuoteSidebar();
+            }
+        }
+
+        function resetAllOptions() {
+            if (!currentDroneId) return;
+            const drone = agriDroneDatabase.find(d => d.id === currentDroneId);
+            if (!drone) return;
+
+            drone.options.forEach(opt => {
+                state[currentDroneId].options[opt.id] = 0;
+                const el = document.getElementById(`opt-qty-${currentDroneId}-${opt.id}`);
+                if (el) el.textContent = 0;
+            });
+
+            updateQuoteSidebar();
+        }
+
+        function updateQuoteSidebar() {
+            const tagEl = document.getElementById('quote-category-tag');
+            const nameEl = document.getElementById('quote-drone-name');
+            const subtextEl = document.getElementById('quote-drone-subtext');
+            const qtyBadgeEl = document.getElementById('quote-drone-qty-badge');
+            const deselectBtn = document.getElementById('btn-deselect-drone');
+            const listContainer = document.getElementById('quote-options-list');
+            const summaryCountEl = document.getElementById('quote-summary-count');
+
+            if (!currentDroneId) {
+                tagEl.textContent = '선택된 기본 기체 없음';
+                tagEl.className = 'text-[11px] text-gray-400 font-bold';
+                nameEl.textContent = '선택된 기체가 없습니다.';
+                subtextEl.textContent = '좌측에서 농업용 기체를 선택해 주세요.';
+                qtyBadgeEl.classList.add('hidden');
+                deselectBtn.classList.add('hidden');
+                listContainer.innerHTML = `<div class="text-center py-6 bg-black/30 rounded-xl border border-[#1f1f1f] text-gray-500 italic">선택된 추가 옵션이 없습니다.</div>`;
+                summaryCountEl.textContent = '기체 0대 · 옵션 0개';
+                return;
+            }
+
+            const drone = agriDroneDatabase.find(d => d.id === currentDroneId);
+            if (!drone) return;
+
+            const droneQty = state[currentDroneId].droneQty;
+
+            tagEl.textContent = '선택 기체 (농업용 아그라스 라인업)';
+            tagEl.className = 'text-[11px] text-agriAccent font-bold';
+
+            nameEl.textContent = drone.name;
+            subtextEl.textContent = '공식 견적서 개별 안내 대상';
+            qtyBadgeEl.textContent = `${droneQty}대`;
+            qtyBadgeEl.classList.remove('hidden');
+            deselectBtn.classList.remove('hidden');
+
+            let totalOptionQty = 0;
+            let optionsListHtml = '';
+
+            drone.options.forEach(opt => {
+                const qty = state[currentDroneId].options[opt.id] || 0;
+                if (qty > 0) {
+                    totalOptionQty += qty;
+                    optionsListHtml += `
+                        <div class="flex justify-between items-center bg-black/40 px-3 py-2 rounded-xl border border-[#222]">
+                            <div class="pr-2">
+                                <span class="text-gray-200 font-medium block">${opt.name}</span>
+                                <span class="text-[11px] text-gray-400">${opt.category}</span>
+                            </div>
+                            <span class="text-agriAccent font-bold whitespace-nowrap">${qty}개</span>
+                        </div>
+                    `;
+                }
+            });
+
+            if (optionsListHtml === '') {
+                listContainer.innerHTML = `<div class="text-center py-6 bg-black/30 rounded-xl border border-[#1f1f1f] text-gray-500 italic">선택된 추가 옵션이 없습니다.<br>좌측에서 필요한 옵션을 추가해 보세요.</div>`;
+            } else {
+                listContainer.innerHTML = optionsListHtml;
+            }
+
+            summaryCountEl.textContent = `기체 ${droneQty}대 · 옵션 ${totalOptionQty}개`;
+        }
+
+        function submitEstimate() {
+            if (!currentDroneId) {
+                alert('견적 문의하실 농업용 기체를 먼저 선택해 주세요.');
+                return;
+            }
+
+            const drone = agriDroneDatabase.find(d => d.id === currentDroneId);
+            const droneQty = state[currentDroneId].droneQty;
+
+            let selectedOptions = [];
+
+            drone.options.forEach(opt => {
+                const q = state[currentDroneId].options[opt.id] || 0;
+                if (q > 0) {
+                    selectedOptions.push({
+                        name: opt.name,
+                        desc: opt.desc,
+                        category: opt.category,
+                        qty: q
+                    });
+                }
+            });
+
+            let formattedText = `[농업용 드론(아그라스) 맞춤 견적 요청 내역]\n`;
+            formattedText += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+            formattedText += `■ 선택 기체 : ${drone.name}\n`;
+            formattedText += `■ 요청 수량 : ${droneQty}대\n\n`;
+            formattedText += `■ 선택 추가 옵션 (${selectedOptions.length}종) :\n`;
+
+            if (selectedOptions.length > 0) {
+                selectedOptions.forEach(item => {
+                    formattedText += `  • ${item.name} × ${item.qty}개\n`;
+                });
+            } else {
+                formattedText += `  • 선택된 추가 옵션 없음\n`;
+            }
+
+            formattedText += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+            formattedText += `※ 제조사 정책상 농업용 드론 가격은 상담 후 공식 견적서로 안내됩니다.\n`;
+            formattedText += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+            formattedText += `[추가 문의 및 요청사항]\n`;
+            formattedText += `• 도입 예정 지역 / 농가명 : \n`;
+            formattedText += `• 지자체 보조사업 신청 여부 : \n`;
+            formattedText += `• 희망 납품 일정 또는 문의사항을 아래에 적어주세요.\n`;
+
+            const quotePayload = {
+                timestamp: new Date().toLocaleString('ko-KR'),
+                group: 'agri',
+                droneName: drone.name,
+                droneSpecs: drone.specs,
+                droneQty: droneQty,
+                selectedOptions: selectedOptions,
+                optionsCount: selectedOptions.length,
+                grandTotalFormatted: '상담 후 공식 견적서 별도 안내',
+                formattedMessage: formattedText
+            };
+
+            localStorage.setItem('welcomeDroneQuote', JSON.stringify(quotePayload));
+            location.href = 'contact.html?from=quote#inquiry-section';
+        }
+
+        function printOfficialEstimate() {
+            if (!currentDroneId) {
+                alert('인쇄할 견적 요청서의 농업용 기체를 먼저 선택해 주세요.');
+                return;
+            }
+
+            const drone = agriDroneDatabase.find(d => d.id === currentDroneId);
+            const droneQty = state[currentDroneId].droneQty;
+
+            let rowsHtml = `
+                <tr class="text-center text-black">
+                    <td class="font-bold text-black">기본 기체</td>
+                    <td class="text-left font-bold text-black">${drone.name}<br><span class="text-[9px] font-normal text-black">${drone.specs}</span></td>
+                    <td class="font-bold text-black">${droneQty}대</td>
+                    <td class="text-black">별도 안내</td>
+                </tr>
+            `;
+
+            let totalOptionQty = 0;
+
+            drone.options.forEach(opt => {
+                const qty = state[currentDroneId].options[opt.id] || 0;
+                if (qty > 0) {
+                    totalOptionQty += qty;
+                    rowsHtml += `
+                        <tr class="text-center text-black">
+                            <td class="text-black">${opt.category}</td>
+                            <td class="text-left text-black">${opt.name}<br><span class="text-[9px] text-black">${opt.desc}</span></td>
+                            <td class="text-black">${qty}개</td>
+                            <td class="text-black">별도 안내</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            document.getElementById('print-table-body').innerHTML = rowsHtml;
+            document.getElementById('print-summary-count').textContent = `기체 ${droneQty}대 · 추가 옵션 ${totalOptionQty}개`;
+
+            const today = new Date();
+            const dateStr = `발행일자: ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+            document.getElementById('print-date').textContent = dateStr;
+
+            window.print();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            currentDroneId = null;
+            renderAgriSections();
+            updateQuoteSidebar();
+        });
+    </script>
+<script src="../ver.js"></script>
+</body>
+</html>
