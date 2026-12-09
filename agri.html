@@ -10,7 +10,7 @@
 <link href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet">
 <style>
 :root{
-  --bg:#050505; --ink:#ececec; --mute:#7d7d80; --line:rgba(255,255,255,.14);
+  --bg:#050505; --ink:#ececec; --mute:#a4a4a9; --line:rgba(255,255,255,.14);
   --accent:#D4AF37; --gold:#D4AF37; --tag:rgba(16,16,18,.72); --panel:#0e0e10;
   --ease:cubic-bezier(.77,0,.18,1); --out:cubic-bezier(.16,1,.3,1); --exit:cubic-bezier(.7,0,.84,0);
   --pad:clamp(16px,2.6vw,38px);
@@ -43,9 +43,8 @@ a{color:inherit;text-decoration:none}
 #wordIn .ch.x i{font-weight:200}
 #layers{position:absolute;inset:0;z-index:4;transform-origin:50% 88%;transition:transform 1s var(--ease)}
 .layer{position:absolute;inset:0;visibility:hidden;will-change:clip-path}
-.fig{will-change:transform,opacity}
 .layer.on{visibility:visible}
-.fig{position:absolute;will-change:transform}
+.fig{position:absolute}
 .fig-in{position:relative;width:100%;height:100%}
 .fig img.main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .shadow{display:none}
@@ -711,8 +710,9 @@ let mx=0,my=0,sx=0,sy=0,dragX=0;
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 (function loop(){
   sx+=(mx-sx)*.06; sy+=(my-sy)*.06;
-  const T=`translate3d(${sx*-18}px,${sy*-10}px,0) perspective(1400px) rotateY(${sx*4}deg)`;
-  LOOKS.forEach(L=>{ if(L.el.classList.contains('on')) L.figIn.style.transform=T; });
+  // move the whole figure with whole-pixel 2D steps (keeps tag text crisp); tilt only the drone photo
+  const T=`translate(${Math.round(sx*-18)}px,${Math.round(sy*-10)}px)`, R=`perspective(1400px) rotateY(${(sx*4).toFixed(2)}deg)`;
+  LOOKS.forEach(L=>{ if(L.el.classList.contains('on')){ L.figIn.style.transform=T; const m=L.figIn.querySelector('img.main'); if(m) m.style.transform=R; } });
   wordIn.parentElement.style.transform=`translate(calc(-50% + ${sx*46 - dragX*.08}px),calc(-50% + ${sy*22}px))`;
   requestAnimationFrame(loop);
 })();
