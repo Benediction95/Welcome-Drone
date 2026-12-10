@@ -1,6 +1,6 @@
-/* 웰컴 게시판 — 왼쪽 탭을 누르면 펼쳐지는 게시판 (읽기: 누구나 / 쓰기·파일: 직원만) */
+/* 웰컴 게시판 — 왼쪽 탭을 누르면 펼쳐지는 게시판 (읽기·내려받기: 누구나 / 글 등록은 관리자가 직접) */
 (()=>{
-const SB_URL='https://tgzgkusomrpdloudotzt.supabase.co', SB_KEY='sb_publishable_8WloOMXdiGxSuxlQbwMwdw_3Gt_TT_F', BUCKET='board', MAXF=50*1024*1024;
+const SB_URL='https://tgzgkusomrpdloudotzt.supabase.co', SB_KEY='sb_publishable_8WloOMXdiGxSuxlQbwMwdw_3Gt_TT_F', BUCKET='board';
 const css=`
 #wbTab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:900;writing-mode:vertical-rl;background:#D4AF37;color:#141006;border:0;border-radius:0 12px 12px 0;padding:18px 9px;font:600 13.5px/1 'Wanted Sans Variable','Pretendard',sans-serif;letter-spacing:.14em;cursor:pointer;box-shadow:4px 0 24px rgba(0,0,0,.35);transition:padding .35s cubic-bezier(.25,1,.5,1)}
 #wbTab:hover{padding-left:14px}
@@ -60,10 +60,10 @@ const fmtDate=d=>{const x=new Date(d);return `${x.getFullYear()}.${String(x.getM
 const tab=el('<button id="wbTab" aria-controls="wb" aria-expanded="false"><i></i>웰컴 게시판</button>');
 const dim=el('<div id="wbDim"></div>');
 const pane=el(`<aside id="wb" aria-label="웰컴 게시판" aria-hidden="true">
-  <header><h2>웰컴 게시판<small>웰컴드론 소식 · 자료실</small></h2><div class="hb"><span id="wbAuth"></span><button class="wbX" id="wbClose" aria-label="닫기">✕</button></div></header>
+  <header><h2>웰컴 게시판<small>웰컴드론 소식 · 자료실</small></h2><div class="hb"><button class="wbX" id="wbClose" aria-label="닫기">✕</button></div></header>
   <div id="wbBody"></div></aside>`);
 document.body.append(tab,dim,pane);
-const body=pane.querySelector('#wbBody'), authBox=pane.querySelector('#wbAuth');
+const body=pane.querySelector('#wbBody');
 const open=()=>{pane.classList.add('on');dim.classList.add('on');pane.setAttribute('aria-hidden','false');tab.setAttribute('aria-expanded','true');document.documentElement.style.overflow='hidden';try{window.lenis&&window.lenis.stop()}catch(e){} if(!loaded) list();};
 const close=()=>{pane.classList.remove('on');dim.classList.remove('on');pane.setAttribute('aria-hidden','true');tab.setAttribute('aria-expanded','false');document.documentElement.style.overflow='';try{window.lenis&&window.lenis.start()}catch(e){}};
 tab.onclick=open; dim.onclick=close; pane.querySelector('#wbClose').onclick=close;
@@ -71,18 +71,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&pane.classList.contains('on'
 ['wheel','touchmove'].forEach(ev=>pane.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
 pane.setAttribute('data-lenis-prevent','');
 
-let sb=null, user=null, staff=false, loaded=false, posts=[];
+let sb=null, loaded=false, posts=[];
 function loadSB(){ return new Promise((res,rej)=>{ if(window.supabase) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
-async function init(){ if(sb) return; await loadSB(); sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'wd-board-auth'}});
-  sb.auth.onAuthStateChange((_e,s)=>{ user=s?.user||null; checkStaff(); });
-  const {data}=await sb.auth.getSession(); user=data.session?.user||null; await checkStaff(); }
-async function checkStaff(){ staff=false; if(user){ const {data}=await sb.rpc('is_staff'); staff=!!data; } renderAuth(); }
-function renderAuth(){
-  authBox.innerHTML='';
-  if(staff){ const w=el('<button class="wbBtn g">글쓰기</button>'); w.onclick=write; const o=el('<button class="wbBtn">로그아웃</button>'); o.onclick=async()=>{await sb.auth.signOut(); list();}; authBox.append(w,o); }
-  else if(user){ const o=el('<button class="wbBtn" title="직원 명단에 없는 계정이에요">로그아웃</button>'); o.onclick=async()=>{await sb.auth.signOut(); list();}; authBox.append(o); }
-  else { const l=el('<button class="wbBtn">직원 로그인</button>'); l.onclick=login; authBox.append(l); }
-}
+async function init(){ if(sb) return; await loadSB(); sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}}); }
 async function list(){
   loaded=true; body.innerHTML='<div class="wbEmpty">불러오는 중…</div>';
   try{ await init(); }catch(e){ body.innerHTML='<div class="wbEmpty">게시판을 불러오지 못했어요.<br>잠시 후 다시 열어주세요.</div>'; return; }
@@ -102,62 +93,6 @@ async function view(id){
   const fl=v.querySelector('.wbFiles');
   (p.files||[]).forEach(f=>{ const url=f.url||sb.storage.from(BUCKET).getPublicUrl(f.path,{download:f.name}).data.publicUrl;
     fl.appendChild(el(`<a class="wbFile" href="${esc(url)}" target="_blank" rel="noopener" download="${esc(f.name)}"><i></i><b>${esc(f.name)}</b><span>${f.size?fmtSize(f.size):''}</span></a>`)); });
-  if(staff){ const d=el('<div class="wbRow" style="margin-top:28px"><button class="wbBtn">이 글 지우기</button></div>'); d.querySelector('button').onclick=async()=>{
-      if(!confirm('이 글과 첨부 파일을 지울까요? 되돌릴 수 없어요.')) return;
-      const paths=(p.files||[]).filter(f=>f.path).map(f=>f.path); if(paths.length) await sb.storage.from(BUCKET).remove(paths);
-      const {error}=await sb.from('posts').delete().eq('id',p.id); if(error) alert('지우지 못했어요: '+error.message); list(); };
-    v.appendChild(d); }
   body.innerHTML=''; body.appendChild(v);
 }
-function login(){
-  body.innerHTML='';
-  const f=el(`<div><button class="wbBtn back" style="margin:10px 0 6px">← 목록</button>
-    <form class="wbForm" autocomplete="on"><label>이메일</label><input type="email" name="e" required autocomplete="username"><label>비밀번호</label><input type="password" name="p" required minlength="6" autocomplete="current-password">
-    <div class="wbMsg"></div><div class="wbRow"><button type="button" class="wbBtn" data-up>처음이에요 (가입)</button><button class="wbBtn g">로그인</button></div>
-    <p class="wbNote">글쓰기와 파일 올리기는 웰컴드론 직원 명단에 등록된 이메일만 할 수 있어요. 처음이면 '가입'을 누른 뒤 받은 메일의 확인 링크를 눌러주세요.</p></form></div>`);
-  f.querySelector('.back').onclick=list;
-  const fm=f.querySelector('form'), msg=f.querySelector('.wbMsg');
-  const say=(t,k)=>{msg.textContent=t;msg.className='wbMsg '+(k||'');};
-  fm.onsubmit=async e=>{ e.preventDefault(); say('확인 중…'); await init();
-    const {error}=await sb.auth.signInWithPassword({email:fm.e.value.trim(),password:fm.p.value});
-    if(error) return say(error.message.includes('confirm')?'메일함의 가입 확인 링크를 먼저 눌러주세요.':'이메일 또는 비밀번호가 맞지 않아요.','err');
-    await checkStaff(); if(!staff) say('로그인됐지만 직원 명단에 없는 이메일이라 글은 쓸 수 없어요.','err'); else list(); };
-  f.querySelector('[data-up]').onclick=async()=>{ if(!fm.reportValidity()) return; say('가입 중…'); await init();
-    const {error}=await sb.auth.signUp({email:fm.e.value.trim(),password:fm.p.value,options:{emailRedirectTo:location.origin+location.pathname}});
-    if(error) return say('가입하지 못했어요: '+error.message,'err'); say('가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.','ok'); };
-  body.appendChild(f); fm.e.focus();
-}
-function write(){
-  body.innerHTML='';
-  const f=el(`<div><button class="wbBtn back" style="margin:10px 0 6px">← 목록</button>
-    <form class="wbForm"><label>제목</label><input type="text" name="t" required maxlength="200"><label>내용</label><textarea name="b" maxlength="20000"></textarea>
-    <label>첨부 파일 (파일당 50MB까지)</label><div class="wbDrop" tabindex="0">여기를 눌러 파일을 고르거나 끌어다 놓으세요</div><input type="file" multiple hidden><div class="wbSel"></div>
-    <label style="display:flex;align-items:center;gap:8px;opacity:.8"><input type="checkbox" name="pin"> 공지로 맨 위에 고정</label>
-    <div class="wbBar" hidden><i></i></div><div class="wbMsg"></div><div class="wbRow"><button class="wbBtn g">올리기</button></div></form></div>`);
-  f.querySelector('.back').onclick=list;
-  const fm=f.querySelector('form'), inp=f.querySelector('input[type=file]'), drop=f.querySelector('.wbDrop'), sel=f.querySelector('.wbSel'), msg=f.querySelector('.wbMsg'), bar=f.querySelector('.wbBar'), bi=bar.querySelector('i');
-  let files=[];
-  const show=()=>{ sel.innerHTML=''; files.forEach((x,i)=>{ const big=x.size>MAXF; const r=el(`<div class="${big?'bad':''}"><span>${esc(x.name)}</span><span>${fmtSize(x.size)}${big?' · 50MB 초과':''} <a href="#" data-i="${i}" style="color:inherit;margin-left:6px">빼기</a></span></div>`); r.querySelector('a').onclick=e=>{e.preventDefault();files.splice(i,1);show();}; sel.appendChild(r); }); };
-  drop.onclick=()=>inp.click(); drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')inp.click();};
-  inp.onchange=()=>{ files.push(...inp.files); inp.value=''; show(); };
-  drop.ondragover=e=>{e.preventDefault();drop.classList.add('on');}; drop.ondragleave=()=>drop.classList.remove('on');
-  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');files.push(...e.dataTransfer.files);show();};
-  const say=(t,k)=>{msg.textContent=t;msg.className='wbMsg '+(k||'');};
-  fm.onsubmit=async e=>{ e.preventDefault();
-    if(files.some(x=>x.size>MAXF)) return say('50MB가 넘는 파일은 올릴 수 없어요. 빼고 다시 눌러주세요.','err');
-    const btn=fm.querySelector('.wbBtn.g'); btn.disabled=true; bar.hidden=false;
-    const id=crypto.randomUUID(), up=[];
-    for(let i=0;i<files.length;i++){ const x=files[i]; say(`파일 올리는 중… (${i+1}/${files.length}) ${x.name}`);
-      const ext=(x.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0].toLowerCase(), path=`posts/${id}/${Date.now()}-${i}${ext}`;
-      const {error}=await sb.storage.from(BUCKET).upload(path,x,{contentType:x.type||'application/octet-stream',upsert:false});
-      if(error){ say('파일을 올리지 못했어요: '+error.message,'err'); btn.disabled=false; if(up.length) await sb.storage.from(BUCKET).remove(up.map(u=>u.path)); return; }
-      up.push({name:x.name,path,size:x.size,type:x.type||''}); bi.style.width=Math.round((i+1)/files.length*90)+'%'; }
-    say('글 저장 중…');
-    const {error}=await sb.from('posts').insert({id,title:fm.t.value.trim(),body:fm.b.value,author_name:'웰컴드론',files:up,pinned:fm.pin.checked,author_id:user.id});
-    if(error){ say('글을 저장하지 못했어요: '+error.message,'err'); btn.disabled=false; if(up.length) await sb.storage.from(BUCKET).remove(up.map(u=>u.path)); return; }
-    bi.style.width='100%'; say('올렸어요.','ok'); setTimeout(()=>view(id),500); };
-  body.appendChild(f); fm.t.focus();
-}
-// 가입 확인 링크로 돌아왔을 때 게시판 바로 열기
-if(/access_token=|type=signup/.test(location.hash)) setTimeout(open,600);
 })();
