@@ -409,6 +409,7 @@ body{caret-color:transparent;-webkit-tap-highlight-color:transparent}
 input,textarea,[contenteditable=true]{caret-color:auto}
 #layers,#layers *,.spot,.tag,#wordIn,#word,.hint,.arw,.mlist,.counter,.info{-webkit-user-select:none;user-select:none}
 button:focus:not(:focus-visible),.tag:focus:not(:focus-visible){outline:none}
+.brow .autoL{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:10px;font-size:10.5px;letter-spacing:.02em;vertical-align:2px;color:#141414;background:var(--gold,#D4AF37)}
 </style>
 </head>
 <body>
@@ -718,6 +719,7 @@ function go(n,dir){
   rollWord(Nw.word,dir); setCounter(n); swapInfo(Nw,dir); setDots(n); setScreen(Nw,dir);
   spotsOut(O); spotsIn(Nw,D-380);
   cur=n;
+  syncAuto();
   setTimeout(()=>{
     O.el.classList.remove('on'); [a1,a2].forEach(a=>a.cancel()); O.fig.getAnimations().forEach(a=>a.cancel());
     O.el.style.zIndex=''; busy=false;
@@ -831,7 +833,7 @@ function keyOf(li,ii){return LOOKS[li].id+':'+(ii<0?'drone':LOOKS[li].items[ii].
 function entryInfo(e){const L=LOOKS[e.li]; return e.ii<0?{L,name:L.name,cat:'기체',price:L.price,pt:[(L.box[0]+L.box[2])/2,(L.box[1]+L.box[3])/2,1.1],thumb:L.img}:{L,name:L.items[e.ii].name,cat:L.items[e.ii].cat,price:L.items[e.ii].price,pt:itemPt(L,L.items[e.ii]),thumb:L.items[e.ii].thumb}}
 function addToBag(li,ii,q,srcEl){
   const k=keyOf(li,ii), ex=cart.find(c=>c.k===k);
-  if(ex) ex.q+=q; else cart.push({k,li,ii,q});
+  if(ex){ if(ex.auto&&ii<0) ex.auto=false; else ex.q+=q; } else cart.push({k,li,ii,q});
   const inf=entryInfo({li,ii});
   fly(srcEl,inf, ()=>{ setBagCount(); toast(`담았습니다 — ${inf.name} × ${q}`); renderBag(k); if(docked()) pulseBag(); });
 }
@@ -863,7 +865,7 @@ function renderBag(flashK){
   const body=$('#bagBody');
   if(!cart.length){ body.innerHTML=`<p class="empty">견적함이 비어 있습니다.<br>기체 위 핫스팟에 마우스를 올리고 수량을 누르거나, 좌측 하단 + 로 기체를 담아보세요.</p>`; renderBagFoot(); return; }
   body.innerHTML=cart.map((c,k)=>{const i=entryInfo(c);const [x,y,z]=i.pt;return `<div class="brow" data-k="${k}" ${flashK===undefined?`style="animation:rowIn .7s ${k*70}ms var(--out) both"`:""}>${pic(i,z*.8)}
-    <div class="meta"><div class="n">${i.name}</div><div class="m">${i.L.short} · ${i.cat}</div><div class="qty"><button data-a="-" aria-label="수량 줄이기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button><span>${c.q}</span><button data-a="+" aria-label="수량 늘리기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></button></div></div>
+    <div class="meta"><div class="n">${i.name}${c.auto?'<span class="autoL">보는 중</span>':''}</div><div class="m">${i.L.short} · ${i.cat}</div><div class="qty"><button data-a="-" aria-label="수량 줄이기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button><span>${c.q}</span><button data-a="+" aria-label="수량 늘리기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></button></div></div>
     <div class="rt"><span>${i.price==null?'<span class="price">문의</span>':`<span class="price" data-krw="${i.price*c.q}">${won(disp(i.price*c.q))}</span>`}</span><button class="rm" data-a="x">삭제</button></div></div>`}).join('');
   renderBagFoot();
   if(flashK){ const k=cart.findIndex(c=>c.k===flashK); const row=$(`#bagBody .brow[data-k="${k}"]`); if(row){row.classList.add('flash');row.scrollIntoView({block:'nearest',behavior:'smooth'})} }
@@ -871,10 +873,20 @@ function renderBag(flashK){
 const st=document.createElement('style');st.textContent='@keyframes rowIn{from{transform:translateX(40px);clip-path:inset(0 0 0 100%)}to{transform:none;clip-path:inset(0)}}';document.head.appendChild(st);
 $('#bagBody').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]'); if(!b) return; const row=b.closest('.brow'), k=+row.dataset.k, c=cart[k];
+  if(b.dataset.a!=='x') c.auto=false; else if(c.auto) autoSkip=c.k;
   if(b.dataset.a==='+') c.q++; else if(b.dataset.a==='-') c.q=Math.max(1,c.q-1);
   else { row.animate([{height:row.offsetHeight+'px',transform:'none'},{height:'0px',paddingTop:0,paddingBottom:0,transform:'translateX(40px)'}],{duration:450,easing:EASE,fill:'forwards'}).onfinish=()=>{cart.splice(k,1);setBagCount();renderBag(null)}; return; }
   setBagCount(); renderBag(null);
 });
+/* the drone being viewed is always in the quote bag; moving to another drone swaps it (manual picks stay) */
+let autoSkip=null;
+function syncAuto(){
+  const k=keyOf(cur,-1); let changed=false;
+  if(autoSkip&&autoSkip!==k) autoSkip=null;
+  cart=cart.filter(c=>{ if(c.auto&&c.k!==k){ changed=true; return false; } return true; });
+  if(autoSkip!==k&&!cart.find(c=>c.k===k)){ cart.unshift({k,li:cur,ii:-1,q:1,auto:true}); changed=true; }
+  if(changed){ setBagCount(); renderBag(null); }
+}
 function renderBagFoot(countAnim){
   const f=$('#bagFoot'), n=cart.reduce((a,c)=>a+c.q,0);
   if(!PRICED){
@@ -891,7 +903,7 @@ function renderBagFoot(countAnim){
   $('#ckBtn').onclick=checkout; $('#prBtn').onclick=printQuote;
 }
 $('#bagBtn').onclick=()=>{renderBag();openOverlay('bag')};
-$('#bagClr').onclick=()=>{cart=[];setBagCount();renderBag(null)};
+$('#bagClr').onclick=()=>{autoSkip=keyOf(cur,-1);cart=[];setBagCount();renderBag(null)};
 $('#scrAdd').onclick=()=>{ const b=$('#scrAdd'); addToBag(cur,-1,1,b); b.classList.add('ok'); b.querySelector('.t').textContent='담았습니다'; b.querySelector('.c').innerHTML='<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3l2.6 2.6L10 3.4"/></svg>'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('ok'); b.querySelector('.t').textContent='견적함에 담기'; b.querySelector('.c').innerHTML='<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg>'; },1500); };
 
 /* ---------- checkout -> contact.html ---------- */
@@ -1034,6 +1046,7 @@ initState();
 renderBag();
 $$('img').forEach(i=>{ if(i.decode) i.decode().catch(()=>{}); });
 LOOKS.forEach(L=>{ const l=document.createElement('link'); l.rel='preload'; l.as='video'; l.href=L.video; document.head.appendChild(l); });
+syncAuto();
 if(REC){ $('#loader').remove(); intro(); }
 else{
   const t0=performance.now(); (function f(t){const p=Math.min(1,(t-t0)/1050);$('#ldP').textContent=String(Math.round(p*100)).padStart(3,'0');if(p<1)requestAnimationFrame(f)})(t0);
