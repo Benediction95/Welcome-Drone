@@ -655,7 +655,7 @@ function swapInfo(L,dir){
 $('#dots').innerHTML=LOOKS.map((L,i)=>`<button data-i="${i}" data-cur="${String(i+1).padStart(2,'0')}"><i></i></button>`).join('');
 function setDots(n){$$('#dots button').forEach((b,i)=>b.classList.toggle('on',i===n)); $$('#mlist button').forEach((b,i)=>b.classList.toggle('on',i===n))}
 (function(){ let h='', inDock=false; const anyDock=LOOKS.some(L=>L.dock);
-  LOOKS.forEach((L,i)=>{ if(anyDock&&i===0) h+='<div class="gh">현장 투입형</div>'; if(L.dock&&!inDock){inDock=true;h+='<div class="gh">DJI Dock 호환</div>'}
+  LOOKS.forEach((L,i)=>{ if(anyDock&&i===0) h+='<div class="gh">현장 투입형</div>'; if(L.grp&&!(i&&LOOKS[i-1].grp===L.grp)) h+=`<div class="gh">${L.grp}</div>`; if(L.dock&&!inDock){inDock=true;h+='<div class="gh">DJI Dock 호환</div>'}
     h+=`<button data-i="${i}" data-cur="View"><i></i>${L.name.replace('DJI ','')}</button>`; });
   $('#mlist').innerHTML=h; })();
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTo(+b.dataset.i)});
