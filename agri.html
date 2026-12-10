@@ -549,8 +549,8 @@ function drawDim(L,W,H,ph){
   h+=ln(hx,by0,hx,wy-dy)+tk(hx,by0,1,0)+tk(hx,wy-dy,1,0);
   const fs=ph?11:12.5;
   h+=`<text x="${(bx0+bx1)/2}" y="${wy+fs+7}" text-anchor="middle" style="font-size:${fs}px">${lab('가로',d.w)}</text>`;
-  { const mx=bx1+dx/2+nx*(fs*.9), my=wy-dy/2+ny*(fs*.9), ang=-Math.atan2(dy,dx)*180/Math.PI; h+=`<text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${mx} ${my})" style="font-size:${fs}px">${lab('세로',d.l)}</text>`; }
-  const hy=(by0+wy-dy)/2; h+=`<text x="${hx+9}" y="${hy}" text-anchor="middle" transform="rotate(90 ${hx+9} ${hy})" style="font-size:${fs}px">${lab('높이',d.h)}</text>`;
+  h+=`<text x="${hx+6}" y="${wy+fs+7}" text-anchor="end" style="font-size:${fs}px">${lab('세로',d.l)}</text>`;
+  h+=`<text x="${hx+6}" y="${by0-t-7}" text-anchor="end" style="font-size:${fs}px">${lab('높이',d.h)}</text>`;
   const ky=wy+fs*2+16;
   h+=`<text class="k" x="${(bx0+bx1)/2}" y="${ky}" text-anchor="middle">${d.kv.map(([k,v])=>`${k} <tspan class="v">${v}</tspan>`).join('<tspan class="u">  ·  </tspan>')}</text>`;
   h+=`<text class="n" x="${(bx0+bx1)/2}" y="${ky+16}" text-anchor="middle">치수 기준 : ${d.note} · DJI 공식 사양</text>`;
