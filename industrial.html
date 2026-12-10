@@ -854,6 +854,10 @@ function setBagCount(){
   b.animate([{transform:'none'},{transform:'translateY(-110%)'}],{duration:280,easing:EXIT}).onfinish=()=>{b.textContent=n;b.animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:520,easing:OUT})};
   $('#bagBtn').animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:500,easing:OUT});
 }
+const HIDDEN=!!CFG.hidden, SHOWQ=PRICED||HIDDEN;
+const _dq=s=>{ if(!s) return null; let n=0; s.split('').reverse().forEach(ch=>{ n=n*36+'0123456789abcdefghijklmnopqrstuvwxyz'.indexOf(ch); }); return (n^0x5A5A5)*1000; };
+function qprice(c){ if(PRICED) return entryInfo(c).price; if(!HIDDEN) return null; const L=LOOKS[c.li]; return _dq(c.ii<0?L.hp:L.items[c.ii].hp); }
+function qtotal(){ let t=0; cart.forEach(c=>{const p=qprice(c); if(p!=null) t+=p*c.q}); return t; }
 function totals(){ let t=0; cart.forEach(c=>{const p=entryInfo(c).price; if(p!=null) t+=p*c.q}); return t; }
 function renderBag(flashK){
   const body=$('#bagBody');
@@ -894,18 +898,18 @@ $('#scrAdd').onclick=()=>{ const b=$('#scrAdd'); addToBag(cur,-1,1,b); b.classLi
 function checkout(){
   if(!cart.length){toast('견적함에 담긴 품목이 없습니다');return}
   const drones=cart.filter(c=>c.ii<0), opts=cart.filter(c=>c.ii>=0);
-  const t=totals();
+  const t=SHOWQ?qtotal():0;
   let m=`[${CFG.quoteTitle}]\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-  m+=`■ 선택 기체 :\n`+(drones.length?drones.map(c=>`  • ${LOOKS[c.li].name} × ${c.q}대${PRICED?` (${won(LOOKS[c.li].price*c.q)})`:''}`).join('\n'):'  • (기체 미선택 — 옵션만 문의)')+'\n\n';
-  m+=`■ 선택 옵션 (${opts.length}종) :\n`+(opts.length?opts.map(c=>{const i=entryInfo(c);return `  • [${i.L.short}] ${i.name} × ${c.q}개${PRICED?` (+${won(i.price*c.q)})`:''}`}).join('\n'):'  • 선택된 추가 옵션 없음')+'\n';
+  m+=`■ 선택 기체 :\n`+(drones.length?drones.map(c=>`  • ${LOOKS[c.li].name} × ${c.q}대${SHOWQ&&qprice(c)!=null?` (${won(qprice(c)*c.q)})`:''}`).join('\n'):'  • (기체 미선택 — 옵션만 문의)')+'\n\n';
+  m+=`■ 선택 옵션 (${opts.length}종) :\n`+(opts.length?opts.map(c=>{const i=entryInfo(c);return `  • [${i.L.short}] ${i.name} × ${c.q}개${SHOWQ&&qprice(c)!=null?` (+${won(qprice(c)*c.q)})`:''}`}).join('\n'):'  • 선택된 추가 옵션 없음')+'\n';
   m+=`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-  m+= PRICED ? `★ 총 예상 견적금액 : ${won(t)} (VAT 포함 기준)\n` : `※ 제조사 정책상 농업용 드론 가격은 상담 후 공식 견적서로 안내됩니다.\n`;
+  m+= SHOWQ ? `★ 총 예상 견적금액 : ${won(t)} (VAT 포함 기준)\n` : `※ 제조사 정책상 농업용 드론 가격은 상담 후 공식 견적서로 안내됩니다.\n`;
   m+=`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n[추가 문의 및 요청사항]\n${CFG.quoteAsk}`;
   const dock = cart.some(c=>LOOKS[c.li].dock);
   const payload={timestamp:new Date().toLocaleString('ko-KR'),group:PRICED?(dock?'dock':'standard'):'agri',
     droneName:drones.length?drones.map(c=>LOOKS[c.li].name).join(', '):'옵션 단품 문의',droneSpecs:drones.length?LOOKS[drones[0].li].specs.join(' · '):'',
-    droneQty:drones.reduce((a,c)=>a+c.q,0),selectedOptions:opts.map(c=>{const i=entryInfo(c);return{name:i.name,category:i.cat,unitPrice:i.price,qty:c.q,lineTotal:i.price==null?null:i.price*c.q}}),
-    optionsCount:opts.length,grandTotalFormatted:PRICED?won(t):'상담 후 공식 견적서 별도 안내',formattedMessage:m};
+    droneQty:drones.reduce((a,c)=>a+c.q,0),selectedOptions:opts.map(c=>{const i=entryInfo(c),p=qprice(c);return{name:i.name,category:i.cat,unitPrice:p,qty:c.q,lineTotal:p==null?null:p*c.q}}),
+    optionsCount:opts.length,grandTotalFormatted:SHOWQ?won(t):'상담 후 공식 견적서 별도 안내',formattedMessage:m};
   try{localStorage.setItem('welcomeDroneQuote',JSON.stringify(payload))}catch(e){}
   location.href='contact.html?from=quote#inquiry-section';
 }
@@ -916,14 +920,15 @@ function printQuote(){
   const d=new Date(), p=x=>String(x).padStart(2,'0'), no=`${CFG.docPrefix}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
   let rows='',ts=0,tv=0,tt=0;
   cart.forEach(c=>{const i=entryInfo(c), qty=c.q+(c.ii<0?'대':'개');
-    if(PRICED){const lt=i.price*c.q, ls=Math.round(lt/1.1); ts+=ls;tv+=lt-ls;tt+=lt;
-      rows+=`<tr><td>${c.ii<0?'<b>'+i.name+'</b>':'[호환옵션] '+i.name}<br><small>${i.L.short} · ${i.cat}</small></td><td style="text-align:center">${qty}</td><td class="r">${won(Math.round(i.price/1.1))}</td><td class="r">${won(ls)}</td><td class="r">${won(lt-ls)}</td><td class="r"><b>${won(lt)}</b></td></tr>`;}
+    const qp=qprice(c);
+    if(SHOWQ&&qp!=null){const lt=qp*c.q, ls=Math.round(lt/1.1); ts+=ls;tv+=lt-ls;tt+=lt;
+      rows+=`<tr><td>${c.ii<0?'<b>'+i.name+'</b>':'[호환옵션] '+i.name}<br><small>${i.L.short} · ${i.cat}</small></td><td style="text-align:center">${qty}</td><td class="r">${won(Math.round(qp/1.1))}</td><td class="r">${won(ls)}</td><td class="r">${won(lt-ls)}</td><td class="r"><b>${won(lt)}</b></td></tr>`;}
     else rows+=`<tr><td style="text-align:center">${c.ii<0?'기본 기체':i.cat}</td><td>${i.name}<br><small>${i.L.short}</small></td><td style="text-align:center">${qty}</td><td style="text-align:center">별도 안내</td></tr>`;});
-  const head=PRICED?'<tr><th>제품</th><th>수량</th><th>단가</th><th>공급가액</th><th>세액</th><th>합계</th></tr>':'<tr><th>구분</th><th>제품명</th><th>요청 수량</th><th>비고</th></tr>';
-  const foot=PRICED?`<tr><td colspan="3" style="text-align:center"><b>총 금액</b></td><td class="r">${won(ts)}</td><td class="r">${won(tv)}</td><td class="r"><b>${won(tt)}</b></td></tr>`:`<tr><td colspan="2" style="text-align:center"><b>총 요청 품목</b></td><td colspan="2" style="text-align:center">${cart.reduce((a,c)=>a+c.q,0)}개</td></tr>`;
+  const head=SHOWQ?'<tr><th>제품</th><th>수량</th><th>단가</th><th>공급가액</th><th>세액</th><th>합계</th></tr>':'<tr><th>구분</th><th>제품명</th><th>요청 수량</th><th>비고</th></tr>';
+  const foot=SHOWQ?`<tr><td colspan="3" style="text-align:center"><b>총 금액</b></td><td class="r">${won(ts)}</td><td class="r">${won(tv)}</td><td class="r"><b>${won(tt)}</b></td></tr>`:`<tr><td colspan="2" style="text-align:center"><b>총 요청 품목</b></td><td colspan="2" style="text-align:center">${cart.reduce((a,c)=>a+c.q,0)}개</td></tr>`;
   $('#printArea').innerHTML=`<h1>${CFG.printTitle}</h1><div class="top"><div><b>발행일자: ${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</b><br>문서번호: ${no}</div>
    <div class="sup"><b>공급자 정보</b><br>상호: 웰컴드론 (Welcome Drone)<br>대표자: 최 용 진 (인)<br>사업자등록번호: 317-06-01971<br>주소: 충청남도 보령시 보령북로 81<br>연락처: 010-9420-9946 | oogoo1818@naver.com</div></div>
-   ${PRICED?`<p style="border:1px solid #000;padding:8px;display:flex;justify-content:space-between"><span><b>귀하</b> — 아래와 같이 견적합니다.</span><span>총 금액 (VAT 포함) <b style="font-size:14px">${won(tt)}</b></span></p>`:''}
+   ${SHOWQ?`<p style="border:1px solid #000;padding:8px;display:flex;justify-content:space-between"><span><b>귀하</b> — 아래와 같이 견적합니다.</span><span>총 금액 (VAT 포함) <b style="font-size:14px">${won(tt)}</b></span></p>`:''}
    <table><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table>
    <div class="notes">${CFG.printNotes.map(x=>'• '+x).join('<br>')}</div><h2 style="text-align:center;margin-top:16px;letter-spacing:.3em">웰 컴 드 론</h2>`;
   window.print();
