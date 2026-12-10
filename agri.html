@@ -51,6 +51,20 @@ a{color:inherit;text-decoration:none}
 .fig img.main{filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
 .hit{position:absolute;cursor:grab}
 
+
+/* 치수선 */
+.dim{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:4}
+.dim .ln{stroke:rgba(212,175,55,.85);stroke-width:1;fill:none;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
+.dim .ex{stroke:rgba(212,175,55,.28);stroke-width:1;stroke-dasharray:2 3;fill:none;opacity:0}
+.dim text{font-family:inherit;paint-order:stroke;stroke:#0c0c0d;stroke-width:5px;stroke-linejoin:round;fill:#efe9d6;font-size:12.5px;font-weight:600;letter-spacing:.01em;opacity:0}
+.dim text .u{fill:#a4a4a9;font-weight:400}
+.dim text.k{fill:#a4a4a9;font-size:11.5px;font-weight:400}
+.dim text.k .v{fill:#efe9d6;font-weight:600}
+.dim text.n{fill:#6e6e74;font-size:10.5px;font-weight:400}
+.layer.on .dim .ln{animation:dimDraw 1s .55s var(--out,cubic-bezier(.2,.8,.2,1)) forwards}
+.layer.on .dim .ex,.layer.on .dim text{animation:dimFade .7s 1.2s forwards}
+@keyframes dimDraw{to{stroke-dashoffset:0}}
+@keyframes dimFade{to{opacity:1}}
 /* HOTSPOTS */
 .spot{position:absolute;width:0;height:0;z-index:3}
 .acc{position:absolute;height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 18px 18px rgba(0,0,0,.55)) brightness(.92)}
@@ -469,7 +483,7 @@ button:focus:not(:focus-visible),.tag:focus:not(:focus-visible){outline:none}
 <div id="printArea"></div>
 
 <script>
-const CFG = {"priced": false, "hidden": true, "cy": 0.55, "looks": [{"id": "t25p", "name": "DJI Agras T25P", "short": "AGRAS T25P", "word": "T25P", "tagline": "파워 업그레이드 스마트 방제", "specs": ["액제 20L(20kg) · 입제 30L", "50인치 프로펠러 · 4노즐 최대 24L/min"], "mark": ["DJI", "AGRAS", "T25P"], "price": null, "img": "img/t25p.webp", "items": [{"id": "t25p_bat", "cat": "배터리/충전", "name": "DB1560 배터리", "desc": "T25P 호환 고효율 인텔리전트 플라이트 배터리.", "price": null, "side": "left", "z": 2.2, "thumb": "img/opt/t25p_bat.webp", "x": 0.62, "y": 0.38, "force": "right", "hp": "r0x7"}, {"id": "t25p_c8000", "cat": "배터리/충전", "name": "C8000 충전기", "desc": "현장 급속 충전을 위한 정품 스마트 충전기.", "price": null, "side": "right", "z": 1.8, "thumb": "img/opt/t25p_c8000.webp", "x": 0.06, "y": 0.8257383886255925, "acc": {"x": -0.06, "y": 0.7077061611374408, "w": 0.24}, "hp": "z3z7"}, {"id": "t25p_spread", "cat": "살포시스템", "name": "입제기", "desc": "비료·사료·파종용 입제 살포 전용 모듈 (30L).", "price": null, "side": "right", "z": 2.0, "thumb": "img/opt/t25p_spread.webp", "x": 0.46, "y": 0.61, "force": "right", "hp": "f4z7"}, {"id": "t25p_nozzle", "cat": "살포시스템", "name": "확장노즐", "desc": "광역 살포 및 과수원 맞춤형 확장 노즐 세트.", "price": null, "side": "left", "z": 2.6, "thumb": "img/opt/t25p_nozzle.webp", "x": 0.07, "y": 0.49, "hp": "fhw7"}, {"id": "t25p_t30bat", "cat": "배터리/충전", "name": "T30 배터리", "desc": "T30 배터리 호환 사용 (현장 보유 배터리 활용 시).", "price": null, "side": "left", "z": 2.4, "hp": "mfz7"}], "videoFb": "vid/t25p.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/aa833fe1-23eb-4552-b988-273b4f783005.mp4", "W": 1153, "H": 1055, "box": [0.035, 0.038, 0.965, 0.962], "hp": "tgt7"}, {"id": "t70p", "name": "DJI Agras T70P", "short": "AGRAS T70P", "word": "T70P", "tagline": "대용량 플래그십 방제·살포", "specs": ["액제 70L(70kg) · 입제 100L", "리프팅 65kg · 최대 40L/min 분사"], "mark": ["DJI", "AGRAS", "T70P"], "price": null, "img": "img/t70p.webp", "items": [{"id": "t70_bat", "cat": "배터리/충전", "name": "DB2160 / DB2212 배터리", "desc": "41Ah 인텔리전트 플라이트 배터리. 워런티 내 1500회 충전 사이클, 500A 고출력 커넥터, 인체공학적 핸들.", "price": null, "side": "left", "z": 2.2, "thumb": "img/opt/t70_bat.webp", "x": 0.52, "y": 0.27, "force": "right", "hp": "vdy7"}, {"id": "t70_c12000", "cat": "배터리/충전", "name": "C8000 인텔리전트 전력 공급", "desc": "7200W 고속 충전 · 듀얼 채널 교대 충전 · 전력 적응형 보호.", "price": null, "side": "right", "z": 1.8, "thumb": "img/opt/t70_c12000.webp", "x": 0.10500000000000001, "y": 0.7964402985074626, "acc": {"x": 0.04, "y": 0.6544369063772049, "w": 0.13}, "hp": "z3z7"}, {"id": "t70_spread", "cat": "살포시스템", "name": "100L 입제 살포 시스템", "desc": "비료·종자 살포용 100L 대용량 입제 시스템. 최대 400kg/min, 유효 살포 폭 3~10m.", "price": null, "side": "right", "z": 2.0, "thumb": "img/opt/t70_spread.webp", "x": 0.51, "y": 0.62, "force": "right", "hp": "52z7"}, {"id": "t70_nozzle", "cat": "살포시스템", "name": "확장 노즐 (4노즐)", "desc": "최대 40L/min 대유량 분사를 위한 4노즐 확장 구성. 유효 살포 폭 4~11m.", "price": null, "side": "right", "z": 2.6, "thumb": "img/opt/t70_nozzle.webp", "x": 0.15, "y": 0.47, "hp": "f4z7"}, {"id": "t70_adapter", "cat": "배터리/충전", "name": "케이블 아답터", "desc": "충전 및 전원 연결용 정품 케이블 아답터.", "price": null, "side": "left", "z": 2.4, "hp": "idx7"}], "videoFb": "vid/t70p.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/7acc8aaa-a34f-4f9a-90ae-9617eddeb0d2.mp4", "W": 1789, "H": 737, "box": [0.022, 0.054, 0.978, 0.946], "zoom": 1.32, "hp": "h8a8"}, {"id": "t25", "name": "DJI Agras T25", "short": "AGRAS T25", "word": "T25", "tagline": "콤팩트 1인 운용 표준형", "specs": ["액제 20L · 입제 25kg", "폴딩 암 · 위상배열 레이더"], "mark": ["DJI", "AGRAS", "T25"], "price": null, "img": "img/t25.webp", "items": [{"id": "t25_bat", "cat": "배터리/충전", "name": "DB800 배터리", "desc": "T25 전용 인텔리전트 플라이트 배터리.", "price": null, "side": "left", "z": 2.2, "thumb": "img/opt/t25_bat.webp", "x": 0.6, "y": 0.12, "force": "right", "hp": "r0x7"}, {"id": "t25_c8000", "cat": "배터리/충전", "name": "C8000 충전기", "desc": "현장 급속 충전을 위한 정품 스마트 충전기.", "price": null, "side": "right", "z": 1.8, "thumb": "img/opt/t25_c8000.webp", "x": 0.16, "y": 0.7390794979079498, "acc": {"x": 0.07, "y": 0.558326359832636, "w": 0.18}, "hp": "z3z7"}, {"id": "t25_spread", "cat": "살포시스템", "name": "입제기", "desc": "비료·사료·파종용 입제 살포 전용 모듈.", "price": null, "side": "right", "z": 2.0, "thumb": "img/opt/t25_spread.webp", "x": 0.5, "y": 0.63, "force": "right", "hp": "f4z7"}, {"id": "t25_nozzle", "cat": "살포시스템", "name": "확장노즐", "desc": "광역 살포 및 과수원 맞춤형 확장 노즐 세트.", "price": null, "side": "right", "z": 2.6, "thumb": "img/opt/t25_nozzle.webp", "x": 0.04, "y": 0.55, "hp": "fhw7"}, {"id": "t25_t30bat", "cat": "배터리/충전", "name": "T30 배터리", "desc": "T30 배터리 호환 사용 (현장 보유 배터리 활용 시).", "price": null, "side": "left", "z": 2.4, "hp": "mfz7"}], "videoFb": "vid/t25.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/5ac12019-f4cf-482c-a642-c46fd0ea42e6.webm", "W": 1600, "H": 717, "box": [0.017, 0.038, 0.983, 0.962], "hp": "tgt7"}], "quoteTitle": "농업용 드론(아그라스) 맞춤 견적 요청 내역", "quoteAsk": "• 도입 예정 지역 / 농가명 : \n• 지자체 보조사업 신청 여부 : \n• 희망 납품 일정 또는 문의사항을 아래에 적어주세요.\n", "docPrefix": "WD-AGRI", "printTitle": "농업용 드론 견적서", "printNotes": ["본 견적서의 금액은 VAT 포함 기준이며, 보조사업·융자 등 지원 조건과 재고 상황에 따라 달라질 수 있습니다.", "T25·T25P 기체 금액에는 항공안전기술원 안전성 검사비용 550,000원이 포함되어 있습니다.", "지자체 보조사업, 융자 지원 및 면세유 관리 대상 기체 등록을 위한 서류 발급을 지원합니다.", "빠른 견적 확인은 직통 전화(010-9420-9946)로 문의해 주세요."], "accordion": [["보조사업 신청 절차", "견적 요청 → 관할 시·군·구청 농업 부서에 신청서와 공식 견적서 제출 → 대상자 선정 → 공급 계약·자부담금 납부 후 현장 인도 및 방제 비행 안전 교육."], ["납품·교육", "웰컴드론이 전국 어디든 직접 방문해 기체 인도, 세팅, 방제 비행 교육까지 진행합니다."], ["3D 맵핑 데이터", "웰컴드론에서 기체를 구매하신 고객께 3D 맵핑 데이터를 무상으로 제공합니다."]]};
+const CFG = {"priced": false, "hidden": true, "cy": 0.55, "looks": [{"id": "t25p", "name": "DJI Agras T25P", "short": "AGRAS T25P", "word": "T25P", "tagline": "파워 업그레이드 스마트 방제", "specs": ["액제 20L(20kg) · 입제 30L", "50인치 프로펠러 · 4노즐 최대 24L/min"], "mark": ["DJI", "AGRAS", "T25P"], "price": null, "img": "img/t25p.webp", "items": [{"id": "t25p_bat", "cat": "배터리/충전", "name": "DB1560 배터리", "desc": "T25P 호환 고효율 인텔리전트 플라이트 배터리.", "price": null, "side": "left", "z": 2.2, "thumb": "img/opt/t25p_bat.webp", "x": 0.62, "y": 0.38, "force": "right", "hp": "r0x7"}, {"id": "t25p_c8000", "cat": "배터리/충전", "name": "C8000 충전기", "desc": "현장 급속 충전을 위한 정품 스마트 충전기.", "price": null, "side": "right", "z": 1.8, "thumb": "img/opt/t25p_c8000.webp", "x": 0.06, "y": 0.8257383886255925, "acc": {"x": -0.06, "y": 0.7077061611374408, "w": 0.24}, "hp": "z3z7"}, {"id": "t25p_spread", "cat": "살포시스템", "name": "입제기", "desc": "비료·사료·파종용 입제 살포 전용 모듈 (30L).", "price": null, "side": "right", "z": 2.0, "thumb": "img/opt/t25p_spread.webp", "x": 0.46, "y": 0.61, "force": "right", "hp": "f4z7"}, {"id": "t25p_nozzle", "cat": "살포시스템", "name": "확장노즐", "desc": "광역 살포 및 과수원 맞춤형 확장 노즐 세트.", "price": null, "side": "left", "z": 2.6, "thumb": "img/opt/t25p_nozzle.webp", "x": 0.07, "y": 0.49, "hp": "fhw7"}, {"id": "t25p_t30bat", "cat": "배터리/충전", "name": "T30 배터리", "desc": "T30 배터리 호환 사용 (현장 보유 배터리 활용 시).", "price": null, "side": "left", "z": 2.4, "hp": "mfz7"}], "videoFb": "vid/t25p.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/aa833fe1-23eb-4552-b988-273b4f783005.mp4", "W": 1153, "H": 1055, "box": [0.035, 0.038, 0.965, 0.962], "hp": "tgt7", "dim": {"l": 1520, "w": 1580, "h": 820, "note": "암 펼침·프로펠러 접힘 (프로펠러까지 펼치면 2,650×2,700mm)", "kv": [["무게", "33kg (배터리 포함)"], ["최대 이륙중량", "60kg"], ["분무 탱크", "20L"], ["살포 적재", "25kg"]]}}, {"id": "t70p", "name": "DJI Agras T70P", "short": "AGRAS T70P", "word": "T70P", "tagline": "대용량 플래그십 방제·살포", "specs": ["액제 70L(70kg) · 입제 100L", "리프팅 65kg · 최대 40L/min 분사"], "mark": ["DJI", "AGRAS", "T70P"], "price": null, "img": "img/t70p.webp", "items": [{"id": "t70_bat", "cat": "배터리/충전", "name": "DB2160 / DB2212 배터리", "desc": "41Ah 인텔리전트 플라이트 배터리. 워런티 내 1500회 충전 사이클, 500A 고출력 커넥터, 인체공학적 핸들.", "price": null, "side": "left", "z": 2.2, "thumb": "img/opt/t70_bat.webp", "x": 0.52, "y": 0.27, "force": "right", "hp": "vdy7"}, {"id": "t70_c12000", "cat": "배터리/충전", "name": "C8000 인텔리전트 전력 공급", "desc": "7200W 고속 충전 · 듀얼 채널 교대 충전 · 전력 적응형 보호.", "price": null, "side": "right", "z": 1.8, "thumb": "img/opt/t70_c12000.webp", "x": 0.10500000000000001, "y": 0.7964402985074626, "acc": {"x": 0.04, "y": 0.6544369063772049, "w": 0.13}, "hp": "z3z7"}, {"id": "t70_spread", "cat": "살포시스템", "name": "100L 입제 살포 시스템", "desc": "비료·종자 살포용 100L 대용량 입제 시스템. 최대 400kg/min, 유효 살포 폭 3~10m.", "price": null, "side": "right", "z": 2.0, "thumb": "img/opt/t70_spread.webp", "x": 0.51, "y": 0.62, "force": "right", "hp": "52z7"}, {"id": "t70_nozzle", "cat": "살포시스템", "name": "확장 노즐 (4노즐)", "desc": "최대 40L/min 대유량 분사를 위한 4노즐 확장 구성. 유효 살포 폭 4~11m.", "price": null, "side": "right", "z": 2.6, "thumb": "img/opt/t70_nozzle.webp", "x": 0.15, "y": 0.47, "hp": "f4z7"}, {"id": "t70_adapter", "cat": "배터리/충전", "name": "케이블 아답터", "desc": "충전 및 전원 연결용 정품 케이블 아답터.", "price": null, "side": "left", "z": 2.4, "hp": "idx7"}], "videoFb": "vid/t70p.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/7acc8aaa-a34f-4f9a-90ae-9617eddeb0d2.mp4", "W": 1789, "H": 737, "box": [0.022, 0.054, 0.978, 0.946], "zoom": 1.32, "hp": "h8a8", "dim": {"l": 3200, "w": 3520, "h": 960, "note": "암·프로펠러 펼친 상태 (프로펠러 접으면 1,820×2,100mm)", "kv": [["무게", "56kg (배터리 포함)"], ["최대 이륙중량", "130kg"], ["분무 탱크", "70L"], ["살포 탱크", "100L"]]}}, {"id": "t25", "name": "DJI Agras T25", "short": "AGRAS T25", "word": "T25", "tagline": "콤팩트 1인 운용 표준형", "specs": ["액제 20L · 입제 25kg", "폴딩 암 · 위상배열 레이더"], "mark": ["DJI", "AGRAS", "T25"], "price": null, "img": "img/t25.webp", "items": [{"id": "t25_bat", "cat": "배터리/충전", "name": "DB800 배터리", "desc": "T25 전용 인텔리전트 플라이트 배터리.", "price": null, "side": "left", "z": 2.2, "thumb": "img/opt/t25_bat.webp", "x": 0.6, "y": 0.12, "force": "right", "hp": "r0x7"}, {"id": "t25_c8000", "cat": "배터리/충전", "name": "C8000 충전기", "desc": "현장 급속 충전을 위한 정품 스마트 충전기.", "price": null, "side": "right", "z": 1.8, "thumb": "img/opt/t25_c8000.webp", "x": 0.16, "y": 0.7390794979079498, "acc": {"x": 0.07, "y": 0.558326359832636, "w": 0.18}, "hp": "z3z7"}, {"id": "t25_spread", "cat": "살포시스템", "name": "입제기", "desc": "비료·사료·파종용 입제 살포 전용 모듈.", "price": null, "side": "right", "z": 2.0, "thumb": "img/opt/t25_spread.webp", "x": 0.5, "y": 0.63, "force": "right", "hp": "f4z7"}, {"id": "t25_nozzle", "cat": "살포시스템", "name": "확장노즐", "desc": "광역 살포 및 과수원 맞춤형 확장 노즐 세트.", "price": null, "side": "right", "z": 2.6, "thumb": "img/opt/t25_nozzle.webp", "x": 0.04, "y": 0.55, "hp": "fhw7"}, {"id": "t25_t30bat", "cat": "배터리/충전", "name": "T30 배터리", "desc": "T30 배터리 호환 사용 (현장 보유 배터리 활용 시).", "price": null, "side": "left", "z": 2.4, "hp": "mfz7"}], "videoFb": "vid/t25.mp4", "video": "https://www-cdn.djiits.com/reactor/assets/_next/static/videos/5ac12019-f4cf-482c-a642-c46fd0ea42e6.webm", "W": 1600, "H": 717, "box": [0.017, 0.038, 0.983, 0.962], "hp": "tgt7", "dim": {"l": 1475, "w": 1540, "h": 780, "note": "암 펼침·프로펠러 접힘 (프로펠러까지 펼치면 2,585×2,675mm)", "kv": [["무게", "32kg (배터리 포함)"], ["최대 이륙중량", "58kg"], ["분무 탱크", "20L"], ["살포 적재", "25kg"]]}}], "quoteTitle": "농업용 드론(아그라스) 맞춤 견적 요청 내역", "quoteAsk": "• 도입 예정 지역 / 농가명 : \n• 지자체 보조사업 신청 여부 : \n• 희망 납품 일정 또는 문의사항을 아래에 적어주세요.\n", "docPrefix": "WD-AGRI", "printTitle": "농업용 드론 견적서", "printNotes": ["본 견적서의 금액은 VAT 포함 기준이며, 보조사업·융자 등 지원 조건과 재고 상황에 따라 달라질 수 있습니다.", "T25·T25P 기체 금액에는 항공안전기술원 안전성 검사비용 550,000원이 포함되어 있습니다.", "지자체 보조사업, 융자 지원 및 면세유 관리 대상 기체 등록을 위한 서류 발급을 지원합니다.", "빠른 견적 확인은 직통 전화(010-9420-9946)로 문의해 주세요."], "accordion": [["보조사업 신청 절차", "견적 요청 → 관할 시·군·구청 농업 부서에 신청서와 공식 견적서 제출 → 대상자 선정 → 공급 계약·자부담금 납부 후 현장 인도 및 방제 비행 안전 교육."], ["납품·교육", "웰컴드론이 전국 어디든 직접 방문해 기체 인도, 세팅, 방제 비행 교육까지 진행합니다."], ["3D 맵핑 데이터", "웰컴드론에서 기체를 구매하신 고객께 3D 맵핑 데이터를 무상으로 제공합니다."]]};
 const LOOKS = CFG.looks, N = LOOKS.length, PRICED = CFG.priced;
 const EASE='cubic-bezier(.77,0,.18,1)', OUT='cubic-bezier(.16,1,.3,1)', EXIT='cubic-bezier(.7,0,.84,0)';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -513,6 +527,37 @@ LOOKS.forEach((L,li)=>{
 });
 
 /* ---------- layout ---------- */
+
+// 치수선: 기체 아래 가로선, 오른쪽 아래 모서리에서 뒤로 세로선(원근), 그 끝에서 위로 높이선
+const fmm=v=>Number(v).toLocaleString('ko-KR');
+function drawDim(L,W,H,ph){
+  let sv=L.figIn.querySelector('svg.dim'); if(!L.dim){ if(sv) sv.remove(); L.dimX=0; L.dimB=0; return; }
+  const d=L.dim, [x0,y0,x1,y1]=L.box, bx0=W*x0, bx1=W*x1, by0=H*y0, by1=H*y1, bw=bx1-bx0;
+  const g=ph?10:16, wy=by1+g, dx=Math.max(18,Math.min(ph?34:64,bw*.1)), dy=dx*.58, hx=bx1+dx, t=5;
+  const ln=(x1_,y1_,x2,y2)=>{const l=Math.hypot(x2-x1_,y2-y1_)+1; return `<path class="ln" style="--l:${l}" d="M${x1_} ${y1_}L${x2} ${y2}"/>`;};
+  const tk=(x,y,ax,ay)=>ln(x-ax*t,y-ay*t,x+ax*t,y+ay*t);
+  const lab=(k,v)=>`${k} <tspan>${fmm(v)}</tspan><tspan class="u"> mm</tspan>`;
+  let h='';
+  // 보조선(점선)
+  h+=`<path class="ex" d="M${bx0} ${by1}V${wy+t}M${bx1} ${by1}V${wy+t}M${bx1} ${by0}H${hx+t}"/>`;
+  // 가로
+  h+=ln(bx0,wy,bx1,wy)+tk(bx0,wy,0,1)+tk(bx1,wy,0,1);
+  // 세로(뒤쪽으로)
+  const nx=dy/Math.hypot(dx,dy), ny=dx/Math.hypot(dx,dy);
+  h+=ln(bx1,wy,hx,wy-dy)+tk(bx1,wy,nx,ny)+tk(hx,wy-dy,nx,ny);
+  // 높이
+  h+=ln(hx,by0,hx,wy-dy)+tk(hx,by0,1,0)+tk(hx,wy-dy,1,0);
+  const fs=ph?11:12.5;
+  h+=`<text x="${(bx0+bx1)/2}" y="${wy+fs+7}" text-anchor="middle" style="font-size:${fs}px">${lab('가로',d.w)}</text>`;
+  { const mx=bx1+dx/2+nx*(fs*.9), my=wy-dy/2+ny*(fs*.9), ang=-Math.atan2(dy,dx)*180/Math.PI; h+=`<text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${mx} ${my})" style="font-size:${fs}px">${lab('세로',d.l)}</text>`; }
+  const hy=(by0+wy-dy)/2; h+=`<text x="${hx+9}" y="${hy}" text-anchor="middle" transform="rotate(90 ${hx+9} ${hy})" style="font-size:${fs}px">${lab('높이',d.h)}</text>`;
+  const ky=wy+fs*2+16;
+  h+=`<text class="k" x="${(bx0+bx1)/2}" y="${ky}" text-anchor="middle">${d.kv.map(([k,v])=>`${k} <tspan class="v">${v}</tspan>`).join('<tspan class="u">  ·  </tspan>')}</text>`;
+  h+=`<text class="n" x="${(bx0+bx1)/2}" y="${ky+16}" text-anchor="middle">치수 기준 : ${d.note} · DJI 공식 사양</text>`;
+  if(!sv){ sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('class','dim'); L.figIn.insertBefore(sv,L.figIn.querySelector('.hit')); }
+  sv.setAttribute('width',W); sv.setAttribute('height',H); sv.innerHTML=h;
+  L.dimX=dx+(ph?18:22); L.dimB=ky+16-by1;
+}
 function layout(){
   const dock=innerWidth>=1024; document.body.classList.toggle('qdock',dock); if(dock) $('#bag').classList.add('on');
   const qp=dock? Math.max(0, innerWidth - $('#bag').getBoundingClientRect().left) + 12 : 0;
@@ -529,11 +574,12 @@ function layout(){
     const [x0,y0,x1,y1]=L.box, sw=x1-x0, sh=y1-y0;
     let {W,H,maxH}=fitOf(L);
     if(refVis&&L.rs){ W=refVis*L.rs/sw; H=W*L.H/L.W; if(H*sh>maxH*(L.rs>1?1.25:1)){ H=maxH*(L.rs>1?1.25:1)/sh; W=H*L.W/L.H; } const mw=(ph?.94:.6)*vw; if(W*sw>mw){ W=mw/sw; H=W*L.H/L.W; } }
+    if(!ph&&L.dim){ const room=vw-2*(186+26+14)-88; if(W*sw>room&&room>200){ W=room/sw; H=W*L.H/L.W; } }
     let top=cy-H*(y0+y1)/2;
     if(lim && top+H*y0<lim){ const room=vh*.80-lim; if(H*sh>room){ const k=room/(H*sh); H*=k; W*=k; } top=lim-H*y0; }
     const left=vw/2-W*(x0+x1)/2;
     Object.assign(L.fig.style,{left:left+'px',top:top+'px',width:W+'px',height:H+'px'});
-    L.geo={left,top,W,H};
+    L.geo={left,top,W,H}; drawDim(L,W,H,ph);
     const sd=L.fig.querySelector('.shadow'); const subW=W*sw;
     Object.assign(sd.style,{left:(W*(x0+x1)/2)+'px',top:(H*y1)+'px',width:(subW*.9)+'px',height:(subW*.9*.13)+'px'});
     const hit=L.fig.querySelector('.hit');
@@ -548,7 +594,7 @@ function layout(){
       else if(pv&&nx){ ['left','top','marginTop','right'].forEach(k=>{pv.style[k]='';nx.style[k]='';}); } }
     const mlBox = mlOn ? (()=>{const r=[...ml.children].map(c=>c.getBoundingClientRect()); return {r:Math.max(...r.map(x=>x.right))+22, b:Math.max(...r.map(x=>x.bottom))+10, t:Math.min(...r.map(x=>x.top))-10};})() : null;
     const padX=ph?8:28, infoTop=innerHeight-(ph?150:150);
-    const accL=Math.min(x0,...L.items.filter(i=>i.acc).map(i=>i.acc.x)), subjL=left+W*accL, subjR=left+W*x1, gapOut=ph?6:26, maxX=vw-12, tw=ph?150:186, th=62, gap=16;
+    const accL=Math.min(x0,...L.items.filter(i=>i.acc).map(i=>i.acc.x)), subjL=left+W*accL, subjR=left+W*x1+(L.dimX||0), gapOut=ph?6:26, maxX=vw-12, tw=ph?150:186, th=62, gap=16;
     const minXat=(y0)=> (mlBox && y0 < mlBox.b && y0+th > mlBox.t) ? mlBox.r : padX;
     const spots=[...L.figIn.querySelectorAll('.spot')].map(s=>({s,it:L.items[s.dataset.i]})).sort((p,q)=>p.it.y-q.it.y);
     const placed=[], placedE=[];
