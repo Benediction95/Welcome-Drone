@@ -528,7 +528,7 @@ function layout(){
   LOOKS.forEach(L=>{
     const [x0,y0,x1,y1]=L.box, sw=x1-x0, sh=y1-y0;
     let {W,H,maxH}=fitOf(L);
-    if(refVis&&L.rs){ W=refVis*L.rs/sw; H=W*L.H/L.W; if(H*sh>maxH){ H=maxH/sh; W=H*L.W/L.H; } }
+    if(refVis&&L.rs){ W=refVis*L.rs/sw; H=W*L.H/L.W; if(H*sh>maxH*(L.rs>1?1.25:1)){ H=maxH*(L.rs>1?1.25:1)/sh; W=H*L.W/L.H; } const mw=(ph?.94:.6)*vw; if(W*sw>mw){ W=mw/sw; H=W*L.H/L.W; } }
     let top=cy-H*(y0+y1)/2;
     if(lim && top+H*y0<lim){ const room=vh*.80-lim; if(H*sh>room){ const k=room/(H*sh); H*=k; W*=k; } top=lim-H*y0; }
     const left=vw/2-W*(x0+x1)/2;
@@ -858,7 +858,8 @@ function setBagCount(){
 }
 const HIDDEN=!!CFG.hidden, SHOWQ=PRICED||HIDDEN;
 const _dq=s=>{ if(!s) return null; let n=0; s.split('').reverse().forEach(ch=>{ n=n*36+'0123456789abcdefghijklmnopqrstuvwxyz'.indexOf(ch); }); return (n^0x5A5A5)*1000; };
-function qprice(c){ if(PRICED) return entryInfo(c).price; if(!HIDDEN) return null; const L=LOOKS[c.li]; return _dq(c.ii<0?L.hp:L.items[c.ii].hp); }
+function qprice(c){ const L=LOOKS[c.li], it=c.ii<0?L:L.items[c.ii]; if(it.hp) return _dq(it.hp); return PRICED?entryInfo(c).price:null; }
+const hasHidden=()=>cart.some(c=>{const L=LOOKS[c.li]; return !!(c.ii<0?L.hp:L.items[c.ii].hp);});
 function qtotal(){ let t=0; cart.forEach(c=>{const p=qprice(c); if(p!=null) t+=p*c.q}); return t; }
 function totals(){ let t=0; cart.forEach(c=>{const p=entryInfo(c).price; if(p!=null) t+=p*c.q}); return t; }
 function renderBag(flashK){
@@ -897,7 +898,7 @@ function renderBagFoot(countAnim){
     const t=totals(), sup=Math.round(t/1.1);
     f.innerHTML=`<div class="r"><span>공급가액</span><span>${won(sup)}</span></div><div class="r"><span>부가세 (10%)</span><span>${won(t-sup)}</span></div>
      <div class="r t"><span>합계 (VAT 포함)</span><span class="price" id="bagTot">${won(t)}</span></div>
-     <p class="note">공공기관 나라장터 조달, 지자체 보조사업, 도킹 스테이션 현장 시공비는 상담 후 맞춤 안내해 드립니다.</p>
+     <p class="note">공공기관 나라장터 조달, 지자체 보조사업, 도킹 스테이션 현장 시공비는 상담 후 맞춤 안내해 드립니다.${hasHidden()?'<br>※ FlyCart 100 관련 금액은 합계에 포함되지 않으며, 견적서(PDF)와 상담 신청 내용에만 표시됩니다.':''}</p>
      <button class="ck" id="ckBtn">이 견적으로 도입 상담 신청 →</button><button class="ck2" id="prBtn">공식 견적서 인쇄 / PDF 저장</button>`;
   }
   $('#ckBtn').onclick=checkout; $('#prBtn').onclick=printQuote;
