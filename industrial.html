@@ -442,7 +442,7 @@ button:focus:not(:focus-visible),.tag:focus:not(:focus-visible){outline:none}
   <div class="mid">
     <span class="nv"><button class="ib" id="idxBtn" data-cur="Index" aria-label="인덱스"><span class="grid9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></span>
     <span class="nv"><button class="ib" id="srchBtn" data-cur="Search" aria-label="검색"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.8 8.8L12 12"/></svg></button></span>
-    <span class="nv"><button class="tl" id="fsBtn"><span class="roll"><span id="fsTxt">Fullscreen</span></span></button></span>
+    <span class="nv"><button class="tl" id="fsBtn"><span class="roll"><span id="fsTxt">전체 화면</span></span></button></span>
   </div>
   <div class="right">
     
@@ -552,12 +552,13 @@ function drawDim(L,W,H,ph){
   h+=`<text x="${(bx0+bx1)/2}" y="${wy+fs+7}" text-anchor="middle" style="font-size:${fs}px">${lab('가로',d.w)}</text>`;
   h+=`<text x="${hx+6}" y="${wy+fs+7}" text-anchor="end" style="font-size:${fs}px">${lab('세로',d.l)}</text>`;
   h+=`<text x="${hx+6}" y="${by0-t-7}" text-anchor="end" style="font-size:${fs}px">${lab('높이',d.h)}</text>`;
-  const ky=wy+fs*2+16;
-  h+=`<text class="k" x="${(bx0+bx1)/2}" y="${ky}" text-anchor="middle">${d.kv.map(([k,v])=>`${k} <tspan class="v">${v}</tspan>`).join('<tspan class="u">  ·  </tspan>')}</text>`;
-  h+=`<text class="n" x="${(bx0+bx1)/2}" y="${ky+16}" text-anchor="middle">치수 기준 : ${d.note} · DJI 공식 사양</text>`;
+  const ky=wy+fs*2+16, cxm=(bx0+bx1)/2, kvl=ph?[d.kv.slice(0,2),d.kv.slice(2)].filter(r=>r.length):[d.kv];
+  kvl.forEach((row,ri)=>{ h+=`<text class="k" x="${cxm}" y="${ky+ri*15}" text-anchor="middle"${ph?' style="font-size:10.5px"':''}>${row.map(([k,v])=>`${k} <tspan class="v">${v}</tspan>`).join('<tspan class="u">  ·  </tspan>')}</text>`; });
+  const nyy=ky+(kvl.length-1)*15+16, nt=ph?d.note.replace(/\s*\(.*\)\s*/,''):d.note+' · DJI 공식 사양';
+  h+=`<text class="n" x="${cxm}" y="${nyy}" text-anchor="middle"${ph?' style="font-size:9.5px"':''}>치수 기준 : ${nt}</text>`;
   if(!sv){ sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('class','dim'); L.figIn.insertBefore(sv,L.figIn.querySelector('.hit')); }
   sv.setAttribute('width',W); sv.setAttribute('height',H); sv.innerHTML=h;
-  L.dimX=dx+(ph?18:22); L.dimB=ky+16-by1;
+  L.dimX=dx+(ph?18:22); L.dimB=nyy-by1;
 }
 function layout(){
   const dock=innerWidth>=1024; document.body.classList.toggle('qdock',dock); if(dock) $('#bag').classList.add('on');
@@ -1042,7 +1043,7 @@ if(vw_){ vw_.querySelector('.vb').onclick=e=>{e.stopPropagation();vw_.classList.
 
 /* ---------- fullscreen ---------- */
 function toggleFS(){ document.body.classList.toggle('fs'); const t=$('#fsTxt'), fs=document.body.classList.contains('fs');
-  t.animate([{transform:'none'},{transform:'translateY(-100%)'}],{duration:260,easing:EXIT}).onfinish=()=>{t.textContent=fs?'Exit fullscreen':'Fullscreen';t.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:450,easing:OUT})};
+  t.animate([{transform:'none'},{transform:'translateY(-100%)'}],{duration:260,easing:EXIT}).onfinish=()=>{t.textContent=fs?'원래 화면':'전체 화면';t.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:450,easing:OUT})};
   setTimeout(fitWord,50); }
 $('#fsBtn').onclick=toggleFS;
 
