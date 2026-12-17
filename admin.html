@@ -820,10 +820,10 @@ function pickArea(file,lab){return new Promise(res=>{
   const kd=e=>{if(e.key==='Escape')done(null)};addEventListener('keydown',kd);
   m.querySelector('.row').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='sel'&&R){const p=.015;done({x:Math.max(0,R.x-p),y:Math.max(0,R.y-p),w:Math.min(1-Math.max(0,R.x-p),R.w+2*p),h:Math.min(1-Math.max(0,R.y-p),R.h+2*p)})}else if(a==='all')done('all');else if(a==='skip')done(null)};
   img.onerror=()=>done('all')})}
-function pickBat(txt){ /* 배터리 시리얼은 CM0000… 로 시작 — 흔한 오독(CN, GM, O↔0) 바로잡기 */
+function pickBat(txt){ /* 배터리 시리얼은 CN0000… 로 시작 — 흔한 오독(CM, GN, GM, O↔0) 바로잡기 */
   const t=(txt||'').toUpperCase().replace(/[^A-Z0-9]/g,' ');
   const m=t.match(/\b[CG]\s?[MN]\s?([0O]{4})\s?([A-Z0-9]{2,20})/);
-  return m?'CM'+m[1].replace(/O/g,'0')+m[2]:''}
+  return m?'CN'+m[1].replace(/O/g,'0')+m[2]:''}
 function pickSerial(txt){
   const t=(txt||'').toUpperCase().replace(/[^A-Z0-9\n:/. -]/g,' ');
   const sn=t.match(/\bS\s*[\/.]?\s*N\b\s*[:.\-]?\s*([A-Z0-9]{8,24})/);if(sn)return sn[1];
