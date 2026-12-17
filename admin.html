@@ -820,16 +820,28 @@ function pickArea(file,lab){return new Promise(res=>{
   const kd=e=>{if(e.key==='Escape')done(null)};addEventListener('keydown',kd);
   m.querySelector('.row').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='sel'&&R){const p=.015;done({x:Math.max(0,R.x-p),y:Math.max(0,R.y-p),w:Math.min(1-Math.max(0,R.x-p),R.w+2*p),h:Math.min(1-Math.max(0,R.y-p),R.h+2*p)})}else if(a==='all')done('all');else if(a==='skip')done(null)};
   img.onerror=()=>done('all')})}
-function pickBat(txt){ /* 배터리 시리얼은 CN0000… 로 시작 — 흔한 오독(CM, GN, GM, O↔0) 바로잡기 */
-  const t=(txt||'').toUpperCase().replace(/[^A-Z0-9]/g,' ');
-  const m=t.match(/\b[CG]\s?[MN]\s?([0O]{4})\s?([A-Z0-9]{2,20})/);
-  return m?'CN'+m[1].replace(/O/g,'0')+m[2]:''}
+function pickBat(txt){ /* 배터리 시리얼은 CN0000… 로 시작 — 흔한 오독(CM, GN, GM, O↔0) 바로잡기, 띄어 쓴 묶음도 끝까지 */
+  const t=(txt||'').toUpperCase().replace(/[^A-Z0-9\n]/g,' ');
+  const m=t.match(/\b[CG] ?[MN] ?([0O]{4}) ?([A-Z0-9]{2,24}(?: {1,3}[A-Z0-9]{2,12}){0,5})/);
+  return m?'CN'+m[1].replace(/O/g,'0')+m[2].replace(/ /g,''):''}
 function pickSerial(txt){
   const t=(txt||'').toUpperCase().replace(/[^A-Z0-9\n:/. -]/g,' ');
   const sn=t.match(/\bS\s*[\/.]?\s*N\b\s*[:.\-]?\s*([A-Z0-9]{8,24})/);if(sn)return sn[1];
   const c=(t.match(/[A-Z0-9]{10,24}/g)||[]).filter(w=>(w.match(/\d/g)||[]).length>=4);
   c.sort((a,b)=>(/[A-Z]/.test(b)-/[A-Z]/.test(a))||(b.length-a.length));return c[0]||''}
+function areaText(txt,bat){ /* 네모로 고른 부분: 글자를 자르지 않고 가장 긴 줄을 통째로 */
+  const L=(txt||'').toUpperCase().split(/\n+/).map(l=>l.replace(/[^A-Z0-9]/g,'').replace(/^S\/?N/,'')).filter(l=>l.length>=4);
+  if(!L.length)return '';L.sort((a,b)=>b.length-a.length);let v=L[0];
+  if(bat){const m=v.match(/[CG][MN][0O]{3,5}/);if(m){const z=m[0].slice(2).replace(/O/g,'0');v='CN'+z+v.slice(m.index+m[0].length)}}
+  return v}
 async function readSerial(file,k,rect){const bat=/^bat/.test(k||'');let fb='';const w=await ocrLoad();const c=await ocrPrep(file,rect);
+  if(rect){ /* 고른 부분만: 한 줄이면 한 줄 모드로 읽어 끝까지 다 담기 */
+    const one=c.width/c.height>3.2;let v='';
+    try{await w.setParameters({tessedit_pageseg_mode:one?'7':'6'});
+      const {data}=await w.recognize(c);v=areaText(data.text,bat);
+      if(!v){await w.setParameters({tessedit_pageseg_mode:'11'});const r2=await w.recognize(c);v=areaText(r2.data.text,bat)}}
+    finally{await w.setParameters({tessedit_pageseg_mode:'3'})}
+    if(v)return v}
   let best='';for(const r of [0,90,270]){let cv=c;if(r){cv=document.createElement('canvas');cv.width=c.height;cv.height=c.width;const x=cv.getContext('2d');x.translate(cv.width/2,cv.height/2);x.rotate(r*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2)}
     const {data}=await w.recognize(cv);if(bat){best=pickBat(data.text);if(best)break;fb=fb||pickSerial(data.text)}else{best=pickSerial(data.text);if(best)break}}
   return best||fb}
