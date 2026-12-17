@@ -699,6 +699,46 @@ const extOf=f=>(f.name.match(/\.([a-z0-9]{2,5})$/i)||[])[1]?.toLowerCase()||(/pd
 const typeOf=f=>f.type||({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',heic:'image/heic'}[extOf(f)]||'application/octet-stream');
 const scanOk=f=>/pdf|image\//.test(typeOf(f));
 function guessKind(f){const n=f.name;if(/서약|최종\s*사용|end.?user/i.test(n))return 'p';if(/계약|매매|contract/i.test(n))return 'c';return null}
+/* ---------- 스캔 한 파일에 서류 두 장 이상 → 서류별로 나눠서 붙이기 ---------- */
+const libs={};
+function loadJs(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete libs[src];no(new Error('나누기 도구를 불러오지 못했어요'))};document.head.appendChild(sc)}))}
+let korWorker=null;
+function korLoad(){if(korWorker)return korWorker;korWorker=(async()=>{await ocrLoad();return Tesseract.createWorker('kor')})();korWorker.catch(()=>{korWorker=null});return korWorker}
+async function pageKind(pdf,n){ /* 쪽 맨 위 제목만 잘라 읽어서 계약서(c)·서약서(p) 구분 */
+  const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1}),v2=pg.getViewport({scale:1000/vp.width}),w=await korLoad();
+  for(const cut of [.22,.4]){
+    const c=document.createElement('canvas');c.width=Math.round(v2.width);c.height=Math.round(v2.height*cut);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:v2}).promise;
+    const {data}=await w.recognize(c),t=(data.text||'').replace(/\s/g,'');
+    if(/서약|사용자|최종/.test(t))return 'p';if(/[계게]약|매매/.test(t))return 'c'}
+  return null}
+async function splitScan(f,forced){
+  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return null;
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
+  const bytes=new Uint8Array(await f.arrayBuffer()),src=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true}),N=src.getPageCount();
+  if(N<2)return null;
+  toast(`스캔 파일이 ${N}쪽이라 서류별로 나누는 중… (처음엔 조금 걸려요)`);
+  let kinds=[];
+  try{await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+    for(let i=1;i<=N;i++)kinds.push(await pageKind(pdf,i))}
+  catch(e){kinds=[]}
+  /* 제목이 있는 쪽에서 새 서류가 시작되고, 제목 없는 쪽은 앞 서류에 붙어요 */
+  let groups=[];
+  if(kinds[0]){for(let i=0;i<N;i++){if(kinds[i]&&(!groups.length||groups.at(-1).k!==kinds[i]))groups.push({k:kinds[i],pages:[i]});else groups.at(-1).pages.push(i)}}
+  const ok=groups.length===2&&groups[0].k!==groups[1].k;
+  if(!ok){
+    if(forced)return null; /* 한 서류 칸에 놓았으면 통째로 그 서류로 */
+    if(N===2){const k=await choose(`‘${f.name}’ 안에 두 장이 있어요. 1쪽은 어떤 서류인가요? (2쪽은 나머지 서류로 붙여요)`,[['서약서','p'],['계약서','c']]);if(!k)return [];groups=[{k,pages:[0]},{k:k==='c'?'p':'c',pages:[1]}]}
+    else{const k=await choose(`‘${f.name}’가 ${N}쪽인데 서류 제목을 못 읽었어요. 한 서류로 통째로 붙일까요?`,[['서약서로','p'],['계약서로','c']]);if(!k)return [];return [{f,k}]}
+  }
+  const base=f.name.replace(/\.pdf$/i,''),out=[];
+  for(const g of groups){const d=await PDFLib.PDFDocument.create(),ps=await d.copyPages(src,g.pages);ps.forEach(x=>d.addPage(x));
+    const nm=`${base}_${g.k==='c'?'계약서':'서약서'}.pdf`;out.push({f:new File([await d.save()],nm,{type:'application/pdf'}),k:g.k,pages:g.pages.map(i=>i+1)})}
+  toast(out.map(o=>`${o.k==='c'?'계약서':'서약서'} ${o.pages.join('·')}쪽`).join(', ')+' 로 나눴어요');
+  return out}
 let uploading=false;
 async function uploadSigned(id,files,forced){
   const r=items.get(id);if(!r){toast('먼저 고객을 저장해 주세요');return}
@@ -706,6 +746,11 @@ async function uploadSigned(id,files,forced){
   if(uploading){toast('앞의 파일을 올리는 중이에요. 잠시 뒤에 다시 놓아 주세요.');return}
   files=[...files].filter(f=>{if(!scanOk(f)){toast(`‘${f.name}’는 PDF나 사진이 아니라서 건너뛰어요`);return false}return true});if(!files.length)return;
   const plan=[];
+  for(const f of [...files]){
+    let parts=null;try{parts=await splitScan(f,forced)}catch(e){parts=null}
+    if(parts&&!parts.length)return;
+    if(parts){plan.push(...parts);files=files.filter(x=>x!==f);continue}
+  }
   for(const f of files){
     let k=forced||guessKind(f);
     if(!k&&files.length===2&&plan.length===1)k=plan[0].k==='c'?'p':'c';
