@@ -749,21 +749,25 @@ function ocrPrep(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(
   im.onload=()=>{const sc=Math.min(2.5,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
     const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.4)';x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('이 사진 형식은 읽을 수 없어요 (HEIC는 JPG로 바꿔 주세요)'))};im.src=u})}
+function pickBat(txt){ /* 배터리 시리얼은 CM0000… 로 시작 — 흔한 오독(CN, GM, O↔0) 바로잡기 */
+  const t=(txt||'').toUpperCase().replace(/[^A-Z0-9]/g,' ');
+  const m=t.match(/\b[CG]\s?[MN]\s?([0O]{4})\s?([A-Z0-9]{2,20})/);
+  return m?'CM'+m[1].replace(/O/g,'0')+m[2]:''}
 function pickSerial(txt){
   const t=(txt||'').toUpperCase().replace(/[^A-Z0-9\n:/. -]/g,' ');
   const sn=t.match(/\bS\s*[\/.]?\s*N\b\s*[:.\-]?\s*([A-Z0-9]{8,24})/);if(sn)return sn[1];
   const c=(t.match(/[A-Z0-9]{10,24}/g)||[]).filter(w=>(w.match(/\d/g)||[]).length>=4);
   c.sort((a,b)=>(/[A-Z]/.test(b)-/[A-Z]/.test(a))||(b.length-a.length));return c[0]||''}
-async function readSerial(file){const w=await ocrLoad();const c=await ocrPrep(file);
+async function readSerial(file,k){const bat=/^bat/.test(k||'');let fb='';const w=await ocrLoad();const c=await ocrPrep(file);
   let best='';for(const r of [0,90,270]){let cv=c;if(r){cv=document.createElement('canvas');cv.width=c.height;cv.height=c.width;const x=cv.getContext('2d');x.translate(cv.width/2,cv.height/2);x.rotate(r*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2)}
-    const {data}=await w.recognize(cv);best=pickSerial(data.text);if(best)break}
-  return best}
+    const {data}=await w.recognize(cv);if(bat){best=pickBat(data.text);if(best)break;fb=fb||pickSerial(data.text)}else{best=pickSerial(data.text);if(best)break}}
+  return best||fb}
 async function optPhoto(k,files){
   files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic)$/i.test(f.name)).slice(0,1);
   if(!files.length){toast('사진 파일을 넣어 주세요');return}
   const lab=OPTS.find(o=>o[0]===k)?.[1]||'옵션',btn=document.querySelector(`[data-camdrop="${k}"]`);
   btn?.classList.add('busy');
-  const rd=readSerial(files[0]).catch(e=>({err:e}));
+  const rd=readSerial(files[0],k).catch(e=>({err:e}));
   try{toast(`${lab} 사진 올리는 중…`);const r=await assets.upload(files[0]);draft.photos.push({id:r.id,name:`${lab} · ${files[0].name}`,type:r.contentType,opt:k});setDirty(true);renderEditor();toast(`${lab} 사진을 붙였어요. 시리얼 읽는 중…`)}
   catch(e){toast(e.message||'사진을 붙이지 못했어요')}
   const sn=await rd;document.querySelector(`[data-camdrop="${k}"]`)?.classList.remove('busy');
