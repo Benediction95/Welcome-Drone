@@ -1,0 +1,296 @@
+// WD Online 연결 층 (서버 없이 수퍼베이스로)
+// - 계정·캐릭터 저장: 수퍼베이스 함수(wd_register, wd_login, wd_save, wd_ranking, wd_admin)
+// - 방 목록: 수퍼베이스 실시간 '로비' 채널의 접속자 표시(presence)
+// - 게임: 방을 만든 사람(방장)의 브라우저가 세상을 돌림(hostw.js 일꾼).
+//   방장과 손님은 WebRTC로 직접 연결, 안 되면 수퍼베이스 채널로 대신 전달.
+// - 방장이 나가면 남은 사람 중 먼저 들어온 사람이 이어서 방장이 됨.
+// main.js 와는 예전 웹소켓 서버와 똑같은 말(register/login/rooms/createRoom/joinRoom/leaveRoom/cmd)로 주고받는다.
+const Net = (() => {
+  const URL = 'https://riofikbgbshumjdkbbmu.supabase.co';
+  const KEY = 'sb_publishable_EH1mqLV6-T1gvEDYdYxOTQ_MpBv03C6';
+  const ROOM_MAX = 8;
+  const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+  const sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 30 } } });
+  let emit = () => {};
+  const me = { id: null, token: null, admin: false, char: null, savedAt: 0, dirty: false };
+  let lobby = null, lobbyReady = null, room = null, roomsTimer = null;
+
+  const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message); return data; };
+  const summary = c => ({ level: (c && c.level) || 1, weapon: c && c.equip && c.equip.weapon ? c.equip.weapon.type : null });
+
+  // ---------- 저장 ----------
+  async function save(force) {
+    if (!me.token || !me.char) return;
+    if (!force && (!me.dirty || Date.now() - me.savedAt < 20000)) return;
+    me.dirty = false; me.savedAt = Date.now();
+    try {
+      const r = await rpc('wd_save', { p_token: me.token, p_char: me.char });
+      if (r && r.ok === false && r.error === 'kicked') { emit({ t: 'kicked', text: '다른 곳에서 같은 아이디로 접속해서 연결을 끊었어요' }); location.reload(); }
+    } catch (e) { me.dirty = true; }
+  }
+  setInterval(() => save(false), 5000);
+  addEventListener('pagehide', () => {
+    if (!me.token || !me.char) return;
+    try { fetch(URL + '/rest/v1/rpc/wd_save', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: me.token, p_char: me.char }) }); } catch (e) {}
+  });
+  function gotChar(c) { if (c) { me.char = c; me.dirty = true; } }
+
+  // ---------- 로비: 누가 어느 방에 있는지 ----------
+  function joinLobby() {
+    lobby = sb.channel('wd-lobby', { config: { presence: { key: me.id } } });
+    lobby.on('presence', { event: 'sync' }, () => { if (!room) sendRooms(); if (room && !room.isHost) watchHost(); });
+    lobbyReady = new Promise(res => lobby.subscribe(st => { if (st === 'SUBSCRIBED') { track(); res(); } }));
+    roomsTimer = setInterval(() => { if (!room) sendRooms(); }, 2000);
+  }
+  function track() {
+    if (!lobby) return;
+    const p = { id: me.id, room: room ? room.name : null, host: !!(room && room.isHost), ts: Date.now() };
+    if (room && room.isHost) { p.locked = !!room.pw; p.people = room.members.slice(); }
+    lobby.track(p);
+  }
+  function presenceList() { const out = []; const st = lobby ? lobby.presenceState() : {}; for (const k in st) for (const p of st[k]) out.push(p); return out; }
+  function hostsOf() { const m = new Map(); for (const p of presenceList()) if (p.host && p.room) { const o = m.get(p.room); if (!o || p.ts > o.ts) m.set(p.room, p); } return m; }
+  function sendRooms() {
+    const rooms = [...hostsOf().values()].map(h => ({ name: h.room, count: (h.people || [h.id]).length, max: ROOM_MAX, locked: !!h.locked, people: h.people || [h.id] }));
+    emit({ t: 'rooms', rooms });
+  }
+
+  // ---------- 방 채널: 신호 주고받기 ----------
+  function openRoomChannel(name) {
+    const ch = sb.channel('wd-room:' + name, { config: { broadcast: { self: false } } });
+    ch.on('broadcast', { event: 'm' }, ({ payload }) => { if (payload && (!payload.to || payload.to === me.id)) onSignal(payload); });
+    const ready = new Promise(res => ch.subscribe(st => { if (st === 'SUBSCRIBED') res(); }));
+    return { ch, ready };
+  }
+  const sig = (o) => room && room.ch.send({ type: 'broadcast', event: 'm', payload: { ...o, from: me.id } });
+
+  // ---------- 방장 ----------
+  function startHost(r, myChar) {
+    r.isHost = true; r.hostId = me.id; r.peers = new Map();
+    r.worker = new Worker('hostw.js');
+    r.worker.onmessage = e => hostFromWorker(r, e.data);
+    r.worker.postMessage({ t: 'join', id: me.id, char: myChar, local: true });
+    if (!r.members.includes(me.id)) r.members.unshift(me.id); else { r.members = [me.id, ...r.members.filter(x => x !== me.id)]; }
+    r.rankTimer = setInterval(() => rpc('wd_ranking', {}).then(list => r.worker && r.worker.postMessage({ t: 'ranking', list })).catch(() => {}), 30000);
+    rpc('wd_ranking', {}).then(list => r.worker && r.worker.postMessage({ t: 'ranking', list })).catch(() => {});
+    track();
+  }
+  function hostFromWorker(r, m) {
+    if (room !== r) return;
+    if (m.t === 'states') {
+      for (const id in m.snaps) {
+        const s = m.snaps[id]; s.room = r.name;
+        if (id === me.id) emit({ t: 'state', s });
+        else toPeer(r, id, { t: 'state', s }, true);
+      }
+    } else if (m.t === 'chars') {
+      for (const id in m.chars) { if (id === me.id) gotChar(m.chars[id]); else toPeer(r, id, { t: 'char', c: m.chars[id] }); }
+    } else if (m.t === 'left' && m.id === me.id) gotChar(m.char);
+  }
+  function toPeer(r, id, o, isState) {
+    const p = r.peers.get(id); if (!p || !p.ready) return;
+    if (p.dc && p.dc.readyState === 'open') {
+      if (isState && p.dc.bufferedAmount > 512 * 1024) return; // 밀리면 이번 그림은 건너뜀
+      p.dc.send(JSON.stringify(o));
+    } else if (p.relay) {
+      if (isState && (p.skip = (p.skip || 0) + 1) % 2) return; // 대신 전달은 초당 5번
+      r.ch.send({ type: 'broadcast', event: 'm', payload: { k: 'data', to: id, from: me.id, d: o } });
+    }
+  }
+  function members(r) { for (const id of r.peers.keys()) toPeer(r, id, { t: 'members', list: r.members, pw: r.pw }); track(); }
+  function hostHello(r, m) {
+    const id = m.from;
+    if (r.pw && r.pw !== m.pw) return sig({ k: 'deny', to: id, text: '방 비밀번호가 틀렸어요' });
+    if (!r.members.includes(id) && r.members.length >= ROOM_MAX) return sig({ k: 'deny', to: id, text: '방이 꽉 찼어요 (최대 8명)' });
+    const old = r.peers.get(id); if (old) closePeer(old);
+    const p = { id, char: m.char, admin: !!m.admin, ready: false, relay: false };
+    r.peers.set(id, p);
+    if (!r.members.includes(id)) r.members.push(id);
+    const pc = p.pc = new RTCPeerConnection({ iceServers: ICE });
+    const dc = p.dc = pc.createDataChannel('g', { ordered: true });
+    pc.onicecandidate = e => e.candidate && sig({ k: 'ice', to: id, c: e.candidate });
+    dc.onopen = () => admit(r, p);
+    dc.onmessage = e => { try { hostFromPeer(r, p, JSON.parse(e.data)); } catch (er) {} };
+    dc.onclose = () => { if (r.peers.get(id) === p && !p.relay) dropPeer(r, id); };
+    pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => sig({ k: 'offer', to: id, sdp: pc.localDescription }));
+    // 직접 연결이 8초 안에 안 되면 수퍼베이스 채널로 대신 전달
+    p.relayTimer = setTimeout(() => { if (!p.ready && r.peers.get(id) === p) { p.relay = true; sig({ k: 'relay', to: id }); admit(r, p); } }, 8000);
+  }
+  function admit(r, p) {
+    if (p.ready) return; p.ready = true; clearTimeout(p.relayTimer);
+    r.worker.postMessage({ t: 'join', id: p.id, char: p.char });
+    toPeer(r, p.id, { t: 'welcome', room: r.name });
+    members(r);
+  }
+  function hostFromPeer(r, p, o) {
+    if (o.t === 'cmd') r.worker.postMessage({ t: 'cmd', id: p.id, cmd: o.cmd });
+    else if (o.t === 'move' && p.admin) r.worker.postMessage({ t: 'move', id: p.id, q: o.q, x: o.x, y: o.y });
+    else if (o.t === 'leave') dropPeer(r, p.id, o.char);
+  }
+  function dropPeer(r, id) {
+    const p = r.peers.get(id); if (!p) return;
+    r.peers.delete(id); closePeer(p);
+    r.worker.postMessage({ t: 'leave', id });
+    r.members = r.members.filter(x => x !== id); members(r);
+  }
+  function closePeer(p) { clearTimeout(p.relayTimer); try { p.dc && p.dc.close(); } catch (e) {} try { p.pc && p.pc.close(); } catch (e) {} }
+
+  // ---------- 손님 ----------
+  function guestConnect(r) {
+    r.isHost = false; r.ready = false;
+    const h = hostsOf().get(r.name);
+    if (!h) return false;
+    r.hostId = h.id; r.helloAt = Date.now();
+    sig({ k: 'hello', to: r.hostId, pw: r.pw, char: me.char, admin: me.admin });
+    return true;
+  }
+  function guestFromHost(r, o) {
+    if (o.t === 'state') emit({ t: 'state', s: o.s });
+    else if (o.t === 'char') gotChar(o.c);
+    else if (o.t === 'members') { r.members = o.list; if (o.pw != null) r.pw = o.pw; }
+    else if (o.t === 'welcome') { r.ready = true; if (!r.announced) { r.announced = true; emit({ t: 'joined', room: r.name }); } else emit({ t: 'note', text: `${r.hostId}님이 새 방장이 되었어요`, type: 'info' }); track(); }
+  }
+  function toHost(o) {
+    const r = room; if (!r) return;
+    if (r.isHost) { if (o.t === 'cmd') r.worker.postMessage({ t: 'cmd', id: me.id, cmd: o.cmd }); else if (o.t === 'move') r.worker.postMessage({ t: 'move', id: me.id, q: o.q, x: o.x, y: o.y }); return; }
+    if (r.dc && r.dc.readyState === 'open') r.dc.send(JSON.stringify(o));
+    else if (r.relay) r.ch.send({ type: 'broadcast', event: 'm', payload: { k: 'data', to: r.hostId, from: me.id, d: o } });
+  }
+  // 방장이 사라졌는지 살피기
+  function watchHost() {
+    const r = room; if (!r || r.isHost || r.migrating) return;
+    const h = hostsOf().get(r.name);
+    if (h && h.id === r.hostId) return;
+    if (h && h.id !== r.hostId) { reconnectTo(r); return; }
+    if (Date.now() - (r.helloAt || 0) < 6000) return;
+    migrate(r);
+  }
+  function migrate(r) {
+    if (r.migrating) return; r.migrating = true;
+    const old = r.hostId; const next = (r.members || []).filter(id => id !== old)[0];
+    closeGuestLink(r);
+    if (next === me.id) {
+      emit({ t: 'note', text: '방장이 나가서 이제 내가 방장이 되었어요', type: 'info' });
+      r.members = r.members.filter(id => id !== old);
+      startHost(r, me.char); r.migrating = false;
+      return;
+    }
+    emit({ t: 'note', text: '방장이 나갔어요. 새 방장에게 다시 연결하는 중…', type: 'info' });
+    let tries = 0;
+    const iv = setInterval(() => {
+      if (room !== r) return clearInterval(iv);
+      if (guestConnect(r)) { clearInterval(iv); r.migrating = false; return; }
+      if (++tries > 20) { clearInterval(iv); r.migrating = false; emit({ t: 'note', text: '방이 닫혔어요', type: 'bad' }); leaveRoom(); }
+    }, 1000);
+  }
+  // 손님 지킴이: 직접 연결이 끊기면 다시 붙어 보고, 12초 넘게 안 되면 방장 넘기기
+  setInterval(() => {
+    const r = room; if (!r || r.isHost || !r.ready || r.migrating || r.relay) return;
+    if (r.dc && r.dc.readyState === 'open') { r.lostAt = 0; r.reHello = 0; return; }
+    const now = Date.now(); if (!r.lostAt) r.lostAt = now;
+    if (now - r.lostAt > 3000 && now - (r.reHello || 0) > 4000) { r.reHello = now; guestConnect(r); }
+    if (now - r.lostAt > 12000) { r.lostAt = 0; migrate(r); }
+  }, 1000);
+  function reconnectTo(r) { closeGuestLink(r); guestConnect(r); }
+  function closeGuestLink(r) { try { r.dc && r.dc.close(); } catch (e) {} try { r.pc && r.pc.close(); } catch (e) {} r.dc = r.pc = null; r.relay = false; }
+
+  // ---------- 신호 처리 ----------
+  async function onSignal(m) {
+    const r = room; if (!r) return;
+    if (r.isHost) {
+      if (m.k === 'hello') return hostHello(r, m);
+      const p = r.peers.get(m.from); if (!p) return;
+      if (m.k === 'answer') await p.pc.setRemoteDescription(m.sdp);
+      else if (m.k === 'ice') { try { await p.pc.addIceCandidate(m.c); } catch (e) {} }
+      else if (m.k === 'data') { if (p.relay) hostFromPeer(r, p, m.d); }
+      else if (m.k === 'bye') dropPeer(r, m.from);
+      return;
+    }
+    if (m.from !== r.hostId) return;
+    if (m.k === 'deny') { emit({ t: 'error', text: m.text }); room = null; try { sb.removeChannel(r.ch); } catch (e) {} track(); return; }
+    if (m.k === 'offer') {
+      if (localStorage.getItem('wd_force_relay')) return; // 시험용: 직접 연결을 일부러 막기
+      closeGuestLink(r);
+      const pc = r.pc = new RTCPeerConnection({ iceServers: ICE });
+      pc.onicecandidate = e => e.candidate && sig({ k: 'ice', to: r.hostId, c: e.candidate });
+      pc.ondatachannel = e => { r.dc = e.channel; r.dc.onmessage = ev => { try { guestFromHost(r, JSON.parse(ev.data)); } catch (er) {} }; r.dc.onclose = () => { if (room === r && !r.relay) setTimeout(() => watchHost(), 1500); }; };
+      pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && room === r) setTimeout(() => watchHost(), 1000); };
+      await pc.setRemoteDescription(m.sdp);
+      const a = await pc.createAnswer(); await pc.setLocalDescription(a);
+      sig({ k: 'answer', to: r.hostId, sdp: pc.localDescription });
+    } else if (m.k === 'ice') { try { r.pc && await r.pc.addIceCandidate(m.c); } catch (e) {} }
+    else if (m.k === 'relay') r.relay = true;
+    else if (m.k === 'data') guestFromHost(r, m.d);
+    else if (m.k === 'hostbye') { r.hostId = m.from; migrate(r); }
+  }
+
+  // ---------- 방 만들기 / 들어가기 / 나가기 ----------
+  async function createRoom(name, pw) {
+    name = String(name || '').trim().slice(0, 16); pw = String(pw || '').slice(0, 16);
+    if (!name) return emit({ t: 'error', text: '방 이름을 적어 주세요' });
+    await lobbyReady;
+    if (hostsOf().has(name)) return emit({ t: 'error', text: '같은 이름의 방이 이미 있어요' });
+    const { ch, ready } = openRoomChannel(name);
+    room = { name, pw, ch, members: [], announced: true };
+    await ready;
+    startHost(room, me.char);
+    emit({ t: 'joined', room: name });
+  }
+  async function joinRoom(name, pw) {
+    await lobbyReady;
+    if (!hostsOf().has(name)) return emit({ t: 'error', text: '없어진 방이에요' });
+    const { ch, ready } = openRoomChannel(name);
+    const r = room = { name, pw: String(pw || ''), ch, members: [], announced: false };
+    await ready;
+    guestConnect(r);
+    setTimeout(() => { if (room === r && !r.ready) { emit({ t: 'error', text: '방장 컴퓨터와 연결하지 못했어요. 잠시 뒤 다시 해 주세요' }); leaveRoom(true); } }, 20000);
+  }
+  function leaveRoom(silent) {
+    const r = room; if (!r) return;
+    if (r.isHost) {
+      const next = r.members.filter(id => id !== me.id)[0];
+      if (next) sig({ k: 'hostbye', next });
+      for (const p of r.peers.values()) closePeer(p);
+      r.worker.postMessage({ t: 'leave', id: me.id });
+      setTimeout(() => r.worker.terminate(), 300);
+      clearInterval(r.rankTimer);
+    } else { toHost({ t: 'leave' }); sig({ k: 'bye', to: r.hostId }); closeGuestLink(r); }
+    room = null;
+    setTimeout(() => { try { sb.removeChannel(r.ch); } catch (e) {} save(true); }, 600);
+    track();
+    if (!silent) { emit({ t: 'left', char: summary(me.char) }); sendRooms(); }
+  }
+
+  // ---------- 바깥으로 보이는 부분 ----------
+  async function send(o) {
+    try {
+      if (o.t === 'register') {
+        const r = await rpc('wd_register', { p_id: o.id, p_pw: o.pw });
+        return emit(r.ok ? { t: 'registered' } : { t: 'error', text: r.error });
+      }
+      if (o.t === 'login') {
+        const r = await rpc('wd_login', { p_id: o.id, p_pw: o.pw });
+        if (!r.ok) return emit({ t: 'error', text: r.error });
+        me.id = r.id; me.token = r.token; me.admin = !!r.admin; me.char = r.char || null;
+        joinLobby();
+        emit({ t: 'welcome', id: me.id, admin: me.admin, char: summary(me.char) });
+        await lobbyReady; return sendRooms();
+      }
+      if (!me.id) return;
+      if (o.t === 'rooms') return sendRooms();
+      if (o.t === 'createRoom') return createRoom(o.name, o.pw);
+      if (o.t === 'joinRoom') return joinRoom(o.name, o.pw);
+      if (o.t === 'leaveRoom') return leaveRoom();
+      if (o.t === 'cmd' && o.cmd) {
+        const c = o.cmd;
+        if (c.t === 'chat' && typeof c.text === 'string' && me.admin) {
+          const [k, a, b] = c.text.trim().split(/\s+/);
+          if (k === '/비번' || k === '/삭제' || k === '/목록') { const r = await rpc('wd_admin', { p_token: me.token, p_cmd: k.slice(1), p_a: a || null, p_b: b || null }); return emit({ t: 'note', text: r.text, type: r.ok ? 'info' : 'bad' }); }
+          if (k === '/이동') return toHost({ t: 'move', q: ((a || '') + (b || '')).replace(/\s/g, ''), x: isNaN(+a) ? null : +a, y: isNaN(+b) ? null : +b });
+        }
+        return toHost({ t: 'cmd', cmd: c });
+      }
+    } catch (e) { emit({ t: 'error', text: '연결이 잠시 불안정해요. 다시 해 주세요 (' + e.message + ')' }); }
+  }
+  return { connect(fn) { emit = fn; }, send, get room() { return room; } };
+})();

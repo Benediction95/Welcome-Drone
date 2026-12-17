@@ -2,57 +2,105 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>WD Online</title>
-<link rel="icon" href="../favicon.png">
-<script>
-  // 게임 서버 주소. 서버를 켠 뒤 이 한 줄만 바꾸면 홈페이지 버튼이 바로 게임으로 들어갑니다.
-  // 예: window.WD_SERVER = 'https://wd-online.example.com';
-  window.WD_SERVER = '';
-</script>
-<style>
-@font-face{font-family:"SongMyung";src:url(SongMyung-Regular.woff2) format("woff2");font-display:swap}
-:root{--gold:#D4AF37;--gold2:#e6c860;--ink:#e9dfc8;--mute:#8f8572}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#060504;color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
-body{display:grid;place-items:center;overflow:hidden}
-.bg{position:fixed;inset:0;background:url(castle.jpg) center 40%/cover no-repeat;filter:brightness(.55) saturate(.9);transform:scale(1.04);animation:drift 30s ease-in-out infinite alternate}
-.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 30%,rgba(0,0,0,.85) 100%)}
-@keyframes drift{to{transform:scale(1.1) translate(-1.5%,-1%)}}
-main{position:relative;text-align:center;padding:40px 24px;max-width:560px}
-h1{font-family:"SongMyung",serif;font-weight:400;font-size:clamp(52px,11vw,96px);letter-spacing:.04em;color:#f3e2b4;text-shadow:0 2px 0 #000,0 0 32px rgba(212,140,40,.45)}
-.sub{margin-top:6px;color:var(--mute);letter-spacing:.3em;font-size:13px}
-.state{margin-top:38px;font-size:15px;line-height:1.7}
-.state b{color:var(--gold2);font-weight:600}
-.go{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:14px 30px;border:1px solid var(--gold);border-radius:999px;color:#111;background:var(--gold);font-weight:700;letter-spacing:.08em;text-decoration:none;font-size:15px;transition:background .25s}
-.go:hover{background:var(--gold2)}
-.go:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.go[hidden]{display:none}
-.back{display:inline-block;margin-top:28px;color:var(--mute);font-size:13px;text-decoration:none;border-bottom:1px solid rgba(143,133,114,.4)}
-.back:hover{color:var(--ink)}
-@media (prefers-reduced-motion:reduce){.bg{animation:none}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
-<main>
+<div id="login" class="frame">
   <h1>WD Online</h1>
   <p class="sub">피와 강철의 땅</p>
-  <p class="state" id="state">게임 서버에 연결하는 중…</p>
-  <a class="go" id="go" href="#" hidden>게임 시작</a><br>
-  <a class="back" href="../index.html">웰컴드론 홈페이지로 돌아가기</a>
-</main>
-<script>
-(function () {
-  var S = (window.WD_SERVER || '').replace(/\/$/, ''), st = document.getElementById('state'), go = document.getElementById('go');
-  if (!S) { st.innerHTML = '게임 서버를 준비하고 있어요.<br><b>곧 열립니다.</b>'; return; }
-  go.href = S + '/';
-  var done = false, t = setTimeout(function () { if (!done) { st.innerHTML = '게임 서버가 지금 꺼져 있어요.<br>잠시 뒤에 다시 들어와 주세요.'; go.hidden = false; go.textContent = '그래도 들어가 보기'; } }, 6000);
-  fetch(S + '/data.json', { cache: 'no-store' }).then(function (r) {
-    if (!r.ok) throw 0; done = true; clearTimeout(t);
-    st.innerHTML = '서버가 열려 있어요. 들어가는 중…'; location.replace(S + '/');
-  }).catch(function () { done = true; clearTimeout(t); st.innerHTML = '게임 서버가 지금 꺼져 있어요.<br>잠시 뒤에 다시 들어와 주세요.'; go.hidden = false; go.textContent = '그래도 들어가 보기'; });
-})();
-</script>
+  <input id="lid" placeholder="아이디" maxlength="12" autocomplete="username">
+  <input id="lpw" type="password" placeholder="비밀번호" autocomplete="current-password">
+  <div class="row"><button id="btnLogin">접속</button><button id="btnReg">회원가입</button></div>
+  <div id="lmsg"></div>
+</div>
+
+<div id="lobby" class="frame" hidden>
+  <h2>대기실</h2>
+  <div id="mychar"></div>
+  <div class="cols">
+    <div class="list">
+      <div class="title">열린 방 <span class="hint">(최대 8명)</span></div>
+      <div id="roomlist"></div>
+    </div>
+    <div class="make">
+      <div class="title">방 만들기</div>
+      <input id="rname" placeholder="방 이름" maxlength="16">
+      <input id="rpw" placeholder="비밀번호 (없으면 비워 두기)" maxlength="16">
+      <button id="btnMake">방 만들기</button>
+      <div class="title" style="margin-top:16px">방 참가</div>
+      <input id="jpw" placeholder="잠긴 방 비밀번호" maxlength="16">
+      <div class="hint">목록에서 방을 클릭하면 들어가요</div>
+      <div id="rmsg"></div>
+    </div>
+  </div>
+</div>
+
+<div id="game" hidden>
+  <canvas id="cv"></canvas>
+  <!-- 왼쪽 위: 대화창 -->
+  <div id="chatbox" class="frame">
+    <div class="tabs" id="chatTabs"><span data-f="all" class="on">전체</span><span data-f="chat">대화</span><span data-f="whisper">귓속말</span><span data-f="fight">전투</span><span data-f="sys">알림</span></div>
+    <div id="log"></div>
+    <input id="chat" placeholder="Enter: 대화 · /귓 아이디 내용: 귓속말" maxlength="120">
+  </div>
+  <!-- 가운데 위: 고른 대상 -->
+  <div id="target" class="frame" hidden><div class="tn"><span id="tName"></span><span id="tLv"></span></div><div class="g tg"><div id="tHpBar"></div><canvas id="tGl"></canvas><span id="tHpTxt"></span></div></div>
+  <!-- 오른쪽 위: 작은 지도 -->
+  <div id="mini" class="frame"><canvas id="miniCv" width="170" height="130"></canvas><div id="where"></div><div id="clock"></div></div>
+  <div id="buffs"></div>
+  <div id="toast"></div>
+  <div id="death" class="frame" hidden><div class="big">쓰러졌습니다</div><div id="deathTxt"></div></div>
+  <!-- 창들 -->
+  <div id="charWin" class="frame win" hidden>
+    <div class="wt">캐릭터 <span class="hint">C</span><b class="x" data-close="charWin">✕</b></div>
+    <div class="cw"><div class="doll" id="doll"></div><div class="stats" id="stats"></div></div>
+  </div>
+  <div id="inv" class="frame win" hidden>
+    <div class="wt">소지품 <span class="hint">I</span><b class="x" data-close="inv">✕</b></div>
+    <div id="bag"></div>
+    <div class="hint" id="invhint"></div>
+  </div>
+  <div id="roster" class="frame win" hidden>
+    <div class="wt">이 방 사람들 <span class="hint">P</span><b class="x" data-close="roster">✕</b></div>
+    <div id="rosterBody"></div>
+  </div>
+  <div id="settings" class="frame win" hidden>
+    <div class="wt">설정 <span class="hint">Esc</span><b class="x" data-close="settings">✕</b></div>
+    <div id="setBody"></div>
+    <div class="row2"><button id="btnKeys">조작 안내</button><button id="btnLeave">방 나가기</button></div>
+  </div>
+  <div id="keys" class="frame win" hidden>
+    <div class="wt">조작 안내<b class="x" data-close="keys">✕</b></div>
+    <table class="keyt">
+      <tr><td>왼쪽 클릭</td><td>이동 · 괴물 공격 · 물건 줍기 · NPC 대화</td></tr>
+      <tr><td>Shift + 클릭</td><td>사람 공격 (PK)</td></tr>
+      <tr><td>1 2 3 4 · Q W E R</td><td>단축칸 사용 — 소지품의 무기·물약·가호·두루마리를 끌어다 칸에 놓으세요. 칸 밖으로 끌어내면 빠져요</td></tr>
+      <tr><td>Z</td><td>자동사냥 켜기·끄기 (가까운 괴물 공격, 물건 줍기, 체력이 반 아래면 물약)</td></tr>
+      <tr><td>C / I / P / M</td><td>캐릭터 · 소지품 · 사람 목록 · 대륙 지도</td></tr>
+      <tr><td>Enter</td><td>대화 (/귓 아이디 내용: 귓속말)</td></tr>
+      <tr><td>Esc</td><td>창 닫기 · 설정</td></tr>
+      <tr><td>소지품에서</td><td>두 번 클릭: 착용·사용 · 오른쪽 클릭: 메뉴 · 끌어서 단축칸에 놓기</td></tr>
+    </table>
+  </div>
+  <div id="npc" class="frame win" hidden><div class="wt"><span id="npcTitle"></span><b class="x" id="npcClose">✕</b></div><div id="npcBody"></div></div>
+  <div id="ctx" class="frame" hidden></div>
+  <div id="tip" class="frame" hidden></div>
+  <!-- 아래: 주 막대 -->
+  <div id="bar">
+    <div id="expLine"><div id="gExp"></div><canvas id="expGl"></canvas><span id="tExp"></span></div>
+    <div id="orb" title="체력"><div id="orbFill"><i></i></div><canvas id="orbGl"></canvas><img src="assets/ui/orb_glass.png" alt=""><img src="assets/ui/orb_ring.png" alt=""><span id="tHp"></span></div>
+    <div class="me"><div class="lv"><span id="sLv"></span></div><div><div class="nm" id="sName"></div><div class="sub" id="sSub"></div></div></div>
+    <div id="quick"></div>
+    <button id="btnAuto" class="lit" title="자동사냥 (Z)">자동<br>사냥</button>
+    <div class="menu"><button class="lit" data-w="charWin" title="캐릭터 (C)"><svg viewBox="0 0 24 24"><path d="M12 3c-4.4 0-7 3.2-7 7.5V15l2 2v3h3v-4h4v4h3v-3l2-2v-4.5C19 6.2 16.4 3 12 3zm-4.5 9.5h9v1.6h-9z"/></svg></button><button class="lit" data-w="inv" title="소지품 (I)"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1.2 3.2C17.6 7.6 20 11 20 14.5 20 18.6 16.6 21 12 21s-8-2.4-8-6.5C4 11 6.4 7.6 10.2 6.2zm1 6v2h4V9z"/></svg></button><button class="lit" data-w="map" title="대륙 지도 (M)"><svg viewBox="0 0 24 24"><path d="M3 5l5.5-2 7 2.5L21 3.5v15.5l-5.5 2-7-2.5L3 20.5zm6 .6v11.3l6 2.1V7.7z"/></svg></button><button class="lit" data-w="roster" title="이 방 사람들 (P)"><svg viewBox="0 0 24 24"><path d="M8 11a3.2 3.2 0 110-6.4A3.2 3.2 0 018 11zm8 0a3.2 3.2 0 110-6.4A3.2 3.2 0 0116 11zM2 19c0-3.3 2.7-6 6-6s6 2.7 6 6zm11.3 0c-.2-2.3-1.3-4.3-3-5.5.9-.3 1.8-.5 2.7-.5 3.3 0 6 2.7 6 6z"/></svg></button><button class="lit" data-w="settings" title="설정 (Esc)"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.7 1.8.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.8 2.7.5v3.4l-2.7.5-.8 1.8 1.6 2.3-2.4 2.4-2.3-1.6-1.8.8-.5 2.7h-3.4l-.5-2.7-1.8-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.8L2 13.7v-3.4l2.7-.5.8-1.8-1.6-2.3 2.4-2.4 2.3 1.6 1.8-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button></div>
+  </div>
+</div>
+<script src="uifx.js"></script>
+<script src="sound.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="net.js"></script>
+<script src="main.js"></script>
 </body>
 </html>
