@@ -146,6 +146,8 @@ label input,label select,label textarea{margin-top:3px;color:var(--ink);font-wei
 .opt td.cam{width:4.5em}
 .opt .amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:7.5em;font-size:14px}
 .opt .sub{font-weight:400}
+.opt input.ocrchk{border-color:#e0b43a;box-shadow:0 0 0 2px rgba(224,180,58,.25)}
+.camb.busy{opacity:.6;pointer-events:none}
 .camb.has{background:light-dark(#e3f6ec,#0f2c1d);border-color:var(--ok);color:var(--ok)}
 .camb.over{background:light-dark(#dfe6ff,#1a2350);border-color:var(--blue2)}
 .mini{min-height:30px;padding:0 10px;font-size:12px;margin-left:6px;border-radius:8px}
@@ -331,7 +333,7 @@ const OPTNAME={nozzle:'확장노즐',charger:'C8000 충전기',spreader:'입제�
 function unitOf(r,k){const P=PRICE[r.model];if(!P)return null;if(/^bat/.test(k)){const b=P.bat;return b[r.batType]??Object.values(b)[0]}return P[k]??null}
 function qtyOf(r,k){const o=r.opts?.[k]||{};const q=num(o.q);return q!==null?q:(o.v?1:0)}
 function calc(r){const P=PRICE[r.model];if(!P)return null;let opt=0;const rows={};for(const [k] of OPTS){const u=unitOf(r,k),q=qtyOf(r,k);rows[k]={u,q,a:u==null?null:u*q};if(u!=null)opt+=u*q}return {P,body:P.body,opt,total:P.body+opt,rows}}
-let store=null, items=new Map(), openId=null, draft=null, dirty=false, sel=new Set();const ocrOk=null;
+let store=null, items=new Map(), openId=null, draft=null, dirty=false, sel=new Set();const ocrOk=null,ocrChk=new Set();
 
 /* ---------- 저장소: 홈페이지 저장소(깃허브)에 비밀번호로 잠근 파일 ---------- */
 const GH={owner:'Benediction95',repo:'welcome-drone',branch:'main',data:'admin/data.enc',dir:'admin/files/'};
@@ -508,7 +510,7 @@ $('btnSelClear').addEventListener('click',()=>{sel.clear();$('ckAll').checked=fa
 /* ---------- 편집 ---------- */
 function openEditor(id){
   openId=id;const base=id&&items.get(id)?items.get(id):{...DEF,date:today()};
-  draft=JSON.parse(JSON.stringify(base));draft.opts=draft.opts||{};draft.photos=draft.photos||[];
+  ocrChk.clear();draft=JSON.parse(JSON.stringify(base));draft.opts=draft.opts||{};draft.photos=draft.photos||[];
   dirty=false;renderEditor();$('ed').classList.add('on');document.body.style.overflow='hidden';
   setTimeout(()=>$('edBody').querySelector('input')?.focus(),50);
 }
@@ -526,9 +528,9 @@ function renderEditor(){
   $('edTitle').textContent=isNew?'신규 작성':(draft.name||'(이름 없음)')+(draft.model?' · '+draft.model:'');
   $('edDel').hidden=isNew;$('edHide').hidden=isNew;$('edHide').textContent=draft.hidden?'숨김 풀기':'목록에서 숨기기';
   let h=SECTIONS.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="grid">${fs.map(fieldHtml).join('')}</div></fieldset>`).join('');
-  const ocr=false,cam=true,P=PRICE[draft.model];
+  const ocr=true,ocrAll=false,cam=true,P=PRICE[draft.model];
   const pc=k=>(draft.photos||[]).filter(p=>p.opt===k).length;
-  h+=`<fieldset><legend>옵션 (계약서 구입 품목)</legend>${P&&Object.keys(P.bat).length>1?`<label style="max-width:320px;margin-bottom:10px">배터리 종류<select data-f="batType" id="f_batType">${Object.entries(P.bat).map(([n,u])=>`<option value="${esc(n)}"${(draft.batType||Object.keys(P.bat)[0])===n?' selected':''}>${esc(n)} · ${won(u)}원</option>`).join('')}</select></label>`:''}${P?'':'<p class="hint" style="margin:0 0 8px">위에서 기체를 고르면 품목마다 단가와 금액이 나와요.</p>'}${ocr?`<label class="drop ocr" data-ocr="all">명판 사진 여러 장을 여기에 끌어다 놓으면 시리얼을 읽어서 맞는 칸에 넣어요<br><span class="hint">줄마다 있는 ‘사진’ 버튼에 한 장씩 놓아도 돼요 · 눌러서 고르기</span><input type="file" accept="image/*" multiple data-ocrpick="all" hidden></label><p class="hint" id="ocrMsg" style="margin:6px 0 0"></p>`:''}<div class="scroll"><table class="opt"><thead><tr><th>품목</th><th>수량</th><th>제품 시리얼 / 내용</th><th class="amt">금액</th>${cam?'<th></th>':''}</tr></thead><tbody>${OPTS.map(([k,l])=>{const o=draft.opts[k]||{},n=pc(k);const nm=P?(/^bat/.test(k)?l:(OPTNAME[k]||l)):l;return `<tr><td>${esc(nm)}<span class="sub" id="unit_${k}"></span></td><td><input data-o="${k}" data-p="q" id="o_${k}_q" inputmode="numeric" value="${esc(o.q??'')}" aria-label="${l} 수량"></td><td><input data-o="${k}" data-p="v" id="o_${k}_v" value="${esc(o.v??'')}" aria-label="${l} 시리얼"></td><td class="amt" id="amt_${k}"></td>${cam?`<td class="cam"><label class="camb${n?' has':''}" data-camdrop="${k}" title="${l} 사진을 끌어다 놓거나 눌러서 고르기${ocr?' — 시리얼을 읽어서 넣어요':''}">사진${n?' '+n:''}<input type="file" accept="image/*" data-ocrpick="${k}" hidden></label></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="3" style="text-align:right;font-weight:700">옵션 합계</td><td class="amt" id="amt_sum" style="font-weight:800"></td>${cam?'<td></td>':''}</tr></tfoot></table></div></fieldset>`;
+  h+=`<fieldset><legend>옵션 (계약서 구입 품목)</legend>${P&&Object.keys(P.bat).length>1?`<label style="max-width:320px;margin-bottom:10px">배터리 종류<select data-f="batType" id="f_batType">${Object.entries(P.bat).map(([n,u])=>`<option value="${esc(n)}"${(draft.batType||Object.keys(P.bat)[0])===n?' selected':''}>${esc(n)} · ${won(u)}원</option>`).join('')}</select></label>`:''}${P?'':'<p class="hint" style="margin:0 0 8px">위에서 기체를 고르면 품목마다 단가와 금액이 나와요.</p>'}${ocrAll?`<label class="drop ocr" data-ocr="all">명판 사진 여러 장을 여기에 끌어다 놓으면 시리얼을 읽어서 맞는 칸에 넣어요<br><span class="hint">줄마다 있는 ‘사진’ 버튼에 한 장씩 놓아도 돼요 · 눌러서 고르기</span><input type="file" accept="image/*" multiple data-ocrpick="all" hidden></label><p class="hint" id="ocrMsg" style="margin:6px 0 0"></p>`:''}<div class="scroll"><table class="opt"><thead><tr><th>품목</th><th>수량</th><th>제품 시리얼 / 내용</th><th class="amt">금액</th>${cam?'<th></th>':''}</tr></thead><tbody>${OPTS.map(([k,l])=>{const o=draft.opts[k]||{},n=pc(k);const nm=P?(/^bat/.test(k)?l:(OPTNAME[k]||l)):l;return `<tr><td>${esc(nm)}<span class="sub" id="unit_${k}"></span></td><td><input data-o="${k}" data-p="q" id="o_${k}_q" inputmode="numeric" value="${esc(o.q??'')}" aria-label="${l} 수량"></td><td><input data-o="${k}" data-p="v" id="o_${k}_v" value="${esc(o.v??'')}" aria-label="${l} 시리얼"${ocrChk.has(k)?' class="ocrchk" title="사진에서 읽은 값이에요 — 명판과 맞는지 확인해 주세요"':''}></td><td class="amt" id="amt_${k}"></td>${cam?`<td class="cam"><label class="camb${n?' has':''}" data-camdrop="${k}" title="${l} 사진을 끌어다 놓거나 눌러서 고르기${ocr?' — 시리얼을 읽어서 넣어요':''}">사진${n?' '+n:''}<input type="file" accept="image/*" data-ocrpick="${k}" hidden></label></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="3" style="text-align:right;font-weight:700">옵션 합계</td><td class="amt" id="amt_sum" style="font-weight:800"></td>${cam?'<td></td>':''}</tr></tfoot></table></div></fieldset>`;
   h+=`<fieldset><legend>특이사항</legend><textarea data-f="note" id="f_note" rows="4">${esc(draft.note||'')}</textarea></fieldset>`;
   h+=`<fieldset><legend>사진 · 자료</legend><div class="photos" id="phs">${(draft.photos||[]).map((p,i)=>photoHtml(p,i)).join('')}${assets?'<label class="addph" for="phIn">+ 사진·PDF 추가</label>':''}</div><input type="file" id="phIn" accept="image/*,application/pdf" multiple hidden></fieldset>`;
   h+=`${signBox()}<div class="docs"><h3>서류 만들기</h3><div class="hint" id="docHint"></div><p class="miss" id="miss"></p><div class="row"><button class="pri" type="button" id="mkContract">계약서 (한글)</button><button class="pri" type="button" id="mkPledge">서약서 (워드)</button><button type="button" id="mkBundle">둘 다 날짜 폴더로 압축</button></div>${draft.driveUrl&&/^https:\/\//.test(draft.driveUrl)?`<p class="hint" style="margin:8px 0 0">드라이브에 넣은 적 있어요${draft.driveAt?' ('+esc(draft.driveAt.slice(0,10))+')':''} · <a href="${esc(draft.driveUrl)}" target="_blank" rel="noopener">날짜 폴더 열기</a></p>`:''}</div>`;
@@ -565,7 +567,7 @@ $('edBody').addEventListener('input',e=>{
   if(t.dataset.f==='batType'){draft.batType=t.value;setDirty(true);updCalc();return}
   if(t.dataset.f==='price')draft.priceAuto=false;
   if(t.dataset.f){draft[t.dataset.f]=t.dataset.f==='status'?Number(t.value):t.value}
-  else if(t.dataset.o){(draft.opts[t.dataset.o]=draft.opts[t.dataset.o]||{})[t.dataset.p]=t.value}
+  else if(t.dataset.o){(draft.opts[t.dataset.o]=draft.opts[t.dataset.o]||{})[t.dataset.p]=t.value;if(t.dataset.p==='v'&&ocrChk.delete(t.dataset.o)){t.classList.remove('ocrchk');t.removeAttribute('title')}}
   else return;
   setDirty(true);updDocHint();updCalc();
 });
@@ -732,14 +734,45 @@ $('edBody').addEventListener('dragleave',e=>{const z=e.target.closest('[data-dro
 $('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(!z||!hasFiles(e))return;e.preventDefault();e.stopPropagation();z.classList.remove('over');if(dirty){toast('먼저 저장을 눌러 주세요');return}uploadSigned(openId,e.dataTransfer.files,e.dataTransfer.files.length===1?z.dataset.drop:null)});
 $('edBody').addEventListener('change',e=>{const p=e.target.dataset?.pick;if(!p)return;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(dirty){toast('먼저 저장을 눌러 주세요');return}uploadSigned(openId,fs.slice(0,1),p)});
 
-/* ---------- 옵션 사진 ---------- */
+/* ---------- 옵션 사진 + 시리얼 자동 읽기 (사진은 이 브라우저 안에서만 읽어요) ---------- */
+let ocrWorker=null;
+function ocrLoad(){
+  if(ocrWorker)return ocrWorker;
+  ocrWorker=(async()=>{
+    if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('글자 읽기 도구를 불러오지 못했어요'));document.head.appendChild(sc)});
+    const w=await Tesseract.createWorker('eng');
+    await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/:-. '});
+    return w})();
+  ocrWorker.catch(()=>{ocrWorker=null});
+  return ocrWorker}
+function ocrPrep(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const sc=Math.min(2.5,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+    const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.4)';x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('이 사진 형식은 읽을 수 없어요 (HEIC는 JPG로 바꿔 주세요)'))};im.src=u})}
+function pickSerial(txt){
+  const t=(txt||'').toUpperCase().replace(/[^A-Z0-9\n:/. -]/g,' ');
+  const sn=t.match(/\bS\s*[\/.]?\s*N\b\s*[:.\-]?\s*([A-Z0-9]{8,24})/);if(sn)return sn[1];
+  const c=(t.match(/[A-Z0-9]{10,24}/g)||[]).filter(w=>(w.match(/\d/g)||[]).length>=4);
+  c.sort((a,b)=>(/[A-Z]/.test(b)-/[A-Z]/.test(a))||(b.length-a.length));return c[0]||''}
+async function readSerial(file){const w=await ocrLoad();const c=await ocrPrep(file);
+  let best='';for(const r of [0,90,270]){let cv=c;if(r){cv=document.createElement('canvas');cv.width=c.height;cv.height=c.width;const x=cv.getContext('2d');x.translate(cv.width/2,cv.height/2);x.rotate(r*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2)}
+    const {data}=await w.recognize(cv);best=pickSerial(data.text);if(best)break}
+  return best}
 async function optPhoto(k,files){
   files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic)$/i.test(f.name)).slice(0,1);
   if(!files.length){toast('사진 파일을 넣어 주세요');return}
-  const lab=OPTS.find(o=>o[0]===k)?.[1]||'옵션';
-  try{toast(`${lab} 사진 올리는 중…`);const r=await assets.upload(files[0]);draft.photos.push({id:r.id,name:`${lab} · ${files[0].name}`,type:r.contentType,opt:k});setDirty(true);renderEditor();toast(`${lab} 사진을 붙였어요. 저장을 눌러 주세요.`)}
+  const lab=OPTS.find(o=>o[0]===k)?.[1]||'옵션',btn=document.querySelector(`[data-camdrop="${k}"]`);
+  btn?.classList.add('busy');
+  const rd=readSerial(files[0]).catch(e=>({err:e}));
+  try{toast(`${lab} 사진 올리는 중…`);const r=await assets.upload(files[0]);draft.photos.push({id:r.id,name:`${lab} · ${files[0].name}`,type:r.contentType,opt:k});setDirty(true);renderEditor();toast(`${lab} 사진을 붙였어요. 시리얼 읽는 중…`)}
   catch(e){toast(e.message||'사진을 붙이지 못했어요')}
-}
+  const sn=await rd;document.querySelector(`[data-camdrop="${k}"]`)?.classList.remove('busy');
+  if(sn&&sn.err){toast(sn.err.message||'시리얼을 읽지 못했어요 — 칸에 직접 적어 주세요');return}
+  if(!sn){toast(`${lab} 사진에서 시리얼을 찾지 못했어요 — 칸에 직접 적어 주세요`);return}
+  const o=(draft.opts[k]=draft.opts[k]||{}),had=(o.v||'').trim();
+  if(had&&had!==sn){toast(`${lab} 칸에 이미 값이 있어서 그대로 뒀어요 (사진에서 읽은 값: ${sn})`);return}
+  o.v=sn;ocrChk.add(k);setDirty(true);renderEditor();
+  toast(`${lab} 시리얼 ${sn} 을(를) 넣었어요 — 명판과 맞는지 확인하고 저장해 주세요`)}
 $('edBody').addEventListener('change',e=>{const k=e.target.dataset?.ocrpick;if(!k)return;const fs=[...e.target.files];e.target.value='';if(fs.length&&k!=='all')optPhoto(k,fs)});
 $('edBody').addEventListener('dragover',e=>{const z=e.target.closest('[data-camdrop]');if(!z||!hasFiles(e))return;e.preventDefault();z.classList.add('over')});
 $('edBody').addEventListener('dragleave',e=>{const z=e.target.closest('[data-camdrop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
