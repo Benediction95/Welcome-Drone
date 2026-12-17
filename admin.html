@@ -820,10 +820,10 @@ function pickArea(file,lab){return new Promise(res=>{
   const kd=e=>{if(e.key==='Escape')done(null)};addEventListener('keydown',kd);
   m.querySelector('.row').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='sel'&&R){const p=.015;done({x:Math.max(0,R.x-p),y:Math.max(0,R.y-p),w:Math.min(1-Math.max(0,R.x-p),R.w+2*p),h:Math.min(1-Math.max(0,R.y-p),R.h+2*p)})}else if(a==='all')done('all');else if(a==='skip')done(null)};
   img.onerror=()=>done('all')})}
-function pickBat(txt){ /* 배터리 시리얼은 CN0000… 로 시작 — 흔한 오독(CM, GN, GM, O↔0) 바로잡기, 띄어 쓴 묶음도 끝까지 */
+function pickBat(txt){ /* 배터리 시리얼은 CN0000… 또는 CM0000… 로 시작 — 읽은 N/M은 그대로 두고 G→C, O→0만 바로잡기, 띄어 쓴 묶음도 끝까지 */
   const t=(txt||'').toUpperCase().replace(/[^A-Z0-9\n]/g,' ');
-  const m=t.match(/\b[CG] ?[MN] ?([0O]{4}) ?([A-Z0-9]{2,24}(?: {1,3}[A-Z0-9]{2,12}){0,5})/);
-  return m?'CN'+m[1].replace(/O/g,'0')+m[2].replace(/ /g,''):''}
+  const m=t.match(/\b[CG] ?([MN]) ?([0O]{4}) ?([A-Z0-9]{2,24}(?: {1,3}[A-Z0-9]{2,12}){0,5})/);
+  return m?'C'+m[1]+m[2].replace(/O/g,'0')+m[3].replace(/ /g,''):''}
 function pickSerial(txt){
   const t=(txt||'').toUpperCase().replace(/[^A-Z0-9\n:/. -]/g,' ');
   const sn=t.match(/\bS\s*[\/.]?\s*N\b\s*[:.\-]?\s*([A-Z0-9]{8,24})/);if(sn)return sn[1];
@@ -832,7 +832,7 @@ function pickSerial(txt){
 function areaText(txt,bat){ /* 네모로 고른 부분: 글자를 자르지 않고 가장 긴 줄을 통째로 */
   const L=(txt||'').toUpperCase().split(/\n+/).map(l=>l.replace(/[^A-Z0-9]/g,'').replace(/^S\/?N/,'')).filter(l=>l.length>=4);
   if(!L.length)return '';L.sort((a,b)=>b.length-a.length);let v=L[0];
-  if(bat){const m=v.match(/[CG][MN][0O]{3,5}/);if(m){const z=m[0].slice(2).replace(/O/g,'0');v='CN'+z+v.slice(m.index+m[0].length)}}
+  if(bat){const m=v.match(/[CG][MN][0O]{3,5}/);if(m){v='C'+m[0][1]+m[0].slice(2).replace(/O/g,'0')+v.slice(m.index+m[0].length)}}
   return v}
 async function readSerial(file,k,rect){const bat=/^bat/.test(k||'');let fb='';const w=await ocrLoad();const c=await ocrPrep(file,rect);
   if(rect){ /* 고른 부분만: 한 줄이면 한 줄 모드로 읽어 끝까지 다 담기 */
