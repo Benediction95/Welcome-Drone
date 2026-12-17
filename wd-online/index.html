@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WD Online</title>
+<link rel="icon" href="../favicon.png">
+<script>
+  // 게임 서버 주소. 서버를 켠 뒤 이 한 줄만 바꾸면 홈페이지 버튼이 바로 게임으로 들어갑니다.
+  // 예: window.WD_SERVER = 'https://wd-online.example.com';
+  window.WD_SERVER = '';
+</script>
+<style>
+@font-face{font-family:"SongMyung";src:url(SongMyung-Regular.woff2) format("woff2");font-display:swap}
+:root{--gold:#D4AF37;--gold2:#e6c860;--ink:#e9dfc8;--mute:#8f8572}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#060504;color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+body{display:grid;place-items:center;overflow:hidden}
+.bg{position:fixed;inset:0;background:url(castle.jpg) center 40%/cover no-repeat;filter:brightness(.55) saturate(.9);transform:scale(1.04);animation:drift 30s ease-in-out infinite alternate}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 30%,rgba(0,0,0,.85) 100%)}
+@keyframes drift{to{transform:scale(1.1) translate(-1.5%,-1%)}}
+main{position:relative;text-align:center;padding:40px 24px;max-width:560px}
+h1{font-family:"SongMyung",serif;font-weight:400;font-size:clamp(52px,11vw,96px);letter-spacing:.04em;color:#f3e2b4;text-shadow:0 2px 0 #000,0 0 32px rgba(212,140,40,.45)}
+.sub{margin-top:6px;color:var(--mute);letter-spacing:.3em;font-size:13px}
+.state{margin-top:38px;font-size:15px;line-height:1.7}
+.state b{color:var(--gold2);font-weight:600}
+.go{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:14px 30px;border:1px solid var(--gold);border-radius:999px;color:#111;background:var(--gold);font-weight:700;letter-spacing:.08em;text-decoration:none;font-size:15px;transition:background .25s}
+.go:hover{background:var(--gold2)}
+.go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.go[hidden]{display:none}
+.back{display:inline-block;margin-top:28px;color:var(--mute);font-size:13px;text-decoration:none;border-bottom:1px solid rgba(143,133,114,.4)}
+.back:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.bg{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main>
+  <h1>WD Online</h1>
+  <p class="sub">피와 강철의 땅</p>
+  <p class="state" id="state">게임 서버에 연결하는 중…</p>
+  <a class="go" id="go" href="#" hidden>게임 시작</a><br>
+  <a class="back" href="../index.html">웰컴드론 홈페이지로 돌아가기</a>
+</main>
+<script>
+(function () {
+  var S = (window.WD_SERVER || '').replace(/\/$/, ''), st = document.getElementById('state'), go = document.getElementById('go');
+  if (!S) { st.innerHTML = '게임 서버를 준비하고 있어요.<br><b>곧 열립니다.</b>'; return; }
+  go.href = S + '/';
+  var done = false, t = setTimeout(function () { if (!done) { st.innerHTML = '게임 서버가 지금 꺼져 있어요.<br>잠시 뒤에 다시 들어와 주세요.'; go.hidden = false; go.textContent = '그래도 들어가 보기'; } }, 6000);
+  fetch(S + '/data.json', { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw 0; done = true; clearTimeout(t);
+    st.innerHTML = '서버가 열려 있어요. 들어가는 중…'; location.replace(S + '/');
+  }).catch(function () { done = true; clearTimeout(t); st.innerHTML = '게임 서버가 지금 꺼져 있어요.<br>잠시 뒤에 다시 들어와 주세요.'; go.hidden = false; go.textContent = '그래도 들어가 보기'; });
+})();
+</script>
+</body>
+</html>

@@ -48,6 +48,11 @@ img,video{display:block}
 #nav .links a:hover::after{transform:scaleX(1);transform-origin:left}
 #nav .tel{font-size:13px;color:var(--mute);letter-spacing:.02em;white-space:nowrap}
 #nav .tel b{color:var(--ink);font-weight:500}
+#nav .wdo{display:inline-flex;align-items:center;gap:8px;padding:8px 15px 8px 13px;border:1px solid rgba(212,175,55,.55);border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--gold2);background:rgba(212,175,55,.06);white-space:nowrap;transition:background .3s,border-color .3s,color .3s}
+#nav .wdo:hover{background:var(--gold);border-color:var(--gold);color:#111}
+#nav .wdo:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+#nav .wdo i{width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+@media (max-width:600px){#nav .wdo{display:none}}
 #menuBtn{display:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);align-items:center;justify-content:center}
 #menuBtn span{width:14px;height:1.5px;background:currentColor;position:relative}
 #menuBtn span::before,#menuBtn span::after{content:"";position:absolute;left:0;width:14px;height:1.5px;background:currentColor}
@@ -223,12 +228,14 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
     <a href="contact.html">오시는 길 / 문의</a>
   </div>
   <span class="tel">대표자 최용진 · <b>010-9420-9946</b></span>
+  <a class="wdo" href="wd-online/" target="_blank" rel="noopener" title="WD Online 게임 열기"><i></i>WD Online</a>
   <button id="menuBtn" aria-label="메뉴 열기"><span></span></button>
 </nav>
 <div id="mnav">
   <button class="x" id="mClose" aria-label="메뉴 닫기"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
   <a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a>
   <a href="tel:01094209946" class="gold" style="font-size:18px;margin-top:16px">010-9420-9946</a>
+  <a href="wd-online/" target="_blank" rel="noopener" class="gold" style="font-size:15px;margin-top:10px;letter-spacing:.06em">▶ WD Online</a>
 </div>
 
 <!-- HERO -->

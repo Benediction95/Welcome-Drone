@@ -14,7 +14,7 @@
   function mount(){
     var nav;
     if ((nav = document.getElementById('nav'))) {                         // 메인·서브 페이지
-      var anchor = document.getElementById('menuBtn');
+      var anchor = nav.querySelector('.wdo') || document.getElementById('menuBtn');   // WD Online 버튼은 맨 오른쪽에 두기
       nav.insertBefore(admBtn(), anchor || null); return;
     }
     if ((nav = document.querySelector('nav .right'))) { var r = admBtn(); r.style.marginLeft = '6px'; nav.appendChild(r); return; }   // 농업용·산업용
