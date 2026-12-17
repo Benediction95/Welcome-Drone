@@ -1,6 +1,6 @@
-/* 웰컴 게시판 — 왼쪽 탭을 누르면 펼쳐지는 게시판 (읽기·내려받기: 누구나 / 글 등록은 관리자가 직접) */
+/* 웰컴 게시판 — 왼쪽 탭을 누르면 펼쳐지는 게시판. 글 목록은 홈페이지에 함께 있는 posts.json 파일에서 읽음 (외부 서비스 없음) */
 (()=>{
-const SB_URL='https://tgzgkusomrpdloudotzt.supabase.co', SB_KEY='sb_publishable_8WloOMXdiGxSuxlQbwMwdw_3Gt_TT_F', BUCKET='board';
+const POSTS_URL='posts.json';
 const css=`
 #wbTab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:45;writing-mode:vertical-rl;background:#D4AF37;color:#141006;border:0;border-radius:0 12px 12px 0;padding:18px 9px;font:600 13.5px/1 'Wanted Sans Variable','Pretendard',sans-serif;letter-spacing:.14em;cursor:pointer;box-shadow:4px 0 24px rgba(0,0,0,.35);transition:padding .35s cubic-bezier(.25,1,.5,1)}
 #wbTab:hover{padding-left:14px}
@@ -71,28 +71,23 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&pane.classList.contains('on'
 ['wheel','touchmove'].forEach(ev=>pane.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
 pane.setAttribute('data-lenis-prevent','');
 
-let sb=null, loaded=false, posts=[];
-function loadSB(){ return new Promise((res,rej)=>{ if(window.supabase) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
-async function init(){ if(sb) return; await loadSB(); sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}}); }
+let loaded=false, posts=[];
+async function load(){ const r=await fetch(POSTS_URL+'?v='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error(r.status); const d=await r.json();
+  return (Array.isArray(d)?d:[]).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||new Date(b.created_at)-new Date(a.created_at)); }
 async function list(){
   loaded=true; body.innerHTML='<div class="wbEmpty">불러오는 중…</div>';
-  try{ await init(); }catch(e){ body.innerHTML='<div class="wbEmpty">게시판을 불러오지 못했어요.<br>잠시 후 다시 열어주세요.</div>'; return; }
-  const {data,error}=await sb.from('posts').select('id,created_at,title,author_name,files,pinned').order('pinned',{ascending:false}).order('created_at',{ascending:false}).limit(100);
-  if(error){ body.innerHTML='<div class="wbEmpty">게시판을 불러오지 못했어요.</div>'; return; }
-  posts=data||[];
+  try{ posts=await load(); }catch(e){ body.innerHTML='<div class="wbEmpty">게시판을 불러오지 못했어요.<br>잠시 후 다시 열어주세요.</div>'; return; }
   if(!posts.length){ body.innerHTML='<div class="wbEmpty">아직 올라온 글이 없어요.</div>'; return; }
   body.innerHTML='';
   posts.forEach(p=>{ const n=(p.files||[]).length; const b=el(`<button class="wbItem"><div class="t">${p.pinned?'<span class="wbPin">공지</span>':''}${esc(p.title)}</div><div class="m"><span>${esc(p.author_name||'웰컴드론')}</span><span>${fmtDate(p.created_at)}</span>${n?`<span>첨부 ${n}개</span>`:''}</div></button>`); b.onclick=()=>view(p.id); body.appendChild(b); });
 }
 async function view(id){
-  body.innerHTML='<div class="wbEmpty">불러오는 중…</div>';
-  const {data:p,error}=await sb.from('posts').select('*').eq('id',id).single();
-  if(error||!p){ body.innerHTML='<div class="wbEmpty">글을 찾을 수 없어요.</div>'; return; }
+  const p=posts.find(x=>x.id===id);
+  if(!p){ body.innerHTML='<div class="wbEmpty">글을 찾을 수 없어요.</div>'; return; }
   const v=el(`<div class="wbView"><button class="wbBtn back">← 목록</button><h3>${esc(p.title)}</h3><div class="m">${esc(p.author_name||'웰컴드론')} · ${fmtDate(p.created_at)}</div><div class="c">${esc(p.body)}</div><div class="wbFiles"></div></div>`);
   v.querySelector('.back').onclick=list;
   const fl=v.querySelector('.wbFiles');
-  (p.files||[]).forEach(f=>{ const url=f.url||sb.storage.from(BUCKET).getPublicUrl(f.path,{download:f.name}).data.publicUrl;
-    fl.appendChild(el(`<a class="wbFile" href="${esc(url)}" target="_blank" rel="noopener" download="${esc(f.name)}"><i></i><b>${esc(f.name)}</b><span>${f.size?fmtSize(f.size):''}</span></a>`)); });
+  (p.files||[]).forEach(f=>{ if(!f.url) return; fl.appendChild(el(`<a class="wbFile" href="${esc(f.url)}" target="_blank" rel="noopener"><i></i><b>${esc(f.name||'다운로드')}</b><span>${f.size?fmtSize(f.size):''}</span></a>`)); });
   body.innerHTML=''; body.appendChild(v);
 }
 })();
