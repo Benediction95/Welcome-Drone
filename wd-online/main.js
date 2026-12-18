@@ -20,7 +20,7 @@ const ATK_T = [70, 150, 205, 300, 400, 500];   // 각 장이 끝나는 시각(ms
 const KFRAMES = ['idle', 'w0', 'w1', 'w2', 'w3', 'f0', 'f1', 'f2', 'f3', 'f4', 'f5'];
 const KLOADED = {};
 // 직업·성별마다 그림 묶음(assets/chars/<직업>_<성별>/<무기>/). 아직 없는 묶음은 기사 그림을 씀
-let CHARSETS = []; fetch('assets/chars/index.json').then(r => r.ok ? r.json() : []).then(a => { CHARSETS = a; }).catch(() => {});
+let CHARSETS = []; fetch('assets/chars/index.json').then(r => r.ok ? r.json() : []).then(a => { CHARSETS = a; setTimeout(() => typeof preloadPv === 'function' && preloadPv(), 0); }).catch(() => {});
 const CLS_TINT = { rogue: 'brightness(0.55) saturate(0.4)', lancer: 'sepia(0.3) hue-rotate(180deg) saturate(0.6)', berserker: 'sepia(0.6) saturate(1.5) hue-rotate(-25deg) brightness(0.85)', warrior: 'sepia(0.45) saturate(1.25) hue-rotate(-12deg) brightness(0.92)', archer: 'sepia(0.4) hue-rotate(45deg) saturate(0.75) brightness(0.88)', paladin: 'brightness(1.15) saturate(0.6) contrast(1.05)' };
 const setOf = (cls, gen) => { const k = `${cls || 'knight'}_${gen || 'm'}`; return CHARSETS.includes(k) ? k : null; };
 function kset(w, set) {
@@ -132,12 +132,21 @@ setInterval(() => { if (!$('lobby').hidden && !$('lt_market').hidden) send({ t: 
 const CLS = { knight: ['기사', '단단한 판금 갑옷. 방어가 좋고 고르게 강해요.'], warrior: ['전사', '두꺼운 몸과 큰 힘. 체력과 공격이 높지만 방어가 약해요.'], archer: ['궁수', '가볍고 빨라요. 활·석궁 피해가 크고 이동이 빨라요.'], paladin: ['성기사', '신의 축복. 가호가 오래가고 체력이 빨리 차올라요.'], rogue: ['도적', '검은 옷과 두건. 빠르고, 가끔 두 배 피해(치명타)를 줘요.'], lancer: ['창기병', '긴 창과 방패. 창을 들면 더 멀리·세게 찌르고 방어가 좋아요.'], berserker: ['광전사', '갑옷 없이 문신. 체력이 낮을수록 공격이 세져요.'] };
 let SLOTS = [], pickSlot = -1, pvTimer = null, pvDir = 0;
 function charSum(c) { c = c || {}; return { level: c.level || 1, cls: c.cls || 'knight', gender: c.gender || 'm', weapon: (c.equip && c.equip.weapon && c.equip.weapon.type) || c.startWeapon || 'longsword' }; }
+// 캐릭터 고르는 화면용 미리보기: 직업·성별마다 한 장(서 있는 모습 8방향 × 무기 7종)을 미리 받아 둠 → 직업을 바꿔도 바로 뜸
+const PV_W = ['shortsword', 'longsword', 'greatsword', 'axe', 'spear', 'bow', 'crossbow'], PV = {};
+function preloadPv() { for (const s of CHARSETS) if (!PV[s]) { PV[s] = new Image(); PV[s].onload = () => { if (!$('charmake').hidden) mkRender(); }; PV[s].src = `assets/chars/pv/${s}.webp`; } }
 function drawFig(cv, sum, dir, scale = 1) {
-  const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
-  const im = kimg(sum.weapon, 'idle', dir, sum.cls, sum.gender); if (!ok(im)) return;
+  const x = cv.getContext('2d');
+  const set = setOf(sum.cls, sum.gender), sh = set && PV[set], row = PV_W.indexOf(sum.weapon);
+  const im = ok(sh) && row >= 0 ? null : kimg(sum.weapon, 'idle', dir, sum.cls, sum.gender);
+  if (!(ok(sh) && row >= 0) && !ok(im)) { if (set) preloadPv(); return; }   // 아직 안 받았으면 앞 그림을 그대로 둠
+  x.clearRect(0, 0, cv.width, cv.height);
   const S = 215 * scale, tint = tintOf(sum.cls, sum.gender);
   x.fillStyle = 'rgba(0,0,0,0.45)'; x.beginPath(); x.ellipse(cv.width / 2, cv.height - 28 * scale, 34 * scale, 11 * scale, 0, 0, 7); x.fill();
-  if (tint) x.filter = tint; x.drawImage(im, cv.width / 2 - S / 2, cv.height - 28 * scale - 157 * scale, S, S); x.filter = 'none';
+  if (tint) x.filter = tint;
+  if (im) x.drawImage(im, cv.width / 2 - S / 2, cv.height - 28 * scale - 157 * scale, S, S);
+  else x.drawImage(sh, dir * 160, row * 160, 160, 160, cv.width / 2 - S / 2, cv.height - 28 * scale - 157 * scale, S, S);
+  x.filter = 'none';
 }
 function showCharSel(list, made) {
   SLOTS = list || []; $('charsel').hidden = false; $('cmsg').textContent = '';
@@ -185,7 +194,29 @@ function mkRender() {
   $('mkWpn').querySelectorAll('span').forEach(el => el.classList.toggle('on', el.dataset.w === MK.weapon));
   $('mkGen').querySelectorAll('span').forEach(el => el.classList.toggle('on', el.dataset.g === MK.gender));
   $('mkDesc').textContent = CLS[MK.cls][1];
+  mkStats();
   drawFig($('mkCv'), { cls: MK.cls, gender: MK.gender, weapon: MK.weapon }, MK.dir, 1.7);
+}
+// 직업 능력치: 보통(가운데 눈금) 기준으로 얼마나 오르고 내리는지 막대와 숫자로
+function mkStats() {
+  const el = $('mkStats'); if (!DATA || !DATA.classes) { el.innerHTML = ''; setTimeout(() => !$('charmake').hidden && mkStats(), 300); return; }
+  const k = DATA.classes[MK.cls], w = DATA.weapons[MK.weapon];
+  const pct = v => `${v > 0 ? '+' : ''}${Math.round(v)}%`, num = v => `${v > 0 ? '+' : ''}${v}`;
+  const rows = [
+    ['체력', (k.hp - 1) * 100, 30, pct((k.hp - 1) * 100), `처음 ${Math.floor(62 * k.hp)}`],
+    ['방어', k.ac, 3, num(k.ac), ''],
+    ['공격', k.atk, 3, num(k.atk), '때릴 때 피해'],
+    ['활·석궁', k.ranged, 3, num(k.ranged), '활·석궁 피해'],
+    ['이동 속도', (k.speed - 1) * 100, 15, pct((k.speed - 1) * 100), ''],
+    ['체력 회복', k.regen * 10, 6, k.regen ? `+${k.regen}/초` : '0', '1초에 차는 체력'],
+    ['가호 시간', (k.buff - 1) * 100, 50, pct((k.buff - 1) * 100), ''],
+  ];
+  const bar = (v, max) => { const r = Math.max(-1, Math.min(1, v / max)) * 50; return `<span class="sb"><i class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}" style="${r >= 0 ? `left:50%;width:${r}%` : `left:${50 + r}%;width:${-r}%`}"></i></span>`; };
+  const sp = k.crit ? `치명타: ${Math.round(k.crit * 100)}% 확률로 두 배 피해` : k.spear ? `창을 들면 피해 +${k.spear}, 거리 +1칸` : k.rage ? `체력이 줄수록 공격이 세짐 (최대 +${Math.round(k.rage * 100)}%)` : '';
+  el.innerHTML = `<table>${rows.map(([n, v, m, t, h]) => `<tr><td class="n">${n}</td><td>${bar(v, m)}</td><td class="v ${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '▲ ' : v < 0 ? '▼ ' : ''}${t}</td><td class="h">${h}</td></tr>`).join('')}</table>`
+    + (sp ? `<div class="sp">★ ${sp}</div>` : '')
+    + (w ? `<div class="wp">${w.name}: 피해 ${w.dmg[0]}~${w.dmg[1]} · 거리 ${w.range}칸 · ${(w.cooldownMs / 1000).toFixed(1)}초마다${w.twoHanded ? ' · 두 손' : ''}${w.ammo ? ' · 화살 필요' : ''}</div>` : '')
+    + '<div class="hint">가운데 눈금이 보통이에요. 초록은 오르고 빨강은 내려가요.</div>';
 }
 $('mkL').onclick = () => { MK.dir = (MK.dir + 7) % 8; mkRender(); };
 $('mkR').onclick = () => { MK.dir = (MK.dir + 1) % 8; mkRender(); };

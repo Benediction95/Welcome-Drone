@@ -305,9 +305,23 @@ table.shop button { padding: 2px 8px; margin-left: 4px; font-size: 12px; }
 #invite { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 960; padding: 12px 18px; text-align: center; font: 400 16px var(--serif); color: #f3e2b4; }
 #invite .row { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
 /* 판타지풍 마우스 모양 */
-body, button, .slotbox, .room, .win .wt { cursor: url(assets/ui/cur_arrow.png) 3 2, default !important; }
-input { cursor: text; }
-#cv { cursor: url(assets/ui/cur_arrow.png) 3 2, default; }
-#cv.atk { cursor: url(assets/ui/cur_sword.png) 3 3, crosshair; }
-#cv.talk { cursor: url(assets/ui/cur_talk.png) 3 2, pointer; }
+/* 어디서나(캐릭터 만들기·버튼·창 포함) 손가락 대신 판타지 화살표 */
+html, body, body *:not(input):not(textarea) { cursor: url(assets/ui/cur_arrow.png) 3 2, default !important; }
+input, textarea { cursor: text !important; }
+#cv.atk { cursor: url(assets/ui/cur_sword.png) 3 3, crosshair !important; }
+#cv.talk { cursor: url(assets/ui/cur_talk.png) 3 2, pointer !important; }
 #log .party { color: #8ff08a; }
+
+/* 캐릭터 만들기: 능력치 표 */
+#mkStats table { width: 100%; border-collapse: collapse; font: 13px var(--serif); margin-top: 4px; }
+#mkStats td { padding: 2px 4px; }
+#mkStats td.n { color: #d8c8a0; width: 64px; white-space: nowrap; }
+#mkStats td.v { width: 78px; white-space: nowrap; color: #a89a7c; }
+#mkStats td.v.up { color: #8fe07a; } #mkStats td.v.dn { color: #f08a6a; }
+#mkStats td.h { color: #7d6f55; font-size: 11px; white-space: nowrap; }
+#mkStats .sb { display: block; position: relative; height: 8px; width: 120px; background: #120d09; box-shadow: 0 0 0 1px #3e2f1c; }
+#mkStats .sb::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #a08050; }
+#mkStats .sb i { position: absolute; top: 0; bottom: 0; }
+#mkStats .sb i.up { background: linear-gradient(#9cf07f, #3d8a2c); } #mkStats .sb i.dn { background: linear-gradient(#ff9a7a, #a3301c); }
+#mkStats .sp { color: #f0d070; font: 13px var(--serif); margin-top: 4px; }
+#mkStats .wp { color: #c9b994; font: 12px var(--serif); margin-top: 3px; }
