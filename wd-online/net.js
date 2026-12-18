@@ -137,6 +137,7 @@ const Net = (() => {
 
   // ---------- 손님 ----------
   function guestConnect(r) {
+    if (r.worker) return true; // 이미 내가 방장
     r.isHost = false; r.ready = false;
     const h = hostsOf().get(r.name);
     if (!h) return false;
@@ -158,7 +159,7 @@ const Net = (() => {
   }
   // 방장이 사라졌는지 살피기
   function watchHost() {
-    const r = room; if (!r || r.isHost || r.migrating) return;
+    const r = room; if (!r || r.isHost || r.migrating || !r.hostId) return;
     const h = hostsOf().get(r.name);
     if (h && h.id === r.hostId) return;
     if (h && h.id !== r.hostId) { reconnectTo(r); return; }
@@ -178,7 +179,7 @@ const Net = (() => {
     emit({ t: 'note', text: '방장이 나갔어요. 새 방장에게 다시 연결하는 중…', type: 'info' });
     let tries = 0;
     const iv = setInterval(() => {
-      if (room !== r) return clearInterval(iv);
+      if (room !== r || r.isHost) return clearInterval(iv);
       if (guestConnect(r)) { clearInterval(iv); r.migrating = false; return; }
       if (++tries > 20) { clearInterval(iv); r.migrating = false; emit({ t: 'note', text: '방이 닫혔어요', type: 'bad' }); leaveRoom(); }
     }, 1000);
@@ -231,8 +232,8 @@ const Net = (() => {
     await lobbyReady;
     if (hostsOf().has(name)) return emit({ t: 'error', text: '같은 이름의 방이 이미 있어요' });
     const { ch, ready } = openRoomChannel(name);
-    room = { name, pw, ch, members: [], announced: true };
-    await ready;
+    room = { name, pw, ch, members: [me.id], announced: true, isHost: true, hostId: me.id }; // 기다리는 동안에도 '내가 방장'으로 표시 (방장 사라짐으로 오해하지 않게)
+    const r0 = room; await ready; if (room !== r0) return;
     startHost(room, me.char);
     emit({ t: 'joined', room: name });
   }
