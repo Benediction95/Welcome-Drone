@@ -19,12 +19,21 @@ const ATK_T = [70, 150, 205, 300, 400, 500];   // 각 장이 끝나는 시각(ms
 // 무기별 그림 묶음: 서기 1장, 걷기 4장, 공격 6장 × 8방향 (160칸, 몸 중심이 그림 가운데)
 const KFRAMES = ['idle', 'w0', 'w1', 'w2', 'w3', 'f0', 'f1', 'f2', 'f3', 'f4', 'f5'];
 const KLOADED = {};
-function kset(w) {
-  if (KLOADED[w]) return; KLOADED[w] = 1;
-  for (const f of KFRAMES) for (let d = 0; d < 8; d++) load(`k_${w}_${f}_${d}`, `assets/knight/${w}/${f}_${d}.png`);
+// 직업·성별마다 그림 묶음(assets/chars/<직업>_<성별>/<무기>/). 아직 없는 묶음은 기사 그림을 씀
+let CHARSETS = []; fetch('assets/chars/index.json').then(r => r.ok ? r.json() : []).then(a => { CHARSETS = a; }).catch(() => {});
+const CLS_TINT = { warrior: 'sepia(0.45) saturate(1.25) hue-rotate(-12deg) brightness(0.92)', archer: 'sepia(0.4) hue-rotate(45deg) saturate(0.75) brightness(0.88)', paladin: 'brightness(1.15) saturate(0.6) contrast(1.05)' };
+const setOf = (cls, gen) => { const k = `${cls || 'knight'}_${gen || 'm'}`; return CHARSETS.includes(k) ? k : null; };
+function kset(w, set) {
+  const key = (set || 'k') + ':' + w; if (KLOADED[key]) return; KLOADED[key] = 1;
+  for (const f of KFRAMES) for (let d = 0; d < 8; d++) load(`${set || 'k'}_${w}_${f}_${d}`, set ? `assets/chars/${set}/${w}/${f}_${d}.png` : `assets/knight/${w}/${f}_${d}.png`);
 }
 kset('longsword');
-function kimg(w, f, d) { kset(w); const a = img[`k_${w}_${f}_${d}`]; return ok(a) ? a : img[`k_longsword_${f}_${d}`]; }
+function kimg(w, f, d, cls, gen) {
+  const set = setOf(cls, gen);
+  if (set) { kset(w, set); const a = img[`${set}_${w}_${f}_${d}`]; if (ok(a)) return a; }
+  kset(w); const a = img[`k_${w}_${f}_${d}`]; return ok(a) ? a : img[`k_longsword_${f}_${d}`];
+}
+const tintOf = (cls, gen) => setOf(cls, gen) ? null : CLS_TINT[cls] || null;
 const ok = i => i && i.complete && i.naturalWidth > 0;
 for (let v = 0; v < 6; v++) for (const k of ['tree', 'rock', 'snowtree', 'deadtree', 'tomb']) load(`${k}_${v}`, `assets/props/${k}_${v}.png`);
 let NPCANCH = {}; fetch('assets/npc/anchors.json').then(r => r.ok ? r.json() : {}).then(a => { NPCANCH = a; for (const k of Object.keys(a)) for (let d = 0; d < 8; d++) load(`npc:${k}_${d}`, `assets/npc/${k}_idle_${d}.png`); }).catch(() => {});
@@ -62,7 +71,7 @@ let isAdmin = false;
 const WNAME = { shortsword: '숏소드', longsword: '롱소드', greatsword: '대검', axe: '도끼', spear: '창', bow: '활', crossbow: '석궁' };
 function showLobby(c) {
   $('lobby').hidden = false; $('rmsg').textContent = '';
-  if (c) $('mychar').textContent = `${myId} · Lv.${c.level} · ${c.weapon ? WNAME[c.weapon] : '맨손'}`;
+  if (c) $('mychar').textContent = `${myId} · Lv.${c.level} · ${(CLS[c.cls] || CLS.knight)[0]} · ${c.weapon ? WNAME[c.weapon] : '맨손'}`;
 }
 function renderRooms(list) {
   const html = list.length ? list.map(r => `<div class="room ${r.count >= r.max ? 'full' : ''}" data-n="${esc(r.name)}" data-l="${r.locked ? 1 : 0}"><span>${r.locked ? '🔒 ' : ''}${esc(r.name)}</span><span class="ppl">${r.count}/${r.max} · ${r.people.map(esc).join(', ')}</span></div>`).join('')
@@ -76,11 +85,81 @@ function renderRooms(list) {
 }
 $('btnMake').onclick = () => send({ t: 'createRoom', name: $('rname').value, pw: $('rpw').value });
 $('btnLeave').onclick = () => send({ t: 'leaveRoom' });
+$('btnCharSel').onclick = () => { $('lobby').hidden = true; send({ t: 'charSelect' }); };
+
+// ---------- 캐릭터 선택 (칸 3개) ----------
+const CLS = { knight: ['기사', '단단한 판금 갑옷. 방어가 좋고 고르게 강해요.'], warrior: ['전사', '두꺼운 몸과 큰 힘. 체력과 공격이 높지만 방어가 약해요.'], archer: ['궁수', '가볍고 빨라요. 활·석궁 피해가 크고 이동이 빨라요.'], paladin: ['성기사', '신의 축복. 가호가 오래가고 체력이 빨리 차올라요.'] };
+let SLOTS = [], pickSlot = -1, pvTimer = null, pvDir = 0;
+function charSum(c) { c = c || {}; return { level: c.level || 1, cls: c.cls || 'knight', gender: c.gender || 'm', weapon: (c.equip && c.equip.weapon && c.equip.weapon.type) || c.startWeapon || 'longsword' }; }
+function drawFig(cv, sum, dir, scale = 1) {
+  const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+  const im = kimg(sum.weapon, 'idle', dir, sum.cls, sum.gender); if (!ok(im)) return;
+  const S = 215 * scale, tint = tintOf(sum.cls, sum.gender);
+  x.fillStyle = 'rgba(0,0,0,0.45)'; x.beginPath(); x.ellipse(cv.width / 2, cv.height - 28 * scale, 34 * scale, 11 * scale, 0, 0, 7); x.fill();
+  if (tint) x.filter = tint; x.drawImage(im, cv.width / 2 - S / 2, cv.height - 28 * scale - 157 * scale, S, S); x.filter = 'none';
+}
+function showCharSel(list, made) {
+  SLOTS = list || []; $('charsel').hidden = false; $('cmsg').textContent = '';
+  if (made != null) pickSlot = made; else if (!SLOTS.find(c => c.slot === pickSlot)) pickSlot = SLOTS.length ? SLOTS[0].slot : -1;
+  const box = $('slots'); box.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const c = SLOTS.find(x => x.slot === i), d = document.createElement('div');
+    if (!c) { d.className = 'slot empty'; d.innerHTML = '<div><b>＋</b>새 캐릭터 만들기</div>'; d.onclick = () => openMake(i); }
+    else {
+      const sm = charSum(c.char); d.className = 'slot' + (i === pickSlot ? ' on' : '');
+      d.innerHTML = `<canvas width="230" height="270"></canvas><div class="nm">${esc(c.name)}</div><div class="inf">Lv.${sm.level} · ${CLS[sm.cls][0]} · ${sm.gender === 'f' ? '여' : '남'} · ${WNAME[sm.weapon] || ''}</div>`;
+      d.onclick = () => { pickSlot = i; showCharSel(SLOTS); };
+      d.ondblclick = () => send({ t: 'charPick', slot: i });
+      d.sum = sm;
+    }
+    box.appendChild(d);
+  }
+  $('btnStart').disabled = $('btnDelChar').disabled = pickSlot < 0;
+  clearInterval(pvTimer); pvDir = 0;
+  const tick = () => { [...box.children].forEach((d, i) => { const cv = d.querySelector('canvas'); if (cv) drawFig(cv, d.sum, i === pickSlot ? pvDir : 0, 1.4); }); };
+  tick(); pvTimer = setInterval(() => { if ($('charsel').hidden) return clearInterval(pvTimer); pvDir = (pvDir + 1) % 8; tick(); }, 650);
+  setTimeout(tick, 400); setTimeout(tick, 1200);
+}
+$('btnStart').onclick = () => { if (pickSlot >= 0) send({ t: 'charPick', slot: pickSlot }); };
+$('btnDelChar').onclick = () => {
+  const c = SLOTS.find(x => x.slot === pickSlot); if (!c) return;
+  const n = prompt(`정말 지울까요? 지우면 되돌릴 수 없어요.\n지우려면 캐릭터 이름 "${c.name}"을(를) 똑같이 적어 주세요.`);
+  if (n === c.name) send({ t: 'charDelete', slot: pickSlot, name: c.name }); else if (n != null) $('cmsg').textContent = '이름이 맞지 않아서 지우지 않았어요';
+};
+$('btnLogout').onclick = () => location.reload();
+// 새 캐릭터 만들기
+const MK = { slot: 0, cls: 'knight', gender: 'm', weapon: 'longsword', dir: 0 };
+function openMake(slot) {
+  MK.slot = slot; $('charsel').hidden = true; $('charmake').hidden = false; $('mkMsg').textContent = ''; $('mkName').value = '';
+  $('mkCls').innerHTML = Object.entries(CLS).map(([k, v]) => `<span data-c="${k}">${v[0]}</span>`).join('');
+  $('mkWpn').innerHTML = Object.entries(WNAME).map(([k, v]) => `<span data-w="${k}">${v}</span>`).join('');
+  $('mkCls').querySelectorAll('span').forEach(el => el.onclick = () => { MK.cls = el.dataset.c; mkRender(); });
+  $('mkWpn').querySelectorAll('span').forEach(el => el.onclick = () => { MK.weapon = el.dataset.w; mkRender(); });
+  $('mkGen').querySelectorAll('span').forEach(el => el.onclick = () => { MK.gender = el.dataset.g; mkRender(); });
+  mkRender(); setTimeout(mkRender, 500); $('mkName').focus();
+  clearInterval(MK.t); MK.t = setInterval(() => { if ($('charmake').hidden) return clearInterval(MK.t); MK.dir = (MK.dir + 1) % 8; mkRender(); }, 700);
+}
+function mkRender() {
+  $('mkCls').querySelectorAll('span').forEach(el => el.classList.toggle('on', el.dataset.c === MK.cls));
+  $('mkWpn').querySelectorAll('span').forEach(el => el.classList.toggle('on', el.dataset.w === MK.weapon));
+  $('mkGen').querySelectorAll('span').forEach(el => el.classList.toggle('on', el.dataset.g === MK.gender));
+  $('mkDesc').textContent = CLS[MK.cls][1];
+  drawFig($('mkCv'), { cls: MK.cls, gender: MK.gender, weapon: MK.weapon }, MK.dir, 1.7);
+}
+$('mkL').onclick = () => { MK.dir = (MK.dir + 7) % 8; mkRender(); };
+$('mkR').onclick = () => { MK.dir = (MK.dir + 1) % 8; mkRender(); };
+$('mkCancel').onclick = () => { $('charmake').hidden = true; showCharSel(SLOTS); };
+$('mkOk').onclick = () => { const n = $('mkName').value.trim(); if (n.length < 2) { $('mkMsg').textContent = '이름을 2자 이상 적어 주세요'; return; } send({ t: 'charCreate', slot: MK.slot, name: n, cls: MK.cls, gender: MK.gender, weapon: MK.weapon }); };
+$('mkName').onkeydown = e => { if (e.key === 'Enter') $('mkOk').click(); };
 function onMsg(m) {
   if (m.t === 'error') { if (!myId) $('lmsg').textContent = m.text; else if (!$('lobby').hidden) $('rmsg').textContent = m.text; else log(m.text, 'bad'); }
   else if (m.t === 'registered') { $('lmsg').textContent = '가입 완료! 이제 접속을 눌러 주세요.'; }
   else if (m.t === 'kicked') { alert(m.text); }
+  else if (m.t === 'chars') { $('game').hidden = true; state = null; $('login').hidden = true; $('lobby').hidden = true; $('charmake').hidden = true; showCharSel(m.list, m.made); }
+  else if (m.t === 'mkerror') $('mkMsg').textContent = m.text;
+  else if (m.t === 'cerror') $('cmsg').textContent = m.text;
   else if (m.t === 'welcome') {
+    $('charsel').hidden = true;
     myId = m.id; isAdmin = m.admin; $('login').hidden = true; showLobby(m.char);
   } else if (m.t === 'rooms') renderRooms(m.rooms);
   else if (m.t === 'joined') {
@@ -645,12 +724,12 @@ function drawPlayer(e, p) {
   let fr = 'idle';
   if (e.anim >= 0 && e.anim < ATK_T[5]) fr = 'f' + ATK_T.findIndex(t => e.anim < t);
   else if (e.moving) fr = 'w' + (Math.floor(performance.now() / 140) % 4);
-  const im = kimg(w, fr, e.dir);
+  const im = kimg(w, fr, e.dir, e.cls, e.gender), tint = tintOf(e.cls, e.gender);
   if (ok(im)) {
     const hs = hitState(e.id, performance.now()); if (hs) { s.x += hs.ox; }
     // 그림 속 발바닥(160칸 그림의 117번째 줄 = 215 크기로 157)이 바닥 점(base)에 닿게
     const top = base - 157;
-    castShadow(im, 0, 0, im.width, im.height, s.x - 107.5, top, 215, 215, s.x, base); g.drawImage(im, s.x - 107.5, top, 215, 215);
+    castShadow(im, 0, 0, im.width, im.height, s.x - 107.5, top, 215, 215, s.x, base); if (tint) g.filter = tint; g.drawImage(im, s.x - 107.5, top, 215, 215); g.filter = 'none';
     if (hs && hs.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = hs.flash * 0.6; g.drawImage(im, s.x - 107.5, top, 215, 215); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
     // 칼 궤적(검상)은 그리지 않음 — 동작만 보이게
   } else { g.fillStyle = '#888'; g.fillRect(s.x - 8, base - 50, 16, 50); }

@@ -228,3 +228,35 @@ body.gl #orbFill, body.gl #gExp, body.gl #tHpBar { visibility: hidden; }
 #btnRespawn { pointer-events: auto; margin-top: 26px; padding: 13px 34px; font: 400 19px var(--serif); color: #f3e2b4; letter-spacing: 2px; background: linear-gradient(#5a1a10, #2a0a06); border: 2px solid #b8893a; border-radius: 4px; box-shadow: 0 0 0 1px #000, 0 6px 18px #000, inset 0 0 12px #000; cursor: pointer; }
 #btnRespawn:hover:not(:disabled) { background: linear-gradient(#7a2414, #3a0e08); color: #fff3d0; box-shadow: 0 0 0 1px #000, 0 0 20px rgba(220,140,50,.5), inset 0 0 12px #000; }
 #btnRespawn:disabled { opacity: .55; cursor: default; }
+
+/* ---------- 캐릭터 선택·생성 ---------- */
+#charsel, #charmake { background-color: #1d1a16; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 22px solid transparent; border-image: url(assets/ui/frame.png) 40 / 40px / 10px; padding: 18px 26px; color: #e8dcc0; }
+#charsel { width: min(820px, 96vw); text-align: center; }
+#charsel h2, #charmake h2 { margin: 0 0 14px; font: 400 26px var(--serif); color: var(--bronze-lit); letter-spacing: 6px; background: url(assets/ui/divider.png) center bottom / 260px 16px no-repeat; padding-bottom: 16px; }
+#slots { display: flex; gap: 16px; justify-content: center; margin-bottom: 16px; }
+.slot { width: 230px; height: 330px; position: relative; cursor: pointer; border: 2px solid #4a3c28; background: radial-gradient(ellipse at 50% 75%, #3a2e20 0%, #15110c 70%); box-shadow: inset 0 0 30px #000; transition: border-color .2s, box-shadow .2s; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 14px; }
+.slot:hover { border-color: #8a6a3a; }
+.slot.on { border-color: #e0b060; box-shadow: inset 0 0 30px #000, 0 0 18px rgba(224,176,96,.45); }
+.slot canvas { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); }
+.slot .nm { position: relative; font: 400 20px var(--serif); color: #f3e2b4; text-shadow: 0 2px 2px #000; }
+.slot .inf { position: relative; font-size: 13px; color: #b8a888; margin-top: 3px; }
+.slot.empty { justify-content: center; color: #8b7a5c; font: 400 18px var(--serif); }
+.slot.empty b { display: block; font-size: 44px; color: #6a5a40; line-height: 1; margin-bottom: 6px; }
+#charsel .row, #charmake .row { display: flex; gap: 10px; justify-content: center; }
+#charsel .row button { min-width: 130px; }
+button.ghost { background: transparent; border: 1px solid #5a4a32; color: #c8b48a; }
+button.small { font-size: 12px; padding: 4px 10px; margin-left: 10px; }
+#cmsg, #mkMsg { min-height: 20px; margin-top: 8px; color: #e08a6a; font-size: 13px; }
+#charmake { width: min(760px, 96vw); }
+#charmake .mk { display: flex; gap: 22px; }
+#charmake .pv { width: 260px; flex: none; background: radial-gradient(ellipse at 50% 78%, #3a2e20 0%, #15110c 72%); border: 2px solid #4a3c28; box-shadow: inset 0 0 30px #000; position: relative; }
+#charmake .turn { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 10px; }
+#charmake .turn button { padding: 2px 10px; }
+#charmake .opts { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+#charmake .lab { font: 400 15px var(--serif); color: var(--bronze-lit); margin-top: 6px; }
+#charmake .desc { font-size: 13px; color: #b8a888; min-height: 34px; line-height: 1.35; }
+.seg4, .seg2, .seg7 { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg4 span, .seg2 span, .seg7 span { padding: 6px 12px; border: 1px solid #5a4a32; cursor: pointer; color: #c8b48a; background: #15110c; font-size: 14px; user-select: none; }
+.seg4 span.on, .seg2 span.on, .seg7 span.on { border-color: #e0b060; color: #fff0c8; background: #3a2a14; box-shadow: 0 0 10px rgba(224,176,96,.35); }
+.seg7 span { padding: 5px 9px; font-size: 13px; }
+#charmake input { margin-top: 2px; }

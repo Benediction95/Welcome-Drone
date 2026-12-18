@@ -12,26 +12,26 @@ const Net = (() => {
   const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
   const sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 30 } } });
   let emit = () => {};
-  const me = { id: null, token: null, admin: false, char: null, savedAt: 0, dirty: false };
+  const me = { id: null, account: null, token: null, admin: false, char: null, chars: [], savedAt: 0, dirty: false };
   let lobby = null, lobbyReady = null, room = null, roomsTimer = null;
 
   const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message); return data; };
-  const summary = c => ({ level: (c && c.level) || 1, weapon: c && c.equip && c.equip.weapon ? c.equip.weapon.type : null });
+  const summary = c => ({ level: (c && c.level) || 1, cls: (c && c.cls) || 'knight', gender: (c && c.gender) || 'm', weapon: c && c.equip && c.equip.weapon ? c.equip.weapon.type : (c && c.startWeapon) || 'longsword' });
 
   // ---------- 저장 ----------
   async function save(force) {
-    if (!me.token || !me.char) return;
+    if (!me.token || !me.char || !me.char.level || !me.id) return;
     if (!force && (!me.dirty || Date.now() - me.savedAt < 20000)) return;
     me.dirty = false; me.savedAt = Date.now();
     try {
-      const r = await rpc('wd_save', { p_token: me.token, p_char: me.char });
+      const r = await rpc('wd_save2', { p_token: me.token, p_name: me.id, p_char: me.char });
       if (r && r.ok === false && r.error === 'kicked') { emit({ t: 'kicked', text: '다른 곳에서 같은 아이디로 접속해서 연결을 끊었어요' }); location.reload(); }
     } catch (e) { me.dirty = true; }
   }
   setInterval(() => save(false), 5000);
   addEventListener('pagehide', () => {
-    if (!me.token || !me.char) return;
-    try { fetch(URL + '/rest/v1/rpc/wd_save', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: me.token, p_char: me.char }) }); } catch (e) {}
+    if (!me.token || !me.char || !me.char.level || !me.id) return;
+    try { fetch(URL + '/rest/v1/rpc/wd_save2', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: me.token, p_name: me.id, p_char: me.char }) }); } catch (e) {}
   });
   function gotChar(c) { if (c) { me.char = c; me.dirty = true; } }
 
@@ -271,10 +271,31 @@ const Net = (() => {
       if (o.t === 'login') {
         const r = await rpc('wd_login', { p_id: o.id, p_pw: o.pw });
         if (!r.ok) return emit({ t: 'error', text: r.error });
-        me.id = r.id; me.token = r.token; me.admin = !!r.admin; me.char = r.char || null;
+        me.account = r.id; me.token = r.token; me.admin = !!r.admin; me.chars = r.chars || [];
+        return emit({ t: 'chars', list: me.chars });
+      }
+      if (o.t === 'charCreate' || o.t === 'charDelete') {
+        const r = o.t === 'charCreate'
+          ? await rpc('wd_char_create', { p_token: me.token, p_slot: o.slot, p_name: o.name, p_class: o.cls, p_gender: o.gender, p_weapon: o.weapon })
+          : await rpc('wd_char_delete', { p_token: me.token, p_slot: o.slot, p_name: o.name });
+        if (!r.ok && r.error === 'kicked') { emit({ t: 'kicked', text: '다른 곳에서 같은 아이디로 접속했어요' }); return location.reload(); }
+        if (!r.ok) return emit({ t: o.t === 'charCreate' ? 'mkerror' : 'cerror', text: r.error });
+        me.chars = r.chars; return emit({ t: 'chars', list: me.chars, made: o.t === 'charCreate' ? o.slot : null });
+      }
+      if (o.t === 'charPick') {
+        const c = me.chars.find(x => x.slot === o.slot); if (!c) return;
+        if (lobby) { try { await sb.removeChannel(lobby); } catch (e) {} lobby = null; clearInterval(roomsTimer); }
+        me.id = c.name; me.char = c.char || null; me.dirty = false;
         joinLobby();
         emit({ t: 'welcome', id: me.id, admin: me.admin, char: summary(me.char) });
         await lobbyReady; return sendRooms();
+      }
+      if (o.t === 'charSelect') {
+        if (room) leaveRoom(true);
+        await save(true);
+        const c = me.chars.find(x => x.name === me.id); if (c && me.char && me.char.level) c.char = me.char;
+        if (lobby) { try { await sb.removeChannel(lobby); } catch (e) {} lobby = null; clearInterval(roomsTimer); }
+        me.id = null; return emit({ t: 'chars', list: me.chars });
       }
       if (!me.id) return;
       if (o.t === 'rooms') return sendRooms();

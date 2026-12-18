@@ -16,9 +16,33 @@
   <div id="lmsg"></div>
 </div>
 
+
+<div id="charsel" class="frame" hidden>
+  <h2>캐릭터 선택</h2>
+  <div id="slots"></div>
+  <div class="row"><button id="btnStart" disabled>게임 시작</button><button id="btnDelChar" class="ghost" disabled>캐릭터 삭제</button><button id="btnLogout" class="ghost">처음으로</button></div>
+  <div id="cmsg"></div>
+</div>
+
+<div id="charmake" class="frame" hidden>
+  <h2>새 캐릭터</h2>
+  <div class="mk">
+    <div class="pv"><canvas id="mkCv" width="260" height="300"></canvas><div class="turn"><button id="mkL" class="ghost">◀</button><button id="mkR" class="ghost">▶</button></div></div>
+    <div class="opts">
+      <div class="lab">직업</div><div id="mkCls" class="seg4"></div>
+      <div id="mkDesc" class="desc"></div>
+      <div class="lab">성별</div><div id="mkGen" class="seg2"><span data-g="m" class="on">남자</span><span data-g="f">여자</span></div>
+      <div class="lab">처음 들 무기</div><div id="mkWpn" class="seg7"></div>
+      <div class="lab">이름</div><input id="mkName" maxlength="12" placeholder="2~12자 (한글·영문·숫자)">
+      <div class="row"><button id="mkOk">만들기</button><button id="mkCancel" class="ghost">취소</button></div>
+      <div id="mkMsg"></div>
+    </div>
+  </div>
+</div>
+
 <div id="lobby" class="frame" hidden>
   <h2>대기실</h2>
-  <div id="mychar"></div>
+  <div id="mychar"></div><button id="btnCharSel" class="ghost small">캐릭터 선택으로</button>
   <div class="cols">
     <div class="list">
       <div class="title">열린 방 <span class="hint">(최대 8명)</span></div>
