@@ -120,7 +120,7 @@ body[data-tab=ind] .agri-only{display:none!important}
     <select id="fStatus" class="agri-only" aria-label="진행 상태"><option value="">모든 상태</option><option value="0">작성 중</option><option value="1">서류 출력함</option><option value="2">서명본 보관 완료</option><option value="nosign">서명본 빠진 것만</option></select>
     <label class="tog"><input type="checkbox" id="fHidden"> 숨긴 고객 보기 <span id="hidN"></span></label>
   </div>
-  <div class="sel" id="selBar"><b id="selN">0건</b> 선택됨 <button class="pri agri-only" id="btnBundle" type="button">선택한 고객 서류 한꺼번에 내려받기 (날짜 폴더 압축)</button><button id="btnHide" type="button">선택한 고객 숨기기</button><button class="ghost" id="btnSelClear" type="button">선택 해제</button></div>
+  <div class="sel" id="selBar"><b id="selN">0건</b> 선택됨 <button class="pri agri-only" id="btnBundle" type="button">선택한 고객 서류 한꺼번에 내려받기 (날짜 폴더 압축)</button><button id="btnHide" type="button">선택한 고객 숨기기</button><button id="btnDelSel" type="button" style="color:var(--warn)">선택한 항목 삭제</button><button class="ghost" id="btnSelClear" type="button">선택 해제</button></div>
   <div class="card"><div class="scroll"><table class="stack" id="tbl">
     <thead id="thd"><tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="모두 선택"></th><th>순번</th><th>납품일자</th><th>고객</th><th>기체</th><th>지역</th><th>납품가</th><th>상태</th><th>서명본</th><th>신고증명서</th><th>사진</th></tr></thead>
     <tbody id="rows"></tbody>
@@ -527,6 +527,14 @@ function render(){
 function selBar(){$('selBar').classList.toggle('on',sel.size>0);$('selN').textContent=sel.size+'건';
   const allHid=sel.size&&[...sel].every(id=>items.get(id)?.hidden);$('btnHide').textContent=allHid?'선택한 고객 숨김 풀기':'선택한 고객 숨기기'}
 $('q').addEventListener('input',render);$('fHidden').addEventListener('change',()=>{sel.clear();$('ckAll').checked=false;render()});
+$('btnDelSel').addEventListener('click',async()=>{
+  const ids=[...sel].filter(id=>items.has(id));if(!ids.length)return;
+  const names=ids.map(id=>items.get(id).name||'(이름 없음)'),show=names.slice(0,8).join(', ')+(names.length>8?` 외 ${names.length-8}건`:'');
+  if(!(await ask(`${TAB==='ind'?'산업용':'농업용'} ${ids.length}건을 지울까요?\n${show}\n\n붙인 사진·서명본·신고증명서 연결도 함께 지워져요.`)))return;
+  if(ids.length>=5&&!(await ask(`정말 ${ids.length}건을 한꺼번에 지울까요?`)))return;
+  for(const id of ids)await del(id);
+  sel.clear();render();toast(`${ids.length}건을 지웠어요`);
+});
 $('btnHide').addEventListener('click',async()=>{
   const ids=[...sel].filter(id=>items.has(id));if(!ids.length)return;
   const unhide=ids.every(id=>items.get(id).hidden);
