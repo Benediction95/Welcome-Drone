@@ -109,6 +109,7 @@ document.querySelectorAll('.ltabs span').forEach(el => el.onclick = () => {
 function itemNameC(it) {
   if (!it) return '';
   const pl = it.plus ? `+${it.plus} ` : '';
+  if (it.named) return pl + it.named;
   if (it.kind === 'weapon') return pl + ((DATA && DATA.weapons[it.type] && DATA.weapons[it.type].name) || WNAME[it.type] || it.type);
   if (it.kind === 'armor') return pl + ((DATA && DATA.armors[it.type] && DATA.armors[it.type].name) || it.type);
   if (it.kind === 'scroll') return it.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서';
@@ -119,7 +120,7 @@ function itemNameC(it) {
 }
 // 실시간: 새로 올라온 줄은 빛나며 나타나고, 팔린 줄은 '판매 완료'를 띄운 뒤 사라짐
 const MSEEN = new Set(), MGONE = new Map(); let MFIRST = true, MSTAT = null;
-const mKey = it => `${it.kind}:${it.type}:${it.plus || 0}:${it.tier || 0}`;
+const mKey = it => `${it.kind}:${it.type}:${it.plus || 0}:${it.tier || it.rarity || 0}`;
 function renderMarket(m) {
   const now = Date.now(), ids = new Set(m.list.map(l => l.id));
   if (MKT && MKT.list) for (const l of MKT.list) if (!ids.has(l.id) && !MGONE.has(l.id)) MGONE.set(l.id, { l, until: now + 1400 });
@@ -1029,7 +1030,7 @@ function drawMonster(e, p) {
 }
 function drawDrop(d) {
   const s = toScreen(d.x, d.y);
-  const col = { gold: '#ffd84a', weapon: '#c8c8d0', armor: '#a08a60', scroll: '#e8d07a', buff: '#9be3a0', potion: '#d03a30', arrows: '#9a7a50' }[d.kind] || '#aaa';
+  const col = d.set ? '#5ae0a0' : d.rarity && DATA && DATA.rarity ? DATA.rarity[d.rarity].color : { gold: '#ffd84a', weapon: '#c8c8d0', armor: '#a08a60', scroll: '#e8d07a', buff: '#9be3a0', potion: '#d03a30', arrows: '#9a7a50' }[d.kind] || '#aaa';
   const tw = Math.sin(performance.now() / 300 + d.x) * 0.3 + 0.7;
   g.fillStyle = col; g.globalAlpha = tw; g.beginPath(); g.arc(s.x, s.y + TH / 2 - 4, 4, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
   text(d.name, s.x, s.y + TH / 2 - 10, col, 10);
@@ -1630,7 +1631,7 @@ function icon(it) {
 }
 function slotHtml(it, extra = '', attrs = '') {
   if (!it) return `<div class="slotbox lit ${extra}" ${attrs}></div>`;
-  return `<div class="slotbox lit ${extra}" ${attrs} data-id="${it.id}"><img src="${icon(it)}">${it.plus ? `<span class="p">+${it.plus}</span>` : ''}${it.count > 1 ? `<span class="n">${it.count}</span>` : ''}</div>`;
+  return `<div class="slotbox lit ${extra}${it.rarity ? ' r' + it.rarity : ''}${it.set ? ' rs' : ''}" ${attrs} data-id="${it.id}"><img src="${icon(it)}">${it.plus ? `<span class="p">+${it.plus}</span>` : ''}${it.count > 1 ? `<span class="n">${it.count}</span>` : ''}</div>`;
 }
 
 // ---------- 설명창 ----------
@@ -1639,8 +1640,12 @@ function successChance(it) {
   return it.plus < safe ? 0.9 : Math.max(0.1, 0.5 - 0.08 * (it.plus - safe));
 }
 function itemTip(it, worn) {
-  let h = `<div class="tt ${it.plus ? 'plus' : ''}">${esc(it.name)}</div>`;
+  const RC = DATA && DATA.rarity && it.rarity ? DATA.rarity[it.rarity] : null;
+  let h = `<div class="tt ${it.plus ? 'plus' : ''}" style="${RC ? `color:${it.set ? '#5ae0a0' : RC.color}` : ''}">${esc(it.name)}</div>`;
   if (!DATA) return h;
+  if (RC || it.set) h += `<div style="color:${it.set ? '#5ae0a0' : RC.color};font-size:12px">${it.set ? `세트 장비 · ${esc(DATA.sets[it.set].name)}` : RC.name}</div>`;
+  { const def = it.kind === 'weapon' ? DATA.weapons[it.type] : it.kind === 'armor' ? DATA.armors[it.type] : null;
+    if (def && def.lv > 1) h += `<div class="${state && state.self && state.self.level < def.lv ? 'warn' : 'k'}">${def.lv}레벨부터 · ${DATA.tiers && DATA.tiers[def.tier] ? ['', '초원', '숲', '사막', '설원', '늪', '해안', '묘지', '화산'][def.tier] + ' 장비' : ''}</div>`; }
   if (it.kind === 'weapon') {
     const w = DATA.weapons[it.type], safe = DATA.safe.weapon;
     h += `<div><span class="k">공격력</span> ${w.dmg[0] + it.plus} ~ ${w.dmg[1] + it.plus}</div><div><span class="k">공격 속도</span> ${(1000 / w.cooldownMs).toFixed(1)}회/초</div><div><span class="k">사거리</span> ${w.range}칸</div>`;
@@ -1665,6 +1670,13 @@ function itemTip(it, worn) {
   } else if (it.kind === 'scroll') h += `<div>${it.type === 'weapon' ? '무기' : '방어구'}를 한 단계 강화합니다</div><div class="k">대장장이 곁에서만 쓸 수 있어요</div>`;
   else if (it.kind === 'potion') h += `<div>${DATA.potions && DATA.potions[it.type] ? DATA.potions[it.type].desc : '체력을 회복합니다'}</div>`;
   else if (it.kind === 'arrows') h += `<div>활·석궁을 쏠 때 하나씩 씁니다</div>`;
+  if (it.opts && it.opts.length && DATA.opts) h += `<div style="margin-top:4px">${it.opts.map(o => `<div class="good">${DATA.opts[o.k] ? DATA.opts[o.k].name : o.k} +${o.v}${DATA.opts[o.k] && DATA.opts[o.k].pct ? '%' : ''}</div>`).join('')}</div>`;
+  if (it.set && DATA.sets[it.set]) {   // 세트: 몇 개 입었는지와 효과
+    const S = DATA.sets[it.set], worn2 = state && state.self ? Object.values(state.self.equip).filter(e => e && e.set === it.set).length : 0;
+    const fmt = b => Object.entries(b).filter(([k]) => k !== 'n').map(([k, v]) => `${DATA.opts[k] ? DATA.opts[k].name : k} +${v}${DATA.opts[k] && DATA.opts[k].pct ? '%' : ''}`).join(', ');
+    h += `<div style="margin-top:5px;color:#5ae0a0">${esc(S.name)} (${worn2}/4)</div>` + (DATA.setPieces[it.set] || []).map(n => `<div style="font-size:12px;color:${state && state.self && Object.values(state.self.equip).some(e => e && e.named === n) ? '#9be3a0' : '#6a6050'}">· ${esc(n)}</div>`).join('')
+      + S.bonus.map(b => `<div style="font-size:12px;color:${worn2 >= b.n ? '#5ae0a0' : '#6a6050'}">${b.n}세트: ${fmt(b)}</div>`).join('');
+  }
   const use = worn ? '착용 중 · 두 번 클릭: 벗기' : { weapon: '두 번 클릭: 들기', armor: '두 번 클릭: 입기', potion: '두 번 클릭: 마시기 (Q)', buff: '두 번 클릭: 읽기', scroll: '클릭 후 장비 클릭: 강화' }[it.kind];
   if (use) h += `<div class="use">${use}</div>`;
   return h;
