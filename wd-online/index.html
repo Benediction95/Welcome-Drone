@@ -43,7 +43,15 @@
 <div id="lobby" class="frame" hidden>
   <h2>대기실</h2>
   <div id="mychar"></div><button id="btnCharSel" class="ghost small">캐릭터 선택으로</button>
-  <div class="cols">
+  <div class="ltabs"><span data-lt="rooms" class="on">방 목록</span><span data-lt="market">노점</span></div>
+  <div id="lt_market" hidden>
+    <div class="mtop"><span id="mGold"></span><span id="mProc"></span><button id="mClaim" class="small">대금 받기</button><input id="mFind" placeholder="물건 이름 찾기"></div>
+    <div class="mlist"><table id="mTable"></table></div>
+    <div class="title" style="margin-top:10px">내 물건 올리기 <span class="hint">(가방에서 고르고 값을 적어요 · 한 번에 10개까지)</span></div>
+    <div class="mpost"><div id="mBag" class="grid"></div><div class="mform"><div id="mSel" class="hint">물건을 고르세요</div><input id="mPrice" type="number" min="1" placeholder="값 (금화)"><button id="mPost">올리기</button></div></div>
+    <div id="mMsg"></div>
+  </div>
+  <div class="cols" id="lt_rooms">
     <div class="list">
       <div class="title">열린 방 <span class="hint">(최대 8명)</span></div>
       <div id="roomlist"></div>
@@ -67,13 +75,16 @@
   <div id="chatbox" class="frame">
     <div class="tabs" id="chatTabs"><span data-f="all" class="on">전체</span><span data-f="chat">대화</span><span data-f="whisper">귓속말</span><span data-f="fight">전투</span><span data-f="sys">알림</span></div>
     <div id="log"></div>
-    <input id="chat" placeholder="Enter: 대화 · /귓 아이디 내용: 귓속말" maxlength="120">
+    <input id="chat" placeholder="Enter: 대화 · /귓 아이디 내용 · /파티 아이디: 파티 신청" maxlength="120">
   </div>
   <!-- 가운데 위: 고른 대상 -->
   <div id="target" class="frame" hidden><div class="tn"><span id="tName"></span><span id="tLv"></span></div><div class="g tg"><div id="tHpBar"></div><canvas id="tGl"></canvas><span id="tHpTxt"></span></div></div>
   <!-- 오른쪽 위: 작은 지도 -->
   <div id="mini" class="frame"><canvas id="miniCv" width="170" height="130"></canvas><div id="where"></div><div id="clock"></div></div>
   <div id="buffs"></div>
+  <!-- 왼쪽 위: 파티 -->
+  <div id="party" class="frame" hidden><div class="pt">파티 <button id="btnPartyLeave" class="ghost small">나가기</button></div><div id="partyList"></div></div>
+  <div id="invite" class="frame" hidden><div id="inviteTxt"></div><div class="row"><button id="btnInvYes" class="lit">수락</button><button id="btnInvNo" class="ghost">거절</button></div></div>
   <div id="toast"></div>
   <div id="death" class="frame" hidden><div class="big">쓰러졌습니다</div><div id="deathTxt"></div><button id="btnRespawn" class="lit">가까운 마을에서 부활하기</button></div>
   <!-- 창들 -->
@@ -84,7 +95,7 @@
   <div id="inv" class="frame win" hidden>
     <div class="wt">소지품 <span class="hint">I</span><b class="x" data-close="inv">✕</b></div>
     <div id="bag"></div>
-    <div class="hint" id="invhint"></div>
+    <div id="invgold" class="gold"></div><div class="hint" id="invhint"></div>
   </div>
   <div id="roster" class="frame win" hidden>
     <div class="wt">이 방 사람들 <span class="hint">P</span><b class="x" data-close="roster">✕</b></div>

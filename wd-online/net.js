@@ -85,7 +85,13 @@ const Net = (() => {
       }
     } else if (m.t === 'chars') {
       for (const id in m.chars) { if (id === me.id) gotChar(m.chars[id]); else toPeer(r, id, { t: 'char', c: m.chars[id] }); }
-    } else if (m.t === 'left' && m.id === me.id) gotChar(m.char);
+    } else if (m.t === 'left' && m.id === me.id) { gotChar(m.char); if (r.onFinal) r.onFinal(); }
+    else if (m.t === 'left') { // 손님이 '나가기'를 눌렀을 때: 마지막 캐릭터 상태를 건네주고 연결을 닫음
+      const p = r.peers.get(m.id); if (!p || !p.leaving) return;
+      toPeer(r, m.id, { t: 'char', c: m.char, final: true });
+      r.peers.delete(m.id); setTimeout(() => closePeer(p), 400);
+      r.members = r.members.filter(x => x !== m.id); members(r);
+    }
   }
   function toPeer(r, id, o, isState) {
     const p = r.peers.get(id); if (!p || !p.ready) return;
@@ -125,7 +131,7 @@ const Net = (() => {
   function hostFromPeer(r, p, o) {
     if (o.t === 'cmd') r.worker.postMessage({ t: 'cmd', id: p.id, cmd: o.cmd });
     else if (o.t === 'move' && p.admin) r.worker.postMessage({ t: 'move', id: p.id, q: o.q, x: o.x, y: o.y });
-    else if (o.t === 'leave') dropPeer(r, p.id, o.char);
+    else if (o.t === 'leave') { p.leaving = true; r.worker.postMessage({ t: 'leave', id: p.id }); }
   }
   function dropPeer(r, id) {
     const p = r.peers.get(id); if (!p) return;
@@ -147,7 +153,7 @@ const Net = (() => {
   }
   function guestFromHost(r, o) {
     if (o.t === 'state') emit({ t: 'state', s: o.s });
-    else if (o.t === 'char') gotChar(o.c);
+    else if (o.t === 'char') { gotChar(o.c); if (o.final && r.onFinal) r.onFinal(); }
     else if (o.t === 'members') { r.members = o.list; if (o.pw != null) r.pw = o.pw; }
     else if (o.t === 'welcome') { r.ready = true; if (!r.announced) { r.announced = true; emit({ t: 'joined', room: r.name }); } else emit({ t: 'note', text: `${r.hostId}님이 새 방장이 되었어요`, type: 'info' }); track(); }
   }
@@ -246,16 +252,20 @@ const Net = (() => {
     guestConnect(r);
     setTimeout(() => { if (room === r && !r.ready) { emit({ t: 'error', text: '방장 컴퓨터와 연결하지 못했어요. 잠시 뒤 다시 해 주세요' }); leaveRoom(true); } }, 20000);
   }
-  function leaveRoom(silent) {
+  async function leaveRoom(silent) {
     const r = room; if (!r) return;
+    if (!r.isHost && r.ready) { // 방장에게서 마지막 캐릭터 상태(금화·물건)를 받고 나감
+      await new Promise(res => { r.onFinal = res; toHost({ t: 'leave' }); setTimeout(res, 1500); });
+    }
     if (r.isHost) {
       const next = r.members.filter(id => id !== me.id)[0];
       if (next) sig({ k: 'hostbye', next });
       for (const p of r.peers.values()) closePeer(p);
-      r.worker.postMessage({ t: 'leave', id: me.id });
-      setTimeout(() => r.worker.terminate(), 300);
+      // 일꾼에게서 마지막 캐릭터 상태(금화·가방)를 받은 다음 닫음
+      await new Promise(res => { r.onFinal = res; r.worker.postMessage({ t: 'leave', id: me.id }); setTimeout(res, 1500); });
+      r.worker.terminate();
       clearInterval(r.rankTimer);
-    } else { toHost({ t: 'leave' }); sig({ k: 'bye', to: r.hostId }); closeGuestLink(r); }
+    } else { sig({ k: 'bye', to: r.hostId }); closeGuestLink(r); }
     room = null;
     setTimeout(() => { try { sb.removeChannel(r.ch); } catch (e) {} save(true); }, 600);
     track();
@@ -292,7 +302,7 @@ const Net = (() => {
         await lobbyReady; return sendRooms();
       }
       if (o.t === 'charSelect') {
-        if (room) leaveRoom(true);
+        if (room) await leaveRoom(true);
         await save(true);
         const c = me.chars.find(x => x.name === me.id); if (c && me.char && me.char.level) c.char = me.char;
         if (lobby) { try { await sb.removeChannel(lobby); } catch (e) {} lobby = null; clearInterval(roomsTimer); }
@@ -300,6 +310,26 @@ const Net = (() => {
       }
       if (!me.id) return;
       if (o.t === 'rooms') return sendRooms();
+      if (o.t === 'market') { // 로비 노점: list / post / cancel / buy / claim
+        if (room) return;
+        let msg = '', bad = false;
+        if (o.op !== 'list') {
+          await save(true);
+          const fn = { post: 'wd_market_post', cancel: 'wd_market_cancel', buy: 'wd_market_buy', claim: 'wd_market_claim' }[o.op];
+          const args = { p_token: me.token, p_name: me.id };
+          if (o.op === 'post') { args.p_item = o.itemId; args.p_price = Math.floor(+o.price || 0); }
+          if (o.op === 'cancel' || o.op === 'buy') args.p_id = o.id;
+          const r = await rpc(fn, args);
+          if (!r.ok && r.error === 'kicked') { emit({ t: 'kicked', text: '다른 곳에서 같은 아이디로 접속했어요' }); return location.reload(); }
+          if (!r.ok) { msg = r.error; bad = true; }
+          else {
+            me.char = r.char; me.dirty = false; const c = me.chars.find(x => x.name === me.id); if (c) c.char = r.char;
+            msg = { post: '노점에 올렸어요', cancel: '물건을 가방으로 되돌렸어요', buy: '샀어요! 가방에 넣었어요', claim: r.got ? `판매 대금 금화 ${r.got}개를 받았어요` : '받을 대금이 없어요' }[o.op];
+          }
+        }
+        const [list, mine] = await Promise.all([rpc('wd_market_list', {}), rpc('wd_market_mine', { p_token: me.token, p_name: me.id })]);
+        return emit({ t: 'market', list, proceeds: (mine && mine.proceeds) || 0, bag: (me.char && me.char.bag) || [], gold: (me.char && me.char.gold) || 0, me: me.id, msg, bad });
+      }
       if (o.t === 'createRoom') return createRoom(o.name, o.pw);
       if (o.t === 'joinRoom') return joinRoom(o.name, o.pw);
       if (o.t === 'leaveRoom') return leaveRoom();

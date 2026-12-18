@@ -260,3 +260,54 @@ button.small { font-size: 12px; padding: 4px 10px; margin-left: 10px; }
 .seg4 span.on, .seg2 span.on, .seg7 span.on { border-color: #e0b060; color: #fff0c8; background: #3a2a14; box-shadow: 0 0 10px rgba(224,176,96,.35); }
 .seg7 span { padding: 5px 9px; font-size: 13px; }
 #charmake input { margin-top: 2px; }
+
+/* 금화·상점 */
+.gold { color: #f0c040; font-weight: 700; }
+#invgold { text-align: right; padding: 2px 6px; font: 700 14px var(--body); color: #7a5a10; }
+table.shop { width: 100%; border-collapse: collapse; margin: 4px 0 8px; }
+table.shop td { padding: 3px 4px; border-bottom: 1px solid rgba(80,60,30,.25); color: var(--ink); }
+table.shop td.gold { color: #7a5a10; text-align: right; }
+table.shop button { padding: 2px 8px; margin-left: 4px; font-size: 12px; }
+.gold-row button { margin-left: 6px; }
+
+/* 로비 노점 */
+.ltabs { display: flex; gap: 6px; margin: 10px 0 12px; }
+.ltabs span { padding: 6px 16px; border: 1px solid #5a4a32; cursor: pointer; color: #c8b48a; background: #15110c; font: 400 15px var(--serif); }
+.ltabs span.on { border-color: #e0b060; color: #fff0c8; background: #3a2a14; }
+#lt_market .mtop { display: flex; align-items: center; gap: 12px; color: #e8dcc0; }
+#lt_market .mtop input { margin-left: auto; width: 180px; }
+#mGold, #mProc { color: #f0c040; font-weight: 700; }
+#lt_market .mlist { max-height: 230px; overflow-y: auto; margin-top: 8px; border: 1px solid #3a2e20; background: #120e0a; }
+#mTable { width: 100%; border-collapse: collapse; font-size: 13px; color: #e8dcc0; }
+#mTable td { padding: 4px 6px; border-bottom: 1px solid #2a2218; }
+#mTable td.p { color: #f0c040; text-align: right; white-space: nowrap; }
+#mTable td.s { color: #9a8a6a; }
+#mTable button { padding: 2px 10px; font-size: 12px; }
+#mTable tr.mine td { background: #1e1a10; }
+#lt_market .mpost { display: flex; gap: 12px; margin-top: 6px; }
+#mBag { display: grid; grid-template-columns: repeat(9, 40px); gap: 3px; max-height: 132px; overflow-y: auto; }
+#mBag .slotbox.sel { outline: 2px solid #e0b060; }
+#lt_market .mform { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+#mMsg { min-height: 18px; margin-top: 6px; font-size: 13px; color: #9be3a0; }
+#mMsg.bad { color: #e08a6a; }
+#lt_rooms[hidden], #lt_market[hidden], #mClaim[hidden] { display: none !important; }
+
+/* 파티 */
+#party { position: absolute; top: 8px; left: 10px; z-index: 3; width: 196px; padding: 6px 8px 8px; }
+#party .pt { font: 400 15px var(--serif); color: var(--bronze-lit); display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+#party .pt button { padding: 1px 8px; font-size: 11px; }
+#partyList .pm { margin: 4px 0; font: 12px var(--serif); color: #e8dcc0; cursor: pointer; }
+#partyList .pm .nm { display: flex; justify-content: space-between; }
+#partyList .pm .nm i { font-style: normal; color: #f0c040; margin-right: 3px; }
+#partyList .pm .bar { height: 6px; background: #120b08; box-shadow: 0 0 0 1px #3a2a18; margin-top: 2px; }
+#partyList .pm .bar b { display: block; height: 100%; background: linear-gradient(#6fd36a, #2a7a26); }
+#partyList .pm.dead { opacity: .5; }
+#invite { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 960; padding: 12px 18px; text-align: center; font: 400 16px var(--serif); color: #f3e2b4; }
+#invite .row { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+/* 판타지풍 마우스 모양 */
+body, button, .slotbox, .room, .win .wt { cursor: url(assets/ui/cur_arrow.png) 3 2, default !important; }
+input { cursor: text; }
+#cv { cursor: url(assets/ui/cur_arrow.png) 3 2, default; }
+#cv.atk { cursor: url(assets/ui/cur_sword.png) 3 3, crosshair; }
+#cv.talk { cursor: url(assets/ui/cur_talk.png) 3 2, pointer; }
+#log .party { color: #8ff08a; }
