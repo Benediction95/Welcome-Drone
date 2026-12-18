@@ -39,6 +39,7 @@ const Net = (() => {
   function joinLobby() {
     lobby = sb.channel('wd-lobby', { config: { presence: { key: me.id } } });
     lobby.on('presence', { event: 'sync' }, () => { if (!room) sendRooms(); if (room && !room.isHost) watchHost(); });
+    lobby.on('broadcast', { event: 'mk' }, () => emit({ t: 'mkPing' }));   // 누가 거래시장에 올리거나 사면 모두에게 바로 알림
     lobbyReady = new Promise(res => lobby.subscribe(st => { if (st === 'SUBSCRIBED') { track(); res(); } }));
     roomsTimer = setInterval(() => { if (!room) sendRooms(); }, 2000);
   }
@@ -310,7 +311,11 @@ const Net = (() => {
       }
       if (!me.id) return;
       if (o.t === 'rooms') return sendRooms();
-      if (o.t === 'market') { // 로비 노점: list / post / cancel / buy / claim
+      if (o.t === 'market' && (o.op === 'stats' || o.op === 'hot')) {   // 시세
+        const r = o.op === 'hot' ? await rpc('wd_market_hot', {}) : await rpc('wd_market_stats', { p_kind: o.kind, p_type: o.type, p_plus: o.plus || 0, p_tier: o.tier || 0 });
+        return emit({ t: 'mkStats', op: o.op, key: o.key, r });
+      }
+      if (o.t === 'market') { // 로비 거래시장: list / post / cancel / buy / claim
         if (room) return;
         let msg = '', bad = false;
         if (o.op !== 'list') {
@@ -324,7 +329,8 @@ const Net = (() => {
           if (!r.ok) { msg = r.error; bad = true; }
           else {
             me.char = r.char; me.dirty = false; const c = me.chars.find(x => x.name === me.id); if (c) c.char = r.char;
-            msg = { post: '노점에 올렸어요', cancel: '물건을 가방으로 되돌렸어요', buy: '샀어요! 가방에 넣었어요', claim: r.got ? `판매 대금 금화 ${r.got}개를 받았어요` : '받을 대금이 없어요' }[o.op];
+            if (lobby) lobby.send({ type: 'broadcast', event: 'mk', payload: { op: o.op } });
+            msg = { post: '거래시장에 올렸어요', cancel: '물건을 가방으로 되돌렸어요', buy: '샀어요! 가방에 넣었어요', claim: r.got ? `판매 대금 금화 ${r.got}개를 받았어요` : '받을 대금이 없어요' }[o.op];
           }
         }
         const [list, mine] = await Promise.all([rpc('wd_market_list', {}), rpc('wd_market_mine', { p_token: me.token, p_name: me.id })]);

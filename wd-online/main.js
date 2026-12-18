@@ -97,13 +97,14 @@ $('btnMake').onclick = () => send({ t: 'createRoom', name: $('rname').value, pw:
 $('btnLeave').onclick = () => send({ t: 'leaveRoom' });
 $('btnCharSel').onclick = () => { $('lobby').hidden = true; send({ t: 'charSelect' }); };
 
-// ---------- 로비 노점 (모든 방이 함께 쓰는 시장) ----------
+// ---------- 로비 거래시장 (모든 방이 함께 쓰는 시장) ----------
 let MKT = null, mPick = null;
 const mBusy = () => { $('mMsg').textContent = '처리하는 중…'; $('mMsg').className = ''; };
 document.querySelectorAll('.ltabs span').forEach(el => el.onclick = () => {
   document.querySelectorAll('.ltabs span').forEach(x => x.classList.toggle('on', x === el));
   $('lt_rooms').hidden = el.dataset.lt !== 'rooms'; $('lt_market').hidden = el.dataset.lt !== 'market';
-  if (el.dataset.lt === 'market') send({ t: 'market', op: 'list' });
+  $('lobby').classList.toggle('wide', el.dataset.lt === 'market');
+  if (el.dataset.lt === 'market') { send({ t: 'market', op: 'list' }); send({ t: 'market', op: 'hot' }); }
 });
 function itemNameC(it) {
   if (!it) return '';
@@ -116,27 +117,74 @@ function itemNameC(it) {
   if (it.kind === 'arrows') return `화살 ${it.count || 1}개`;
   return it.type;
 }
+// 실시간: 새로 올라온 줄은 빛나며 나타나고, 팔린 줄은 '판매 완료'를 띄운 뒤 사라짐
+const MSEEN = new Set(), MGONE = new Map(); let MFIRST = true, MSTAT = null;
+const mKey = it => `${it.kind}:${it.type}:${it.plus || 0}:${it.tier || 0}`;
 function renderMarket(m) {
+  const now = Date.now(), ids = new Set(m.list.map(l => l.id));
+  if (MKT && MKT.list) for (const l of MKT.list) if (!ids.has(l.id) && !MGONE.has(l.id)) MGONE.set(l.id, { l, until: now + 1400 });
+  for (const [id, g] of MGONE) if (g.until < now || ids.has(id)) MGONE.delete(id);
   MKT = m;
   $('mGold').textContent = `내 금화 ${(m.gold || 0).toLocaleString()}`;
   $('mProc').textContent = m.proceeds ? `받을 판매 대금 ${m.proceeds.toLocaleString()}` : '';
   $('mClaim').hidden = !m.proceeds;
   const q = $('mFind').value.trim();
-  const rows = m.list.filter(l => !q || itemNameC(l.item).includes(q));
-  $('mTable').innerHTML = rows.length ? rows.map(l => `<tr class="${l.seller === m.me ? 'mine' : ''}"><td><img src="${icon(l.item)}" width="26" height="26"></td><td>${esc(itemNameC(l.item))}</td><td class="p">${l.price.toLocaleString()} 금화</td><td class="s">${esc(l.seller)}</td><td>${l.seller === m.me ? `<button data-mc="${l.id}">내리기</button>` : `<button data-mb="${l.id}">사기</button>`}</td></tr>`).join('')
+  const all = [...m.list.map(l => ({ l, gone: false })), ...[...MGONE.values()].map(g => ({ l: g.l, gone: true }))].sort((a, b) => new Date(b.l.at) - new Date(a.l.at));
+  const rows = all.filter(({ l }) => !q || itemNameC(l.item).includes(q));
+  $('mTable').innerHTML = rows.length ? rows.map(({ l, gone }) => { const fresh = !MFIRST && !gone && !MSEEN.has(l.id);
+    return `<tr data-mk="${mKey(l.item)}" class="${l.seller === m.me ? 'mine' : ''}${fresh ? ' new' : ''}${gone ? ' gone' : ''}${MSTAT === mKey(l.item) ? ' pick' : ''}"><td><img src="${icon(l.item)}" width="26" height="26"></td><td>${esc(itemNameC(l.item))}</td><td class="p">${l.price.toLocaleString()} 금화</td><td class="s">${esc(l.seller)}</td><td>${gone ? '' : l.seller === m.me ? `<button data-mc="${l.id}">내리기</button>` : `<button data-mb="${l.id}">사기</button>`}</td></tr>`; }).join('')
     : '<tr><td class="s" style="padding:14px">올라온 물건이 없어요</td></tr>';
-  $('mTable').querySelectorAll('[data-mb]').forEach(b => b.onclick = () => { const l = MKT.list.find(x => x.id == b.dataset.mb); if (l && confirm(`${itemNameC(l.item)}을(를) 금화 ${l.price.toLocaleString()}개에 살까요?`)) { mBusy(); send({ t: 'market', op: 'buy', id: +b.dataset.mb }); } });
-  $('mTable').querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { mBusy(); send({ t: 'market', op: 'cancel', id: +b.dataset.mc }); });
+  for (const l of m.list) MSEEN.add(l.id); MFIRST = false;
+  if (MGONE.size) setTimeout(() => MKT && renderMarket(MKT), 1450);
+  $('mTable').querySelectorAll('[data-mb]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const l = MKT.list.find(x => x.id == b.dataset.mb); if (l && confirm(`${itemNameC(l.item)}을(를) 금화 ${l.price.toLocaleString()}개에 살까요?`)) { mBusy(); send({ t: 'market', op: 'buy', id: +b.dataset.mb }); } });
+  $('mTable').querySelectorAll('[data-mc]').forEach(b => b.onclick = ev => { ev.stopPropagation(); mBusy(); send({ t: 'market', op: 'cancel', id: +b.dataset.mc }); });
+  $('mTable').querySelectorAll('tr[data-mk]').forEach(tr => tr.onclick = () => askStats(tr.dataset.mk));
   const bag = (m.bag || []).filter(i => i.kind !== 'gold');
   $('mBag').innerHTML = bag.length ? bag.map(i => slotHtml({ ...i, name: itemNameC(i) }, i.id === mPick ? 'sel' : '', `data-mp="${i.id}"`)).join('') : '<div class="hint">가방이 비었어요 (게임에 들어가 물건을 모아 오세요)</div>';
-  $('mBag').querySelectorAll('[data-mp]').forEach(el => el.onclick = () => { mPick = el.dataset.mp; const it = bag.find(i => i.id === mPick); $('mSel').textContent = itemNameC(it); renderMarket(MKT); });
+  $('mBag').querySelectorAll('[data-mp]').forEach(el => el.onclick = () => { mPick = el.dataset.mp; const it = bag.find(i => i.id === mPick); $('mSel').textContent = itemNameC(it); askStats(mKey(it)); renderMarket(MKT); });
   if (!bag.find(i => i.id === mPick)) { mPick = null; $('mSel').textContent = '물건을 고르세요'; }
-  if (m.msg) { $('mMsg').textContent = m.msg; $('mMsg').className = m.bad ? 'bad' : ''; }
+  if (m.msg) { $('mMsg').textContent = m.msg; $('mMsg').className = m.bad ? 'bad' : ''; if (!m.bad) { send({ t: 'market', op: 'hot' }); if (MSTAT) askStats(MSTAT); } }
+}
+function askStats(key) {
+  MSTAT = key; const [kind, type, plus, tier] = key.split(':');
+  send({ t: 'market', op: 'stats', key, kind, type, plus: +plus, tier: +tier });
+  document.querySelectorAll('#mTable tr').forEach(tr => tr.classList.toggle('pick', tr.dataset.mk === key));
+}
+function onMkStats(m) {
+  if (m.op === 'hot') {
+    const list = m.r || [];
+    $('mHot').innerHTML = list.length ? list.map(h => { const it = { kind: h.kind, type: h.type, plus: h.plus, tier: h.tier, count: 1 }; return `<div data-hk="${mKey(it)}"><img src="${icon(it)}">${esc(itemNameC(it).replace(/ 1개$/, ''))}<span class="p">${(+h.avg).toLocaleString()}</span><span class="hint">${h.n}건</span></div>`; }).join('') : '<div class="hint">아직 거래 기록이 없어요</div>';
+    $('mHot').querySelectorAll('[data-hk]').forEach(d => d.onclick = () => askStats(d.dataset.hk));
+    return;
+  }
+  if (m.key !== MSTAT) return;
+  const r = m.r || {}, [kind, type, plus, tier] = m.key.split(':'), it = { kind, type, plus: +plus, tier: +tier, count: 1 };
+  $('mStatName').textContent = itemNameC(it).replace(/ 1개$/, '') + ((kind === 'potion' || kind === 'arrows') ? ' (하나당 값)' : '');
+  const S = r.sales || [], c = $('mChart'), x = c.getContext('2d'), W = c.width, H = c.height;
+  x.clearRect(0, 0, W, H); x.font = '11px serif'; x.fillStyle = '#7a6a50';
+  if (S.length < 1) { x.textAlign = 'center'; x.fillText('아직 거래 기록이 없어요', W / 2, H / 2); }
+  else {
+    const ps = S.map(p => p.p), lo = Math.min(...ps), hi = Math.max(...ps), pad = (hi - lo) * 0.15 || hi * 0.2 || 1, y0 = lo - pad, y1 = hi + pad;
+    const X = i => 34 + (W - 44) * (S.length === 1 ? 0.5 : i / (S.length - 1)), Y = v => H - 18 - (H - 30) * (v - y0) / (y1 - y0);
+    x.strokeStyle = '#2a2218'; x.lineWidth = 1; x.textAlign = 'right';
+    for (let k = 0; k <= 3; k++) { const v = y0 + (y1 - y0) * k / 3, yy = Y(v); x.beginPath(); x.moveTo(34, yy); x.lineTo(W - 6, yy); x.stroke(); x.fillText(Math.round(v).toLocaleString(), 31, yy + 4); }
+    const gr = x.createLinearGradient(0, 8, 0, H - 18); gr.addColorStop(0, 'rgba(240,192,64,0.35)'); gr.addColorStop(1, 'rgba(240,192,64,0)');
+    x.beginPath(); S.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](X(i), Y(p.p))); x.lineTo(X(S.length - 1), H - 18); x.lineTo(X(0), H - 18); x.closePath(); x.fillStyle = gr; x.fill();
+    x.beginPath(); S.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](X(i), Y(p.p))); x.strokeStyle = '#f0c040'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = '#ffe08a'; S.forEach((p, i) => { x.beginPath(); x.arc(X(i), Y(p.p), 2.2, 0, 7); x.fill(); });
+    x.fillStyle = '#7a6a50'; x.textAlign = 'left'; const d = t => { const D = new Date(t * 1000); return `${D.getMonth() + 1}/${D.getDate()}`; };
+    x.fillText(d(S[0].t), 34, H - 4); x.textAlign = 'right'; x.fillText(d(S[S.length - 1].t), W - 6, H - 4);
+  }
+  const f = v => v == null ? '–' : (+v).toLocaleString(), last = r.last, avg = r.avg7;
+  const diff = last != null && avg ? Math.round((last - avg) / avg * 100) : null;
+  $('mStatNums').innerHTML = `<span>최근 거래가</span><b>${f(last)}${diff != null && diff !== 0 ? ` <span class="${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '▲' : '▼'}${Math.abs(diff)}%</span>` : ''}</b>
+    <span>7일 평균</span><b>${f(avg)}</b><span>7일 최저 · 최고</span><b>${f(r.min7)} · ${f(r.max7)}</b><span>7일 거래 수</span><b>${f(r.n7 || 0)}건</b>
+    <span>지금 가장 싼 매물</span><b>${f(r.lowNow)}</b><span>올라온 매물</span><b>${f(r.listed || 0)}개</b>`;
 }
 $('mFind').oninput = () => MKT && renderMarket(MKT);
 $('mClaim').onclick = () => { mBusy(); send({ t: 'market', op: 'claim' }); };
 $('mPost').onclick = () => { const p = Math.floor(+$('mPrice').value); if (!mPick) { $('mMsg').textContent = '올릴 물건을 먼저 고르세요'; return; } if (!(p >= 1)) { $('mMsg').textContent = '값을 적어 주세요'; return; } mBusy(); send({ t: 'market', op: 'post', itemId: mPick, price: p }); $('mPrice').value = ''; };
-setInterval(() => { if (!$('lobby').hidden && !$('lt_market').hidden) send({ t: 'market', op: 'list' }); }, 15000);
+setInterval(() => { if (!$('lobby').hidden && !$('lt_market').hidden) send({ t: 'market', op: 'list' }); }, 6000);   // 알림을 놓쳐도 6초마다 맞춤
 
 // ---------- 캐릭터 선택 (칸 3개) ----------
 const CLS = { knight: ['기사', '단단한 판금 갑옷. 방어가 좋고 고르게 강해요.'], warrior: ['전사', '두꺼운 몸과 큰 힘. 체력과 공격이 높지만 방어가 약해요.'], archer: ['궁수', '가볍고 빨라요. 활·석궁 피해가 크고 이동이 빨라요.'], paladin: ['성기사', '신의 축복. 가호가 오래가고 체력이 빨리 차올라요.'], rogue: ['도적', '검은 옷과 두건. 빠르고, 가끔 두 배 피해(치명타)를 줘요.'], lancer: ['창기병', '긴 창과 방패. 창을 들면 더 멀리·세게 찌르고 방어가 좋아요.'], berserker: ['광전사', '갑옷 없이 문신. 체력이 낮을수록 공격이 세져요.'] };
@@ -241,6 +289,8 @@ function onMsg(m) {
   else if (m.t === 'mkerror') $('mkMsg').textContent = m.text;
   else if (m.t === 'market') renderMarket(m);
   else if (m.t === 'clanRes') onClanRes(m);
+  else if (m.t === 'mkStats') onMkStats(m);
+  else if (m.t === 'mkPing') { if (!$('lobby').hidden && !$('lt_market').hidden) { send({ t: 'market', op: 'list' }); send({ t: 'market', op: 'hot' }); if (MSTAT) askStats(MSTAT); } }
   else if (m.t === 'cerror') $('cmsg').textContent = m.text;
   else if (m.t === 'welcome') {
     $('charsel').hidden = true;

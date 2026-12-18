@@ -44,13 +44,25 @@
 <div id="lobby" class="frame" hidden>
   <h2>대기실</h2>
   <div id="mychar"></div><button id="btnCharSel" class="ghost small">캐릭터 선택으로</button>
-  <div class="ltabs"><span data-lt="rooms" class="on">방 목록</span><span data-lt="market">노점</span></div>
+  <div class="ltabs"><span data-lt="rooms" class="on">방 목록</span><span data-lt="market">거래시장</span></div>
   <div id="lt_market" hidden>
-    <div class="mtop"><span id="mGold"></span><span id="mProc"></span><button id="mClaim" class="small">대금 받기</button><input id="mFind" placeholder="물건 이름 찾기"></div>
-    <div class="mlist"><table id="mTable"></table></div>
-    <div class="title" style="margin-top:10px">내 물건 올리기 <span class="hint">(가방에서 고르고 값을 적어요 · 한 번에 10개까지)</span></div>
-    <div class="mpost"><div id="mBag" class="grid"></div><div class="mform"><div id="mSel" class="hint">물건을 고르세요</div><input id="mPrice" type="number" min="1" placeholder="값 (금화)"><button id="mPost">올리기</button></div></div>
-    <div id="mMsg"></div>
+    <div class="mwrap">
+      <div class="mleft">
+        <div class="mtop"><span id="mGold"></span><span id="mProc"></span><button id="mClaim" class="small">대금 받기</button><span id="mLive"><i></i>실시간</span><input id="mFind" placeholder="물건 이름 찾기"></div>
+        <div class="mlist"><table id="mTable"></table></div>
+        <div class="title" style="margin-top:10px">내 물건 올리기 <span class="hint">(가방에서 고르고 값을 적어요 · 한 번에 10개까지)</span></div>
+        <div class="mpost"><div id="mBag" class="grid"></div><div class="mform"><div id="mSel" class="hint">물건을 고르세요</div><input id="mPrice" type="number" min="1" placeholder="값 (금화)"><button id="mPost">올리기</button></div></div>
+        <div id="mMsg"></div>
+      </div>
+      <div class="mright">
+        <div class="title">시세</div>
+        <div id="mStatName" class="hint">물건 줄을 누르면 그 물건의 시세가 보여요</div>
+        <canvas id="mChart" width="300" height="150"></canvas>
+        <div id="mStatNums"></div>
+        <div class="title" style="margin-top:10px">최근 7일 많이 거래된 물건</div>
+        <div id="mHot"></div>
+      </div>
+    </div>
   </div>
   <div class="cols" id="lt_rooms">
     <div class="list">
