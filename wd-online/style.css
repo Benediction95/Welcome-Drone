@@ -71,7 +71,7 @@ input { background: #0d0a07; color: #eadfc6; border: 1px solid #5d4a2a; padding:
 /* --- 가호 --- */
 #buffs { position: absolute; top: 8px; left: 10px; z-index: 3; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 5px; max-width: 46vw; }   /* 걸린 가호: 왼쪽 위부터 한 줄로 */
 #buffs .bf { width: 40px; text-align: center; font: 11px var(--serif); color: #e2d6bc; text-shadow: 0 1px 2px #000; }
-#buffs .bf i { display: block; width: 40px; height: 40px; background-size: cover; position: relative; border: 2px solid; border-image: linear-gradient(#f0d28c, #6b4a22) 1; box-shadow: 0 2px 6px #000; }
+#buffs .bf i { display: block; width: 40px; height: 40px; background-size: cover; position: relative; border-radius: 50%; filter: drop-shadow(0 2px 3px #000); }
 #buffs .bf i b { position: absolute; right: 2px; bottom: 0; font: 400 12px var(--serif); color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 
 /* --- 알림·죽음 --- */
@@ -363,3 +363,5 @@ input, textarea { cursor: text !important; }
 #npc.shopwin { width: min(940px, 96vw); }
 #npc .gold-row { margin-top: 8px; text-align: right; color: var(--ink); }
 #tip .tf { color: #ffd870; margin-bottom: 3px; }
+
+#buffs { pointer-events: auto; } #buffs .bf { cursor: help; }

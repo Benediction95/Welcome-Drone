@@ -491,8 +491,9 @@ function draw() {
     items.push({ d: n.x + n.y, k: 'npc', n });
   }
   for (const c of map.castles) { // 순간이동 마법진 (바닥)
-    if (Math.abs(c.cx - cx) > R || Math.abs(c.cy - cy) > R) continue;
-    const p = toScreen(c.cx + 0.5, c.cy + 0.5), t = performance.now() / 1000;
+    const TX = c.tpx ?? c.cx, TY = c.tpy ?? c.cy;
+    if (Math.abs(TX - cx) > R || Math.abs(TY - cy) > R) continue;
+    const p = toScreen(TX + 0.5, TY + 0.5), t = performance.now() / 1000;
     g.save(); g.translate(p.x, p.y); g.scale(1, 0.5);
     for (let r = 0; r < 3; r++) { g.strokeStyle = `rgba(120,170,255,${0.35 + 0.25 * Math.sin(t * 2 + r)})`; g.lineWidth = 3 - r; g.beginPath(); g.arc(0, 0, 58 - r * 16, 0, Math.PI * 2); g.stroke(); }
     g.rotate(t * 0.4); g.strokeStyle = 'rgba(150,200,255,0.55)'; g.lineWidth = 2; g.beginPath();
@@ -659,7 +660,7 @@ function lightSources(cx, cy, R) {
   }
   for (const c of map.castles) {
     if (Math.abs(c.cx - cx) > R + 10 || Math.abs(c.cy - cy) > R + 10) continue;
-    L.push([c.cx + 0.5, c.cy + 0.5, 150 + Math.sin(t * 2) * 15, [120, 170, 255]]);
+    L.push([(c.tpx ?? c.cx) + 0.5, (c.tpy ?? c.cy) + 0.5, 150 + Math.sin(t * 2) * 15, [120, 170, 255]]);
     const X = c.cx + 0.5, Y = c.cy + 0.5, TP = [];
     for (const [nu, nv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const s of [-1, 1]) TP.push([X + nu * 13.45 - nv * s * 1.55, Y + nv * 13.45 + nu * s * 1.55]);
     for (const [gx, gy] of TP)
@@ -1331,18 +1332,8 @@ const iconCache = {};
 const ICOL = { weapon: ['#3a3f4a', '#151820'], armor: ['#3d3424', '#16110a'], potion: ['#4a1a1a', '#160808'], scroll: ['#4a4020', '#151208'], buff: ['#203a40', '#081416'], arrows: ['#33302a', '#121110'] };
 // 가호 무늬: 가호 색의 둥근 문장 + 이름 첫 글자
 const buffIconCache = {};
-function buffIcon(k) {
-  if (buffIconCache[k]) return buffIconCache[k];
-  const c = document.createElement('canvas'); c.width = c.height = 44; const x = c.getContext('2d');
-  const col = (BUFF[k] || ['?', '#888'])[1];
-  x.fillStyle = '#120c06'; x.fillRect(0, 0, 44, 44);
-  const g2 = x.createRadialGradient(18, 15, 2, 22, 22, 22); g2.addColorStop(0, '#ffffff'); g2.addColorStop(0.25, col); g2.addColorStop(1, '#000000'); x.fillStyle = g2;
-  x.beginPath(); x.arc(22, 22, 18, 0, 7); x.fill();
-  x.strokeStyle = '#e8c070'; x.lineWidth = 2; x.stroke();
-  x.fillStyle = '#fff'; x.font = 'bold 17px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#000'; x.shadowBlur = 4;
-  x.fillText((BUFF[k] || ['?'])[0][0], 22, 23);
-  return (buffIconCache[k] = c.toDataURL());
-}
+function buffIcon(k) { return `assets/icons/buffmark_${k}.png`; }   // 가호 상징 문장(금빛 메달)
+
 // 블렌더로 찍은 아이템 그림 (assets/icons/<종류>_<이름>.png). 다 받기 전에는 예전 그림을 씀
 const ICONIMG = {};
 function iconFile(it) { return `${it.kind}_${it.type}`; }
@@ -1459,6 +1450,16 @@ let tipFor = null;
 document.addEventListener('mousemove', e => {
   const tip = $('tip');
   const place = () => { tip.hidden = false; const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 16) + 'px'; tip.style.top = Math.min(innerHeight - r.height - 8, e.clientY + 12) + 'px'; };
+  // 왼쪽 위 가호: 이름·단계·효과·남은 시간
+  const bf = e.target.closest && e.target.closest('#buffs .bf');
+  if (bf && state) {
+    const b = state.self.buffs.find(x => x.k === bf.dataset.k), D = DATA && DATA.buffs[bf.dataset.k];
+    if (b && D) {
+      const v = D.tiers[b.tier - 1], val = v < 1 ? `+${Math.round(v * 100)}%` : (bf.dataset.k === "spring" ? `+${v} (1초마다)` : `+${v}`);
+      tip.innerHTML = `<div class="tt">${D.name} <span style="font-size:13px;color:#a89070">${b.tier}단계</span></div><div class="good">${D.desc} ${val}</div><div class="k">남은 시간 ${Math.floor(b.left / 60)}분 ${b.left % 60}초</div>`;
+      tipFor = 'bf'; return place();
+    }
+  }
   // 상점 물건 줄: 물건 설명 + 값
   const row = e.target.closest && e.target.closest('[data-shop]');
   if (row && state && SHOPLIST && $('ctx').hidden) {
@@ -1568,7 +1569,6 @@ function ui(force) {
     if (!el || el.dataset.t != b.tier) {
       if (el) el.remove();
       el = document.createElement('div'); el.className = 'bf'; el.dataset.k = b.k; el.dataset.t = b.tier;
-      el.title = `${nm} ${b.tier}단계${DATA && DATA.buffs[b.k] ? ' — ' + DATA.buffs[b.k].desc : ''}`;
       el.innerHTML = `<i style="background-image:url(${buffIcon(b.k)})"><b>${b.tier}</b></i><span></span>`;
       BW.appendChild(el);
     }
