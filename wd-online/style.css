@@ -461,3 +461,17 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 #lobby { background-color: rgba(29, 26, 22, 0.9); }
 
 .win { cursor: move; } .win * { cursor: auto; } .win .wt, .win .wt * { cursor: move; } .win button, .win [data-a], .win .slot, .win .skc, .win .sk, .win .x { cursor: pointer; }
+
+/* 영입·지휘 */
+#recruits { position: absolute; top: 74px; left: 10px; z-index: 3; width: 196px; padding: 6px 8px 8px; }
+#recruits .pt { font: 400 15px var(--serif); color: var(--bronze-lit); display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+#recruits .pt span { font: 12px var(--body); color: #c9b48a; }
+#recCmd { display: grid; grid-template-columns: auto 1fr 1fr; gap: 3px; align-items: center; margin-bottom: 4px; }
+#recCmd b { grid-row: span 2; font: 400 12px var(--serif); color: #c9b48a; writing-mode: vertical-rl; letter-spacing: 2px; }
+#recCmd button { padding: 2px 4px; font-size: 11px; }
+#recCmd button.on { filter: brightness(1.35); box-shadow: 0 0 0 1px #f0c060, 0 0 8px #f0a03066; color: #fff3c8; }
+#recList .pm { margin: 4px 0; font: 12px var(--serif); color: #f0d8a8; cursor: pointer; }
+#recList .pm .nm { display: flex; justify-content: space-between; }
+#recList .pm .bar { height: 6px; background: #120b08; box-shadow: 0 0 0 1px #3a2a18; margin-top: 2px; }
+#recList .pm .bar b { display: block; height: 100%; background: linear-gradient(#f0c060, #a06a10); }
+#recList .pm.dead { opacity: .5; }

@@ -98,6 +98,9 @@
   <div id="buffs"></div>
   <!-- 왼쪽 위: 파티 -->
   <div id="party" class="frame" hidden><div class="pt">파티 <button id="btnPartyLeave" class="ghost small">나가기</button></div><div id="partyList"></div></div>
+  <div id="recruits" class="frame" hidden><div class="pt">영입 <span id="recCount"></span></div>
+    <div id="recCmd"><b>지휘</b><button data-op="near" title="내 둘레 가까이에서 사냥">곁에서</button><button data-op="spread" title="둘레 넓게 흩어져서 사냥">흩어져</button><button data-op="gather" title="모두 내 곁으로 모이기">모이기</button><button data-op="dismiss" class="ghost" title="모두 보내 주기 (두 번 누름)">해산</button></div>
+    <div id="recList"></div></div>
   <div id="invite" class="frame" hidden><div id="inviteTxt"></div><div class="row"><button id="btnInvYes" class="lit">수락</button><button id="btnInvNo" class="ghost">거절</button></div></div>
   <div id="toast"></div>
   <div id="death" class="frame" hidden><div class="big">쓰러졌습니다</div><div id="deathTxt"></div><button id="btnRespawn" class="lit">가까운 마을에서 부활하기</button></div>

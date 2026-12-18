@@ -819,7 +819,7 @@ function drawWorldMap() {
       const t = performance.now() / 300; g.strokeStyle = 'rgba(180,20,10,0.9)'; g.lineWidth = 2;
       g.beginPath(); g.arc(p.x, p.y, 9 + Math.sin(t) * 3, 0, Math.PI * 2); g.stroke();
     }
-    g.fillStyle = mine ? '#b0140a' : pl.party ? '#2a7a2a' : '#1e4a8c'; g.beginPath(); g.arc(p.x, p.y, mine ? 5 : 4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = mine ? '#b0140a' : pl.party ? '#2a7a2a' : pl.rec ? '#b07a10' : '#1e4a8c'; g.beginPath(); g.arc(p.x, p.y, mine ? 5 : 4, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#f4e4c0'; g.lineWidth = 1.5; g.stroke();
     if (!mine) text(pl.name, p.x, p.y - 9, pl.party ? '#1e5a1e' : '#1e3a6c', 12, true);
   }
@@ -830,7 +830,13 @@ function drawWorldMap() {
     if (on) { g.strokeStyle = `rgba(170,60,255,${0.5 + 0.4 * Math.sin(t)})`; g.beginPath(); g.arc(p.x, p.y, 13 + Math.sin(t) * 2, 0, 7); g.stroke(); }
     text(`${state.raid.lair}${on ? ' — 고룡이 깨어 있음!' : ` — ${Math.ceil(state.raid.in / 60000)}분 뒤 깨어남`}`, p.x, p.y - 14, on ? '#5a0a90' : '#3a2a4a', 12, true);
   }
-  text('M 또는 Esc: 닫기   ·   붉은 점: 나   ·   푸른 점: 같은 방 사람   ·   보라 마름모: 고룡 둥지', W / 2, my + mh + 22, '#c9b48a', 13);
+  for (const b of state.wbs || []) {   // 월드보스
+    const p = P(b.x, b.y), t = performance.now() / 200;
+    g.fillStyle = '#b01010'; g.beginPath(); g.arc(p.x, p.y, 7, 0, 7); g.fill(); g.strokeStyle = '#f4e4c0'; g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = `rgba(255,60,40,${0.5 + 0.4 * Math.sin(t)})`; g.beginPath(); g.arc(p.x, p.y, 12 + Math.sin(t) * 2, 0, 7); g.stroke();
+    text(`월드보스 ${b.name}`, p.x, p.y - 15, '#7a0a0a', 12, true);
+  }
+  text('M 또는 Esc: 닫기   ·   붉은 점: 나   ·   초록: 파티   ·   주황: 영입한 사람   ·   파랑: 혈맹   ·   붉은 원: 월드보스   ·   보라 마름모: 고룡 둥지', W / 2, my + mh + 22, '#c9b48a', 13);
 }
 function diamond(x, y) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + TW / 2, y + TH / 2); g.lineTo(x, y + TH); g.lineTo(x - TW / 2, y + TH / 2); g.closePath(); g.fill(); }
 function text(s, x, y, color = '#eee', size = 12, bold = false) {
@@ -958,7 +964,7 @@ function drawPlayer(e, p) {
   if (tf && !e.dead) tfAura(e.tf, s.x, base, true);
   g.globalAlpha = 1;
   const self = e.id === state.me;
-  if (SET.names) { text(`${e.name}`, s.x, base - 104, self ? '#ffe9a8' : e.party ? '#8ff08a' : e.myClan ? '#9be3ff' : '#d8e4ff', 12, true); if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
+  if (SET.names) { text(`${e.name}`, s.x, base - 104, self ? '#ffe9a8' : e.party ? '#8ff08a' : e.rec ? '#f0c878' : e.myClan ? '#9be3ff' : '#d8e4ff', 12, true); if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
   if (!self && !e.dead && SET.bars) hpBar(s.x, base - 100, e.hp, e.maxHp, '#3f8f3a');
   if (e.id === targetId && !e.dead) selRing(s.x, base, 0.85);
 }
@@ -998,7 +1004,7 @@ function drawMonster(e, p) {
       const top = c.y + TH / 2 - (a.ay - a.top) * k2;
       if (!e.dead) {
         if (!SET.names && !SET.bars) {}
-        else if (e.boss) { if (SET.names) text(`[중간보스] ${e.name}`, s.x, top - 10, '#d7a0ff', 13, true); const bar = () => { g.fillStyle = '#000'; g.fillRect(s.x - 34, top - 5, 68, 6); g.fillStyle = '#8a2be2'; g.fillRect(s.x - 34, top - 5, 68 * Math.max(0, e.hp) / e.maxHp, 6); }; if (SET.bars) { if (deferUI) uiQ.push(bar); else bar(); } }
+        else if (e.boss) { if (SET.names) text(`[${String(e.type).startsWith('wb_') ? '월드보스' : '중간보스'}] ${e.name}`, s.x, top - 10, String(e.type).startsWith('wb_') ? '#ff8a70' : '#d7a0ff', 13, true); const bar = () => { g.fillStyle = '#000'; g.fillRect(s.x - 34, top - 5, 68, 6); g.fillStyle = '#8a2be2'; g.fillRect(s.x - 34, top - 5, 68 * Math.max(0, e.hp) / e.maxHp, 6); }; if (SET.bars) { if (deferUI) uiQ.push(bar); else bar(); } }
         else { if (SET.names) text(e.name, s.x, top - 8, e.elite ? '#ff9a7a' : '#c9b99a', 11, e.elite); if (SET.bars) hpBar(s.x, top - 4, e.hp, e.maxHp); }
         if (e.id === targetId) selRing(c.x, c.y + TH / 2, k2);
       }
@@ -1489,7 +1495,7 @@ cv.addEventListener('mousedown', ev => {
   if (e) targetId = e.id;
   if (e) {
     if (e.id.startsWith('p:')) {
-      if (e.party) return;
+      if (e.party || e.rec) return;
       if (ev.shiftKey) cmd({ t: 'attack', targetId: e.id, once: true }); else if (ev.detail < 2) log('사람을 때리려면 Shift+클릭, 계속 공격하려면 두 번 빠르게 누르세요', 'info'); return;
     }
     return cmd({ t: 'attack', targetId: e.id, once: true });
@@ -1515,7 +1521,7 @@ cv.addEventListener('drop', ev => {
 cv.addEventListener('dblclick', ev => {
   if (!state || showMap) return;
   const e = pick(ev.clientX, ev.clientY); if (!e) return;
-  if (e.party) { log('같은 파티원은 공격할 수 없어요', 'info'); return; }
+  if (e.party || e.rec) { log(e.rec ? '같은 편은 공격할 수 없어요' : '같은 파티원은 공격할 수 없어요', 'info'); return; }
   targetId = e.id; keepId = e.id; keepAt = performance.now(); cmd({ t: 'attack', targetId: e.id, keep: true });
   log(`${esc(e.name || '')} — 계속 공격해요 (땅을 누르면 멈춰요)`, 'info');
 });
@@ -1524,7 +1530,10 @@ cv.addEventListener('contextmenu', ev => {
   ev.preventDefault(); if (!state) return;
   const e = pick(ev.clientX, ev.clientY); if (!e || !e.id.startsWith('p:')) return;
   const pt = state.self.party, lead = !pt || pt.leader === state.self.name, items = [];
-  if (!e.party && lead) items.push([`${esc(e.name)}님에게 파티 신청`, () => cmd({ t: 'partyInvite', name: e.name })]);
+  if (e.ai) {   // 이 세계에 사는 사람: 파티 대신 영입
+    if (e.rec) items.push([`${esc(e.name)}님 보내 주기`, () => cmd({ t: 'recruitCmd', op: 'dismiss', name: e.name })]);
+    else items.push([`${esc(e.name)}님에게 영입 제안`, () => cmd({ t: 'recruit', name: e.name })]);
+  } else if (!e.party && lead) items.push([`${esc(e.name)}님에게 파티 신청`, () => cmd({ t: 'partyInvite', name: e.name })]);
   if (e.party && pt && pt.leader === state.self.name) items.push([`${esc(e.name)}님 파티에서 내보내기`, () => cmd({ t: 'partyKick', name: e.name })]);
   items.push([`${esc(e.name)}님에게 귓속말`, () => { const c = $('chat'); c.value = `/귓 ${e.name} `; c.focus(); }]);
   showCtx(ev.clientX, ev.clientY, items);
@@ -1535,12 +1544,13 @@ cv.addEventListener('mousemove', ev => {
   let k = '';
   if (!showMap) {
     if ((map.npcs || []).some(n => { const s2 = toScreen(n.x, n.y); return Math.hypot(s2.x - ev.clientX, s2.y + TH / 2 - 35 - ev.clientY) < 26; })) k = 'talk';
-    else { const e = pick(ev.clientX, ev.clientY); if (e && !e.party) k = 'atk'; }
+    else { const e = pick(ev.clientX, ev.clientY); if (e && !e.party && !e.rec) k = 'atk'; }
   }
   if (cv.dataset.k !== k) { cv.dataset.k = k; cv.className = k; }
 });
 // 파티 창·초대
 function partyUi() {
+  setTimeout(recruitUi, 0);
   const s = state.self, pt = s.party, el = $('party');
   el.hidden = !pt;
   if (pt) {
@@ -1553,6 +1563,26 @@ function partyUi() {
   else if (s.clanInvite) $('inviteTxt').textContent = `${s.clanInvite.from}님이 혈맹 [${s.clanInvite.clan}]에 초대했어요`;
 }
 $('btnPartyLeave').onclick = () => cmd({ t: 'partyLeave' });
+// 영입한 사람들과 지휘 단추
+function recruitUi() {
+  const s = state.self, R = s.recruits, el = $('recruits');
+  el.hidden = !R;
+  if (!R) return;
+  el.style.top = ($('party').hidden ? 74 : 74 + $('party').offsetHeight + 8) + 'px';
+  $('recCount').textContent = `${R.list.length}/10`;
+  document.querySelectorAll('#recCmd [data-op]').forEach(b => b.classList.toggle('on', b.dataset.op === R.mode));
+  const html = R.list.map(m => `<div class="pm${m.dead ? ' dead' : ''}" data-n="${esc(m.name)}" title="오른쪽 단추: 보내 주기"><div class="nm"><span>${esc(m.name)}</span><span class="hint">Lv ${m.level} ${CLS[m.cls] ? CLS[m.cls][0] : ''}</span></div><div class="bar"><b style="width:${Math.round(100 * Math.max(0, m.hp) / m.maxHp)}%"></b></div></div>`).join('');
+  const L = $('recList'); if (L.dataset.h !== html) {
+    L.dataset.h = html; L.innerHTML = html;
+    L.querySelectorAll('.pm').forEach(d => { d.onclick = () => { const e = state.players.find(p => p.name === d.dataset.n); if (e) targetId = e.id; }; d.oncontextmenu = ev => { ev.preventDefault(); showCtx(ev.clientX, ev.clientY, [[`${esc(d.dataset.n)}님 보내 주기`, () => cmd({ t: 'recruitCmd', op: 'dismiss', name: d.dataset.n })]]); }; });
+  }
+}
+document.querySelectorAll('#recCmd [data-op]').forEach(b => b.onclick = () => {
+  if (b.dataset.op === 'dismiss' && !confirmDismiss()) return;
+  cmd({ t: 'recruitCmd', op: b.dataset.op });
+});
+let dismissAt = 0;
+function confirmDismiss() { const now = performance.now(); if (now - dismissAt < 2500) { dismissAt = 0; return true; } dismissAt = now; log('한 번 더 누르면 영입한 사람들을 모두 보내 줘요', 'info'); return false; }
 $('btnInvYes').onclick = () => { const s = state && state.self; if (s && !s.invite && s.clanInvite) send({ t: 'clanRpc', op: 'join', name: s.clanInvite.clan }); else cmd({ t: 'partyAnswer', yes: true }); $('invite').hidden = true; };
 $('btnInvNo').onclick = () => { const s = state && state.self; if (s && !s.invite && s.clanInvite) cmd({ t: 'clanDecline' }); else cmd({ t: 'partyAnswer', yes: false }); $('invite').hidden = true; };
 // ================= 화면 틀 (UI) =================
@@ -1582,7 +1612,9 @@ addEventListener('keydown', e => {
   if (document.activeElement === chat) {
     if (e.key === 'Enter') {
       const v = chat.value.trim(), m = v.match(/^\/파티\s*(\S*)/);
+      const rm = v.match(/^\/영입\s*(\S*)/);
       if (clanCommand(v)) {}
+      else if (rm) { if (rm[1]) cmd({ t: 'recruit', name: rm[1] }); else log('/영입 이름 — 이 세계 사람에게 영입 제안 (사람을 오른쪽 단추로 눌러도 돼요)', 'info'); }
       else if (m) { if (m[1] === '나가기' || m[1] === '탈퇴') cmd({ t: 'partyLeave' }); else if (m[1]) cmd({ t: 'partyInvite', name: m[1] }); else log('/파티 아이디 — 파티 신청, /파티 나가기 — 파티에서 나가기', 'info'); }
       else if (v) cmd({ t: 'chat', text: chat.value });
       chat.value = ''; chat.blur();
@@ -1983,7 +2015,7 @@ function renderTarget() {
   el.hidden = false;
   const isP = e.id.startsWith('p:');
   el.className = 'frame ' + (isP ? 'player' : e.boss ? 'boss' : e.elite ? 'elite' : '');
-  $('tName').textContent = (e.boss ? '[중간보스] ' : '') + e.name; $('tLv').textContent = 'Lv ' + (isP ? e.level : e.lv);
+  $('tName').textContent = (e.boss ? (String(e.type).startsWith('wb_') ? '[월드보스] ' : '[중간보스] ') : '') + e.name; $('tLv').textContent = 'Lv ' + (isP ? e.level : e.lv);
   $('tHpBar').style.width = (100 * Math.max(0, e.hp) / e.maxHp) + '%';
   if (FX.tgt) { if (FX.tgtId !== e.id) { FX.tgt.shown = Math.max(0, e.hp) / e.maxHp; FX.tgtId = e.id; } FX.tgt.level = Math.max(0, e.hp) / e.maxHp; FX.tgt.cols = UIFX.pal[isP ? 'player' : e.boss ? 'boss' : 'blood']; FX.tgt.low = FX.tgt.level < 0.25 ? 1 : 0; } $('tHpTxt').textContent = isP ? '' : `${Math.max(0, e.hp)} / ${e.maxHp}`;
 }
@@ -2141,7 +2173,8 @@ function drawMini() {
   m.drawImage(isoMap, cx - W / Z / 2, cy - H / Z / 2, W / Z, H / Z, 0, 0, W, H);
   const dot = (x, y, c, r) => { const [px, py] = P(x, y); const sx = (px - cx) * Z + W / 2, sy = (py - cy) * Z + H / 2; m.fillStyle = c; m.fillRect(sx - r, sy - r, r * 2, r * 2); };
   for (const mo of state.monsters) if (!mo.dead) dot(mo.x, mo.y, mo.boss ? '#c070ff' : '#e04030', mo.boss ? 2.5 : 1.5);
-  for (const p of state.roster || []) if (!p.me && p.x != null && !p.dead) dot(p.x, p.y, p.party ? '#70e070' : '#60a8ff', 2);   // 파티원 초록 · 혈맹 파랑
+  for (const p of state.roster || []) if (!p.me && p.x != null && !p.dead) dot(p.x, p.y, p.party ? '#70e070' : p.rec ? '#f0b040' : '#60a8ff', 2);   // 파티원 초록 · 영입 주황 · 혈맹 파랑
+  for (const b of state.wbs || []) dot(b.x, b.y, '#ff3030', 3.5);   // 월드보스
   if (state.raid) dot(state.raid.x, state.raid.y, state.raid.alive ? '#c040ff' : '#6a5a7a', 3.5);
   if (targetId) { const t = [...state.monsters, ...state.players].find(e => e.id === targetId); if (t) { const [px, py] = P(t.x, t.y); m.strokeStyle = '#ffd36a'; m.strokeRect((px - cx) * Z + W / 2 - 4, (py - cy) * Z + H / 2 - 4, 8, 8); } }
   m.fillStyle = '#fff'; m.beginPath(); m.arc(W / 2, H / 2, 3, 0, 7); m.fill(); m.strokeStyle = '#000'; m.stroke();
