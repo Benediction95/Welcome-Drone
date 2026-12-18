@@ -1004,7 +1004,7 @@ function drawMonster(e, p) {
       const top = c.y + TH / 2 - (a.ay - a.top) * k2;
       if (!e.dead) {
         if (!SET.names && !SET.bars) {}
-        else if (e.boss) { if (SET.names) text(`[${String(e.type).startsWith('wb_') ? '월드보스' : '중간보스'}] ${e.name}`, s.x, top - 10, String(e.type).startsWith('wb_') ? '#ff8a70' : '#d7a0ff', 13, true); const bar = () => { g.fillStyle = '#000'; g.fillRect(s.x - 34, top - 5, 68, 6); g.fillStyle = '#8a2be2'; g.fillRect(s.x - 34, top - 5, 68 * Math.max(0, e.hp) / e.maxHp, 6); }; if (SET.bars) { if (deferUI) uiQ.push(bar); else bar(); } }
+        else if (e.boss) { if (SET.names) text(`[${e.world ? '월드보스' : '중간보스'}] ${e.name}`, s.x, top - 10, e.world ? '#ff8a70' : '#d7a0ff', 13, true); const bar = () => { g.fillStyle = '#000'; g.fillRect(s.x - 34, top - 5, 68, 6); g.fillStyle = '#8a2be2'; g.fillRect(s.x - 34, top - 5, 68 * Math.max(0, e.hp) / e.maxHp, 6); }; if (SET.bars) { if (deferUI) uiQ.push(bar); else bar(); } }
         else { if (SET.names) text(e.name, s.x, top - 8, e.elite ? '#ff9a7a' : '#c9b99a', 11, e.elite); if (SET.bars) hpBar(s.x, top - 4, e.hp, e.maxHp); }
         if (e.id === targetId) selRing(c.x, c.y + TH / 2, k2);
       }
@@ -2015,7 +2015,7 @@ function renderTarget() {
   el.hidden = false;
   const isP = e.id.startsWith('p:');
   el.className = 'frame ' + (isP ? 'player' : e.boss ? 'boss' : e.elite ? 'elite' : '');
-  $('tName').textContent = (e.boss ? (String(e.type).startsWith('wb_') ? '[월드보스] ' : '[중간보스] ') : '') + e.name; $('tLv').textContent = 'Lv ' + (isP ? e.level : e.lv);
+  $('tName').textContent = (e.boss ? (e.world ? '[월드보스] ' : '[중간보스] ') : '') + e.name; $('tLv').textContent = 'Lv ' + (isP ? e.level : e.lv);
   $('tHpBar').style.width = (100 * Math.max(0, e.hp) / e.maxHp) + '%';
   if (FX.tgt) { if (FX.tgtId !== e.id) { FX.tgt.shown = Math.max(0, e.hp) / e.maxHp; FX.tgtId = e.id; } FX.tgt.level = Math.max(0, e.hp) / e.maxHp; FX.tgt.cols = UIFX.pal[isP ? 'player' : e.boss ? 'boss' : 'blood']; FX.tgt.low = FX.tgt.level < 0.25 ? 1 : 0; } $('tHpTxt').textContent = isP ? '' : `${Math.max(0, e.hp)} / ${e.maxHp}`;
 }
