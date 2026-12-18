@@ -1002,6 +1002,8 @@ render();
 html,body{background:#0a0a0c}
 body{color:var(--ink);background:radial-gradient(1200px 500px at 50% -180px,rgba(212,175,55,.09),transparent 70%),#0a0a0c;background-attachment:fixed}
 ::selection{background:rgba(212,175,55,.35)}
+header .in,.stats .in,main,.tabs{max-width:1720px}
+@media(min-width:601px){#tbl th,#tbl td{white-space:nowrap}#tbl tr.mh td{white-space:normal}}
 button{border-color:var(--line)}
 button:not(.pri):not(.ghost){background:#16161b;color:var(--ink)}
 button:not(.pri):not(.ghost):hover{border-color:rgba(212,175,55,.5);color:#fff}
