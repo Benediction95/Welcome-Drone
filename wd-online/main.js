@@ -2139,6 +2139,8 @@ function drawMini() {
   const ct = `${tag} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; if ($('clock').textContent !== ct) $('clock').textContent = ct;
 }
 setInterval(drawMini, 200);
+// 게임 밖(로그인·캐릭터 선택·로비·거래시장)에서도 배경 음악: 마을 곡 (브라우저는 첫 클릭·키 입력 뒤부터 소리를 냄)
+setInterval(() => { if ($('game').hidden && typeof SFX !== 'undefined') { SFX.setLoop('music', 'bgm_village'); SFX.setLoop('amb', null); } }, 500);
 
 // ---------- NPC 창 ----------
 let npcOpen = null, rankList = null;

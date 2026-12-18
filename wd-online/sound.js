@@ -22,6 +22,7 @@ const SFX = (() => {
     applyVol();
     NAMES.forEach(load);
     LOOPS.forEach(n => load(n).then(() => { if (want[n.startsWith('amb') ? 'amb' : 'music'] === n) setLoop(n.startsWith('amb') ? 'amb' : 'music', n, true); }));
+    if (want.music && !LOOPS.includes(want.music)) setLoop('music', want.music, true);   // 첫 클릭 전에 정해 둔 곡
   }
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { capture: true }));
   function applyVol() {
