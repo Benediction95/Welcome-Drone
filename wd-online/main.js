@@ -822,16 +822,55 @@ function selRing(x, y, k = 1) {
     g.restore();
   } else { g.strokeStyle = '#ffd36a'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, 26 * k, 10 * k, 0, 0, Math.PI * 2); g.stroke(); }
 }
+// 변신 망토: 변신 모습 그림 묶음(assets/chars/tf_<이름>/<자세 무기>/), 빛 기운 색, 그림이 아직 없을 때 덧칠
+const TFS = {
+  wolf: { w: 'shortsword', col: '#c9a46a', fx: 'fang', tint: 'sepia(0.5) saturate(0.6) brightness(0.8)' },
+  edge: { w: 'bow', col: '#7fffd0', fx: 'spark', tint: 'hue-rotate(120deg) saturate(0.8)' },
+  crescent: { w: 'spear', col: '#ff2a3a', fx: 'moon', tint: 'sepia(0.6) hue-rotate(-40deg) saturate(2) brightness(0.7)' },
+  rock: { w: 'greatsword', col: '#b8a888', fx: 'dust', tint: 'grayscale(0.8) brightness(0.75)' },
+  isle: { w: 'longsword', col: '#40d0c0', fx: 'bubble', tint: 'hue-rotate(150deg) saturate(1.2)' },
+  ice: { w: 'spear', col: '#a8e8ff', fx: 'frost', tint: 'hue-rotate(180deg) saturate(0.5) brightness(1.3)' },
+  gale: { w: 'shortsword', col: '#d8fff0', fx: 'wind', tint: 'opacity(0.7) brightness(1.6) saturate(0.2)' },
+  kingfisher: { w: 'shortsword', col: '#30a8ff', fx: 'feather', tint: 'hue-rotate(190deg) saturate(1.6)' },
+  shade: { w: 'shortsword', col: '#4a2a6a', fx: 'smoke', tint: 'brightness(0.25) saturate(0)' },
+  stars: { w: 'longsword', col: '#ffd860', fx: 'stars', tint: 'brightness(0.45) sepia(0.4)' },
+  ember: { w: 'greatsword', col: '#ff6a10', fx: 'ember', tint: 'sepia(1) saturate(3) hue-rotate(-20deg) brightness(0.8)' },
+  drum: { w: 'bow', col: '#dfe6f0', fx: 'ring', tint: 'grayscale(0.6) brightness(1.3)' },
+};
+// 변신의 빛 기운: 발밑 빛 + 종류마다 다른 작은 움직임
+function tfAura(tf, x, base, front) {
+  const T = TFS[tf]; if (!T) return; const t = performance.now() / 1000, c = T.col;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  if (!front) {
+    const gr = g.createRadialGradient(x, base - 50, 4, x, base - 50, 70); gr.addColorStop(0, c + '66'); gr.addColorStop(1, c + '00');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, base - 50, 46, 72, 0, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 0.55 + 0.25 * Math.sin(t * 3); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.ellipse(x, base, 30, 11, 0, 0, Math.PI * 2); g.stroke();
+  } else {
+    g.fillStyle = c; g.strokeStyle = c;
+    for (let i = 0; i < 10; i++) {
+      const ph = (t * 0.6 + i / 10) % 1, a = i * 2.4 + t * (T.fx === 'stars' ? 1.6 : 0.6);
+      if (T.fx === 'stars') { const px = x + Math.cos(a) * 34, py = base - 60 + Math.sin(a) * 12 - 30 * Math.sin(a * 0.5); g.globalAlpha = 0.9; g.beginPath(); for (let k = 0; k < 5; k++) { const r = k % 2 ? 1.6 : 4, q = k * Math.PI * 2 / 5 - Math.PI / 2; g.lineTo(px + Math.cos(q) * r, py + Math.sin(q) * r); } g.fill(); }
+      else if (T.fx === 'ember' || T.fx === 'spark') { g.globalAlpha = 1 - ph; g.fillRect(x + Math.sin(i * 7.3) * 22, base - 10 - ph * 100, 2, 4); }
+      else if (T.fx === 'wind') { g.globalAlpha = 0.5 * (1 - ph); g.lineWidth = 1.5; g.beginPath(); g.arc(x, base - 20 - ph * 80, 18 + i * 2, a, a + 1.2); g.stroke(); }
+      else if (T.fx === 'smoke') { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.35 * (1 - ph); g.fillStyle = '#100818'; g.beginPath(); g.arc(x + Math.sin(i * 3.1 + t) * 20, base - 10 - ph * 70, 8 + ph * 10, 0, 7); g.fill(); g.globalCompositeOperation = 'lighter'; }
+      else if (T.fx === 'frost' || T.fx === 'bubble') { g.globalAlpha = 0.8 * (1 - ph); g.beginPath(); g.arc(x + Math.sin(i * 5.7) * 24, base - 5 - ph * 90, T.fx === 'bubble' ? 3 : 1.8, 0, 7); T.fx === 'bubble' ? g.stroke() : g.fill(); }
+      else { g.globalAlpha = 0.6 * (1 - ph); g.fillRect(x + Math.sin(i * 4.1) * 24, base - 5 - ph * 60, 2, 2); }
+    }
+  }
+  g.restore();
+}
 function drawPlayer(e, p) {
   const s = toScreen(p.x, p.y); const base = s.y + TH / 2;
   if (e.dead) { g.globalAlpha = 0.35; }
   shadow(s.x, base, 11);
   for (const b of e.buffs) { const col = BUFF[b][1]; g.strokeStyle = col; g.globalAlpha *= 0.6; g.lineWidth = 2; g.beginPath(); g.ellipse(s.x, base, 22 + Object.keys(BUFF).indexOf(b) * 2, 8, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = e.dead ? 0.35 : 1; }
-  const w = e.weapon || 'longsword';
+  const tf = e.tf && TFS[e.tf], tfSet = tf && setOf('tf', e.tf);
+  const w = tfSet ? tf.w : e.weapon || 'longsword';
   let fr = 'idle';
   if (e.anim >= 0 && e.anim < ATK_T[5]) fr = 'f' + ATK_T.findIndex(t => e.anim < t);
   else if (e.moving) fr = 'w' + (Math.floor(performance.now() / 140) % 4);
-  const im = kimg(w, fr, e.dir, e.cls, e.gender), tint = tintOf(e.cls, e.gender);
+  const im = tfSet ? kimg(w, fr, e.dir, 'tf', e.tf) : kimg(w, fr, e.dir, e.cls, e.gender), tint = tf ? (tfSet ? null : tf.tint) : tintOf(e.cls, e.gender);
+  if (tf && !e.dead) tfAura(e.tf, s.x, base, false);
   if (ok(im)) {
     const hs = hitState(e.id, performance.now()); if (hs) { s.x += hs.ox; }
     // 그림 속 발바닥(160칸 그림의 117번째 줄 = 215 크기로 157)이 바닥 점(base)에 닿게
@@ -840,6 +879,7 @@ function drawPlayer(e, p) {
     if (hs && hs.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = hs.flash * 0.6; g.drawImage(im, s.x - 107.5, top, 215, 215); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
     // 칼 궤적(검상)은 그리지 않음 — 동작만 보이게
   } else { g.fillStyle = '#888'; g.fillRect(s.x - 8, base - 50, 16, 50); }
+  if (tf && !e.dead) tfAura(e.tf, s.x, base, true);
   g.globalAlpha = 1;
   const self = e.id === state.me;
   if (SET.names) text(`${e.name}`, s.x, base - 104, self ? '#ffe9a8' : e.party ? '#8ff08a' : '#d8e4ff', 12, true);
@@ -1346,7 +1386,13 @@ function itemTip(it, worn) {
     if (it.plus >= safe) h += `<div class="warn">강화 실패 시 사라집니다</div>`;
   } else if (it.kind === 'armor') {
     const a = DATA.armors[it.type], safe = DATA.safe.armor;
-    h += `<div><span class="k">부위</span> ${SLOT[a.slot]}</div><div><span class="k">방어</span> ${a.ac + it.plus}</div><div><span class="k">안전 강화</span> +${safe}까지 · 다음 강화 성공 ${Math.round(successChance(it) * 100)}%</div>`;
+    if (a.tf) {   // 변신 망토
+      const CAT = { atk: ['공격력', v => '+' + Math.round(v)], def: ['방어', v => '+' + Math.round(v)], move: ['이동 속도', v => '+' + Math.round(v * 100) + '%'], aspd: ['공격 속도', v => '+' + Math.round(v * 100) + '%'] };
+      const tb = DATA.tfBonus || { atk: 6, def: 6, move: 0.4, aspd: 0.2 }, ts = DATA.tfStep || { atk: 1, def: 1, move: 0.04, aspd: 0.03 }, v = tb[a.tf.cat] + ts[a.tf.cat] * (it.plus || 0);
+      h += `<div class="tf">입으면 변신: <b>${esc(a.tf.desc)}</b></div><div><span class="k">가호</span> ${CAT[a.tf.cat][0]} ${CAT[a.tf.cat][1](v)}</div>`
+        + `<div><span class="k">무기</span> ${a.tf.mode === 'none' ? '공격 불가' : a.tf.only ? a.tf.only.map(k => DATA.weapons[k].name).join('·') + ' 전용' : a.tf.mode === 'ranged' ? '활·석궁만' : '근거리 무기만'}</div><div class="k">레벨 제한 없음 · 강화하면 가호가 올라요 (+1마다 ${CAT[a.tf.cat][1](ts[a.tf.cat])})</div>`;
+    }
+    h += `<div><span class="k">부위</span> ${SLOT[a.slot]}</div><div><span class="k">방어</span> ${a.ac + (a.tf ? 0 : it.plus)}</div><div><span class="k">안전 강화</span> +${safe}까지 · 다음 강화 성공 ${Math.round(successChance(it) * 100)}%</div>`;
     if (it.plus >= safe) h += `<div class="warn">강화 실패 시 사라집니다</div>`;
   } else if (it.kind === 'buff') {
     const b = DATA.buffs[it.type], v = b.tiers[it.tier - 1];

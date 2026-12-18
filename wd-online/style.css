@@ -361,3 +361,4 @@ input, textarea { cursor: text !important; }
 #npc table.shop button { padding: 3px 12px; font-size: 13px; }
 #npc .grid.bag6 { grid-template-columns: repeat(6, 46px); }
 #npc .gold-row { margin-top: 8px; text-align: right; color: var(--ink); }
+#tip .tf { color: #ffd870; margin-bottom: 3px; }
