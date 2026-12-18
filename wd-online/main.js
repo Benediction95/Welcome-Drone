@@ -112,7 +112,7 @@ function itemNameC(it) {
   if (it.named) return pl + it.named;
   if (it.kind === 'weapon') return pl + ((DATA && DATA.weapons[it.type] && DATA.weapons[it.type].name) || WNAME[it.type] || it.type);
   if (it.kind === 'armor') return pl + ((DATA && DATA.armors[it.type] && DATA.armors[it.type].name) || it.type);
-  if (it.kind === 'scroll') return (it.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') + (it.count > 1 ? ` ${it.count}장` : '');
+  if (it.kind === 'scroll') return (it.type === 'return' ? '귀환 주문서' : it.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') + (it.count > 1 ? ` ${it.count}장` : '');
   if (it.kind === 'buff') return `${BUFF[it.type] ? BUFF[it.type][0] : it.type}의 스크롤 ${it.tier || 1}단계`;
   if (it.kind === 'potion') return `${potName(it.type)} ${it.count || 1}개`;
   if (it.kind === 'arrows') return `화살 ${it.count || 1}개`;
@@ -1633,6 +1633,7 @@ function renderAuto() {
 }
 $('btnRespawn').onclick = () => { cmd({ t: 'respawn' }); SFX.play('buff', { vol: 0.5, jitter: 0 }); };
 $('btnKeys').onclick = () => toggleWin('keys', true);
+$('btnSort').onclick = () => cmd({ t: 'bagSort' });
 $('miniCv').onclick = () => toggleWin('map', true);
 // 창 끌어 옮기기
 document.querySelectorAll('.win .wt').forEach(h => h.addEventListener('mousedown', e => {
@@ -1787,7 +1788,8 @@ function itemTip(it, worn) {
   } else if (it.kind === 'buff') {
     const b = DATA.buffs[it.type], v = b.tiers[it.tier - 1];
     h += `<div>읽으면 <b>${b.name}</b>: ${b.desc} ${v < 1 ? '+' + Math.round(v * 100) + '%' : '+' + v}</div><div class="k">${Math.round(DATA.buffMs / 60000)}분 동안 · 같은 것 3장을 사제에게 가져가면 한 단계 위로</div>`;
-  } else if (it.kind === 'scroll') h += `<div>${it.type === 'weapon' ? '무기' : '방어구'}를 한 단계 강화합니다</div><div class="k">대장장이 곁에서만 쓸 수 있어요</div>`;
+  } else if (it.kind === 'scroll' && it.type === 'return') h += `<div>읽으면 가장 가까운 성의 사제 곁으로 돌아갑니다</div><div class="k">더블클릭하거나 단축칸에 넣어 써요</div>`;
+  else if (it.kind === 'scroll') h += `<div>${it.type === 'weapon' ? '무기' : '방어구'}를 한 단계 강화합니다</div><div class="k">대장장이 곁에서만 쓸 수 있어요</div>`;
   else if (it.kind === 'potion') h += `<div>${DATA.potions && DATA.potions[it.type] ? DATA.potions[it.type].desc : '체력을 회복합니다'}</div>`;
   else if (it.kind === 'arrows') h += `<div>활·석궁을 쏠 때 하나씩 씁니다</div>`;
   else if (it.kind === 'book') { const k = bookSkill(it.type); if (k) { const CN = { knight: '기사', warrior: '전사', archer: '궁수', paladin: '성기사', rogue: '도적', lancer: '창기병', berserker: '광전사' }; h += `<div style="color:${GRADEC[k.grade]}">${BGRADE[k.grade]} 고서 · ${CN[k.cls]} 전용</div><div>${esc(k.desc)}</div><div class="k">다시 쓰기 ${k.cd}초 · 읽으면 기술을 깨우쳐요</div>${learnedSet().has(k.id) ? '<div class="warn">이미 배운 기술이에요</div>' : k.cls !== myCls() ? '<div class="warn">내 직업 고서가 아니에요 (거래시장에 팔 수 있어요)</div>' : ''}`; } }
@@ -1871,7 +1873,7 @@ function useQuick(i) {
   const it = quickItem(QUICK[i]); if (!it || it.ghost) return;
   const inBag = state.self.bag.find(b => b.id === it.id);
   if (it.kind === 'weapon' || it.kind === 'armor') { if (inBag) cmd({ t: 'equip', itemId: it.id }); }
-  else if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book') cmd({ t: 'use', itemId: it.id });
+  else if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || (it.kind === 'scroll' && it.type === 'return')) cmd({ t: 'use', itemId: it.id });
   else if (it.kind === 'scroll') { enchantScroll = it.id; toggleWin('inv', true); }
 }
 function addQuick(it) { const k = quickKey(it); if (QUICK.includes(k)) return; const i = QUICK.indexOf(null); if (i < 0) { log('단축칸이 가득 찼어요', 'bad'); return; } QUICK[i] = k; saveQuick(); ui(true); }
@@ -2037,18 +2039,18 @@ function inv(force) {
     if (!it) return;
     el.onclick = () => {
       if (enchantScroll && id !== enchantScroll) { cmd({ t: 'enchant', scrollId: enchantScroll, itemId: id }); enchantScroll = null; ui(true); return; }
-      if (it.kind === 'scroll') { enchantScroll = enchantScroll === id ? null : id; ui(true); }
+      if (it.kind === 'scroll' && it.type !== 'return') { enchantScroll = enchantScroll === id ? null : id; ui(true); }
     };
     el.ondblclick = () => {
       if (enchantScroll) return;
       if (it.kind === 'weapon' || it.kind === 'armor') cmd({ t: 'equip', itemId: id });
-      else if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book') cmd({ t: 'use', itemId: id });
+      else if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || (it.kind === 'scroll' && it.type === 'return')) cmd({ t: 'use', itemId: id });
     };
     el.oncontextmenu = ev => {
       ev.preventDefault(); const m = [];
       if (it.kind === 'weapon' || it.kind === 'armor') m.push([it.kind === 'weapon' ? '들기' : '입기', () => cmd({ t: 'equip', itemId: id })]);
-      if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book') m.push([it.kind === 'potion' ? '마시기' : '읽기', () => cmd({ t: 'use', itemId: id })]);
-      if (it.kind === 'scroll') m.push(['강화하기', () => { enchantScroll = id; ui(true); }]);
+      if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || (it.kind === 'scroll' && it.type === 'return')) m.push([it.kind === 'potion' ? '마시기' : '읽기', () => cmd({ t: 'use', itemId: id })]);
+      if (it.kind === 'scroll' && it.type !== 'return') m.push(['강화하기', () => { enchantScroll = id; ui(true); }]);
       if (it.kind !== 'arrows') m.push(['단축칸에 등록', () => addQuick(it)]);
       m.push(['버리기', () => { if (confirm(`${it.name}을(를) 땅에 버릴까요?`)) cmd({ t: 'drop', itemId: id }); }]);
       showCtx(ev.clientX, ev.clientY, m);
@@ -2143,11 +2145,11 @@ let npcOpen = null, rankList = null;
 const NPC_SPRITE = { merchant: 'keeper', cloaker: 'keeper' };
 const SHOPQ = {};   // 상점에서 적어 둔 개수
 let SHOPLIST = null; fetch('data.json').then(r => r.json()).then(d => { SHOPLIST = d.shop || null; }).catch(() => {});
-const shopName = g => g.kind === 'book' ? `능력의 고서(${(bookSkill(g.type) || {}).name || g.type})` : g.kind === 'potion' ? potName(g.type) : g.kind === 'arrows' ? `화살 ${g.count}개` : g.kind === 'scroll' ? (g.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') : g.kind === 'buff' ? `${BUFF[g.type] ? BUFF[g.type][0] : g.type}의 스크롤 1단계` : g.type;
+const shopName = g => g.kind === 'book' ? `능력의 고서(${(bookSkill(g.type) || {}).name || g.type})` : g.kind === 'potion' ? potName(g.type) : g.kind === 'arrows' ? `화살 ${g.count}개` : g.kind === 'scroll' ? (g.type === 'return' ? '귀환 주문서' : g.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') : g.kind === 'buff' ? `${BUFF[g.type] ? BUFF[g.type][0] : g.type}의 스크롤 1단계` : g.type;
 function sellPrice(it) { const pl = it.plus || 0, W = DATA && DATA.weapons, A = DATA && DATA.armors;
   if (it.kind === 'weapon') { const d = W && W[it.type]; return Math.round(20 + (d ? (d.dmg[0] + d.dmg[1]) * 3 : 0) + pl * pl * 80); }
   if (it.kind === 'armor') { const a = A && A[it.type]; return Math.round((a && a.tf ? 3000 : 15 + (a ? a.ac * 12 : 0)) + pl * pl * 60); }
-  if (it.kind === 'scroll') return (it.type === 'weapon' ? 300 : 230) * (it.count || 1); if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1);
+  if (it.kind === 'scroll') return (it.type === 'weapon' ? 300 : it.type === 'return' ? 20 : 230) * (it.count || 1); if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1);
   if (it.kind === 'potion') return ({ red: 5, orange: 12, clear: 27, green: 20, purple: 20, blue: 17 }[it.type] || 5) * (it.count || 1); if (it.kind === 'arrows') return Math.floor((it.count || 1) / 5); return 1; }
 const ROLE_SAY = {
   cloaker: '변신 망토 열두 가지를 모두 받아 가겠소?',

@@ -448,3 +448,7 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 #skillbar .sk { width: 44px; height: 44px; }
 #skBody .skhead { color: #4a3418; } #skBody .skhead b { color: #8a1a10; }
 #skInfo { color: #3a2814; } #skInfo .hint { color: #6a5434; } #skInfo .good { color: #1e6a1a; } #skInfo .k { color: #6a5434; }
+
+.invfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 0; }
+.invfoot #invgold { flex: 1; }
+#btnSort { font: 700 13px var(--body); padding: 3px 12px; }
