@@ -317,6 +317,11 @@ function impact(e, t) {
   if (tgt && src) { const a = toScreen(src.x, src.y), b = toScreen(tgt.x, tgt.y); const L = Math.hypot(b.x - a.x, b.y - a.y) || 1; dx = (b.x - a.x) / L; dy = (b.y - a.y) / L; }
   const heavy = (src && HEAVY[src.weapon]) || e.dmg >= 18;
   if (tgt) HIT[tgt.id] = { t, dx, dy, heavy };
+  // 변신한 사람의 공격: 변신마다 다른 맞는 순간 효과
+  if (src && src.tf && TFS[src.tf]) {
+    fx.push({ k: 'tfhit', tf: src.tf, x: e.x, y: e.y, t, dx, dy });
+    if (src.tf === 'rock' || src.tf === 'ember') { const me = myEnt(); if (me && Math.hypot(me.x - e.x, me.y - e.y) < 14) { SHK.amp = src.tf === 'rock' ? 9 : 6; SHK.until = t + 280; } }
+  }
   // 파편
   const mat = tgt && tgt.id.startsWith('p:') ? 'spark' : (tgt && MAT[tgt.type]) || 'blood';
   const n = heavy ? 22 : 13;
@@ -984,6 +989,42 @@ function drawFx() {
       g.strokeStyle = '#3a2614'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ux * 26, y - uy * 26); g.stroke();
       g.fillStyle = '#c8ccd2'; g.beginPath(); g.moveTo(x + ux * 5, y + uy * 5); g.lineTo(x - uy * 3, y + ux * 3); g.lineTo(x + uy * 3, y - ux * 3); g.fill();
       g.strokeStyle = '#e8e0cc'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - ux * 22, y - uy * 22); g.lineTo(x - ux * 26 - uy * 3, y - uy * 26 + ux * 3); g.moveTo(x - ux * 22, y - uy * 22); g.lineTo(x - ux * 26 + uy * 3, y - uy * 26 - ux * 3); g.stroke();
+    } else if (f.k === 'tfhit') {
+      // 변신 공격의 맞는 순간: 바위 충격파·불꽃 폭발·얼음 조각·별 터짐·붉은 초승달·발톱 자국·물보라·북소리 고리
+      const T = TFS[f.tf], k = age / 600; if (k > 1) continue;
+      const s = toScreen(f.x, f.y), base = s.y + TH / 2, cy = base - 45, fade = 1 - k, col = T.col;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      if (f.tf === 'rock') {
+        g.globalCompositeOperation = 'source-over';
+        for (let r = 0; r < 2; r++) { g.globalAlpha = fade * (r ? 0.5 : 0.8); g.strokeStyle = r ? '#e8d8b0' : '#5a4a32'; g.lineWidth = 5 - r * 2; g.beginPath(); g.ellipse(s.x, base, 20 + k * 110 + r * 12, (20 + k * 110 + r * 12) * 0.42, 0, 0, Math.PI * 2); g.stroke(); }
+        g.fillStyle = '#7a6a52'; for (let i = 0; i < 14; i++) { const a = i * 0.45, d = k * 90, h = Math.sin(k * Math.PI) * (30 + (i % 4) * 12); g.globalAlpha = fade; g.fillRect(s.x + Math.cos(a) * d - 3, base + Math.sin(a) * d * 0.42 - h - 3, 6, 6); }
+        g.strokeStyle = '#2a2016'; g.lineWidth = 2; g.globalAlpha = fade * 0.9; for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.3; g.beginPath(); g.moveTo(s.x, base); g.lineTo(s.x + Math.cos(a) * 30 * Math.min(1, k * 4), base + Math.sin(a) * 13 * Math.min(1, k * 4)); g.lineTo(s.x + Math.cos(a + 0.2) * 60 * Math.min(1, k * 3), base + Math.sin(a + 0.2) * 26 * Math.min(1, k * 3)); g.stroke(); }
+      } else if (f.tf === 'ember') {
+        const R = 25 + k * 70, gr = g.createRadialGradient(s.x, cy, 2, s.x, cy, R); gr.addColorStop(0, '#fff2a0'); gr.addColorStop(0.3, '#ff7a10'); gr.addColorStop(1, 'rgba(120,20,0,0)');
+        g.globalAlpha = fade; g.fillStyle = gr; g.beginPath(); g.arc(s.x, cy, R, 0, 7); g.fill();
+        g.fillStyle = '#ffb040'; for (let i = 0; i < 16; i++) { const a = i * 0.4, d = 10 + k * 80; g.globalAlpha = fade; g.fillRect(s.x + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7 - k * 30, 3, 3); }
+      } else if (f.tf === 'ice') {
+        g.fillStyle = '#d8f4ff'; g.strokeStyle = '#7fd0ff';
+        for (let i = 0; i < 10; i++) { const a = i * 0.63, d = 8 + k * 60, x = s.x + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.7; g.globalAlpha = fade; g.beginPath(); g.moveTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12); g.lineTo(x + Math.cos(a + 1.6) * 3, y + Math.sin(a + 1.6) * 3); g.lineTo(x + Math.cos(a - 1.6) * 3, y + Math.sin(a - 1.6) * 3); g.fill(); }
+        g.globalAlpha = fade * 0.6; g.lineWidth = 2; g.beginPath(); g.ellipse(s.x, base, 18 + k * 50, (18 + k * 50) * 0.42, 0, 0, Math.PI * 2); g.stroke();
+      } else if (f.tf === 'stars') {
+        g.fillStyle = '#ffe08a';
+        for (let i = 0; i < 9; i++) { const a = i * 0.7 + k, d = 6 + k * 70, px = s.x + Math.cos(a) * d, py = cy + Math.sin(a) * d * 0.7; g.globalAlpha = fade; g.beginPath(); for (let q = 0; q < 10; q++) { const r = q % 2 ? 2 : 6 * (1 - k * 0.5), aa = q * Math.PI / 5; g.lineTo(px + Math.cos(aa) * r, py + Math.sin(aa) * r); } g.fill(); }
+        const gr = g.createRadialGradient(s.x, cy, 1, s.x, cy, 40); gr.addColorStop(0, '#fff6d0'); gr.addColorStop(1, 'rgba(255,200,80,0)'); g.globalAlpha = fade * 0.8; g.fillStyle = gr; g.beginPath(); g.arc(s.x, cy, 40, 0, 7); g.fill();
+      } else if (f.tf === 'crescent') {
+        const a0 = Math.atan2(f.dy, f.dx) + Math.PI / 2; g.globalAlpha = fade; g.strokeStyle = '#ff2030'; g.lineWidth = 6 * fade + 1;
+        g.beginPath(); g.arc(s.x, cy, 30 + k * 20, a0 - 1.2 + k, a0 + 1.2 + k); g.stroke(); g.strokeStyle = '#ffd0d0'; g.lineWidth = 1.5; g.stroke();
+      } else if (f.tf === 'wolf') {
+        g.strokeStyle = '#fff0d8'; g.lineCap = 'round';
+        for (let i = 0; i < 3; i++) { const o = (i - 1) * 9, L = Math.min(1, k * 5) * 40; g.globalAlpha = fade; g.lineWidth = 3; g.beginPath(); g.moveTo(s.x - 18 + o, cy - 20 + o * 0.3); g.lineTo(s.x - 18 + o + L * 0.8, cy - 20 + o * 0.3 + L); g.stroke(); }
+        g.strokeStyle = '#ff3a2a'; g.globalAlpha = fade * 0.6; g.lineWidth = 1; for (let i = 0; i < 3; i++) { const o = (i - 1) * 9; g.beginPath(); g.moveTo(s.x - 18 + o, cy - 20 + o * 0.3); g.lineTo(s.x + 14 + o, cy + 20 + o * 0.3); g.stroke(); }
+      } else if (f.tf === 'isle') {
+        g.fillStyle = '#9ff0e8'; for (let i = 0; i < 14; i++) { const a = -Math.PI * (0.1 + 0.8 * (i / 13)), v = 50 + (i % 3) * 20, px = s.x + Math.cos(a) * v * k, py = cy + 20 - Math.sin(-a) * v * k + 120 * k * k; g.globalAlpha = fade; g.beginPath(); g.arc(px, py, 2.5, 0, 7); g.fill(); }
+        g.strokeStyle = '#40d0c0'; g.globalAlpha = fade * 0.7; g.lineWidth = 2; g.beginPath(); g.ellipse(s.x, base, 15 + k * 45, (15 + k * 45) * 0.42, 0, 0, Math.PI * 2); g.stroke();
+      } else {   // 서슬·북소리 (원거리): 빛 고리 두 겹
+        for (let r = 0; r < 2; r++) { const kk = Math.min(1, k * 1.3 + r * 0.2); g.globalAlpha = (1 - kk) * 0.9; g.strokeStyle = col; g.lineWidth = 3 - r; g.beginPath(); g.ellipse(s.x, cy, 8 + kk * 45, 8 + kk * 45, 0, 0, Math.PI * 2); g.stroke(); }
+      }
+      g.restore();
     } else if (f.k === 'potion' || f.k === 'buff') {
       // 따라다닐 사람 위치
       const who = f.who && [...state.players].find(p => p.id === f.who), pp = who ? lerpEnt(who) : f;
