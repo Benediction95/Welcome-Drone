@@ -1428,7 +1428,7 @@ function autoTick(now) {
   if (s.safe) return;
   // 1-1) 버프: 기술칸의 버프가 안 걸려 있거나 곧(10초 안에) 끝나면 다시 걸기 — 싸우지 않을 때도
   //      (체력을 채우는 버프는 체력이 절반 아래일 때도 씀)
-  if (SET.askill) for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 6; i++) {   // 기술칸(A S D F G H)에 넣은 기술만 씀
     const d = skillDef(i); if (!d || d.type !== 'buff') continue;
     const on = (s.skb || []).find(b => b.id === d.id), low = d.heal && s.hp / s.maxHp < 0.5;
     if (on && on.left > 10 && !low) continue;
@@ -1436,7 +1436,7 @@ function autoTick(now) {
   }
   // 2) 지금 싸우는 중이면 그대로
   const cur = targetId && state.monsters.find(m => m.id === targetId && !m.dead);
-  if (cur && SET.askill && Math.hypot(cur.x - me.x, cur.y - me.y) < 6) {   // 공격 기술: 쓸 수 있으면 바로 (버프는 위에서)
+  if (cur && Math.hypot(cur.x - me.x, cur.y - me.y) < 6) {   // 공격 기술: 쓸 수 있으면 바로 (버프는 위에서)
     for (let i = 0; i < 6; i++) { const d = skillDef(i); if (!d || ['buff', 'heal', 'shield', 'blink', 'taunt'].includes(d.type)) continue; if (useSkill(i, true)) { autoNext = now + 500; return; } }
   }
   if (cur && Math.hypot(cur.x - me.x, cur.y - me.y) < 14) { if (now - (autoTick.lastCmd || 0) > 1500) { autoTick.lastCmd = now; keepId = cur.id; cmd({ t: 'attack', targetId: cur.id, keep: true }); } return; }
@@ -1621,7 +1621,6 @@ function renderAuto() {
     <div class="opt"><span>물건·금화 줍기</span>${seg('loot', [[0, '끄기'], [1, '켜기']])}</div>
     <div class="opt"><span>사냥 범위 (켠 자리에서)</span>${seg('arange', [[12, '좁게'], [22, '보통'], [35, '넓게']])}</div>
     <div class="opt"><span>중간보스도 잡기</span>${seg('aboss', [[0, '피하기'], [1, '잡기']])}</div>
-    <div class="opt"><span>기술 쓰기 (기술칸)<br><small>버프는 끊기기 전에 다시 걸어요</small></span>${seg('askill', [[0, '안 쓰기'], [1, '쓰기']])}</div>
     <div class="opt ascr"><span>자동 스크롤<br><small>고른 가호가 끊기면 읽어요</small></span><span class="ascrs">${DATA ? Object.keys(DATA.buffs).map(k => {
       const n = (state && state.self ? state.self.bag : []).filter(i => i.kind === 'buff' && i.type === k).reduce((a, i) => a + (i.count || 1), 0);
       return `<i data-as="${k}" class="${(SET.ascr || []).includes(k) ? 'on' : ''}${n ? '' : ' none'}" title="${DATA.buffs[k].name.replace('가호', '스크롤')} — ${DATA.buffs[k].desc} (가방에 ${n}개)" style="background-image:url(${buffIcon(k)})">${n ? `<b>${n}</b>` : ''}</i>`;
