@@ -139,8 +139,9 @@ function renderMarket(m) {
   $('mTable').querySelectorAll('[data-mb]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const l = MKT.list.find(x => x.id == b.dataset.mb); if (l && confirm(`${itemNameC(l.item)}을(를) 금화 ${l.price.toLocaleString()}개에 살까요?`)) { mBusy(); send({ t: 'market', op: 'buy', id: +b.dataset.mb }); } });
   $('mTable').querySelectorAll('[data-mc]').forEach(b => b.onclick = ev => { ev.stopPropagation(); mBusy(); send({ t: 'market', op: 'cancel', id: +b.dataset.mc }); });
   $('mTable').querySelectorAll('tr[data-mk]').forEach(tr => tr.onclick = () => askStats(tr.dataset.mk));
-  const bag = (m.bag || []).filter(i => i.kind !== 'gold');
-  $('mBag').innerHTML = bag.length ? bag.map(i => slotHtml({ ...i, name: itemNameC(i) }, i.id === mPick ? 'sel' : '', `data-mp="${i.id}"`)).join('') : '<div class="hint">가방이 비었어요 (게임에 들어가 물건을 모아 오세요)</div>';
+  // 상점에서 파는 물건(물약·화살·강화 주문서·1단계 스크롤)은 올릴 수 없으니 빼고 보여 줌
+  const bag = (m.bag || []).filter(i => i.kind !== 'gold' && !['potion', 'arrows', 'scroll'].includes(i.kind) && !(i.kind === 'buff' && (i.tier || 1) <= 1));
+  $('mBag').innerHTML = bag.length ? bag.map(i => slotHtml({ ...i, name: itemNameC(i) }, i.id === mPick ? 'sel' : '', `data-mp="${i.id}"`)).join('') : '<div class="hint">올릴 수 있는 물건이 없어요 (장비·2단계 이상 스크롤만 올릴 수 있어요)</div>';
   $('mBag').querySelectorAll('[data-mp]').forEach(el => el.onclick = () => { mPick = el.dataset.mp; const it = bag.find(i => i.id === mPick); $('mSel').textContent = itemNameC(it); askStats(mKey(it)); renderMarket(MKT); });
   if (!bag.find(i => i.id === mPick)) { mPick = null; $('mSel').textContent = '물건을 고르세요'; }
   if (m.msg) { $('mMsg').textContent = m.msg; $('mMsg').className = m.bad ? 'bad' : ''; if (!m.bad) { send({ t: 'market', op: 'hot' }); if (MSTAT) askStats(MSTAT); } }
