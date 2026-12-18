@@ -902,10 +902,13 @@ function drawFx() {
       if (age > 700) g.globalAlpha = 1 - (age - 700) / 300;
       text(String(f.v), s.x + 12 + side * 3, s.y - 46 - rise, col, sz, true); g.globalAlpha = 1;
     }
-    else if (f.k === 'arrow' && age < 250) {
+    else if (f.k === 'arrow' && age >= 0 && age < 250) {   // 쏘기 전(나이가 0보다 작을 때)에는 그리지 않음 — 전에는 뒤에 떠 있었음
       const a = toScreen(f.x0, f.y0), b = toScreen(f.x1, f.y1), k = age / 250;
-      const x = a.x + (b.x - a.x) * k, y = a.y - 30 + (b.y - a.y) * k;
-      g.strokeStyle = '#d8c8a0'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - (b.x - a.x) * 0.06, y - (b.y - a.y) * 0.06); g.stroke();
+      const ay = a.y + TH / 2 - 88, by = b.y + TH / 2 - 40;   // 활 든 손 높이 → 맞는 몸통 높이
+      const x = a.x + (b.x - a.x) * k, y = ay + (by - ay) * k, L = Math.hypot(b.x - a.x, by - ay) || 1, ux = (b.x - a.x) / L, uy = (by - ay) / L;
+      g.strokeStyle = '#3a2614'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ux * 26, y - uy * 26); g.stroke();
+      g.fillStyle = '#c8ccd2'; g.beginPath(); g.moveTo(x + ux * 5, y + uy * 5); g.lineTo(x - uy * 3, y + ux * 3); g.lineTo(x + uy * 3, y - ux * 3); g.fill();
+      g.strokeStyle = '#e8e0cc'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - ux * 22, y - uy * 22); g.lineTo(x - ux * 26 - uy * 3, y - uy * 26 + ux * 3); g.moveTo(x - ux * 22, y - uy * 22); g.lineTo(x - ux * 26 + uy * 3, y - uy * 26 - ux * 3); g.stroke();
     } else if (f.k === 'enchant' || f.k === 'levelup' || f.k === 'heal') {
       const s = toScreen(f.x, f.y), r = 10 + age / 15;
       g.strokeStyle = f.k === 'heal' ? '#ff7060' : (f.ok === false ? '#ff3020' : '#7fd3ff'); g.globalAlpha = 1 - age / 1000; g.lineWidth = 3;
