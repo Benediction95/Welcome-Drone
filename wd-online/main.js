@@ -289,12 +289,19 @@ function draw() {
   const s0 = toScreen(0, 0);
   let needTiles = !BG;
   if (BG) {
-    const gx0 = -s0.x + BG.ox, gy0 = -s0.y + BG.oy; // 화면 (0,0) 의 전체 배경 좌표
+    // 화면 (0,0) 의 전체 배경 좌표. 정수로 맞춰야 조각 사이에 실금(격자)이 안 생김
+    const gx0 = Math.round(-s0.x + BG.ox), gy0 = Math.round(-s0.y + BG.oy);
     const i0 = Math.floor(gx0 / BG.cw), i1 = Math.floor((gx0 + cv.width) / BG.cw), j0 = Math.floor(gy0 / BG.ch), j1 = Math.floor((gy0 + cv.height) / BG.ch);
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const im = bgChunk(i, j);
-      if (ok(im)) g.drawImage(im, i * BG.cw - gx0, j * BG.ch - gy0);
-      else if (!im.bad) needTiles = true;
+    for (let j = j0 - 1; j <= j1 + 1; j++) for (let i = i0 - 1; i <= i1 + 1; i++) {
+      const im = bgChunk(i, j); // 화면 밖 한 줄까지 미리 불러 둠
+      if (i < i0 || i > i1 || j < j0 || j > j1) continue;
+      const x = i * BG.cw - gx0, y = j * BG.ch - gy0;
+      if (ok(im)) g.drawImage(im, x, y);
+      else {
+        // 아직 안 받은 조각: 칸 그림을 덮어 그리면 격자처럼 보이고 깜빡이므로, 그 자리만 땅 색으로 채움
+        const w = toWorld(x + BG.cw / 2, y + BG.ch / 2), t = tileAt(Math.floor(w.x), Math.floor(w.y));
+        g.fillStyle = TILECOL[t] || '#1d1c16'; g.fillRect(x, y, BG.cw, BG.ch); g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(x, y, BG.cw, BG.ch);
+      }
     }
   }
   if (needTiles) for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) {
@@ -873,6 +880,7 @@ addEventListener('keydown', e => {
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => toggleWin(b.dataset.close, false));
 document.querySelectorAll('#bar .menu button').forEach(b => b.onclick = () => toggleWin(b.dataset.w));
 $('btnAuto').onclick = () => toggleAuto();
+$('btnRespawn').onclick = () => { cmd({ t: 'respawn' }); SFX.play('buff', { vol: 0.5, jitter: 0 }); };
 $('btnKeys').onclick = () => toggleWin('keys', true);
 $('miniCv').onclick = () => toggleWin('map', true);
 // 창 끌어 옮기기
@@ -1092,7 +1100,11 @@ function ui(force) {
   SFX.setLoop('music', s.safe ? 'bgm_castle' : dark ? 'bgm_night' : 'bgm_field');
   SFX.setLoop('amb', s.safe ? 'amb_forge' : 'amb_wind');
   $('death').hidden = !s.dead;
-  if (s.dead) $('deathTxt').textContent = `${Math.ceil((s.respawnIn || 0) / 1000)}초 뒤 신전에서 깨어납니다`;
+  if (s.dead) {
+    const wait = Math.ceil((s.respawnIn || 0) / 1000), b = $('btnRespawn');
+    $('deathTxt').textContent = s.respawnTo ? `가장 가까운 마을: ${s.respawnTo}` : '';
+    b.disabled = wait > 0; b.textContent = wait > 0 ? `가까운 마을에서 부활하기 (${wait})` : '가까운 마을에서 부활하기';
+  }
   // 가호
   const bh = s.buffs.map(b => `<div class="bf" title="${DATA ? DATA.buffs[b.k].name + ' ' + b.tier + '단계' : ''}"><i style="background-image:url(${icon({ kind: 'buff', type: b.k, tier: b.tier })})"><b>${b.tier}</b></i>${Math.floor(b.left / 60)}:${String(b.left % 60).padStart(2, '0')}</div>`).join('');
   if ($('buffs').innerHTML !== bh) $('buffs').innerHTML = bh;
