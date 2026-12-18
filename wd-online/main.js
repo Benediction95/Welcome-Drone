@@ -451,7 +451,9 @@ function addFx(e) {
     soundAttack(e, delay);
     if (e.kind === 'arrow') { const a = findEnt(e.from); if (a) fx.push({ k: 'arrow', x0: a.x, y0: a.y, x1: e.x, y1: e.y, t: t + (String(e.from).startsWith('p:') ? 200 : 0) }); }
   } else if (e.kind === 'skill') {
-    fx.push({ ...e, type: e.st, k: 'skill', t });
+    const VV = SKVFX[e.sk];
+    if (VV) { const cx = VV[1] === 'self' ? e.x : VV[1] === 'target' ? (e.tx ?? e.x) : (e.cx ?? e.tx ?? e.x), cy = VV[1] === 'self' ? e.y : VV[1] === 'target' ? (e.ty ?? e.y) : (e.cy ?? e.ty ?? e.y); playVfx(VV[0], cx, cy, VV[2]); }
+    else fx.push({ ...e, type: e.st, k: 'skill', t });
     const me = myEnt(), near = me && Math.hypot(me.x - e.x, me.y - e.y) < 14;
     if (e.st === 'aoe' || e.st === 'rain' || e.st === 'dash' || (e.st === 'strike' && !String(e.sk).startsWith('a_'))) { if (near) { SHK.amp = e.st === 'aoe' ? 7 : 5; SHK.until = t + 260; } }
     SFX.at(['buff', 'heal', 'shield', 'taunt'].includes(e.st) ? 'buff' : e.st === 'rain' || e.st === 'multi' || (e.st === 'chain' && /arrow|ricochet/.test(e.fxn || '')) ? 'bow' : e.st === 'blink' ? 'swing_light' : 'swing_heavy', e.x, e.y, me, { vol: 0.8, rate: e.st === 'aoe' ? 0.8 : 1, gap: 80 });
@@ -618,7 +620,7 @@ function draw() {
     else drawPlayer(it.e, it.p);
   }
   g.globalAlpha = 1;
-  drawFx();
+  drawFx(); drawVfx();
   drawAtmosphere(me, cx, cy, R);
   // 가장자리 어둡게
   const grd = g.createRadialGradient(cv.width / 2, cv.height / 2, Math.min(cv.width, cv.height) * 0.35, cv.width / 2, cv.height / 2, Math.max(cv.width, cv.height) * 0.75);
@@ -1190,6 +1192,26 @@ function onClanRes(m) {
   else if (m.op === 'leave') { cmd({ t: 'clanSet', clan: null }); log(r.disbanded ? `혈맹 [${esc(r.disbanded)}]을(를) 해산했어요` : '혈맹을 떠났어요', 'clan', true); }
   else if (m.op === 'kick') cmd({ t: 'clanKickSync', name: m.name });
   else if (m.op === 'rank') cmd({ t: 'clanRankSync', name: m.name, rank: m.rank });
+}
+
+// ---------- 손으로 그린 도트 효과 (pixelfx 로 만든 그림판) ----------
+// 기술 → [효과 이름, 어디에(self 내 자리 · target 대상 · center 기술 가운데), 크기]
+const SKVFX = { p_judge: ['smite-high', 'center', 2], a_star: ['star-fall-high', 'center', 2] };
+let VFXI = null; const VFXIMG = {};
+fetch('assets/sfx/index.json').then(r => r.json()).then(j => { VFXI = j; for (const k of Object.keys(j)) { const im = new Image(); im.src = `assets/sfx/${k}.png`; VFXIMG[k] = im; } }).catch(() => {});
+const vfx = [];
+function playVfx(name, x, y, scale = 1.5, ago = 0) { if (VFXI && VFXI[name]) vfx.push({ name, x, y, scale, t: performance.now() - ago }); }
+function drawVfx() {
+  const now = performance.now();
+  for (let i = vfx.length - 1; i >= 0; i--) {
+    const v = vfx[i], M = VFXI[v.name], im = VFXIMG[v.name], fr = Math.floor((now - v.t) / 1000 * M.fps);
+    if (fr >= M.n) { vfx.splice(i, 1); continue; }
+    if (!im || !im.complete) continue;
+    const s = toScreen(v.x, v.y), sx = (fr % M.cols) * M.fw, sy = Math.floor(fr / M.cols) * M.fh;
+    const prev = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+    g.drawImage(im, sx, sy, M.fw, M.fh, Math.round(s.x - M.px * v.scale), Math.round(s.y + TH / 2 - M.py * v.scale), M.fw * v.scale, M.fh * v.scale);
+    g.imageSmoothingEnabled = prev;
+  }
 }
 
 // ---------- 직업 기술 연출 ----------
@@ -2179,7 +2201,7 @@ function renderNpc(force) {
   });
 }
 
-window.__bk = { get state() { return state; }, get map() { return map; }, toScreen, lerpEnt, cmd };
+window.__bk = { get state() { return state; }, get map() { return map; }, toScreen, lerpEnt, cmd, playVfx, vfxClear: () => { vfx.length = 0; } };
 loadMap().then(() => { connect(); resize(); draw(); });
 })();
 
