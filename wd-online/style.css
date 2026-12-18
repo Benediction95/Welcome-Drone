@@ -455,4 +455,5 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 
 /* 로비·거래시장 뒤의 움직이는 그림 */
 #scene { position: fixed; inset: 0; z-index: 0; display: none; pointer-events: none; }
-#lobby { z-index: 1; background-color: rgba(29, 26, 22, 0.9); box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
+#lobby, #login, #charsel, #charmake { z-index: 1; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
+#lobby { background-color: rgba(29, 26, 22, 0.9); }

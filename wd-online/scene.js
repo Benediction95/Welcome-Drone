@@ -3,6 +3,19 @@
 // 위치는 그림 안의 비율(u: 왼쪽→오른쪽 0~1, v: 위→아래 0~1)로 적음.
 (() => {
   const SCENES = {
+    login: {   // 로그인·캐릭터 선택·캐릭터 만들기: 절벽 위 기사와 먼 성, 번개
+      src: 'assets/ui/bg_login.jpg',
+      lights: [
+        { u: 0.605, v: 0.165, r: 0.09, c: '170,190,230', a: 0.2, f: 0.12 },   // 달
+        { u: 0.255, v: 0.29, r: 0.025, c: '255,170,90', a: 0.35, f: 0.6 },    // 성 창불
+        { u: 0.300, v: 0.27, r: 0.02, c: '255,170,90', a: 0.3, f: 0.7 },
+        { u: 0.365, v: 0.33, r: 0.02, c: '255,170,90', a: 0.28, f: 0.5 },
+      ],
+      embers: [],
+      fog: { v0: 0.42, v1: 0.9, n: 12, col: '160,170,185', a: 0.11 },
+      smoke: [],
+      bolts: [{ u: 0.62, v: 0.45 }, { u: 0.80, v: 0.44 }, { u: 0.12, v: 0.3 }],
+    },
     rooms: {
       src: 'assets/ui/bg_lobby.jpg',
       lights: [
@@ -38,7 +51,7 @@
   document.body.prepend(cv);
   const g = cv.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  for (const k in SCENES) { const im = new Image(); im.src = SCENES[k].src; SCENES[k].img = im; SCENES[k].mix = 0; SCENES[k].parts = []; SCENES[k].puffs = []; }
+  for (const k in SCENES) { const im = new Image(); im.src = SCENES[k].src; SCENES[k].img = im; SCENES[k].mix = 0; SCENES[k].parts = []; SCENES[k].puffs = []; SCENES[k].flash = 0; SCENES[k].nextBolt = 4; }
   // 안개 덩어리는 처음에 흩어 놓음
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (const k in SCENES) { const f = SCENES[k].fog; SCENES[k].fogs = Array.from({ length: f.n }, () => ({ u: rnd() * 1.4 - 0.2, v: f.v0 + rnd() * (f.v1 - f.v0), w: 0.18 + rnd() * 0.25, s: 0.004 + rnd() * 0.006, a: f.a * (0.6 + rnd() * 0.8) })); }
@@ -48,15 +61,16 @@
   let last = performance.now(), W = 0, H = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    const lob = document.getElementById('lobby');
-    const on = lob && !lob.hidden;
+    const vis = id => { const e = document.getElementById(id); return e && !e.hidden; };
+    const lobOn = vis('lobby'), logOn = vis('login') || vis('charsel') || vis('charmake');
+    const on = lobOn || logOn;
     cv.style.display = on ? 'block' : 'none';
     if (!on) return;
     if (now - last < 33) return;   // 초당 30장이면 충분
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const t = calm ? 0 : now / 1000;
     if (W !== innerWidth || H !== innerHeight) { W = cv.width = innerWidth; H = cv.height = innerHeight; }
-    const mk = document.getElementById('lt_market'), cur = mk && !mk.hidden ? 'market' : 'rooms';
+    const cur = !lobOn ? 'login' : vis('lt_market') ? 'market' : 'rooms';
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#0b0907'; g.fillRect(0, 0, W, H);
     for (const key in SCENES) {
       const S = SCENES[key];
@@ -102,6 +116,19 @@
       const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${l.c},${a * 0.55})`); gr.addColorStop(0.35, `rgba(${l.c},${a * 0.22})`); gr.addColorStop(1, `rgba(${l.c},0)`);
       g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
     });
+    // 먼 번개: 가끔 구름 속이 번쩍이고 화면이 잠깐 밝아짐
+    if (S.bolts && !calm) {
+      S.nextBolt -= dt;
+      if (S.nextBolt <= 0) { S.bolt = S.bolts[Math.floor(Math.random() * S.bolts.length)]; S.flash = 1; S.nextBolt = 6 + Math.random() * 10; S.double = Math.random() < 0.5; }
+      if (S.flash > 0) {
+        const k = S.flash, a = (k > 0.7 ? 1 : k / 0.7) * (S.double && k < 0.55 && k > 0.4 ? 0.3 : 1);
+        const x = X(S.bolt.u), y = Y(S.bolt.v), r = 0.35 * L;
+        const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(200,190,255,${0.35 * a * S.mix})`); gr.addColorStop(1, 'rgba(200,190,255,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+        g.fillStyle = `rgba(150,160,200,${0.07 * a * S.mix})`; g.fillRect(0, 0, W, H);
+        S.flash -= dt * 2.2;
+      }
+    }
     // 불티: 아래에서 피어올라 흔들리며 사라짐
     for (const e of S.embers) {
       let n = e.rate * dt; while (n > 0) { if (Math.random() < n) S.parts.push({ u: e.u + (Math.random() - 0.5) * e.w, v: e.v, vu: (Math.random() - 0.5) * 0.01, vv: -(0.04 + Math.random() * 0.06), age: 0, life: 1.2 + Math.random() * 2, ph: Math.random() * 6, col: e.col, sz: Math.random() < 0.2 ? 2 : 1 }); n -= 1; }
