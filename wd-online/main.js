@@ -546,7 +546,7 @@ function draw() {
 let showMap = false, tileMap = null;
 // ---------- 도트 느낌: 화면을 작게 줄였다가 각지게 키우기 ----------
 const QS = new URLSearchParams(location.search);
-const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 1, weather: 1, bars: 1 }, loadSet());
+const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 1, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1 }, loadSet());
 if (QS.get('px')) SET.px = +QS.get('px'); if (QS.get('style')) SET.retro = QS.get('style') === 'retro' ? 1 : 0; if (QS.get('line')) SET.line = +QS.get('line');
 let PIX = Math.max(1, Math.min(4, SET.px));
 let deferUI = false; const uiQ = [];
@@ -947,25 +947,38 @@ function toggleAuto(on) {
   if (typeof SFX !== 'undefined') SFX.play('ui_click', { vol: 0.6 });
 }
 setInterval(() => autoTick(performance.now()), 350);
+// 자동 물약: 설정한 체력(%) 아래로 내려가면 마심. 0 끄기 · 1 자동사냥 때만 · 2 항상
+function potTick(now) {
+  if (!state || !state.self || state.self.dead) return;
+  if (!(SET.autopot === 2 || (SET.autopot === 1 && AUTO))) return;
+  const s = state.self;
+  if (s.hp / s.maxHp * 100 >= SET.pot || now - (potTick.last || 0) < 900) return;
+  const pot = s.bag.find(i => i.kind === 'potion'); if (!pot) return;
+  potTick.last = now; cmd({ t: 'use', itemId: pot.id });
+}
 function autoTick(now) {
+  potTick(now);
   if (!AUTO || !state || now < autoNext) return; autoNext = now + 350;
   const s = state.self, me = state.players.find(p => p.id === state.me);
   if (!me) return;
   if (s.dead) { toggleAuto(false); return; }
-  // 1) 체력
-  if (s.hp / s.maxHp < 0.45) {
-    const pot = s.bag.find(i => i.kind === 'potion');
-    if (pot && now - (autoTick.lastPot || 0) > 900) { autoTick.lastPot = now; cmd({ t: 'use', itemId: pot.id }); return; }
-    if (!pot && s.hp / s.maxHp < 0.25) { toggleAuto(false); log('물약이 떨어져서 자동사냥을 멈췄어요', 'bad'); return; }
-  }
+  // 1) 체력: 물약은 potTick 이 마심. 물약이 없고 체력이 많이 낮으면 멈춤
+  if (!s.bag.some(i => i.kind === 'potion') && s.hp / s.maxHp < Math.min(0.25, SET.pot / 100)) { toggleAuto(false); log('물약이 떨어져서 자동사냥을 멈췄어요', 'bad'); return; }
   if (s.safe) return;
   // 2) 지금 싸우는 중이면 그대로
   const cur = targetId && state.monsters.find(m => m.id === targetId && !m.dead);
   if (cur && Math.hypot(cur.x - me.x, cur.y - me.y) < 14) { if (now - (autoTick.lastCmd || 0) > 1500) { autoTick.lastCmd = now; keepId = cur.id; cmd({ t: 'attack', targetId: cur.id, keep: true }); } return; }
-  // 3) 가까운 떨어진 물건
-  let near = null, nd = 6;
-  for (const d of state.drops) { const dd = Math.hypot(d.x - me.x, d.y - me.y); if (dd < nd) { nd = dd; near = d; } }
-  if (near && now - (autoTick.lastPick || 0) > 800) { autoTick.lastPick = now; cmd({ t: 'pickup', dropId: near.id }); return; }
+  // 3) 떨어진 물건·금화 줍기 (설정에서 끌 수 있음). 여러 번 해도 못 주우면 그 물건은 건너뜀
+  if (SET.loot) {
+    const tries = autoTick.tries || (autoTick.tries = {});
+    let near = null, nd = 10;
+    for (const d of state.drops) {
+      if ((tries[d.id] || 0) > 10) continue;
+      if (autoHome && Math.hypot(d.x - autoHome.x, d.y - autoHome.y) > 24) continue;
+      const dd = Math.hypot(d.x - me.x, d.y - me.y); if (dd < nd) { nd = dd; near = d; }
+    }
+    if (near) { if (now - (autoTick.lastPick || 0) > 700) { autoTick.lastPick = now; tries[near.id] = (tries[near.id] || 0) + 1; cmd({ t: 'pickup', dropId: near.id }); } return; }
+  }
   // 4) 가장 가까운 괴물 (처음 켠 곳에서 너무 멀어지지 않게)
   let best = null, bd = 16;
   for (const m of state.monsters) {
@@ -1103,6 +1116,7 @@ addEventListener('keydown', e => {
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => toggleWin(b.dataset.close, false));
 document.querySelectorAll('#bar .menu button').forEach(b => b.onclick = () => toggleWin(b.dataset.w));
 $('btnAuto').onclick = () => toggleAuto();
+$('btnAuto').oncontextmenu = ev => { ev.preventDefault(); toggleWin('settings', true); };   // 오른쪽 단추: 물약·줍기 설정
 $('btnRespawn').onclick = () => { cmd({ t: 'respawn' }); SFX.play('buff', { vol: 0.5, jitter: 0 }); };
 $('btnKeys').onclick = () => toggleWin('keys', true);
 $('miniCv').onclick = () => toggleWin('map', true);
@@ -1131,6 +1145,12 @@ const SETDEF = [
 ];
 function renderSettings() {
   $('setBody').innerHTML = SETDEF.map(([k, label, opts]) => `<div class="opt"><span>${label}</span><span class="seg">${opts.map(([v, t]) => `<span data-k="${k}" data-v="${v}" class="${SET[k] == v ? 'on' : ''}">${t}</span>`).join('')}</span></div>`).join('');
+  // 자동사냥·물약
+  $('setBody').insertAdjacentHTML('beforeend', `<div class="opt sec2">자동사냥 · 물약</div>
+    <div class="opt"><span>자동 물약</span><span class="seg">${[[0, '끄기'], [1, '자동사냥 때만'], [2, '항상']].map(([v, t]) => `<span data-k="autopot" data-v="${v}" class="${SET.autopot == v ? 'on' : ''}">${t}</span>`).join('')}</span></div>
+    <div class="opt"><span>체력이 <b id="potV">${SET.pot}%</b> 아래면 마시기</span><input type="range" min="10" max="90" step="5" value="${SET.pot}" id="potR" style="width:150px"></div>
+    <div class="opt"><span>자동사냥 때 물건·금화 줍기</span><span class="seg">${[[0, '끄기'], [1, '켜기']].map(([v, t]) => `<span data-k="loot" data-v="${v}" class="${SET.loot == v ? 'on' : ''}">${t}</span>`).join('')}</span></div>`);
+  $('potR').oninput = () => { SET.pot = +$('potR').value; $('potV').textContent = SET.pot + '%'; saveSet(); };
   $('setBody').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { SET[el.dataset.k] = +el.dataset.v; saveSet(); applySet(); renderSettings(); });
   // 소리
   const V = SFX.vol, rng = (k, t) => `<div class="opt"><span>${t}</span><input type="range" min="0" max="100" value="${Math.round(V[k] * 100)}" data-vol="${k}" style="width:150px"></div>`;
@@ -1387,14 +1407,37 @@ function charWin(force) {
 const BAGN = 36;
 function inv(force) {
   const s = state.self;
-  const cells = []; for (let i = 0; i < BAGN; i++) { const it = s.bag[i]; cells.push(slotHtml(it, it && enchantScroll === it.id ? 'sel' : (enchantScroll && it && (it.kind === 'weapon' || it.kind === 'armor') ? 'cand' : ''), it ? 'draggable="true"' : '')); }
+  // 칸 번호(slot) 대로 놓기 — 칸 번호가 없거나 겹치면 앞 빈칸부터
+  const grid = new Array(BAGN).fill(null), extra = [];
+  for (const it of s.bag) { if (Number.isInteger(it.slot) && it.slot < BAGN && !grid[it.slot]) grid[it.slot] = it; else extra.push(it); }
+  for (const it of extra) { const k = grid.indexOf(null); if (k >= 0) grid[k] = it; }
+  const cells = grid.map((it, i) => slotHtml(it, it && enchantScroll === it.id ? 'sel' : (enchantScroll && it && (it.kind === 'weapon' || it.kind === 'armor') ? 'cand' : ''), `data-cell="${i}"` + (it ? ' draggable="true"' : '')));
   const html = cells.join('') + (s.bag.length > BAGN ? `<div class="hint" style="grid-column: span 6">+ ${s.bag.length - BAGN}개 더</div>` : '');
-  const hint = enchantScroll ? '강화할 장비를 클릭하세요 (캐릭터 창의 장비도 돼요 · Esc: 취소)' : `${s.bag.length}칸 사용 · 두 번 클릭: 착용·사용 · 오른쪽 클릭: 메뉴 · 끌어서 단축칸에 놓기`;
-  const key = html + hint + s.gold; if (!force && $('inv').dataset.k === key) return;
-  $('inv').dataset.k = key; $('bag').innerHTML = html; $('invhint').textContent = hint; $('invgold').textContent = `금화 ${(s.gold || 0).toLocaleString()}`;
-  $('bag').querySelectorAll('.slotbox[data-id]').forEach(el => {
-    const id = el.dataset.id, it = s.bag.find(i => i.id === id);
-    el.ondragstart = ev => ev.dataTransfer.setData('text/bk', quickKey(it));
+  const eqHtml = Object.entries(DOLL).map(([k, [x, y]]) => slotHtml(s.equip[k] ? { ...s.equip[k], name: s.equipNames[k] } : null, '', `data-eqs="${k}" style="left:${x}px;top:${y}px"` + (s.equip[k] ? ' draggable="true"' : ''))
+    .replace('</div>', s.equip[k] ? '</div>' : `<span class="lbl">${SLOT[k]}</span></div>`)).join('');
+  const wt = (s.equip.weapon && s.equip.weapon.type) || 'longsword', cset = setOf(s.stats && s.stats.cls, s.stats && s.stats.gender);
+  const eq = `<img class="fig" src="${cset ? `assets/chars/${cset}/${wt}` : `assets/knight/${wt}`}/idle_0.png">${eqHtml}`;
+  const hint = enchantScroll ? '강화할 장비를 클릭하세요 (착용 중인 장비도 돼요 · Esc: 취소)' : `${s.bag.length}칸 사용 · 끌어서 칸 옮기기 · 오른쪽 장비 칸에 끌어 놓으면 착용, 가방으로 끌면 벗기 · 두 번 클릭: 착용·사용`;
+  const key = html + eq + hint + s.gold; if (!force && $('inv').dataset.k === key) return;
+  $('inv').dataset.k = key; $('bag').innerHTML = html; $('invEq').innerHTML = eq; $('invhint').textContent = hint; $('invgold').textContent = `금화 ${(s.gold || 0).toLocaleString()}`;
+  const slotOf = it => it.kind === 'weapon' ? 'weapon' : it.kind === 'armor' && DATA && DATA.armors[it.type] ? DATA.armors[it.type].slot : null;
+  const clearOver = () => document.querySelectorAll('#inv .over, #inv .ok, #inv .dragging').forEach(x => x.classList.remove('over', 'ok', 'dragging'));
+  // 가방 칸
+  $('bag').querySelectorAll('.slotbox').forEach(el => {
+    const cell = +el.dataset.cell, id = el.dataset.id, it = id && s.bag.find(i => i.id === id);
+    if (it) el.ondragstart = ev => {
+      ev.dataTransfer.setData('text/bk', quickKey(it)); ev.dataTransfer.setData('text/bkinv', JSON.stringify({ from: 'bag', id }));
+      el.classList.add('dragging'); const sl = slotOf(it); if (sl) $('invEq').querySelector(`[data-eqs="${sl}"]`)?.classList.add('ok');
+    };
+    el.ondragend = clearOver;
+    el.ondragover = ev => { if (ev.dataTransfer.types.includes('text/bkinv')) { ev.preventDefault(); el.classList.add('over'); } };
+    el.ondragleave = () => el.classList.remove('over');
+    el.ondrop = ev => {
+      ev.preventDefault(); clearOver(); const d = JSON.parse(ev.dataTransfer.getData('text/bkinv') || 'null'); if (!d) return;
+      if (d.from === 'bag' && d.id !== id) cmd({ t: 'bagMove', itemId: d.id, to: cell });
+      else if (d.from === 'eq') { if (it) cmd({ t: 'unequip', slot: d.slot }); else cmd({ t: 'unequip', slot: d.slot, to: cell }); }
+    };
+    if (!it) return;
     el.onclick = () => {
       if (enchantScroll && id !== enchantScroll) { cmd({ t: 'enchant', scrollId: enchantScroll, itemId: id }); enchantScroll = null; ui(true); return; }
       if (it.kind === 'scroll') { enchantScroll = enchantScroll === id ? null : id; ui(true); }
@@ -1412,6 +1455,27 @@ function inv(force) {
       if (it.kind !== 'arrows') m.push(['단축칸에 등록', () => addQuick(it)]);
       m.push(['버리기', () => { if (confirm(`${it.name}을(를) 땅에 버릴까요?`)) cmd({ t: 'drop', itemId: id }); }]);
       showCtx(ev.clientX, ev.clientY, m);
+    };
+  });
+  // 착용 장비 칸
+  $('invEq').querySelectorAll('.slotbox').forEach(el => {
+    const k = el.dataset.eqs, worn = s.equip[k];
+    if (worn) {
+      el.ondragstart = ev => { ev.dataTransfer.setData('text/bk', quickKey(worn)); ev.dataTransfer.setData('text/bkinv', JSON.stringify({ from: 'eq', slot: k })); };
+      el.ondragend = clearOver;
+      el.ondblclick = () => cmd({ t: 'unequip', slot: k });
+      el.onclick = () => { if (enchantScroll) { cmd({ t: 'enchant', scrollId: enchantScroll, itemId: worn.id }); enchantScroll = null; ui(true); } };
+      el.oncontextmenu = ev => { ev.preventDefault(); showCtx(ev.clientX, ev.clientY, [['벗기', () => cmd({ t: 'unequip', slot: k })], ['단축칸에 등록', () => addQuick(worn)]]); };
+    }
+    el.ondragover = ev => { if (ev.dataTransfer.types.includes('text/bkinv')) { ev.preventDefault(); el.classList.add('over'); } };
+    el.ondragleave = () => el.classList.remove('over');
+    el.ondrop = ev => {
+      ev.preventDefault(); clearOver(); const d = JSON.parse(ev.dataTransfer.getData('text/bkinv') || 'null'); if (!d || d.from !== 'bag') return;
+      const it = s.bag.find(i => i.id === d.id); if (!it) return;
+      const sl = slotOf(it);
+      if (!sl) { log('그 물건은 입거나 들 수 없어요', 'info'); return; }
+      if (sl !== k) log(`${SLOT[sl]} 칸에 입혔어요`, 'info');
+      cmd({ t: 'equip', itemId: d.id });
     };
   });
 }
