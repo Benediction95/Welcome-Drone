@@ -69,7 +69,7 @@ input { background: #0d0a07; color: #eadfc6; border: 1px solid #5d4a2a; padding:
 #clock { font: 11px var(--serif); color: #9a8662; text-align: center; }
 
 /* --- 가호 --- */
-#buffs { position: absolute; top: 206px; right: 10px; z-index: 3; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; width: 186px; }
+#buffs { position: absolute; top: 8px; left: 10px; z-index: 3; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 5px; max-width: 46vw; }   /* 걸린 가호: 왼쪽 위부터 한 줄로 */
 #buffs .bf { width: 40px; text-align: center; font: 11px var(--serif); color: #e2d6bc; text-shadow: 0 1px 2px #000; }
 #buffs .bf i { display: block; width: 40px; height: 40px; background-size: cover; position: relative; border: 2px solid; border-image: linear-gradient(#f0d28c, #6b4a22) 1; box-shadow: 0 2px 6px #000; }
 #buffs .bf i b { position: absolute; right: 2px; bottom: 0; font: 400 12px var(--serif); color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
@@ -122,11 +122,11 @@ input { background: #0d0a07; color: #eadfc6; border: 1px solid #5d4a2a; padding:
 #roster .w { cursor: pointer; color: var(--ink); font-size: 12px; text-decoration: underline dotted; }
 
 #settings { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 400px; }
-#setBody .opt { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dotted #8a6a3a77; font: 14px var(--body); color: var(--ink); }
+#setBody .opt, #autoBody .opt { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dotted #8a6a3a77; font: 14px var(--body); color: var(--ink); }
 #setBody .seg { display: flex; border: 1px solid #6b4a22; border-radius: 3px; overflow: hidden; }
-#setBody .seg span { padding: 3px 11px; cursor: pointer; color: var(--ink); font-size: 12px; background: #e8d4a466; }
-#setBody .seg span + span { border-left: 1px solid #6b4a2266; }
-#setBody .seg span.on { background: linear-gradient(#6b4a22, #3a2610); color: #f3e2b4; }
+#setBody .seg span, #autoBody .seg span { padding: 3px 11px; cursor: pointer; color: var(--ink); font-size: 12px; background: #e8d4a466; }
+#setBody .seg span + span, #autoBody .seg span + span { border-left: 1px solid #6b4a2266; }
+#setBody .seg span.on, #autoBody .seg span.on { background: linear-gradient(#6b4a22, #3a2610); color: #f3e2b4; }
 .row2 { display: flex; gap: 8px; margin-top: 14px; } .row2 button { flex: 1; padding: 8px; }
 
 #keys { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 520px; z-index: 6; }
@@ -221,7 +221,7 @@ body.gl #orbFill, body.gl #gExp, body.gl #tHpBar { visibility: hidden; }
 #chatbox::after, #mini::after, #target::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 18px #000c; }
 
 /* 자동사냥 단추 */
-#btnAuto { align-self: center; width: 52px; height: 52px; margin: 0 6px; border-radius: 50%; border: 2px solid #6b5330; background: radial-gradient(circle at 40% 35%, #3a2c1c, #120c07); color: #c9b48a; font: 700 11px/1.2 var(--body); padding: 0; white-space: nowrap; letter-spacing: 0; cursor: pointer; box-shadow: inset 0 0 8px #000, 0 0 0 1px #000; }
+#btnAuto { flex: none; align-self: center; width: 52px; height: 52px; margin: 0 6px; border-radius: 50%; border: 2px solid #6b5330; background: radial-gradient(circle at 40% 35%, #3a2c1c, #120c07); color: #c9b48a; font: 700 11px/1.2 var(--body); padding: 0; white-space: nowrap; letter-spacing: 0; cursor: pointer; box-shadow: inset 0 0 8px #000, 0 0 0 1px #000; }
 #btnAuto.on { color: #ffe9b0; border-color: #e0a640; background: radial-gradient(circle at 40% 35%, #8a4a10, #2a1305); box-shadow: inset 0 0 10px #000, 0 0 14px rgba(255,170,60,.65); animation: autoPulse 1.6s ease-in-out infinite; }
 @keyframes autoPulse { 50% { box-shadow: inset 0 0 10px #000, 0 0 22px rgba(255,170,60,.9); } }
 /* 부활 단추 */
@@ -293,7 +293,7 @@ table.shop button { padding: 2px 8px; margin-left: 4px; font-size: 12px; }
 #lt_rooms[hidden], #lt_market[hidden], #mClaim[hidden] { display: none !important; }
 
 /* 파티 */
-#party { position: absolute; top: 8px; left: 10px; z-index: 3; width: 196px; padding: 6px 8px 8px; }
+#party { position: absolute; top: 74px; left: 10px; z-index: 3; width: 196px; padding: 6px 8px 8px; }
 #party .pt { font: 400 15px var(--serif); color: var(--bronze-lit); display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 #party .pt button { padding: 1px 8px; font-size: 11px; }
 #partyList .pm { margin: 4px 0; font: 12px var(--serif); color: #e8dcc0; cursor: pointer; }
@@ -336,3 +336,16 @@ input, textarea { cursor: text !important; }
 #invEq .slotbox.ok { outline: 1px dashed #9be37a; }
 #bag .slotbox.dragging { opacity: .35; }
 #setBody .sec2 { font: 400 15px var(--serif); color: var(--bronze-lit); margin-top: 10px; border-top: 1px solid #4a3418; padding-top: 8px; }
+
+#buffs .bf i { animation: bfIn .35s ease-out; } @keyframes bfIn { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+#buffs .bf.ending i { animation: bfBlink .5s infinite alternate; } @keyframes bfBlink { to { opacity: .35; } }
+#buffs .bf span { display: block; }
+
+/* 자동사냥 창 */
+#autoWin { left: 50%; top: 120px; transform: translateX(-50%); width: 470px; }
+#btnAutoGo { display: block; width: 100%; margin-top: 12px; font-size: 18px; padding: 10px; }
+#btnAutoGo.stop { background: linear-gradient(#8a2a1a, #4a1008); border-color: #ff8a6a; }
+
+/* 화면 틀(UI) 크기: 설정의 'UI 크기'로 바꿈 (게임 화면·설명창·메뉴는 제외) */
+:root { --ui: 1.15; }
+#game > :not(#cv):not(#tip):not(#ctx) { zoom: var(--ui); }

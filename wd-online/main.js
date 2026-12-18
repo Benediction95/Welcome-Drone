@@ -6,7 +6,8 @@ const TW = 64, TH = 32;
 const TILE = ['grass', 'dirt', 'forest', 'water', 'boulder', 'tree', 'floor', 'wall'];
 const PROP = { 4: 'rock', 5: 'tree', 14: 'deadtree', 15: 'tomb', 16: 'snowtree' };
 const TILECOL = ['#3d4a2a', '#4a3f2e', '#2a3320', '#0d1a26', '#333', '#223', '#555', '#444', '#8a7448', '#c8ccd0', '#33331f', '#2a2624', '#4a4636', '#a03a10', '#2b2016', '#777', '#cfd6d8', '#a89870'];
-const BUFF = { wind: ['풍랑', '#7fd3ff'], hawk: ['매', '#f2e27a'], lion: ['사자', '#ff9a3c'], turtle: ['거북', '#6fd17a'], bear: ['곰', '#c08a5a'], spring: ['샘물', '#5aa8ff'] };
+const BUFF = { wind: ['풍랑', '#7fd3ff'], hawk: ['매', '#f2e27a'], lion: ['사자', '#ff9a3c'], turtle: ['거북', '#6fd17a'], bear: ['곰', '#c08a5a'], spring: ['샘물', '#5aa8ff'], fox: ['여우', '#ff7a2a'], boar: ['멧돼지', '#9a6a4a'], owl: ['올빼미', '#c9b3ff'], raven: ['까마귀', '#4a4a6a'] };
+const potName = t => (DATA && DATA.potions && DATA.potions[t] ? DATA.potions[t].name : '빨간 물약');
 const SLOT = { weapon: '무기', helmet: '투구', armor: '갑옷', shield: '방패', cloak: '망토', boots: '장화' };
 
 // ---------- 그림 불러오기 ----------
@@ -101,8 +102,8 @@ function itemNameC(it) {
   if (it.kind === 'weapon') return pl + ((DATA && DATA.weapons[it.type] && DATA.weapons[it.type].name) || WNAME[it.type] || it.type);
   if (it.kind === 'armor') return pl + ((DATA && DATA.armors[it.type] && DATA.armors[it.type].name) || it.type);
   if (it.kind === 'scroll') return it.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서';
-  if (it.kind === 'buff') return `${BUFF[it.type] ? BUFF[it.type][0] : it.type}의 가호 ${it.tier || 1}단계 두루마리`;
-  if (it.kind === 'potion') return `빨간 물약 ${it.count || 1}개`;
+  if (it.kind === 'buff') return `${BUFF[it.type] ? BUFF[it.type][0] : it.type}의 스크롤 ${it.tier || 1}단계`;
+  if (it.kind === 'potion') return `${potName(it.type)} ${it.count || 1}개`;
   if (it.kind === 'arrows') return `화살 ${it.count || 1}개`;
   return it.type;
 }
@@ -546,8 +547,9 @@ function draw() {
 let showMap = false, tileMap = null;
 // ---------- 도트 느낌: 화면을 작게 줄였다가 각지게 키우기 ----------
 const QS = new URLSearchParams(location.search);
-const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 1, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1 }, loadSet());
-if (QS.get('px')) SET.px = +QS.get('px'); if (QS.get('style')) SET.retro = QS.get('style') === 'retro' ? 1 : 0; if (QS.get('line')) SET.line = +QS.get('line');
+const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 1, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1, potpick: 0, arange: 22, aboss: 0, ui: 115 }, loadSet());
+SET.px = 2; SET.retro = 0; SET.line = 0;   // 도트 크기는 2배로 고정, 옛날 색감·외곽선은 뺌
+document.documentElement.style.setProperty('--ui', (SET.ui || 115) / 100);
 let PIX = Math.max(1, Math.min(4, SET.px));
 let deferUI = false; const uiQ = [];
 const pxC = document.createElement('canvas'), pxG = pxC.getContext('2d', { willReadFrequently: true });
@@ -944,6 +946,7 @@ function toggleAuto(on) {
   else autoHome = null;
   log(AUTO ? '자동사냥을 켰어요 (Z로 끄기)' : '자동사냥을 껐어요', 'info');
   const b = $('btnAuto'); if (b) b.classList.toggle('on', AUTO);
+  if (!$('autoWin').hidden) renderAuto();
   if (typeof SFX !== 'undefined') SFX.play('ui_click', { vol: 0.6 });
 }
 setInterval(() => autoTick(performance.now()), 350);
@@ -953,7 +956,10 @@ function potTick(now) {
   if (!(SET.autopot === 2 || (SET.autopot === 1 && AUTO))) return;
   const s = state.self;
   if (s.hp / s.maxHp * 100 >= SET.pot || now - (potTick.last || 0) < 900) return;
-  const pot = s.bag.find(i => i.kind === 'potion'); if (!pot) return;
+  const heal = i => (DATA && DATA.potions && DATA.potions[i.type] ? DATA.potions[i.type].heal || 0 : i.type === 'red' ? 35 : 0);
+  const pots = s.bag.filter(i => i.kind === 'potion' && heal(i) > 0).sort((a, b) => heal(a) - heal(b)); if (!pots.length) return;
+  const need = s.maxHp - s.hp;
+  const pot = SET.potpick === 1 ? pots[0] : SET.potpick === 2 ? pots[pots.length - 1] : (pots.find(i => heal(i) >= need * 0.8) || pots[pots.length - 1]);
   potTick.last = now; cmd({ t: 'use', itemId: pot.id });
 }
 function autoTick(now) {
@@ -963,7 +969,7 @@ function autoTick(now) {
   if (!me) return;
   if (s.dead) { toggleAuto(false); return; }
   // 1) 체력: 물약은 potTick 이 마심. 물약이 없고 체력이 많이 낮으면 멈춤
-  if (!s.bag.some(i => i.kind === 'potion') && s.hp / s.maxHp < Math.min(0.25, SET.pot / 100)) { toggleAuto(false); log('물약이 떨어져서 자동사냥을 멈췄어요', 'bad'); return; }
+  if (!s.bag.some(i => i.kind === 'potion' && (!DATA || !DATA.potions || (DATA.potions[i.type] || {}).heal)) && s.hp / s.maxHp < Math.min(0.25, SET.pot / 100)) { toggleAuto(false); log('물약이 떨어져서 자동사냥을 멈췄어요', 'bad'); return; }
   if (s.safe) return;
   // 2) 지금 싸우는 중이면 그대로
   const cur = targetId && state.monsters.find(m => m.id === targetId && !m.dead);
@@ -974,7 +980,7 @@ function autoTick(now) {
     let near = null, nd = 10;
     for (const d of state.drops) {
       if ((tries[d.id] || 0) > 10) continue;
-      if (autoHome && Math.hypot(d.x - autoHome.x, d.y - autoHome.y) > 24) continue;
+      if (autoHome && Math.hypot(d.x - autoHome.x, d.y - autoHome.y) > SET.arange + 2) continue;
       const dd = Math.hypot(d.x - me.x, d.y - me.y); if (dd < nd) { nd = dd; near = d; }
     }
     if (near) { if (now - (autoTick.lastPick || 0) > 700) { autoTick.lastPick = now; tries[near.id] = (tries[near.id] || 0) + 1; cmd({ t: 'pickup', dropId: near.id }); } return; }
@@ -982,8 +988,8 @@ function autoTick(now) {
   // 4) 가장 가까운 괴물 (처음 켠 곳에서 너무 멀어지지 않게)
   let best = null, bd = 16;
   for (const m of state.monsters) {
-    if (m.dead || m.boss) continue;
-    if (autoHome && Math.hypot(m.x - autoHome.x, m.y - autoHome.y) > 22) continue;
+    if (m.dead || (m.boss && !SET.aboss)) continue;
+    if (autoHome && Math.hypot(m.x - autoHome.x, m.y - autoHome.y) > SET.arange) continue;
     const d = Math.hypot(m.x - me.x, m.y - me.y) + (m.boss ? 6 : 0); if (d < bd) { bd = d; best = m; }
   }
   if (best) { targetId = best.id; autoTick.lastCmd = now; keepId = best.id; cmd({ t: 'attack', targetId: best.id, keep: true }); return; }
@@ -1071,7 +1077,7 @@ $('btnInvNo').onclick = () => { cmd({ t: 'partyAnswer', yes: false }); $('invite
 // ================= 화면 틀 (UI) =================
 let DATA = null; fetch('data.json').then(r => r.json()).then(d => { DATA = d; }).catch(() => {});
 let targetId = null, lastLevel = 0, wasDead = false; const FX = {};
-const WIN = ['charWin', 'inv', 'roster', 'settings', 'keys', 'npc'];
+const WIN = ['charWin', 'inv', 'roster', 'settings', 'keys', 'npc', 'autoWin'];
 const kOf = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
 // 단축칸 8개: 1 2 3 4 Q W E R (한글 자판 ㅂ ㅈ ㄷ ㄱ 도)
 const QKEYS = ['1', '2', '3', '4', 'Q', 'W', 'E', 'R'];
@@ -1080,7 +1086,7 @@ const KEYMAP = { c: 'charWin', 'ㅊ': 'charWin', i: 'inv', 'ㅑ': 'inv', p: 'ros
 function toggleWin(w, on) {
   if (w === 'map') { showMap = on === undefined ? !showMap : on; return; }
   const el = $(w); el.hidden = on === undefined ? !el.hidden : !on;
-  if (!el.hidden) { el.style.zIndex = ++zTop; if (w === 'settings') renderSettings(); }
+  if (!el.hidden) { el.style.zIndex = ++zTop; if (w === 'settings') renderSettings(); if (w === 'autoWin') renderAuto(); }
   SFX.play(el.hidden ? 'ui_click' : 'ui_open', { vol: 0.5, gap: 80 });
   if (w === 'npc' && el.hidden) npcOpen = null;
   ui(true);
@@ -1115,8 +1121,25 @@ addEventListener('keydown', e => {
 });
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => toggleWin(b.dataset.close, false));
 document.querySelectorAll('#bar .menu button').forEach(b => b.onclick = () => toggleWin(b.dataset.w));
-$('btnAuto').onclick = () => toggleAuto();
-$('btnAuto').oncontextmenu = ev => { ev.preventDefault(); toggleWin('settings', true); };   // 오른쪽 단추: 물약·줍기 설정
+$('btnAuto').onclick = () => toggleWin('autoWin');   // 바로 켜지 않고 설정 창을 엶 (창 안의 '시작'으로 켬)
+$('btnAutoGo').onclick = () => { toggleAuto(); renderAuto(); if (AUTO) toggleWin('autoWin', false); };
+// 자동사냥 창: 물약·줍기·사냥 범위·중간보스
+function renderAuto() {
+  const seg = (k, opts) => `<span class="seg">${opts.map(([v, t]) => `<span data-ak="${k}" data-v="${v}" class="${SET[k] == v ? 'on' : ''}">${t}</span>`).join('')}</span>`;
+  const pots = (state && state.self ? state.self.bag : []).filter(i => i.kind === 'potion' && DATA && DATA.potions[i.type] && DATA.potions[i.type].heal);
+  const potCnt = pots.reduce((n, i) => n + (i.count || 1), 0);
+  $('autoBody').innerHTML = `
+    <div class="opt"><span>자동 물약</span>${seg('autopot', [[0, '끄기'], [1, '자동사냥 때만'], [2, '항상']])}</div>
+    <div class="opt"><span>체력이 <b id="potV">${SET.pot}%</b> 아래면 마시기</span><input type="range" min="10" max="90" step="5" value="${SET.pot}" id="potR" style="width:150px"></div>
+    <div class="opt"><span>어떤 물약부터</span>${seg('potpick', [[0, '모자란 만큼 알맞게'], [1, '작은 것부터'], [2, '큰 것부터']])}</div>
+    <div class="opt"><span>물건·금화 줍기</span>${seg('loot', [[0, '끄기'], [1, '켜기']])}</div>
+    <div class="opt"><span>사냥 범위 (켠 자리에서)</span>${seg('arange', [[12, '좁게'], [22, '보통'], [35, '넓게']])}</div>
+    <div class="opt"><span>중간보스도 잡기</span>${seg('aboss', [[0, '피하기'], [1, '잡기']])}</div>
+    <div class="hint" style="margin-top:6px">가방의 회복 물약 ${potCnt}개 · 물약이 떨어지고 체력이 아주 낮으면 스스로 멈춰요</div>`;
+  $('potR').oninput = () => { SET.pot = +$('potR').value; $('potV').textContent = SET.pot + '%'; saveSet(); };
+  $('autoBody').querySelectorAll('[data-ak]').forEach(el => el.onclick = () => { SET[el.dataset.ak] = +el.dataset.v; saveSet(); renderAuto(); });
+  $('btnAutoGo').textContent = AUTO ? '자동사냥 멈추기' : '자동사냥 시작'; $('btnAutoGo').classList.toggle('stop', AUTO);
+}
 $('btnRespawn').onclick = () => { cmd({ t: 'respawn' }); SFX.play('buff', { vol: 0.5, jitter: 0 }); };
 $('btnKeys').onclick = () => toggleWin('keys', true);
 $('miniCv').onclick = () => toggleWin('map', true);
@@ -1125,7 +1148,8 @@ document.querySelectorAll('.win .wt').forEach(h => h.addEventListener('mousedown
   if (e.target.classList.contains('x')) return;
   const w = h.parentElement, r = w.getBoundingClientRect(); w.style.zIndex = ++zTop;
   const ox = e.clientX - r.left, oy = e.clientY - r.top;
-  const mv = ev => { w.style.transform = 'none'; w.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - ox)) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 40, ev.clientY - oy)) + 'px'; w.style.right = 'auto'; };
+  const Z = parseFloat(getComputedStyle(w).zoom) || 1;   // 커진 UI에서도 창이 마우스를 따라오게
+  const mv = ev => { w.style.transform = 'none'; w.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - ox)) / Z + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 40, ev.clientY - oy)) / Z + 'px'; w.style.right = 'auto'; };
   const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); };
   addEventListener('mousemove', mv); addEventListener('mouseup', up);
 }));
@@ -1135,9 +1159,7 @@ document.querySelectorAll('.win').forEach(w => w.addEventListener('mousedown', (
 function loadSet() { try { return JSON.parse(localStorage.getItem('bk_set') || '{}'); } catch (e) { return {}; } }
 function saveSet() { try { localStorage.setItem('bk_set', JSON.stringify(SET)); } catch (e) {} }
 const SETDEF = [
-  ['px', '도트 크기', [[1, '끄기'], [2, '2배'], [3, '3배']]],
-  ['retro', '옛날 색감 (색 96개)', [[0, '끄기'], [1, '켜기']]],
-  ['line', '외곽선', [[0, '끄기'], [1, '켜기']]],
+  ['ui', 'UI 크기', [[100, '보통'], [115, '크게'], [130, '아주 크게']]],
   ['names', '이름 표시', [[0, '끄기'], [1, '켜기']]],
   ['dmg', '피해 숫자', [[0, '끄기'], [1, '켜기']]],
   ['weather', '날씨 (눈·불티·낙엽)', [[0, '끄기'], [1, '켜기']]],
@@ -1145,12 +1167,6 @@ const SETDEF = [
 ];
 function renderSettings() {
   $('setBody').innerHTML = SETDEF.map(([k, label, opts]) => `<div class="opt"><span>${label}</span><span class="seg">${opts.map(([v, t]) => `<span data-k="${k}" data-v="${v}" class="${SET[k] == v ? 'on' : ''}">${t}</span>`).join('')}</span></div>`).join('');
-  // 자동사냥·물약
-  $('setBody').insertAdjacentHTML('beforeend', `<div class="opt sec2">자동사냥 · 물약</div>
-    <div class="opt"><span>자동 물약</span><span class="seg">${[[0, '끄기'], [1, '자동사냥 때만'], [2, '항상']].map(([v, t]) => `<span data-k="autopot" data-v="${v}" class="${SET.autopot == v ? 'on' : ''}">${t}</span>`).join('')}</span></div>
-    <div class="opt"><span>체력이 <b id="potV">${SET.pot}%</b> 아래면 마시기</span><input type="range" min="10" max="90" step="5" value="${SET.pot}" id="potR" style="width:150px"></div>
-    <div class="opt"><span>자동사냥 때 물건·금화 줍기</span><span class="seg">${[[0, '끄기'], [1, '켜기']].map(([v, t]) => `<span data-k="loot" data-v="${v}" class="${SET.loot == v ? 'on' : ''}">${t}</span>`).join('')}</span></div>`);
-  $('potR').oninput = () => { SET.pot = +$('potR').value; $('potV').textContent = SET.pot + '%'; saveSet(); };
   $('setBody').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { SET[el.dataset.k] = +el.dataset.v; saveSet(); applySet(); renderSettings(); });
   // 소리
   const V = SFX.vol, rng = (k, t) => `<div class="opt"><span>${t}</span><input type="range" min="0" max="100" value="${Math.round(V[k] * 100)}" data-vol="${k}" style="width:150px"></div>`;
@@ -1160,12 +1176,27 @@ function renderSettings() {
 }
 function applySet() {
   PIX = SET.px; RETRO = !!SET.retro; OUTLINE = !!SET.line;
+  document.documentElement.style.setProperty('--ui', (SET.ui || 115) / 100);
   if (RETRO && !PAL_LUT) loadPalette();
 }
 
 // ---------- 물건 그림 (캔버스로 직접 그림) ----------
 const iconCache = {};
 const ICOL = { weapon: ['#3a3f4a', '#151820'], armor: ['#3d3424', '#16110a'], potion: ['#4a1a1a', '#160808'], scroll: ['#4a4020', '#151208'], buff: ['#203a40', '#081416'], arrows: ['#33302a', '#121110'] };
+// 가호 무늬: 가호 색의 둥근 문장 + 이름 첫 글자
+const buffIconCache = {};
+function buffIcon(k) {
+  if (buffIconCache[k]) return buffIconCache[k];
+  const c = document.createElement('canvas'); c.width = c.height = 44; const x = c.getContext('2d');
+  const col = (BUFF[k] || ['?', '#888'])[1];
+  x.fillStyle = '#120c06'; x.fillRect(0, 0, 44, 44);
+  const g2 = x.createRadialGradient(18, 15, 2, 22, 22, 22); g2.addColorStop(0, '#ffffff'); g2.addColorStop(0.25, col); g2.addColorStop(1, '#000000'); x.fillStyle = g2;
+  x.beginPath(); x.arc(22, 22, 18, 0, 7); x.fill();
+  x.strokeStyle = '#e8c070'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = '#fff'; x.font = 'bold 17px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#000'; x.shadowBlur = 4;
+  x.fillText((BUFF[k] || ['?'])[0][0], 22, 23);
+  return (buffIconCache[k] = c.toDataURL());
+}
 function icon(it) {
   const key = it.kind + ':' + it.type + ':' + (it.tier || 0);
   if (iconCache[key]) return iconCache[key];
@@ -1203,7 +1234,8 @@ function icon(it) {
   } else if (it.kind === 'potion') {
     x.fillStyle = '#c8d8e0aa'; x.strokeStyle = '#111'; x.lineWidth = 1.5; x.beginPath(); x.rect(18, 6, 8, 8); x.fill(); x.stroke();
     x.fillStyle = '#7a3a1a'; x.fillRect(17, 4, 10, 4);
-    const pg = x.createRadialGradient(19, 25, 2, 22, 28, 14); pg.addColorStop(0, '#ff8070'); pg.addColorStop(1, '#a01010'); x.fillStyle = pg; x.beginPath(); x.arc(22, 27, 12, 0, 7); x.fill(); x.stroke();
+    const pc = (DATA && DATA.potions && DATA.potions[t] && DATA.potions[t].color) || ['#ff8070', '#a01010'];
+    const pg = x.createRadialGradient(19, 25, 2, 22, 28, 14); pg.addColorStop(0, pc[0]); pg.addColorStop(1, pc[1]); x.fillStyle = pg; x.beginPath(); x.arc(22, 27, 12, 0, 7); x.fill(); x.stroke();
     x.fillStyle = '#ffffff88'; x.beginPath(); x.arc(17, 23, 3, 0, 7); x.fill();
   } else if (it.kind === 'scroll' || it.kind === 'buff') {
     x.fillStyle = '#e8d8a8'; x.strokeStyle = '#3a2a10'; x.lineWidth = 1.5; x.beginPath(); x.rect(9, 11, 26, 22); x.fill(); x.stroke();
@@ -1216,7 +1248,7 @@ function icon(it) {
     for (let i = 0; i < 4; i++) { wood(10 + i * 3, 38, 26 + i * 3, 8, 1.5); x.fillStyle = '#ccc'; x.beginPath(); x.moveTo(26 + i * 3, 4); x.lineTo(23 + i * 3, 10); x.lineTo(29 + i * 3, 10); x.fill(); x.fillStyle = '#c03020'; x.fillRect(8 + i * 3, 34, 4, 5); }
   }
   x.strokeStyle = '#0008'; x.lineWidth = 1; x.strokeRect(0.5, 0.5, 43, 43);
-  return (iconCache[key] = c.toDataURL());
+  const url = c.toDataURL(); if (DATA) iconCache[key] = url; return url;   // 자료(data.json)가 오기 전엔 색이 다를 수 있어 저장 안 함
 }
 function slotHtml(it, extra = '', attrs = '') {
   if (!it) return `<div class="slotbox lit ${extra}" ${attrs}></div>`;
@@ -1245,9 +1277,9 @@ function itemTip(it, worn) {
     if (it.plus >= safe) h += `<div class="warn">강화 실패 시 사라집니다</div>`;
   } else if (it.kind === 'buff') {
     const b = DATA.buffs[it.type], v = b.tiers[it.tier - 1];
-    h += `<div>${b.desc} ${v < 1 ? '+' + Math.round(v * 100) + '%' : '+' + v}</div><div class="k">${Math.round(DATA.buffMs / 60000)}분 동안 · 같은 것 3장을 사제에게 가져가면 한 단계 위로</div>`;
+    h += `<div>읽으면 <b>${b.name}</b>: ${b.desc} ${v < 1 ? '+' + Math.round(v * 100) + '%' : '+' + v}</div><div class="k">${Math.round(DATA.buffMs / 60000)}분 동안 · 같은 것 3장을 사제에게 가져가면 한 단계 위로</div>`;
   } else if (it.kind === 'scroll') h += `<div>${it.type === 'weapon' ? '무기' : '방어구'}를 한 단계 강화합니다</div><div class="k">대장장이 곁에서만 쓸 수 있어요</div>`;
-  else if (it.kind === 'potion') h += `<div>체력을 회복합니다</div>`;
+  else if (it.kind === 'potion') h += `<div>${DATA.potions && DATA.potions[it.type] ? DATA.potions[it.type].desc : '체력을 회복합니다'}</div>`;
   else if (it.kind === 'arrows') h += `<div>활·석궁을 쏠 때 하나씩 씁니다</div>`;
   const use = worn ? '착용 중 · 두 번 클릭: 벗기' : { weapon: '두 번 클릭: 들기', armor: '두 번 클릭: 입기', potion: '두 번 클릭: 마시기 (Q)', buff: '두 번 클릭: 읽기', scroll: '클릭 후 장비 클릭: 강화' }[it.kind];
   if (use) h += `<div class="use">${use}</div>`;
@@ -1350,8 +1382,22 @@ function ui(force) {
     b.disabled = wait > 0; b.textContent = wait > 0 ? `가까운 마을에서 부활하기 (${wait})` : '가까운 마을에서 부활하기';
   }
   // 가호
-  const bh = s.buffs.map(b => `<div class="bf" title="${DATA ? DATA.buffs[b.k].name + ' ' + b.tier + '단계' : ''}"><i style="background-image:url(${icon({ kind: 'buff', type: b.k, tier: b.tier })})"><b>${b.tier}</b></i>${Math.floor(b.left / 60)}:${String(b.left % 60).padStart(2, '0')}</div>`).join('');
-  if ($('buffs').innerHTML !== bh) $('buffs').innerHTML = bh;
+  // 걸린 가호: 왼쪽 위부터 걸린 순서대로 한 줄. 새로 걸린 것만 튀어나오고, 남은 시간만 바꿔 씀
+  const BW = $('buffs'), have = new Set(s.buffs.map(b => b.k));
+  for (const el of [...BW.children]) if (!have.has(el.dataset.k)) el.remove();
+  for (const b of s.buffs) {
+    let el = BW.querySelector(`[data-k="${b.k}"]`);
+    const nm = DATA && DATA.buffs[b.k] ? DATA.buffs[b.k].name : b.k;
+    if (!el || el.dataset.t != b.tier) {
+      if (el) el.remove();
+      el = document.createElement('div'); el.className = 'bf'; el.dataset.k = b.k; el.dataset.t = b.tier;
+      el.title = `${nm} ${b.tier}단계${DATA && DATA.buffs[b.k] ? ' — ' + DATA.buffs[b.k].desc : ''}`;
+      el.innerHTML = `<i style="background-image:url(${buffIcon(b.k)})"><b>${b.tier}</b></i><span></span>`;
+      BW.appendChild(el);
+    }
+    const tx = `${Math.floor(b.left / 60)}:${String(b.left % 60).padStart(2, '0')}`; const sp = el.lastChild; if (sp.textContent !== tx) sp.textContent = tx;
+    el.classList.toggle('ending', b.left <= 10);
+  }
   for (const b of document.querySelectorAll('#bar .menu button')) b.classList.toggle('on', b.dataset.w === 'map' ? showMap : !$(b.dataset.w).hidden);
   renderQuick();
   if (!$('inv').hidden) inv(force);
@@ -1544,17 +1590,17 @@ setInterval(drawMini, 200);
 let npcOpen = null, rankList = null;
 const NPC_SPRITE = { merchant: 'keeper' };
 let SHOPLIST = null; fetch('data.json').then(r => r.json()).then(d => { SHOPLIST = d.shop || null; }).catch(() => {});
-const shopName = g => g.kind === 'potion' ? `빨간 물약 ${g.count}개` : g.kind === 'arrows' ? `화살 ${g.count}개` : g.kind === 'scroll' ? (g.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') : g.kind === 'buff' ? `${BUFF[g.type] ? BUFF[g.type][0] : g.type} 1단계 두루마리` : g.type;
+const shopName = g => g.kind === 'potion' ? `${potName(g.type)} ${g.count}개` : g.kind === 'arrows' ? `화살 ${g.count}개` : g.kind === 'scroll' ? (g.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') : g.kind === 'buff' ? `${BUFF[g.type] ? BUFF[g.type][0] : g.type}의 스크롤 1단계` : g.type;
 function sellPrice(it) { const pl = it.plus || 0, W = DATA && DATA.weapons, A = DATA && DATA.armors;
   if (it.kind === 'weapon') { const d = W && W[it.type]; return Math.round(20 + (d ? (d.dmg[0] + d.dmg[1]) * 3 : 0) + pl * pl * 80); }
   if (it.kind === 'armor') { const a = A && A[it.type]; return Math.round(15 + (a ? a.ac * 12 : 0) + pl * pl * 60); }
   if (it.kind === 'scroll') return it.type === 'weapon' ? 300 : 230; if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1);
-  if (it.kind === 'potion') return 5 * (it.count || 1); if (it.kind === 'arrows') return Math.floor((it.count || 1) / 5); return 1; }
+  if (it.kind === 'potion') return ({ red: 5, orange: 12, clear: 27, green: 20, purple: 20, blue: 17 }[it.type] || 5) * (it.count || 1); if (it.kind === 'arrows') return Math.floor((it.count || 1) / 5); return 1; }
 const ROLE_SAY = {
-  merchant: '물약, 화살, 주문서, 두루마리 다 있소. 쓸모없는 물건은 내가 사 주지. (가방의 물건 클릭: 팔기)',
+  merchant: '물약, 화살, 주문서, 스크롤 다 있소. 쓸모없는 물건은 내가 사 주지. (가방의 물건 클릭: 팔기)',
   smith: '쇠는 불을 견뎌야 단단해지는 법이지. 주문서를 고르고 강화할 장비를 골라 보게. (+6 넘으면 사라질 수 있네)',
   keeper: '맡긴 물건은 어느 성 창고에서든 찾을 수 있소. 최대 40칸.',
-  priest: '같은 가호 두루마리 세 장을 바치면, 한 단계 높은 두루마리로 축복해 드리지요(금화 100). 죽으면 이곳에서 깨어납니다.',
+  priest: '같은 스크롤 세 장을 바치면, 한 단계 높은 스크롤로 축복해 드리지요(금화 100). 죽으면 이곳에서 깨어납니다.',
   mage: '어디로 보내 드릴까요? 차원의 문은 성과 성 사이에만 열립니다. (금화 50)',
   bounty: '사람을 쓰러뜨릴 때마다 현상금이 1씩 붙지. 현상금 붙은 놈을 잡으면 보상을 주겠네.',
   guard: '성 안에서는 칼을 뽑을 수 없소. 밖은… 몸조심하시오.',
@@ -1581,7 +1627,7 @@ function renderNpc(force) {
     const groups = {};
     for (const i of s.bag) if (i.kind === 'buff' && i.tier < 3) { const k = i.type + ':' + i.tier; groups[k] = (groups[k] || 0) + 1; }
     const ok3 = Object.entries(groups).filter(([, c]) => c >= 3);
-    body += ok3.length ? `<div class="btns">${ok3.map(([k]) => { const [t, tier] = k.split(':'); return `<button data-a="bless" data-t="${t}" data-tier="${tier}">${BUFF[t][0]}의 가호 ${tier}단계 ×3 → ${+tier + 1}단계</button>`; }).join('')}</div>` : '<div class="hint">축복할 수 있는 두루마리가 없어요 (같은 종류·단계 3장 필요)</div>';
+    body += ok3.length ? `<div class="btns">${ok3.map(([k]) => { const [t, tier] = k.split(':'); return `<button data-a="bless" data-t="${t}" data-tier="${tier}">${BUFF[t][0]}의 스크롤 ${tier}단계 ×3 → ${+tier + 1}단계</button>`; }).join('')}</div>` : '<div class="hint">축복할 수 있는 스크롤이 없어요 (같은 종류·단계 3장 필요)</div>';
   }
   if (n.role === 'merchant' && SHOPLIST) {
     body += `<div class="hint">내 금화 <b class="gold">${(s.gold || 0).toLocaleString()}</b></div><table class="shop">${SHOPLIST.map((g, i) => `<tr><td><img src="${icon(g)}" width="26" height="26"></td><td>${esc(shopName(g))}</td><td class="gold">${g.price}</td><td><button data-a="buy" data-i="${i}" data-n="1">사기</button>${g.kind === 'potion' && g.count === 1 ? `<button data-a="buy" data-i="${i}" data-n="10">10개</button>` : ''}</td></tr>`).join('')}</table>`;
