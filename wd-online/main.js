@@ -403,7 +403,7 @@ function addFx(e) {
     if (e.st === 'aoe' || e.st === 'rain' || e.st === 'dash' || (e.st === 'strike' && !String(e.sk).startsWith('a_'))) { if (near) { SHK.amp = e.st === 'aoe' ? 7 : 5; SHK.until = t + 260; } }
     SFX.at(e.st === 'buff' || e.st === 'heal' ? 'buff' : e.st === 'rain' || e.st === 'multi' ? 'bow' : 'swing_heavy', e.x, e.y, me, { vol: 0.8, rate: e.st === 'aoe' ? 0.8 : 1, gap: 80 });
   } else {
-    fx.push({ k: e.kind, x: e.x, y: e.y, ok: e.ok, t, type: e.sub, tier: e.tier, who: e.who });
+    fx.push({ k: e.kind, x: e.x, y: e.y, ok: e.ok, t, type: e.sub, tier: e.tier, who: e.who, r: e.r, ms: e.ms });
     if (e.kind === 'buff' || (e.kind === 'potion' && state && e.who !== state.me)) SFX.at(e.kind, e.x, e.y, myEnt(), { vol: 0.7, gap: 200 });
     const me = myEnt(); if (e.kind === 'levelup') SFX.at('levelup', e.x, e.y, me, { jitter: 0, gap: 300 });
   }
@@ -768,7 +768,14 @@ function drawWorldMap() {
     g.strokeStyle = '#f4e4c0'; g.lineWidth = 1.5; g.stroke();
     if (!mine) text(pl.name, p.x, p.y - 9, '#1e3a6c', 12, true);
   }
-  text('M 또는 Esc: 닫기   ·   붉은 점: 나   ·   푸른 점: 같은 방 사람', W / 2, my + mh + 22, '#c9b48a', 13);
+  if (state.raid) {   // 고룡 둥지
+    const p = P(state.raid.x, state.raid.y), t = performance.now() / 250, on = state.raid.alive;
+    g.fillStyle = on ? '#7a10c0' : '#4a3a5a'; g.beginPath(); g.moveTo(p.x, p.y - 9); g.lineTo(p.x + 8, p.y); g.lineTo(p.x, p.y + 9); g.lineTo(p.x - 8, p.y); g.closePath(); g.fill();
+    g.strokeStyle = '#f4e4c0'; g.lineWidth = 1.5; g.stroke();
+    if (on) { g.strokeStyle = `rgba(170,60,255,${0.5 + 0.4 * Math.sin(t)})`; g.beginPath(); g.arc(p.x, p.y, 13 + Math.sin(t) * 2, 0, 7); g.stroke(); }
+    text(`${state.raid.lair}${on ? ' — 고룡이 깨어 있음!' : ` — ${Math.ceil(state.raid.in / 60000)}분 뒤 깨어남`}`, p.x, p.y - 14, on ? '#5a0a90' : '#3a2a4a', 12, true);
+  }
+  text('M 또는 Esc: 닫기   ·   붉은 점: 나   ·   푸른 점: 같은 방 사람   ·   보라 마름모: 고룡 둥지', W / 2, my + mh + 22, '#c9b48a', 13);
 }
 function diamond(x, y) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + TW / 2, y + TH / 2); g.lineTo(x, y + TH); g.lineTo(x - TW / 2, y + TH / 2); g.closePath(); g.fill(); }
 function text(s, x, y, color = '#eee', size = 12, bold = false) {
@@ -1071,6 +1078,24 @@ function drawFx() {
         for (let i = 0; i < 18; i++) { const ph = (i * 0.137 + k * 1.8) % 1, px = s.x + Math.sin(i * 1.7) * w * 0.9, py = base - ph * 260; g.globalAlpha = fade * (1 - ph); g.fillRect(px - 1.5, py - 6, 3, 12); }
         g.restore();
       }
+    } else if (f.k === 'raidwarn' || f.k === 'raidslam' || f.k === 'raidsummon') {
+      const s2 = toScreen(f.x, f.y), b = s2.y + TH / 2, R = (f.r || 4) * TW * 0.55;
+      g.save();
+      if (f.k === 'raidwarn') {   // 곧 내려찍을 자리: 붉은 원이 안쪽부터 차오름
+        const k = Math.min(1, age / (f.ms || 1600)); if (age > (f.ms || 1600)) { g.restore(); fx.splice(i, 1); continue; }
+        g.globalAlpha = 0.25 + 0.2 * Math.sin(age / 60); g.fillStyle = '#ff2010'; g.beginPath(); g.ellipse(s2.x, b, R * k, R * k * 0.5, 0, 0, 7); g.fill();
+        g.globalAlpha = 0.9; g.strokeStyle = '#ff4020'; g.lineWidth = 3; g.beginPath(); g.ellipse(s2.x, b, R, R * 0.5, 0, 0, 7); g.stroke();
+      } else if (f.k === 'raidslam') {
+        const k = age / 700; if (k > 1) { g.restore(); continue; }
+        if (age < 30) { const me = myEnt(); if (me && Math.hypot(me.x - f.x, me.y - f.y) < 16) { SHK.amp = 14; SHK.until = performance.now() + 450; } SFX.at('swing_heavy', f.x, f.y, me, { rate: 0.5, vol: 1, gap: 200 }); }
+        for (let q = 0; q < 3; q++) { g.globalAlpha = (1 - k) * (1 - q * 0.25); g.strokeStyle = q ? '#d8b070' : '#5a3a1a'; g.lineWidth = 8 - q * 2; g.beginPath(); g.ellipse(s2.x, b, R * (0.4 + k * (0.8 + q * 0.15)), R * (0.4 + k * (0.8 + q * 0.15)) * 0.5, 0, 0, 7); g.stroke(); }
+        g.fillStyle = '#8a6a40'; for (let j = 0; j < 24; j++) { const a = j * 0.26, d = k * R, h = Math.sin(k * Math.PI) * (30 + (j % 5) * 14); g.globalAlpha = 1 - k; g.fillRect(s2.x + Math.cos(a) * d - 4, b + Math.sin(a) * d * 0.5 - h - 4, 8, 8); }
+      } else {
+        const k = age / 900; if (k > 1) { g.restore(); continue; }
+        g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(s2.x, b - 40, 2, s2.x, b - 40, 120); gr.addColorStop(0, '#e0a0ff'); gr.addColorStop(1, 'rgba(80,0,140,0)');
+        g.globalAlpha = 1 - k; g.fillStyle = gr; g.beginPath(); g.arc(s2.x, b - 40, 120, 0, 7); g.fill();
+      }
+      g.restore();
     } else if (f.k === 'skill') {
       drawSkillFx(f, age);
     } else if (f.k === 'enchant' || f.k === 'levelup' || f.k === 'heal') {
@@ -1732,6 +1757,10 @@ function ui(force) {
   }
   for (const b of document.querySelectorAll('#bar .menu button')) b.classList.toggle('on', b.dataset.w === 'map' ? showMap : !$(b.dataset.w).hidden);
   renderQuick(); renderSkills();
+  // 고룡 체력 막대: 둥지 가까이에서 깨어 있을 때만
+  const rd = state.raid, meR = myEnt(), nearR = rd && meR && Math.hypot(rd.x - meR.x, rd.y - meR.y) < 30;
+  $('raidbar').hidden = !(nearR && rd.alive);
+  if (nearR && rd.alive) { $('rbName').textContent = rd.name; $('rbFill').style.width = (100 * rd.hp / rd.maxHp).toFixed(1) + '%'; $('rbTxt').textContent = `${rd.hp.toLocaleString()} / ${rd.maxHp.toLocaleString()}${rd.mine ? ` · 내가 준 피해 ${rd.mine.toLocaleString()}` : ''}`; }
   if (!$('inv').hidden) inv(force);
   if (!$('charWin').hidden) charWin(force);
   if (!$('roster').hidden) roster();
@@ -1909,6 +1938,7 @@ function drawMini() {
   const dot = (x, y, c, r) => { const [px, py] = P(x, y); const sx = (px - cx) * Z + W / 2, sy = (py - cy) * Z + H / 2; m.fillStyle = c; m.fillRect(sx - r, sy - r, r * 2, r * 2); };
   for (const mo of state.monsters) if (!mo.dead) dot(mo.x, mo.y, mo.boss ? '#c070ff' : '#e04030', mo.boss ? 2.5 : 1.5);
   for (const p of state.roster || []) if (!p.me) dot(p.x, p.y, '#60a8ff', 2);
+  if (state.raid) dot(state.raid.x, state.raid.y, state.raid.alive ? '#c040ff' : '#6a5a7a', 3.5);
   if (targetId) { const t = [...state.monsters, ...state.players].find(e => e.id === targetId); if (t) { const [px, py] = P(t.x, t.y); m.strokeStyle = '#ffd36a'; m.strokeRect((px - cx) * Z + W / 2 - 4, (py - cy) * Z + H / 2 - 4, 8, 8); } }
   m.fillStyle = '#fff'; m.beginPath(); m.arc(W / 2, H / 2, 3, 0, 7); m.fill(); m.strokeStyle = '#000'; m.stroke();
   // 시계

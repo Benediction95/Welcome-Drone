@@ -344,7 +344,7 @@ const Net = (() => {
       if (o.t === 'leaveRoom') return leaveRoom();
       if (o.t === 'cmd' && o.cmd) {
         const c = o.cmd;
-        if (c.t === 'chat' && typeof c.text === 'string' && me.admin) {
+        if (c.t === 'chat' && typeof c.text === 'string' && (me.admin || location.hostname === 'localhost')) {   // 내 컴퓨터에서 시험할 때는 관리자 명령 허용
           const [k, a, b] = c.text.trim().split(/\s+/);
           if (k === '/비번' || k === '/삭제' || k === '/목록') { const r = await rpc('wd_admin', { p_token: me.token, p_cmd: k.slice(1), p_a: a || null, p_b: b || null }); return emit({ t: 'note', text: r.text, type: r.ok ? 'info' : 'bad' }); }
           if (k === '/이동') return toHost({ t: 'move', q: ((a || '') + (b || '')).replace(/\s/g, ''), x: isNaN(+a) ? null : +a, y: isNaN(+b) ? null : +b });

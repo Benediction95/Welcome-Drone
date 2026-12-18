@@ -398,3 +398,10 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 #skillbar .sk b { position: absolute; left: -2px; top: -4px; font: 400 12px var(--serif); color: #f0d28c; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 #skillbar .sk.lock { filter: grayscale(1) brightness(.4); } #skillbar .sk.lock em { font-size: 12px; color: #d8c8a8; }
 #log .clan { color: #9be37a; }
+
+/* 고룡 체력 막대 (화면 위 가운데) */
+#raidbar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: min(560px, 60vw); z-index: 5; text-align: center; pointer-events: none; }
+#rbName { font: 400 20px var(--serif); color: #e8c8ff; text-shadow: 0 0 8px #7a10c0, 0 2px 3px #000; margin-bottom: 3px; }
+#raidbar .rb { position: relative; height: 16px; background: #120818; border: 2px solid #6b4a22; box-shadow: 0 2px 8px #000, inset 0 0 6px #000; }
+#rbFill { height: 100%; background: linear-gradient(#b040ff, #5a0aa0); transition: width .25s; }
+#rbTxt { position: absolute; inset: 0; font: 11px var(--serif); line-height: 14px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
