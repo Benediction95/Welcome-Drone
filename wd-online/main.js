@@ -112,7 +112,7 @@ function itemNameC(it) {
   if (it.named) return pl + it.named;
   if (it.kind === 'weapon') return pl + ((DATA && DATA.weapons[it.type] && DATA.weapons[it.type].name) || WNAME[it.type] || it.type);
   if (it.kind === 'armor') return pl + ((DATA && DATA.armors[it.type] && DATA.armors[it.type].name) || it.type);
-  if (it.kind === 'scroll') return it.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서';
+  if (it.kind === 'scroll') return (it.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') + (it.count > 1 ? ` ${it.count}장` : '');
   if (it.kind === 'buff') return `${BUFF[it.type] ? BUFF[it.type][0] : it.type}의 스크롤 ${it.tier || 1}단계`;
   if (it.kind === 'potion') return `${potName(it.type)} ${it.count || 1}개`;
   if (it.kind === 'arrows') return `화살 ${it.count || 1}개`;
@@ -2147,7 +2147,7 @@ const shopName = g => g.kind === 'book' ? `능력의 고서(${(bookSkill(g.type)
 function sellPrice(it) { const pl = it.plus || 0, W = DATA && DATA.weapons, A = DATA && DATA.armors;
   if (it.kind === 'weapon') { const d = W && W[it.type]; return Math.round(20 + (d ? (d.dmg[0] + d.dmg[1]) * 3 : 0) + pl * pl * 80); }
   if (it.kind === 'armor') { const a = A && A[it.type]; return Math.round((a && a.tf ? 3000 : 15 + (a ? a.ac * 12 : 0)) + pl * pl * 60); }
-  if (it.kind === 'scroll') return it.type === 'weapon' ? 300 : 230; if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1);
+  if (it.kind === 'scroll') return (it.type === 'weapon' ? 300 : 230) * (it.count || 1); if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1);
   if (it.kind === 'potion') return ({ red: 5, orange: 12, clear: 27, green: 20, purple: 20, blue: 17 }[it.type] || 5) * (it.count || 1); if (it.kind === 'arrows') return Math.floor((it.count || 1) / 5); return 1; }
 const ROLE_SAY = {
   cloaker: '변신 망토 열두 가지를 모두 받아 가겠소?',
@@ -2189,7 +2189,7 @@ function renderNpc(force) {
     const grid = new Array(BAGN).fill(null), extra = [];
     for (const it of s.bag) { if (Number.isInteger(it.slot) && it.slot < BAGN && !grid[it.slot]) grid[it.slot] = it; else extra.push(it); }
     for (const it of extra) { const k = grid.indexOf(null); if (k >= 0) grid[k] = it; }
-    body += `<div class="shopcols"><div class="shopl"><div class="sht">상인의 물건</div><table class="shop">${SHOPLIST.map((g, i) => g.kind === 'book' && g.cls !== myCls() ? '' : `<tr data-shop="${i}"><td><img src="${icon(g)}" width="30" height="30"></td><td class="nm">${esc(shopName(g))}</td><td class="gold">${g.price.toLocaleString()}</td><td><input type="number" min="1" max="99" value="1" data-q="${i}"></td><td><button data-a="buy" data-i="${i}">사기</button></td></tr>`).join('')}</table></div>
+    body += `<div class="shopcols"><div class="shopl"><div class="sht">상인의 물건</div><table class="shop">${SHOPLIST.map((g, i) => g.kind === 'book' && g.cls !== myCls() ? '' : `<tr data-shop="${i}"><td><img src="${icon(g)}" width="30" height="30"></td><td class="nm">${esc(shopName(g))}</td><td class="gold">${g.price.toLocaleString()}</td><td><input type="number" min="1" max="999" value="1" data-q="${i}"></td><td><button data-a="buy" data-i="${i}">사기</button></td></tr>`).join('')}</table></div>
       <div class="shopr"><div class="sht">내 가방 <span class="hint">두 번 클릭: 팔기</span></div><div class="grid bag6">${grid.map(it => it ? slotHtml(it, '', `data-sell="1"`) : slotHtml(null)).join('')}</div>
       <div class="gold-row">내 금화 <b class="gold">${(s.gold || 0).toLocaleString()}</b></div></div></div>`;
   }
@@ -2212,7 +2212,7 @@ function renderNpc(force) {
     if (a === 'deposit' || a === 'withdraw') cmd({ t: a, itemId: el.dataset.id });
     if (a === 'bless') cmd({ t: 'bless', type: el.dataset.t, tier: +el.dataset.tier });
     if (a === 'tp') { cmd({ t: 'teleport', castle: el.dataset.k }); toggleWin('npc', false); }
-    if (a === 'buy') { const q = Math.max(1, Math.min(99, Math.floor(+($('npcBody').querySelector(`[data-q="${el.dataset.i}"]`) || {}).value || 1))); cmd({ t: 'buy', i: +el.dataset.i, n: q }); }
+    if (a === 'buy') { const q = Math.max(1, Math.min(999, Math.floor(+($('npcBody').querySelector(`[data-q="${el.dataset.i}"]`) || {}).value || 1))); cmd({ t: 'buy', i: +el.dataset.i, n: q }); }
     if (a === 'sell') cmd({ t: 'sell', itemId: el.dataset.id });
     if (a === 'gin') cmd({ t: 'goldStash', dir: 'in', n: s.gold || 0 });
     if (a === 'gout') cmd({ t: 'goldStash', dir: 'out', n: s.stashGold || 0 });
