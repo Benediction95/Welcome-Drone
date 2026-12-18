@@ -648,10 +648,11 @@ function drawPlayer(e, p) {
   const im = kimg(w, fr, e.dir);
   if (ok(im)) {
     const hs = hitState(e.id, performance.now()); if (hs) { s.x += hs.ox; }
-    const cy = base - 64;   // 그림 한가운데 = 몸 중심 (맞아도 위아래로는 안 뜸)
-    castShadow(im, 0, 0, im.width, im.height, s.x - 107.5, cy - 107.5, 215, 215, s.x, base - 6); g.drawImage(im, s.x - 107.5, cy - 107.5, 215, 215);
-    if (hs && hs.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = hs.flash * 0.6; g.drawImage(im, s.x - 107.5, cy - 107.5, 215, 215); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-    if (e.anim >= 0 && !e.dead) drawSlash(e, s.x, cy);
+    // 그림 속 발바닥(160칸 그림의 117번째 줄 = 215 크기로 157)이 바닥 점(base)에 닿게
+    const top = base - 157;
+    castShadow(im, 0, 0, im.width, im.height, s.x - 107.5, top, 215, 215, s.x, base); g.drawImage(im, s.x - 107.5, top, 215, 215);
+    if (hs && hs.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = hs.flash * 0.6; g.drawImage(im, s.x - 107.5, top, 215, 215); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+    // 칼 궤적(검상)은 그리지 않음 — 동작만 보이게
   } else { g.fillStyle = '#888'; g.fillRect(s.x - 8, base - 50, 16, 50); }
   g.globalAlpha = 1;
   const self = e.id === state.me;
