@@ -1166,6 +1166,16 @@ cv.addEventListener('mousedown', ev => {
   if (AUTO) autoHome = { x: w.x, y: w.y };
   cmd({ t: 'move', x: w.x, y: w.y });
 });
+// 소지품에서 물건을 끌어 창 밖(게임 화면)에 놓으면 바닥에 떨어뜨림
+cv.addEventListener('dragover', ev => { if (ev.dataTransfer.types.includes('text/bkinv')) ev.preventDefault(); });
+cv.addEventListener('drop', ev => {
+  ev.preventDefault(); const d = JSON.parse(ev.dataTransfer.getData('text/bkinv') || 'null'); if (!d || !state) return;
+  const s = state.self, it = d.from === 'bag' ? s.bag.find(i => i.id === d.id) : s.equip[d.slot]; if (!it) return;
+  const nm = it.name || s.equipNames[d.slot] || '물건', precious = it.plus > 0 || (it.kind === 'armor' && DATA && DATA.armors[it.type] && DATA.armors[it.type].tf);
+  if (precious && !confirm(`${nm}을(를) 바닥에 버릴까요?`)) return;
+  if (d.from === 'eq') { cmd({ t: 'unequip', slot: d.slot }); setTimeout(() => cmd({ t: 'drop', itemId: it.id }), 150); }
+  else cmd({ t: 'drop', itemId: it.id });
+});
 // 두 번 빠르게 누르면 그 대상을 계속 공격
 cv.addEventListener('dblclick', ev => {
   if (!state || showMap) return;
@@ -1617,7 +1627,7 @@ function charWin(force) {
 }
 
 // ---------- 소지품 창 ----------
-const BAGN = 36;
+const BAGN = 64;   // 가방 8 × 8
 function inv(force) {
   const s = state.self;
   // 칸 번호(slot) 대로 놓기 — 칸 번호가 없거나 겹치면 앞 빈칸부터
@@ -1625,7 +1635,7 @@ function inv(force) {
   for (const it of s.bag) { if (Number.isInteger(it.slot) && it.slot < BAGN && !grid[it.slot]) grid[it.slot] = it; else extra.push(it); }
   for (const it of extra) { const k = grid.indexOf(null); if (k >= 0) grid[k] = it; }
   const cells = grid.map((it, i) => slotHtml(it, it && enchantScroll === it.id ? 'sel' : (enchantScroll && it && (it.kind === 'weapon' || it.kind === 'armor') ? 'cand' : ''), `data-cell="${i}"` + (it ? ' draggable="true"' : '')));
-  const html = cells.join('') + (s.bag.length > BAGN ? `<div class="hint" style="grid-column: span 6">+ ${s.bag.length - BAGN}개 더</div>` : '');
+  const html = cells.join('') + (s.bag.length > BAGN ? `<div class="hint" style="grid-column: span 8">+ ${s.bag.length - BAGN}개 더</div>` : '');
   const eqHtml = Object.entries(DOLL).map(([k, [x, y]]) => slotHtml(s.equip[k] ? { ...s.equip[k], name: s.equipNames[k] } : null, '', `data-eqs="${k}" style="left:${x}px;top:${y}px"` + (s.equip[k] ? ' draggable="true"' : ''))
     .replace('</div>', s.equip[k] ? '</div>' : `<span class="lbl">${SLOT[k]}</span></div>`)).join('');
   const wt = (s.equip.weapon && s.equip.weapon.type) || 'longsword', cset = setOf(s.stats && s.stats.cls, s.stats && s.stats.gender);
@@ -1755,16 +1765,17 @@ setInterval(drawMini, 200);
 
 // ---------- NPC 창 ----------
 let npcOpen = null, rankList = null;
-const NPC_SPRITE = { merchant: 'keeper' };
+const NPC_SPRITE = { merchant: 'keeper', cloaker: 'keeper' };
 const SHOPQ = {};   // 상점에서 적어 둔 개수
 let SHOPLIST = null; fetch('data.json').then(r => r.json()).then(d => { SHOPLIST = d.shop || null; }).catch(() => {});
 const shopName = g => g.kind === 'potion' ? potName(g.type) : g.kind === 'arrows' ? `화살 ${g.count}개` : g.kind === 'scroll' ? (g.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') : g.kind === 'buff' ? `${BUFF[g.type] ? BUFF[g.type][0] : g.type}의 스크롤 1단계` : g.type;
 function sellPrice(it) { const pl = it.plus || 0, W = DATA && DATA.weapons, A = DATA && DATA.armors;
   if (it.kind === 'weapon') { const d = W && W[it.type]; return Math.round(20 + (d ? (d.dmg[0] + d.dmg[1]) * 3 : 0) + pl * pl * 80); }
-  if (it.kind === 'armor') { const a = A && A[it.type]; return Math.round(15 + (a ? a.ac * 12 : 0) + pl * pl * 60); }
+  if (it.kind === 'armor') { const a = A && A[it.type]; return Math.round((a && a.tf ? 3000 : 15 + (a ? a.ac * 12 : 0)) + pl * pl * 60); }
   if (it.kind === 'scroll') return it.type === 'weapon' ? 300 : 230; if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1);
   if (it.kind === 'potion') return ({ red: 5, orange: 12, clear: 27, green: 20, purple: 20, blue: 17 }[it.type] || 5) * (it.count || 1); if (it.kind === 'arrows') return Math.floor((it.count || 1) / 5); return 1; }
 const ROLE_SAY = {
+  cloaker: '변신 망토 열두 가지를 모두 받아 가겠소?',
   merchant: '물약, 화살, 주문서, 스크롤 다 있소. 쓸모없는 물건은 내가 사 주지.',
   smith: '쇠는 불을 견뎌야 단단해지는 법이지. 주문서를 고르고 강화할 장비를 골라 보게. (+6 넘으면 사라질 수 있네)',
   keeper: '맡긴 물건은 어느 성 창고에서든 찾을 수 있소. 최대 40칸.',
@@ -1791,6 +1802,7 @@ function renderNpc(force) {
     const li = (arr, a) => `<div class="grid">${arr.map(i => slotHtml(i, '', `data-a="${a}"`)).join('')}</div>` + (arr.length ? '' : '<div class="hint">비어 있음</div>');
     body += `<div class="cols"><div><div class="hint">가방 (클릭: 맡기기)</div>${li(s.bag, 'deposit')}</div><div><div class="hint">창고 ${s.stash.length}/40 (클릭: 찾기)</div>${li(s.stash, 'withdraw')}</div></div>`;
   }
+  if (n.role === 'cloaker') body += `<div class="btns"><button data-a="cloakyes" class="lit">예</button><button data-a="cloakno" class="ghost">아니오</button></div>`;
   if (n.role === 'priest') {
     const groups = {};
     for (const i of s.bag) if (i.kind === 'buff' && i.tier < 3) { const k = i.type + ':' + i.tier; groups[k] = (groups[k] || 0) + 1; }
@@ -1820,6 +1832,8 @@ function renderNpc(force) {
   $('npcBody').querySelectorAll('[data-a]').forEach(el => el.onclick = () => {
     const a = el.dataset.a;
     if (a === 'inv') toggleWin('inv', true);
+    if (a === 'cloakyes') { cmd({ t: 'cloakGift' }); toggleWin('npc', false); toggleWin('inv', true); }
+    if (a === 'cloakno') toggleWin('npc', false);
     if (a === 'deposit' || a === 'withdraw') cmd({ t: a, itemId: el.dataset.id });
     if (a === 'bless') cmd({ t: 'bless', type: el.dataset.t, tier: +el.dataset.tier });
     if (a === 'tp') { cmd({ t: 'teleport', castle: el.dataset.k }); toggleWin('npc', false); }

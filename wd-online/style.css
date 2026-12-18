@@ -104,8 +104,8 @@ input { background: #0d0a07; color: #eadfc6; border: 1px solid #5d4a2a; padding:
 .stats td:first-child { color: var(--ink-soft); } .stats td:last-child { text-align: right; color: var(--ink); font: 400 15px var(--serif); }
 .stats td.sec { color: var(--ink); font: 400 15px var(--serif); padding-top: 9px; text-align: left; border-bottom: 1px solid #8a6a3a; }
 
-#inv { right: 210px; top: 80px; width: 540px; }
-#bag { display: grid; grid-template-columns: repeat(6, 46px); gap: 3px; justify-content: center; padding: 6px; background: #2a1a0a22; box-shadow: inset 0 0 12px #6a4a2066; }
+#inv { right: 210px; top: 60px; width: 640px; }
+#bag { display: grid; grid-template-columns: repeat(8, 46px); gap: 3px; justify-content: center; padding: 6px; background: #2a1a0a22; box-shadow: inset 0 0 12px #6a4a2066; }
 .slotbox { width: 46px; height: 46px; background: url(assets/ui/slot.png) center / 100% 100%; position: relative; cursor: pointer; }
 .slotbox:hover { filter: brightness(1.3); }
 .slotbox.sel { box-shadow: 0 0 0 2px #ffd36a, 0 0 12px #ffb030; } .slotbox.cand { box-shadow: 0 0 0 2px #7fd3ff, 0 0 10px #3a9adf; }
@@ -359,6 +359,7 @@ input, textarea { cursor: text !important; }
 #npc table.shop td { padding: 3px 5px; } #npc table.shop td.nm { color: var(--ink); } #npc table.shop tr:hover td { background: #8a6a3a22; }
 #npc table.shop input { width: 46px; padding: 2px 4px; font-size: 13px; }
 #npc table.shop button { padding: 3px 12px; font-size: 13px; }
-#npc .grid.bag6 { grid-template-columns: repeat(6, 46px); }
+#npc .grid.bag6 { grid-template-columns: repeat(8, 40px); } #npc .grid.bag6 .slotbox { width: 40px; height: 40px; }
+#npc.shopwin { width: min(940px, 96vw); }
 #npc .gold-row { margin-top: 8px; text-align: right; color: var(--ink); }
 #tip .tf { color: #ffd870; margin-bottom: 3px; }
