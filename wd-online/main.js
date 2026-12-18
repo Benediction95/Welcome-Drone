@@ -1221,7 +1221,7 @@ function drawVfx() {
 // ---------- 직업 기술 연출 ----------
 const SKCOL = { k: ['#cfe4ff', '#5a8ad8'], w: ['#ffd0a0', '#e0502a'], a: ['#e8ffd0', '#6ac04a'], p: ['#fff6c0', '#f0c040'], r: ['#e8d8ff', '#8a5ad8'], l: ['#d0f8ff', '#3ab0d0'], b: ['#ffb0a0', '#c01818'] };
 function drawSkillFx(f, age) {
-  const C = SKCOL[String(f.sk)[0]] || SKCOL.k, dur = f.type === 'rain' ? 900 : f.type === 'chain' ? 800 : f.type === 'shield' ? 900 : 650, k = age / dur; if (k > 1) return;
+  const C = SKCOL[String(f.sk)[0]] || SKCOL.k, dur = f.type === 'buff' ? 1100 : f.type === 'rain' ? 900 : f.type === 'chain' ? 800 : f.type === 'shield' ? 900 : 650, k = age / dur; if (k > 1) return;
   const fade = 1 - k; g.save(); g.globalCompositeOperation = 'lighter';
   const ring = (x, y, R, w, a, col) => { const s = toScreen(x, y), b = s.y + TH / 2; g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.ellipse(s.x, b, R, R * 0.5, 0, 0, Math.PI * 2); g.stroke(); };
   const glow = (sx, sy, R, a) => { const gr = g.createRadialGradient(sx, sy, 1, sx, sy, R); gr.addColorStop(0, C[0]); gr.addColorStop(0.4, C[1]); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, R, 0, 7); g.fill(); };
@@ -1259,7 +1259,6 @@ function drawSkillFx(f, age) {
       glow(s.x, cy, 30 + kk * 50, ff);
       g.globalAlpha = ff; g.strokeStyle = C[0]; g.lineWidth = 3;
       for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3, r0 = 10 + kk * 20, r1 = r0 + 18 + kk * 30; g.beginPath(); g.moveTo(s.x + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(s.x + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); }
-      ring(x, y, 20 + kk * 50, 3, ff * 0.8, C[1]);
     }
     const me = toScreen(f.x, f.y); glow(me.x, me.y + TH / 2 - 50, 30, fade * 0.6);
   } else if (f.type === 'cone') {   // 앞쪽 부채꼴: 겹겹이 펼쳐지는 초승달 칼날 + 흩날리는 파편
@@ -1314,13 +1313,15 @@ function drawSkillFx(f, age) {
     for (let i = 0; i < 18 * build; i++) { const a = i * 0.35, rr = R * (0.45 + (i % 3) * 0.25), hx = cx + Math.cos(a) * rr * build, hy = cy + Math.sin(a) * rr * 1.1 * build; g.globalAlpha = fade * 0.8;
       g.beginPath(); for (let q = 0; q <= 6; q++) { const aa = q * Math.PI / 3; g.lineTo(hx + Math.cos(aa) * 6, hy + Math.sin(aa) * 6); } g.stroke(); }
     g.globalAlpha = fade; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, R * build, R * 1.15 * build, 0, 0, 7); g.stroke();
-  } else {   // buff · heal: 발밑 문양 + 몸을 감싸며 오르는 빛
-    const who = f.who && state.players.find(p => p.id === f.who), pp = who ? lerpEnt(who) : f, s = toScreen(pp.x, pp.y), b = s.y + TH / 2;
-    const rise = Math.min(1, k * 3);
-    ring(pp.x, pp.y, 26 + 20 * rise, 3, fade, C[1]); ring(pp.x, pp.y, 16 + 12 * rise, 2, fade * 0.7, C[0]);
-    g.fillStyle = f.type === 'heal' ? '#a0ffa0' : C[0];
-    for (let i = 0; i < 16; i++) { const ph = (i * 0.13 + k * 1.6) % 1, px = s.x + Math.sin(i * 2.1 + k * 6) * 22, py = b - ph * 120; g.globalAlpha = fade * (1 - ph); if (f.type === 'heal') { g.fillRect(px - 1, py - 4, 2, 8); g.fillRect(px - 4, py - 1, 8, 2); } else g.fillRect(px - 1.5, py - 5, 3, 10); }
-    glow(s.x, b - 50, 50, fade * 0.35);
+  } else {   // 버프: 발밑에서 몸을 타고 오르는 은은한 빛기둥 + 위로 흩어지는 빛 알갱이 (바닥 고리 없음)
+    const who = f.who && state.players.find(p => p.id === f.who), pp = who ? lerpEnt(who) : f, s = toScreen(pp.x, pp.y), b = s.y + TH / 2, dur2 = 1100, kk = Math.min(1, age / dur2);
+    const up = Math.min(1, kk * 2.2), ff = 1 - Math.max(0, (kk - 0.45) / 0.55), H = 120;
+    const gr = g.createLinearGradient(0, b, 0, b - H * up); gr.addColorStop(0, C[1]); gr.addColorStop(0.5, C[0]); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = ff * 0.32; g.fillStyle = gr; g.beginPath(); g.ellipse(s.x, b - H * up / 2, 20 + 6 * up, H * up / 2, 0, 0, 7); g.fill();
+    g.globalAlpha = ff * 0.5; g.fillStyle = gr; g.fillRect(s.x - 3, b - H * up, 6, H * up);
+    g.fillStyle = C[0];
+    for (let i = 0; i < 22; i++) { const ph = (i * 0.137 + kk * 1.4) % 1, sw = Math.sin(i * 2.3 + kk * 5) * (10 + (i % 4) * 5), px = s.x + sw, py = b - 6 - ph * H; g.globalAlpha = ff * (1 - ph) * 0.9; g.fillRect(px - 1, py - 2, 2, i % 3 ? 3 : 5); }
+    glow(s.x, b - 46, 44, ff * 0.28);
   }
   g.restore();
 }
@@ -1806,6 +1807,10 @@ document.addEventListener('mousemove', e => {
   }
   // 왼쪽 위 가호: 이름·단계·효과·남은 시간
   const bf = e.target.closest && e.target.closest('#buffs .bf');
+  if (bf && state && bf.dataset.k.startsWith('sk_')) {
+    const id = bf.dataset.k.slice(3), b = (state.self.skb || []).find(x => x.id === id), d = bookSkill(id);
+    if (b && d) { tip.innerHTML = `<div class="tt">${d.name} <span style="font-size:13px;color:#a89070">기술</span></div><div class="good">${d.desc}</div><div class="k">남은 시간 ${Math.floor(b.left / 60)}분 ${b.left % 60}초</div>`; tipFor = 'bf'; return place(); }
+  }
   if (bf && state) {
     const b = state.self.buffs.find(x => x.k === bf.dataset.k), D = DATA && DATA.buffs[bf.dataset.k];
     if (b && D) {
@@ -1917,15 +1922,17 @@ function ui(force) {
   }
   // 가호
   // 걸린 가호: 왼쪽 위부터 걸린 순서대로 한 줄. 새로 걸린 것만 튀어나오고, 남은 시간만 바꿔 씀
-  const BW = $('buffs'), have = new Set(s.buffs.map(b => b.k));
+  const SKB = (s.skb || []).map(b => ({ k: 'sk_' + b.id, sk: b.id, tier: 0, left: b.left }));
+  const ALLB = [...s.buffs, ...SKB];
+  const BW = $('buffs'), have = new Set(ALLB.map(b => b.k));
   for (const el of [...BW.children]) if (!have.has(el.dataset.k)) el.remove();
-  for (const b of s.buffs) {
+  for (const b of ALLB) {
     let el = BW.querySelector(`[data-k="${b.k}"]`);
     const nm = DATA && DATA.buffs[b.k] ? DATA.buffs[b.k].name : b.k;
     if (!el || el.dataset.t != b.tier) {
       if (el) el.remove();
       el = document.createElement('div'); el.className = 'bf'; el.dataset.k = b.k; el.dataset.t = b.tier;
-      el.innerHTML = `<i style="background-image:url(${buffIcon(b.k)})"><b>${b.tier}</b></i><span></span>`;
+      el.innerHTML = b.sk ? `<i style="background-image:url(assets/icons/skill_${b.sk}.png)"></i><span></span>` : `<i style="background-image:url(${buffIcon(b.k)})"><b>${b.tier}</b></i><span></span>`;
       BW.appendChild(el);
     }
     const tx = `${Math.floor(b.left / 60)}:${String(b.left % 60).padStart(2, '0')}`; const sp = el.lastChild; if (sp.textContent !== tx) sp.textContent = tx;
