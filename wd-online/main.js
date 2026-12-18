@@ -788,6 +788,21 @@ function hpBar(x, y, hp, max, color = '#c0281f') {
   if (deferUI) { uiQ.push(() => hpBar(x, y, hp, max, color)); return; }
   g.fillStyle = '#000'; g.fillRect(x - 18, y, 36, 4); g.fillStyle = color; g.fillRect(x - 18, y, 36 * Math.max(0, hp) / max, 4);
 }
+// 고른 대상 발밑 원: 보통은 금색, 두 번 눌러 '계속 공격' 중이면 빨갛게 맥박 치며 칼 표시
+let keepId = null, keepAt = 0;   // 방금 두 번 누른 대상 (서버 답이 오기 전 잠깐)
+function selRing(x, y, k = 1) {
+  if (targetId && state && (state.self.atk === targetId || (keepId === targetId && performance.now() - keepAt < 400))) {
+    const t = performance.now() / 1000, pulse = 0.5 + 0.5 * Math.sin(t * 7);
+    g.save(); g.shadowColor = '#ff2010'; g.shadowBlur = 10 + pulse * 8;
+    g.strokeStyle = `rgba(255,${40 + pulse * 50 | 0},30,${0.75 + pulse * 0.25})`; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(x, y, 28 * k, 11 * k, 0, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 1.5; g.globalAlpha = 0.5 * (1 - pulse); g.beginPath(); g.ellipse(x, y, (28 + 8 * pulse) * k, (11 + 3 * pulse) * k, 0, 0, Math.PI * 2); g.stroke();
+    // 앞뒤 작은 세모 (조준 표시)
+    g.globalAlpha = 1; g.fillStyle = '#ff3a20';
+    for (const sx of [-1, 1]) { const ex = x + sx * 28 * k; g.beginPath(); g.moveTo(ex + sx * 7, y); g.lineTo(ex + sx * 1, y - 4); g.lineTo(ex + sx * 1, y + 4); g.fill(); }
+    g.restore();
+  } else { g.strokeStyle = '#ffd36a'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, 26 * k, 10 * k, 0, 0, Math.PI * 2); g.stroke(); }
+}
 function drawPlayer(e, p) {
   const s = toScreen(p.x, p.y); const base = s.y + TH / 2;
   if (e.dead) { g.globalAlpha = 0.35; }
@@ -810,6 +825,7 @@ function drawPlayer(e, p) {
   const self = e.id === state.me;
   if (SET.names) text(`${e.name}`, s.x, base - 104, self ? '#ffe9a8' : e.party ? '#8ff08a' : '#d8e4ff', 12, true);
   if (!self && !e.dead && SET.bars) hpBar(s.x, base - 100, e.hp, e.maxHp, '#3f8f3a');
+  if (e.id === targetId && !e.dead) selRing(s.x, base, 0.85);
 }
 // 몬스터 임시 그림(블렌더 그림이 나오기 전): 모양 6가지 × 색
 const SHAPE_H = { beast: 26, crawler: 16, flyer: 30, human: 50, small: 34, brute: 62 };
@@ -849,7 +865,7 @@ function drawMonster(e, p) {
         if (!SET.names && !SET.bars) {}
         else if (e.boss) { if (SET.names) text(`[중간보스] ${e.name}`, s.x, top - 10, '#d7a0ff', 13, true); const bar = () => { g.fillStyle = '#000'; g.fillRect(s.x - 34, top - 5, 68, 6); g.fillStyle = '#8a2be2'; g.fillRect(s.x - 34, top - 5, 68 * Math.max(0, e.hp) / e.maxHp, 6); }; if (SET.bars) { if (deferUI) uiQ.push(bar); else bar(); } }
         else { if (SET.names) text(e.name, s.x, top - 8, e.elite ? '#ff9a7a' : '#c9b99a', 11, e.elite); if (SET.bars) hpBar(s.x, top - 4, e.hp, e.maxHp); }
-        if (e.id === targetId) { const sel = () => { g.strokeStyle = '#ffd36a'; g.lineWidth = 2; g.beginPath(); g.ellipse(c.x, c.y + TH / 2, 26 * k2, 10 * k2, 0, 0, Math.PI * 2); g.stroke(); }; sel(); }
+        if (e.id === targetId) selRing(c.x, c.y + TH / 2, k2);
       }
       return;
     }
@@ -945,7 +961,7 @@ function autoTick(now) {
   if (s.safe) return;
   // 2) 지금 싸우는 중이면 그대로
   const cur = targetId && state.monsters.find(m => m.id === targetId && !m.dead);
-  if (cur && Math.hypot(cur.x - me.x, cur.y - me.y) < 14) { if (now - (autoTick.lastCmd || 0) > 1500) { autoTick.lastCmd = now; cmd({ t: 'attack', targetId: cur.id, keep: true }); } return; }
+  if (cur && Math.hypot(cur.x - me.x, cur.y - me.y) < 14) { if (now - (autoTick.lastCmd || 0) > 1500) { autoTick.lastCmd = now; keepId = cur.id; cmd({ t: 'attack', targetId: cur.id, keep: true }); } return; }
   // 3) 가까운 떨어진 물건
   let near = null, nd = 6;
   for (const d of state.drops) { const dd = Math.hypot(d.x - me.x, d.y - me.y); if (dd < nd) { nd = dd; near = d; } }
@@ -957,7 +973,7 @@ function autoTick(now) {
     if (autoHome && Math.hypot(m.x - autoHome.x, m.y - autoHome.y) > 22) continue;
     const d = Math.hypot(m.x - me.x, m.y - me.y) + (m.boss ? 6 : 0); if (d < bd) { bd = d; best = m; }
   }
-  if (best) { targetId = best.id; autoTick.lastCmd = now; cmd({ t: 'attack', targetId: best.id, keep: true }); return; }
+  if (best) { targetId = best.id; autoTick.lastCmd = now; keepId = best.id; cmd({ t: 'attack', targetId: best.id, keep: true }); return; }
   // 5) 없으면 처음 자리 근처를 돌아다님
   if (autoHome && now - (autoTick.lastWander || 0) > 3000) {
     autoTick.lastWander = now; const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 8;
@@ -974,6 +990,7 @@ function pick(sx, sy) {
 }
 cv.addEventListener('mousedown', ev => {
   if (!state || ev.button !== 0) return;
+  if (ev.detail < 2) keepId = null;   // 한 번 누르면 계속 공격 표시를 끔 (두 번째 누름은 곧 두 번 누르기로 이어지므로 그대로 둠)
   if (showMap) { showMap = false; return; }
   for (const n of map.npcs || []) {
     const s2 = toScreen(n.x, n.y);
@@ -1000,7 +1017,8 @@ cv.addEventListener('dblclick', ev => {
   if (!state || showMap) return;
   const e = pick(ev.clientX, ev.clientY); if (!e) return;
   if (e.party) { log('같은 파티원은 공격할 수 없어요', 'info'); return; }
-  targetId = e.id; cmd({ t: 'attack', targetId: e.id, keep: true });
+  targetId = e.id; keepId = e.id; keepAt = performance.now(); cmd({ t: 'attack', targetId: e.id, keep: true });
+  log(`${esc(e.name || '')} — 계속 공격해요 (땅을 누르면 멈춰요)`, 'info');
 });
 // 오른쪽 단추: 사람 위에서 파티 메뉴
 cv.addEventListener('contextmenu', ev => {
