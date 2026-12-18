@@ -365,3 +365,26 @@ input, textarea { cursor: text !important; }
 #tip .tf { color: #ffd870; margin-bottom: 3px; }
 
 #buffs { pointer-events: auto; } #buffs .bf { cursor: help; }
+
+/* 밀대(설정·자동사냥): 가죽 홈 + 청동 채움 + 금빛 손잡이 — 기본 파랑·흰색 대신 게임 그림에 맞춤 */
+input[type=range] { -webkit-appearance: none; appearance: none; height: 18px; background: transparent; cursor: pointer; --p: 50%; }
+input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; border: 1px solid #5a3d1c;
+  background: linear-gradient(90deg, #7a1c12, #c99a4e var(--p), #1a120a var(--p)); box-shadow: inset 0 2px 3px #000a, 0 1px 0 #f0d28c33; }
+input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; border: 1px solid #5a3d1c; background: #1a120a; box-shadow: inset 0 2px 3px #000a; }
+input[type=range]::-moz-range-progress { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #7a1c12, #c99a4e); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; border: 2px solid #4a3010;
+  background: radial-gradient(circle at 35% 30%, #fff2c0, #f0d28c 25%, #b07a32 60%, #5a3a14); box-shadow: 0 2px 4px #000c; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #4a3010;
+  background: radial-gradient(circle at 35% 30%, #fff2c0, #f0d28c 25%, #b07a32 60%, #5a3a14); box-shadow: 0 2px 4px #000c; }
+input[type=range]:hover::-webkit-slider-thumb { filter: brightness(1.15); }
+input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 3px; }
+
+/* 자동사냥: 읽을 스크롤 고르기 (메달을 눌러 켜고 끔) */
+#autoWin .opt.ascr { align-items: center; } #autoWin .opt.ascr small { color: #8a7458; font-size: 11px; }
+#autoWin .ascrs { display: grid; grid-template-columns: repeat(5, 34px); gap: 6px; }
+#autoWin .ascrs i { width: 34px; height: 34px; border-radius: 50%; background-size: cover; position: relative; cursor: pointer; filter: grayscale(1) brightness(.45); transition: filter .15s, transform .15s; }
+#autoWin .ascrs i:hover { filter: grayscale(.4) brightness(.8); }
+#autoWin .ascrs i.on { filter: drop-shadow(0 0 4px #f0d28c) ; transform: scale(1.06); }
+#autoWin .ascrs i.on::after { content: '✓'; position: absolute; left: -2px; top: -4px; font-size: 13px; color: #9be37a; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+#autoWin .ascrs i b { position: absolute; right: -3px; bottom: -3px; font: 400 11px var(--serif); color: #fff; background: #2a1c0e; border: 1px solid #7a5a2a; border-radius: 7px; padding: 0 3px; line-height: 13px; }
+#autoWin .ascrs i.none.on { filter: drop-shadow(0 0 4px #f0d28c) grayscale(.6); }

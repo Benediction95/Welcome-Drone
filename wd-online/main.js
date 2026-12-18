@@ -570,7 +570,7 @@ function draw() {
 let showMap = false, tileMap = null;
 // ---------- 도트 느낌: 화면을 작게 줄였다가 각지게 키우기 ----------
 const QS = new URLSearchParams(location.search);
-const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 1, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1, potpick: 0, arange: 22, aboss: 0, ui: 115 }, loadSet());
+const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 1, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1, potpick: 0, arange: 22, aboss: 0, ui: 115, ascr: [] }, loadSet());
 SET.px = 2; SET.retro = 0; SET.line = 0;   // 도트 크기는 2배로 고정, 옛날 색감·외곽선은 뺌
 document.documentElement.style.setProperty('--ui', (SET.ui || 115) / 100);
 let PIX = Math.max(1, Math.min(4, SET.px));
@@ -1098,8 +1098,19 @@ function potTick(now) {
   const pot = SET.potpick === 1 ? pots[0] : SET.potpick === 2 ? pots[pots.length - 1] : (pots.find(i => heal(i) >= need * 0.8) || pots[pots.length - 1]);
   potTick.last = now; cmd({ t: 'use', itemId: pot.id });
 }
+// 자동사냥 중 고른 가호가 없거나 곧 끝나면 가방의 스크롤을 읽음 (높은 단계부터)
+function scrollTick(now) {
+  if (!AUTO || !state || !state.self || state.self.dead || !(SET.ascr || []).length || now - (scrollTick.last || 0) < 1200) return;
+  const s = state.self;
+  for (const k of SET.ascr) {
+    const on = s.buffs.find(b => b.k === k);
+    if (on && on.left > 5) continue;
+    const sc = s.bag.filter(i => i.kind === 'buff' && i.type === k && (!on || i.tier >= on.tier)).sort((a, b) => b.tier - a.tier)[0];
+    if (sc) { scrollTick.last = now; cmd({ t: 'use', itemId: sc.id }); return; }
+  }
+}
 function autoTick(now) {
-  potTick(now);
+  potTick(now); scrollTick(now);
   if (!AUTO || !state || now < autoNext) return; autoNext = now + 350;
   const s = state.self, me = state.players.find(p => p.id === state.me);
   if (!me) return;
@@ -1110,6 +1121,10 @@ function autoTick(now) {
   // 2) 지금 싸우는 중이면 그대로
   const cur = targetId && state.monsters.find(m => m.id === targetId && !m.dead);
   if (cur && Math.hypot(cur.x - me.x, cur.y - me.y) < 14) { if (now - (autoTick.lastCmd || 0) > 1500) { autoTick.lastCmd = now; keepId = cur.id; cmd({ t: 'attack', targetId: cur.id, keep: true }); } return; }
+  // 2-1) 나를 노리는 괴물이 남아 있으면 줍기보다 먼저 잡음 (맞으면서 줍지 않게). 가장 가까운 놈부터
+  let foe = null, fd = 14;
+  for (const m of state.monsters) { if (!m.onMe) continue; const d = Math.hypot(m.x - me.x, m.y - me.y); if (d < fd) { fd = d; foe = m; } }
+  if (foe) { targetId = foe.id; autoTick.lastCmd = now; keepId = foe.id; cmd({ t: 'attack', targetId: foe.id, keep: true }); return; }
   // 3) 떨어진 물건·금화 줍기 (설정에서 끌 수 있음). 여러 번 해도 못 주우면 그 물건은 건너뜀
   if (SET.loot) {
     const tries = autoTick.tries || (autoTick.tries = {});
@@ -1282,8 +1297,13 @@ function renderAuto() {
     <div class="opt"><span>물건·금화 줍기</span>${seg('loot', [[0, '끄기'], [1, '켜기']])}</div>
     <div class="opt"><span>사냥 범위 (켠 자리에서)</span>${seg('arange', [[12, '좁게'], [22, '보통'], [35, '넓게']])}</div>
     <div class="opt"><span>중간보스도 잡기</span>${seg('aboss', [[0, '피하기'], [1, '잡기']])}</div>
+    <div class="opt ascr"><span>자동 스크롤<br><small>고른 가호가 끊기면 읽어요</small></span><span class="ascrs">${DATA ? Object.keys(DATA.buffs).map(k => {
+      const n = (state && state.self ? state.self.bag : []).filter(i => i.kind === 'buff' && i.type === k).reduce((a, i) => a + (i.count || 1), 0);
+      return `<i data-as="${k}" class="${(SET.ascr || []).includes(k) ? 'on' : ''}${n ? '' : ' none'}" title="${DATA.buffs[k].name.replace('가호', '스크롤')} — ${DATA.buffs[k].desc} (가방에 ${n}개)" style="background-image:url(${buffIcon(k)})">${n ? `<b>${n}</b>` : ''}</i>`;
+    }).join('') : ''}</span></div>
     <div class="hint" style="margin-top:6px">가방의 회복 물약 ${potCnt}개 · 물약이 떨어지고 체력이 아주 낮으면 스스로 멈춰요</div>`;
   $('potR').oninput = () => { SET.pot = +$('potR').value; $('potV').textContent = SET.pot + '%'; saveSet(); };
+  $('autoBody').querySelectorAll('[data-as]').forEach(el => el.onclick = () => { const k = el.dataset.as, a = SET.ascr = (SET.ascr || []).filter(x => x !== k); if (!el.classList.contains('on')) a.push(k); saveSet(); renderAuto(); });
   $('autoBody').querySelectorAll('[data-ak]').forEach(el => el.onclick = () => { SET[el.dataset.ak] = +el.dataset.v; saveSet(); renderAuto(); });
   $('btnAutoGo').textContent = AUTO ? '자동사냥 멈추기' : '자동사냥 시작'; $('btnAutoGo').classList.toggle('stop', AUTO);
 }
@@ -1846,4 +1866,11 @@ function renderNpc(force) {
 
 window.__bk = { get state() { return state; }, get map() { return map; }, toScreen, lerpEnt, cmd };
 loadMap().then(() => { connect(); resize(); draw(); });
+})();
+
+// 밀대 채움 길이(--p)를 값에 맞춤: 새로 생긴 밀대도 바로 칠함
+(() => {
+  const paint = el => el.style.setProperty('--p', ((el.value - el.min) / ((el.max - el.min) || 1) * 100) + '%');
+  document.addEventListener('input', e => { if (e.target.type === 'range') paint(e.target); });
+  new MutationObserver(() => document.querySelectorAll('input[type=range]').forEach(paint)).observe(document.body, { childList: true, subtree: true });
 })();
