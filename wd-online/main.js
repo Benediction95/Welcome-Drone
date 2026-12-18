@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const TW = 64, TH = 32;
 const TILE = ['grass', 'dirt', 'forest', 'water', 'boulder', 'tree', 'floor', 'wall'];
 const PROP = { 4: 'rock', 5: 'tree', 14: 'deadtree', 15: 'tomb', 16: 'snowtree' };
-const TILECOL = ['#3d4a2a', '#4a3f2e', '#2a3320', '#0d1a26', '#333', '#223', '#555', '#444', '#8a7448', '#c8ccd0', '#33331f', '#2a2624', '#4a4636', '#a03a10', '#2b2016', '#777', '#cfd6d8', '#a89870'];
+const TILECOL = ['#3d4a2a', '#4a3f2e', '#2a3320', '#0d1a26', '#333', '#223', '#555', '#444', '#8a7448', '#c8ccd0', '#33331f', '#2a2624', '#4a4636', '#a03a10', '#2b2016', '#777', '#cfd6d8', '#a89870', '#3a3a2a', '#6a5232'];   // 18 구조물, 19 흙길
 const BUFF = { wind: ['풍랑', '#7fd3ff'], hawk: ['매', '#f2e27a'], lion: ['사자', '#ff9a3c'], turtle: ['거북', '#6fd17a'], bear: ['곰', '#c08a5a'], spring: ['샘물', '#5aa8ff'], fox: ['여우', '#ff7a2a'], boar: ['멧돼지', '#9a6a4a'], owl: ['올빼미', '#c9b3ff'], raven: ['까마귀', '#4a4a6a'] };
 const potName = t => (DATA && DATA.potions && DATA.potions[t] ? DATA.potions[t].name : '빨간 물약');
 const SLOT = { weapon: '무기', helmet: '투구', armor: '갑옷', shield: '방패', cloak: '망토', boots: '장화' };
@@ -13,6 +13,15 @@ const SLOT = { weapon: '무기', helmet: '투구', armor: '갑옷', shield: '방
 // ---------- 그림 불러오기 ----------
 const img = {};
 function load(key, src) { const i = new Image(); i.src = src; img[key] = i; }
+// 건물·바위·나무·땅: 캐릭터(작은 그림을 키워 그림)와 도트 굵기를 맞추려고 한 번 줄였다가 다시 키워 둠
+const SOFT = 0.72;
+function softCanvas(im) {
+  const w = im.naturalWidth, h = im.naturalHeight, sw = Math.max(1, Math.round(w * SOFT)), sh = Math.max(1, Math.round(h * SOFT));
+  const a = document.createElement('canvas'); a.width = sw; a.height = sh; const ax = a.getContext('2d'); ax.imageSmoothingQuality = 'high'; ax.drawImage(im, 0, 0, sw, sh);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'low'; cx.drawImage(a, 0, 0, w, h);
+  c.complete = true; c.naturalWidth = w; c.naturalHeight = h; return c;
+}
+function loadSoft(key, src) { const i = new Image(); i.onload = () => { img[key] = softCanvas(i); }; i.src = src; img[key] = i; }
 for (const t of ['grass', 'dirt', 'forest', 'water', 'floor']) for (let v = 0; v < 4; v++) load(`${t}_${v}`, `assets/tiles/${t}_${v}.png`);
 for (const t of ['wall', 'boulder']) for (let v = 0; v < 4; v++) load(`${t}_${v}`, `assets/tiles/${t}_${v}.png`);
 // 큰 휘두르기 6장 (160칸 그림): 몸 낮추기 → 머리 위로 들기 → 내딛으며 내리치기 → 맞는 순간 → 몸 반대편까지 → 자세 회복
@@ -36,18 +45,18 @@ function kimg(w, f, d, cls, gen) {
 }
 const tintOf = (cls, gen) => setOf(cls, gen) ? null : CLS_TINT[cls] || null;
 const ok = i => i && i.complete && i.naturalWidth > 0;
-for (let v = 0; v < 6; v++) for (const k of ['tree', 'rock', 'snowtree', 'deadtree', 'tomb']) load(`${k}_${v}`, `assets/props/${k}_${v}.png`);
+for (let v = 0; v < 6; v++) for (const k of ['tree', 'rock', 'snowtree', 'deadtree', 'tomb']) loadSoft(`${k}_${v}`, `assets/props/${k}_${v}.png`);
 let NPCANCH = {}; fetch('assets/npc/anchors.json').then(r => r.ok ? r.json() : {}).then(a => { NPCANCH = a; for (const k of Object.keys(a)) for (let d = 0; d < 8; d++) load(`npc:${k}_${d}`, `assets/npc/${k}_idle_${d}.png`); }).catch(() => {});
-let STANCH = {}; fetch('assets/props/struct_anchors.json').then(r => r.ok ? r.json() : {}).then(a => { STANCH = a; for (const k of Object.keys(a)) load('st:' + k, `assets/props/${k}.png`); }).catch(() => {});
+let STANCH = {}; fetch('assets/props/struct_anchors.json').then(r => r.ok ? r.json() : {}).then(a => { STANCH = a; for (const k of Object.keys(a)) loadSoft('st:' + k, `assets/props/${k}.png`); }).catch(() => {});
 let BG = null, WALLS = [], ANCH = { tree: [112, 344], rock: [64, 80] }, WM = null;
 fetch('assets/props/anchors.json').then(r => r.ok ? r.json() : null).then(a => { if (a) ANCH = a; }).catch(() => {});
 fetch('assets/bg/worldmap_illust.json').then(r => r.ok ? r.json() : null).then(a => { if (a) { WM = a; load('worldmap', 'assets/bg/worldmap_illust.jpg'); } }).catch(() => {});
 const bgCache = new Map();
 fetch('assets/bg/meta.json').then(r => r.ok ? r.json() : null).then(m => { BG = m; }).catch(() => {});
-fetch('assets/props/walls.json').then(r => r.ok ? r.json() : []).then(w => { WALLS = w; for (const x of w) load('w:' + x.img, 'assets/props/' + x.img); }).catch(() => {});
+fetch('assets/props/walls.json').then(r => r.ok ? r.json() : []).then(w => { WALLS = w; for (const x of w) loadSoft('w:' + x.img, 'assets/props/' + x.img); }).catch(() => {});
 function bgChunk(i, j) {
   const k = i + ',' + j; let im = bgCache.get(k);
-  if (!im) { im = new Image(); im.src = `assets/bg/c_${i}_${j}.jpg`; im.onerror = () => { im.bad = true; }; bgCache.set(k, im); }
+  if (!im) { im = new Image(); im.onload = () => { bgCache.set(k, softCanvas(im)); }; im.src = `assets/bg/c_${i}_${j}.jpg`; im.onerror = () => { im.bad = true; }; bgCache.set(k, im); }
   return im;
 }
 
@@ -381,7 +390,8 @@ function addFx(e) {
     soundAttack(e, delay);
     if (e.kind === 'arrow') { const a = findEnt(e.from); if (a) fx.push({ k: 'arrow', x0: a.x, y0: a.y, x1: e.x, y1: e.y, t: t + (String(e.from).startsWith('p:') ? 200 : 0) }); }
   } else {
-    fx.push({ k: e.kind, x: e.x, y: e.y, ok: e.ok, t });
+    fx.push({ k: e.kind, x: e.x, y: e.y, ok: e.ok, t, type: e.sub, tier: e.tier, who: e.who });
+    if (e.kind === 'buff' || (e.kind === 'potion' && state && e.who !== state.me)) SFX.at(e.kind, e.x, e.y, myEnt(), { vol: 0.7, gap: 200 });
     const me = myEnt(); if (e.kind === 'levelup') SFX.at('levelup', e.x, e.y, me, { jitter: 0, gap: 300 });
   }
 }
@@ -528,7 +538,14 @@ function draw() {
       else { g.fillStyle = '#665'; g.fillRect(s2.x - 7, s2.y - 30, 14, 46); }
       text(n.name, s2.x, s2.y + TH / 2 - 84, '#9fe0a0', 12, true);
     }
-    else if (it.k === 'struct') { const im = img['st:' + it.nm], a = STANCH[it.nm]; if (ok(im) && a) { const c = toScreen(it.st.x, it.st.y); g.drawImage(im, c.x - a[0], c.y - a[1]); } }
+    else if (it.k === 'struct') {
+      const im = img['st:' + it.nm], a = STANCH[it.nm]; if (ok(im) && a) { const c = toScreen(it.st.x, it.st.y); g.drawImage(im, c.x - a[0], c.y - a[1]); }
+      if (it.st.kind === 'sign' && it.st.text && me && Math.hypot(it.st.x + 0.5 - me.x, it.st.y + 0.5 - me.y) < 7) {   // 가까이 가면 표지판 글씨
+        const c = toScreen(it.st.x + 0.5, it.st.y + 0.5), sign = it.st.text;
+        const draw = () => { g.font = '600 13px "Noto Serif KR", serif'; const tw = g.measureText(sign).width + 16; g.fillStyle = 'rgba(30,18,8,0.85)'; g.fillRect(c.x - tw / 2, c.y - 128, tw, 22); g.strokeStyle = '#c99a4e'; g.lineWidth = 1; g.strokeRect(c.x - tw / 2 + 0.5, c.y - 127.5, tw - 1, 21); text(sign, c.x, c.y - 112, '#f3e2b4', 13, true); };
+        if (deferUI) uiQ.push(draw); else draw();
+      }
+    }
     else if (it.k === 'drop') drawDrop(it.e);
     else if (it.k === 'mon') drawMonster(it.e, it.p);
     else drawPlayer(it.e, it.p);
@@ -927,6 +944,43 @@ function drawFx() {
       g.strokeStyle = '#3a2614'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ux * 26, y - uy * 26); g.stroke();
       g.fillStyle = '#c8ccd2'; g.beginPath(); g.moveTo(x + ux * 5, y + uy * 5); g.lineTo(x - uy * 3, y + ux * 3); g.lineTo(x + uy * 3, y - ux * 3); g.fill();
       g.strokeStyle = '#e8e0cc'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - ux * 22, y - uy * 22); g.lineTo(x - ux * 26 - uy * 3, y - uy * 26 + ux * 3); g.moveTo(x - ux * 22, y - uy * 22); g.lineTo(x - ux * 26 + uy * 3, y - uy * 26 - ux * 3); g.stroke();
+    } else if (f.k === 'potion' || f.k === 'buff') {
+      // 따라다닐 사람 위치
+      const who = f.who && [...state.players].find(p => p.id === f.who), pp = who ? lerpEnt(who) : f;
+      const s = toScreen(pp.x, pp.y), base = s.y + TH / 2;
+      if (f.k === 'potion') {
+        const pc = (DATA && DATA.potions && DATA.potions[f.type] && DATA.potions[f.type].color) || ['#ff8070', '#c01010'];
+        const k = age / 650; if (k > 1) continue;
+        const a = k < 0.15 ? k / 0.15 : Math.pow(1 - (k - 0.15) / 0.85, 1.6);   // 확 켜졌다 서서히 꺼짐
+        g.save(); g.globalCompositeOperation = 'lighter';
+        const cy = base - 60, R = 70 + 50 * k;
+        const gr = g.createRadialGradient(s.x, cy, 4, s.x, cy, R); gr.addColorStop(0, pc[0]); gr.addColorStop(0.35, pc[1]); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.globalAlpha = a * 0.85; g.fillStyle = gr; g.beginPath(); g.ellipse(s.x, cy, R * 0.8, R, 0, 0, Math.PI * 2); g.fill();
+        // 몸을 따라 올라가는 작은 빛 알갱이
+        g.fillStyle = pc[0];
+        for (let i = 0; i < 10; i++) { const ph = (i * 0.37 + k * 1.4) % 1, px = s.x + Math.sin(i * 2.3) * 18, py = base - 10 - ph * 110; g.globalAlpha = a * (1 - ph); g.beginPath(); g.arc(px, py, 2.2, 0, 7); g.fill(); }
+        g.restore();
+      } else {
+        const col = (BUFF[f.type] || ['', '#ffe9a0'])[1];
+        const k = age / 1000;
+        const rise = Math.min(1, k / 0.35), fade = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45;
+        g.save(); g.globalCompositeOperation = 'lighter';
+        // 바닥 빛 고리
+        g.globalAlpha = fade * 0.9; g.strokeStyle = col; g.lineWidth = 3;
+        g.beginPath(); g.ellipse(s.x, base, 22 + 26 * rise, (22 + 26 * rise) * 0.42, 0, 0, Math.PI * 2); g.stroke();
+        const fl = g.createRadialGradient(s.x, base, 2, s.x, base, 55); fl.addColorStop(0, col); fl.addColorStop(1, 'rgba(0,0,0,0)');
+        g.globalAlpha = fade * 0.7; g.fillStyle = fl; g.beginPath(); g.ellipse(s.x, base, 55, 23, 0, 0, Math.PI * 2); g.fill();
+        // 바닥에서 하늘로 솟는 빛기둥
+        const top = base - 40 - rise * (base + 60), w = 26 + 10 * (1 - fade) + (f.tier || 1) * 4;
+        const bm = g.createLinearGradient(s.x - w, 0, s.x + w, 0); bm.addColorStop(0, 'rgba(0,0,0,0)'); bm.addColorStop(0.5, col); bm.addColorStop(1, 'rgba(0,0,0,0)');
+        g.globalAlpha = fade * 0.75; g.fillStyle = bm; g.fillRect(s.x - w, top, w * 2, base - top);
+        const core = g.createLinearGradient(s.x - w * 0.3, 0, s.x + w * 0.3, 0); core.addColorStop(0, 'rgba(255,255,255,0)'); core.addColorStop(0.5, '#ffffff'); core.addColorStop(1, 'rgba(255,255,255,0)');
+        g.globalAlpha = fade * 0.55; g.fillStyle = core; g.fillRect(s.x - w * 0.3, top, w * 0.6, base - top);
+        // 솟아오르는 빛 조각
+        g.fillStyle = col;
+        for (let i = 0; i < 18; i++) { const ph = (i * 0.137 + k * 1.8) % 1, px = s.x + Math.sin(i * 1.7) * w * 0.9, py = base - ph * 260; g.globalAlpha = fade * (1 - ph); g.fillRect(px - 1.5, py - 6, 3, 12); }
+        g.restore();
+      }
     } else if (f.k === 'enchant' || f.k === 'levelup' || f.k === 'heal') {
       const s = toScreen(f.x, f.y), r = 10 + age / 15;
       g.strokeStyle = f.k === 'heal' ? '#ff7060' : (f.ok === false ? '#ff3020' : '#7fd3ff'); g.globalAlpha = 1 - age / 1000; g.lineWidth = 3;
@@ -1086,6 +1140,7 @@ const KEYMAP = { c: 'charWin', 'ㅊ': 'charWin', i: 'inv', 'ㅑ': 'inv', p: 'ros
 function toggleWin(w, on) {
   if (w === 'map') { showMap = on === undefined ? !showMap : on; return; }
   const el = $(w); el.hidden = on === undefined ? !el.hidden : !on;
+  if (el.hidden) { $('tip').hidden = true; tipFor = null; }   // 창을 닫으면 설명창도 닫음
   if (!el.hidden) { el.style.zIndex = ++zTop; if (w === 'settings') renderSettings(); if (w === 'autoWin') renderAuto(); }
   SFX.play(el.hidden ? 'ui_click' : 'ui_open', { vol: 0.5, gap: 80 });
   if (w === 'npc' && el.hidden) npcOpen = null;
@@ -1197,9 +1252,27 @@ function buffIcon(k) {
   x.fillText((BUFF[k] || ['?'])[0][0], 22, 23);
   return (buffIconCache[k] = c.toDataURL());
 }
+// 블렌더로 찍은 아이템 그림 (assets/icons/<종류>_<이름>.png). 다 받기 전에는 예전 그림을 씀
+const ICONIMG = {};
+function iconFile(it) { return `${it.kind}_${it.type}`; }
+function wantIcon(name) {
+  if (ICONIMG[name]) return ICONIMG[name];
+  const im = new Image(); im.onload = () => { for (const k in iconCache) if (k.startsWith(name.replace('_', ':') + ':')) delete iconCache[k]; if (state) ui(true); if (!$('npc').hidden) renderNpc(true); };
+  im.src = `assets/icons/${name}.png`; ICONIMG[name] = im; return im;
+}
 function icon(it) {
   const key = it.kind + ':' + it.type + ':' + (it.tier || 0);
   if (iconCache[key]) return iconCache[key];
+  const pic = wantIcon(iconFile(it));
+  if (ok(pic)) {
+    const c = document.createElement('canvas'); c.width = c.height = 88; const x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high'; x.drawImage(pic, 2, 2, 84, 84);
+    if (it.kind === 'buff') {   // 단계 표시
+      x.fillStyle = '#1a0e06'; x.strokeStyle = '#e8c070'; x.lineWidth = 3; x.beginPath(); x.arc(70, 70, 15, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#ffe9b0'; x.font = 'bold 20px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(it.tier || 1, 70, 71);
+    }
+    return (iconCache[key] = c.toDataURL());
+  }
   const c = document.createElement('canvas'); c.width = c.height = 44; const x = c.getContext('2d');
   const [a, b] = ICOL[it.kind] || ['#333', '#111'];
   const gr = x.createRadialGradient(22, 18, 2, 22, 22, 30); gr.addColorStop(0, a); gr.addColorStop(1, b); x.fillStyle = gr; x.fillRect(0, 0, 44, 44);
@@ -1287,18 +1360,25 @@ function itemTip(it, worn) {
 }
 let tipFor = null;
 document.addEventListener('mousemove', e => {
-  const el = e.target.closest && e.target.closest('.slotbox[data-id]');
   const tip = $('tip');
+  const place = () => { tip.hidden = false; const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 16) + 'px'; tip.style.top = Math.min(innerHeight - r.height - 8, e.clientY + 12) + 'px'; };
+  // 상점 물건 줄: 물건 설명 + 값
+  const row = e.target.closest && e.target.closest('[data-shop]');
+  if (row && state && SHOPLIST && $('ctx').hidden) {
+    const g = SHOPLIST[+row.dataset.shop], key = 'shop' + row.dataset.shop;
+    if (tipFor !== key) { tip.innerHTML = itemTip({ ...g, id: key, name: shopName(g), plus: 0, tier: g.tier || 1 }, false).replace(/두 번 클릭: [^<·]*/g, '') + `<div class="k">값 금화 ${g.price.toLocaleString()} · 개수를 적고 '사기'</div>`; tipFor = key; }
+    return place();
+  }
+  const el = e.target.closest && e.target.closest('.slotbox[data-id]');
   if (!el || !state || !$('ctx').hidden) { tip.hidden = true; tipFor = null; return; }
   const id = el.dataset.id, s = state.self;
   const it = s.bag.find(i => i.id === id) || Object.values(s.equip).find(i => i && i.id === id) || s.stash.find(i => i.id === id);
   if (!it) { tip.hidden = true; return; }
   const nm = it.name || s.equipNames[Object.keys(s.equip).find(k => s.equip[k] && s.equip[k].id === id)];
   const worn = Object.values(s.equip).some(i => i && i.id === id);
-  if (tipFor !== id + nm + it.plus + worn) { tip.innerHTML = itemTip({ ...it, name: nm }, worn); tipFor = id + nm + it.plus + worn; }
-  tip.hidden = false;
-  const r = tip.getBoundingClientRect();
-  tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 16) + 'px'; tip.style.top = Math.min(innerHeight - r.height - 8, e.clientY + 12) + 'px';
+  const selling = !!el.dataset.sell;
+  if (tipFor !== id + nm + it.plus + worn + selling) { tip.innerHTML = itemTip({ ...it, name: nm }, worn) + (selling ? `<div class="k" style="color:#f0c040">두 번 클릭하면 금화 ${sellPrice(it).toLocaleString()}개에 팔아요</div>` : ''); tipFor = id + nm + it.plus + worn + selling; }
+  place();
 });
 
 // ---------- 오른쪽 클릭 메뉴 ----------
@@ -1589,15 +1669,16 @@ setInterval(drawMini, 200);
 // ---------- NPC 창 ----------
 let npcOpen = null, rankList = null;
 const NPC_SPRITE = { merchant: 'keeper' };
+const SHOPQ = {};   // 상점에서 적어 둔 개수
 let SHOPLIST = null; fetch('data.json').then(r => r.json()).then(d => { SHOPLIST = d.shop || null; }).catch(() => {});
-const shopName = g => g.kind === 'potion' ? `${potName(g.type)} ${g.count}개` : g.kind === 'arrows' ? `화살 ${g.count}개` : g.kind === 'scroll' ? (g.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') : g.kind === 'buff' ? `${BUFF[g.type] ? BUFF[g.type][0] : g.type}의 스크롤 1단계` : g.type;
+const shopName = g => g.kind === 'potion' ? potName(g.type) : g.kind === 'arrows' ? `화살 ${g.count}개` : g.kind === 'scroll' ? (g.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') : g.kind === 'buff' ? `${BUFF[g.type] ? BUFF[g.type][0] : g.type}의 스크롤 1단계` : g.type;
 function sellPrice(it) { const pl = it.plus || 0, W = DATA && DATA.weapons, A = DATA && DATA.armors;
   if (it.kind === 'weapon') { const d = W && W[it.type]; return Math.round(20 + (d ? (d.dmg[0] + d.dmg[1]) * 3 : 0) + pl * pl * 80); }
   if (it.kind === 'armor') { const a = A && A[it.type]; return Math.round(15 + (a ? a.ac * 12 : 0) + pl * pl * 60); }
   if (it.kind === 'scroll') return it.type === 'weapon' ? 300 : 230; if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1);
   if (it.kind === 'potion') return ({ red: 5, orange: 12, clear: 27, green: 20, purple: 20, blue: 17 }[it.type] || 5) * (it.count || 1); if (it.kind === 'arrows') return Math.floor((it.count || 1) / 5); return 1; }
 const ROLE_SAY = {
-  merchant: '물약, 화살, 주문서, 스크롤 다 있소. 쓸모없는 물건은 내가 사 주지. (가방의 물건 클릭: 팔기)',
+  merchant: '물약, 화살, 주문서, 스크롤 다 있소. 쓸모없는 물건은 내가 사 주지.',
   smith: '쇠는 불을 견뎌야 단단해지는 법이지. 주문서를 고르고 강화할 장비를 골라 보게. (+6 넘으면 사라질 수 있네)',
   keeper: '맡긴 물건은 어느 성 창고에서든 찾을 수 있소. 최대 40칸.',
   priest: '같은 스크롤 세 장을 바치면, 한 단계 높은 스크롤로 축복해 드리지요(금화 100). 죽으면 이곳에서 깨어납니다.',
@@ -1630,8 +1711,13 @@ function renderNpc(force) {
     body += ok3.length ? `<div class="btns">${ok3.map(([k]) => { const [t, tier] = k.split(':'); return `<button data-a="bless" data-t="${t}" data-tier="${tier}">${BUFF[t][0]}의 스크롤 ${tier}단계 ×3 → ${+tier + 1}단계</button>`; }).join('')}</div>` : '<div class="hint">축복할 수 있는 스크롤이 없어요 (같은 종류·단계 3장 필요)</div>';
   }
   if (n.role === 'merchant' && SHOPLIST) {
-    body += `<div class="hint">내 금화 <b class="gold">${(s.gold || 0).toLocaleString()}</b></div><table class="shop">${SHOPLIST.map((g, i) => `<tr><td><img src="${icon(g)}" width="26" height="26"></td><td>${esc(shopName(g))}</td><td class="gold">${g.price}</td><td><button data-a="buy" data-i="${i}" data-n="1">사기</button>${g.kind === 'potion' && g.count === 1 ? `<button data-a="buy" data-i="${i}" data-n="10">10개</button>` : ''}</td></tr>`).join('')}</table>`;
-    body += `<div class="hint">팔기 (클릭하면 바로 팔려요)</div><div class="grid">${s.bag.map(i => slotHtml(i, '', `data-a="sell" title="${sellPrice(i)} 금화"`)).join('')}</div>`;
+    // 상점: 왼쪽은 파는 물건(개수 정해서 사기), 오른쪽은 내 가방(두 번 클릭하면 팔기)
+    const grid = new Array(BAGN).fill(null), extra = [];
+    for (const it of s.bag) { if (Number.isInteger(it.slot) && it.slot < BAGN && !grid[it.slot]) grid[it.slot] = it; else extra.push(it); }
+    for (const it of extra) { const k = grid.indexOf(null); if (k >= 0) grid[k] = it; }
+    body += `<div class="shopcols"><div class="shopl"><div class="sht">상인의 물건</div><table class="shop">${SHOPLIST.map((g, i) => `<tr data-shop="${i}"><td><img src="${icon(g)}" width="30" height="30"></td><td class="nm">${esc(shopName(g))}</td><td class="gold">${g.price.toLocaleString()}</td><td><input type="number" min="1" max="99" value="1" data-q="${i}"></td><td><button data-a="buy" data-i="${i}">사기</button></td></tr>`).join('')}</table></div>
+      <div class="shopr"><div class="sht">내 가방 <span class="hint">두 번 클릭: 팔기</span></div><div class="grid bag6">${grid.map(it => it ? slotHtml(it, '', `data-sell="1"`) : slotHtml(null)).join('')}</div>
+      <div class="gold-row">내 금화 <b class="gold">${(s.gold || 0).toLocaleString()}</b></div></div></div>`;
   }
   if (n.role === 'keeper') body += `<div class="btns gold-row">지닌 금화 ${(s.gold || 0).toLocaleString()} · 창고 금화 ${(s.stashGold || 0).toLocaleString()} <button data-a="gin">모두 맡기기</button><button data-a="gout">모두 찾기</button></div>`;
   if (n.role === 'mage') body += `<div class="btns">${map.castles.filter(c => c.key !== n.castle).map(c => `<button data-a="tp" data-k="${c.key}">${c.name}</button>`).join('')}</div>`;
@@ -1641,13 +1727,16 @@ function renderNpc(force) {
   }
   const key = body; if (!force && $('npcBody').dataset.k === key) return;
   $('npcBody').dataset.k = key; $('npcTitle').textContent = n.name; $('npcBody').innerHTML = body;
+  $('npcBody').querySelectorAll('[data-sell]').forEach(el => el.ondblclick = () => cmd({ t: 'sell', itemId: el.dataset.id }));
+  $('npcBody').querySelectorAll('[data-q]').forEach(el => { if (SHOPQ[+el.dataset.q]) el.value = SHOPQ[+el.dataset.q]; el.oninput = () => { SHOPQ[+el.dataset.q] = +el.value; }; });
+  $('npc').classList.toggle('shopwin', n.role === 'merchant');
   $('npcBody').querySelectorAll('[data-a]').forEach(el => el.onclick = () => {
     const a = el.dataset.a;
     if (a === 'inv') toggleWin('inv', true);
     if (a === 'deposit' || a === 'withdraw') cmd({ t: a, itemId: el.dataset.id });
     if (a === 'bless') cmd({ t: 'bless', type: el.dataset.t, tier: +el.dataset.tier });
     if (a === 'tp') { cmd({ t: 'teleport', castle: el.dataset.k }); toggleWin('npc', false); }
-    if (a === 'buy') cmd({ t: 'buy', i: +el.dataset.i, n: +el.dataset.n });
+    if (a === 'buy') { const q = Math.max(1, Math.min(99, Math.floor(+($('npcBody').querySelector(`[data-q="${el.dataset.i}"]`) || {}).value || 1))); cmd({ t: 'buy', i: +el.dataset.i, n: q }); }
     if (a === 'sell') cmd({ t: 'sell', itemId: el.dataset.id });
     if (a === 'gin') cmd({ t: 'goldStash', dir: 'in', n: s.gold || 0 });
     if (a === 'gout') cmd({ t: 'goldStash', dir: 'out', n: s.stashGold || 0 });

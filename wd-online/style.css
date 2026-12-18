@@ -349,3 +349,15 @@ input, textarea { cursor: text !important; }
 /* 화면 틀(UI) 크기: 설정의 'UI 크기'로 바꿈 (게임 화면·설명창·메뉴는 제외) */
 :root { --ui: 1.15; }
 #game > :not(#cv):not(#tip):not(#ctx) { zoom: var(--ui); }
+
+/* 상점: 왼쪽 상인 물건, 오른쪽 내 가방 */
+#npc.shopwin { width: min(860px, 96vw); }
+#npc .shopcols { display: flex; gap: 14px; align-items: flex-start; }
+#npc .shopl { flex: 1; max-height: 52vh; overflow-y: auto; }
+#npc .shopr { flex: none; }
+#npc .sht { font: 400 15px var(--serif); color: #5a3a14; margin-bottom: 4px; border-bottom: 1px solid #8a6a3a77; padding-bottom: 3px; }
+#npc table.shop td { padding: 3px 5px; } #npc table.shop td.nm { color: var(--ink); } #npc table.shop tr:hover td { background: #8a6a3a22; }
+#npc table.shop input { width: 46px; padding: 2px 4px; font-size: 13px; }
+#npc table.shop button { padding: 3px 12px; font-size: 13px; }
+#npc .grid.bag6 { grid-template-columns: repeat(6, 46px); }
+#npc .gold-row { margin-top: 8px; text-align: right; color: var(--ink); }
