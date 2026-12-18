@@ -452,7 +452,7 @@ function addFx(e) {
     if (e.kind === 'arrow') { const a = findEnt(e.from); if (a) fx.push({ k: 'arrow', x0: a.x, y0: a.y, x1: e.x, y1: e.y, t: t + (String(e.from).startsWith('p:') ? 200 : 0) }); }
   } else if (e.kind === 'skill') {
     const VV = SKVFX[e.sk];
-    if (VV) { const cx = VV[1] === 'self' ? e.x : VV[1] === 'target' ? (e.tx ?? e.x) : (e.cx ?? e.tx ?? e.x), cy = VV[1] === 'self' ? e.y : VV[1] === 'target' ? (e.ty ?? e.y) : (e.cy ?? e.ty ?? e.y); playVfx(VV[0], cx, cy, VV[2]); }
+    if (VV) { const at = VV[0][1], cx = at === 'self' ? e.x : at === 'target' ? (e.tx ?? e.x) : (e.cx ?? e.tx ?? e.x), cy = at === 'self' ? e.y : at === 'target' ? (e.ty ?? e.y) : (e.cy ?? e.ty ?? e.y); playVfxSet(VV, cx, cy); }
     else fx.push({ ...e, type: e.st, k: 'skill', t });
     const me = myEnt(), near = me && Math.hypot(me.x - e.x, me.y - e.y) < 14;
     if (e.st === 'aoe' || e.st === 'rain' || e.st === 'dash' || (e.st === 'strike' && !String(e.sk).startsWith('a_'))) { if (near) { SHK.amp = e.st === 'aoe' ? 7 : 5; SHK.until = t + 260; } }
@@ -1196,22 +1196,25 @@ function onClanRes(m) {
 
 // ---------- 손으로 그린 도트 효과 (pixelfx 로 만든 그림판) ----------
 // 기술 → [효과 이름, 어디에(self 내 자리 · target 대상 · center 기술 가운데), 크기]
-const SKVFX = { p_judge: ['judge-b', 'center', 1], a_star: ['star-fall-high', 'center', 2] };
+// 여러 겹: [효과, 자리, 크기, 시작을 당길 ms, 진하기, 빛 더하기]. 블렌더 몸통 + 도트 반짝임을 맞물려 섞음
+const SKVFX = { p_judge: [['judge-b', 'center', 1, 0, 1], ['smite-high', 'center', 2, 165, 0.7, true]], a_star: [['star-fall-high', 'center', 2, 0, 1]] };
 let VFXI = null; const VFXIMG = {};
 fetch('assets/sfx/index.json').then(r => r.json()).then(j => { VFXI = j; for (const k of Object.keys(j)) { const im = new Image(); im.onload = () => { if (j[k].soft) VFXIMG[k] = softCanvas(im); }; im.src = `assets/sfx/${k}.png`; VFXIMG[k] = im; } }).catch(() => {});   // 블렌더로 찍은 효과는 건물·땅처럼 굵은 도트로 뭉갬
 const vfx = [];
-function playVfx(name, x, y, scale = 1.5, ago = 0) { if (VFXI && VFXI[name]) vfx.push({ name, x, y, scale, t: performance.now() - ago }); }
+function playVfx(name, x, y, scale = 1.5, ago = 0, alpha = 1, add = false) { if (VFXI && VFXI[name]) vfx.push({ name, x, y, scale, t: performance.now() - ago, alpha, add }); }
+function playVfxSet(list, x, y, ago = 0) { for (const L of list) playVfx(L[0], x, y, L[2], ago + (L[3] || 0), L[4] ?? 1, !!L[5]); }
 function drawVfx() {
   const now = performance.now();
   for (let i = vfx.length - 1; i >= 0; i--) {
     const v = vfx[i], M = VFXI[v.name], im = VFXIMG[v.name], fr = Math.floor((now - v.t) / 1000 * M.fps);
     if (fr >= M.n) { vfx.splice(i, 1); continue; }
     if (!im || !im.complete) continue;
-    if (M.soft) { g.drawImage(im, (fr % M.cols) * M.fw, Math.floor(fr / M.cols) * M.fh, M.fw, M.fh, Math.round(toScreen(v.x, v.y).x - M.px * v.scale), Math.round(toScreen(v.x, v.y).y + TH / 2 - M.py * v.scale), M.fw * v.scale, M.fh * v.scale); continue; }
+    g.save(); g.globalAlpha = v.alpha ?? 1; if (v.add) g.globalCompositeOperation = 'lighter';
+    if (M.soft) { g.drawImage(im, (fr % M.cols) * M.fw, Math.floor(fr / M.cols) * M.fh, M.fw, M.fh, Math.round(toScreen(v.x, v.y).x - M.px * v.scale), Math.round(toScreen(v.x, v.y).y + TH / 2 - M.py * v.scale), M.fw * v.scale, M.fh * v.scale); g.restore(); continue; }
     const s = toScreen(v.x, v.y), sx = (fr % M.cols) * M.fw, sy = Math.floor(fr / M.cols) * M.fh;
     const prev = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
     g.drawImage(im, sx, sy, M.fw, M.fh, Math.round(s.x - M.px * v.scale), Math.round(s.y + TH / 2 - M.py * v.scale), M.fw * v.scale, M.fh * v.scale);
-    g.imageSmoothingEnabled = prev;
+    g.imageSmoothingEnabled = prev; g.restore();
   }
 }
 
@@ -2202,7 +2205,7 @@ function renderNpc(force) {
   });
 }
 
-window.__bk = { get state() { return state; }, get map() { return map; }, toScreen, lerpEnt, cmd, playVfx, vfxClear: () => { vfx.length = 0; } };
+window.__bk = { get state() { return state; }, get map() { return map; }, toScreen, lerpEnt, cmd, playVfx, playVfxSet: (k, x, y, ago) => playVfxSet(SKVFX[k], x, y, ago), vfxClear: () => { vfx.length = 0; } };
 loadMap().then(() => { connect(); resize(); draw(); });
 })();
 
