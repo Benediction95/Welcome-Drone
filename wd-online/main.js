@@ -1196,9 +1196,9 @@ function onClanRes(m) {
 
 // ---------- 손으로 그린 도트 효과 (pixelfx 로 만든 그림판) ----------
 // 기술 → [효과 이름, 어디에(self 내 자리 · target 대상 · center 기술 가운데), 크기]
-const SKVFX = { p_judge: ['smite-high', 'center', 2], a_star: ['star-fall-high', 'center', 2] };
+const SKVFX = { p_judge: ['judge-b', 'center', 1], a_star: ['star-fall-high', 'center', 2] };
 let VFXI = null; const VFXIMG = {};
-fetch('assets/sfx/index.json').then(r => r.json()).then(j => { VFXI = j; for (const k of Object.keys(j)) { const im = new Image(); im.src = `assets/sfx/${k}.png`; VFXIMG[k] = im; } }).catch(() => {});
+fetch('assets/sfx/index.json').then(r => r.json()).then(j => { VFXI = j; for (const k of Object.keys(j)) { const im = new Image(); im.onload = () => { if (j[k].soft) VFXIMG[k] = softCanvas(im); }; im.src = `assets/sfx/${k}.png`; VFXIMG[k] = im; } }).catch(() => {});   // 블렌더로 찍은 효과는 건물·땅처럼 굵은 도트로 뭉갬
 const vfx = [];
 function playVfx(name, x, y, scale = 1.5, ago = 0) { if (VFXI && VFXI[name]) vfx.push({ name, x, y, scale, t: performance.now() - ago }); }
 function drawVfx() {
@@ -1207,6 +1207,7 @@ function drawVfx() {
     const v = vfx[i], M = VFXI[v.name], im = VFXIMG[v.name], fr = Math.floor((now - v.t) / 1000 * M.fps);
     if (fr >= M.n) { vfx.splice(i, 1); continue; }
     if (!im || !im.complete) continue;
+    if (M.soft) { g.drawImage(im, (fr % M.cols) * M.fw, Math.floor(fr / M.cols) * M.fh, M.fw, M.fh, Math.round(toScreen(v.x, v.y).x - M.px * v.scale), Math.round(toScreen(v.x, v.y).y + TH / 2 - M.py * v.scale), M.fw * v.scale, M.fh * v.scale); continue; }
     const s = toScreen(v.x, v.y), sx = (fr % M.cols) * M.fw, sy = Math.floor(fr / M.cols) * M.fh;
     const prev = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
     g.drawImage(im, sx, sy, M.fw, M.fh, Math.round(s.x - M.px * v.scale), Math.round(s.y + TH / 2 - M.py * v.scale), M.fw * v.scale, M.fh * v.scale);
