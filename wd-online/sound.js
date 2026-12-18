@@ -3,9 +3,9 @@
 const SFX = (() => {
   const NAMES = ['swing_light', 'swing_mid', 'swing_heavy', 'hit_flesh', 'hit_flesh2', 'hit_metal', 'bow', 'crossbow', 'hurt', 'mon_die',
     'potion', 'pickup', 'enchant_ok', 'enchant_fail', 'levelup', 'buff', 'teleport', 'death', 'ui_open', 'ui_click'];
-  const LOOPS = ['bgm_field', 'bgm_castle', 'bgm_night', 'amb_wind', 'amb_forge'];
+  const LOOPS = ['amb_wind', 'amb_forge'];   // 배경음(bgm_*)은 그 곳에 처음 갈 때 받음
   let ctx = null, master, sfxBus, musicBus, ambBus;
-  const buf = {}, last = {};
+  const buf = {}, last = {}, loading = {};
   const vol = (() => { try { return Object.assign({ sfx: 0.8, music: 0.45, amb: 0.5, mute: false }, JSON.parse(localStorage.getItem('bk_vol') || '{}')); } catch (e) { return { sfx: 0.8, music: 0.45, amb: 0.5, mute: false }; } })();
   function load(n) {
     return fetch('assets/snd/' + n + '.mp3').then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {});
@@ -56,6 +56,10 @@ const SFX = (() => {
     if (!ctx) return;
     if (cur[kind] && cur[kind].n === n && !force) return;
     if (cur[kind] && cur[kind].n === n) return;
+    if (n && !buf[n]) {   // 아직 안 받은 곡: 받는 동안 지금 곡을 계속 틀다가 다 받으면 바꿈
+      if (!loading[n]) loading[n] = load(n).then(() => { if (want[kind] === n) setLoop(kind, n, true); });
+      return;
+    }
     const bus = kind === 'music' ? musicBus : ambBus, t = ctx.currentTime;
     if (cur[kind]) { const o = cur[kind]; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + 2.5); o.s.stop(t + 2.6); cur[kind] = null; }
     if (!n || !buf[n]) return;

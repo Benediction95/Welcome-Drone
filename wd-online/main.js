@@ -1667,8 +1667,10 @@ function ui(force) {
   if (s.dead && !wasDead) SFX.play('death', { jitter: 0, vol: 0.9 });
   wasDead = !!s.dead;
   // 배경음: 성 안은 성 음악+대장간, 밖은 지역에 따라
-  const dark = /묘지|늪|화산/.test(s.terrain || '');
-  SFX.setLoop('music', s.safe ? 'bgm_castle' : dark ? 'bgm_night' : 'bgm_field');
+  // 성 안은 마을 곡, 가까이 중간보스·레이드 보스가 있거나 공성 중이면 전투 곡, 그 밖은 지역마다 테마곡
+  const meE = myEnt(), bossNear = meE && state.monsters.some(m => m.boss && !m.dead && Math.hypot(m.x - meE.x, m.y - meE.y) < 14);
+  const rk = map && map.regionNames ? Object.keys(map.regionNames).find(k => map.regionNames[k] === s.terrain) : null;
+  SFX.setLoop('music', (bossNear || s.siegeHere) ? 'bgm_boss' : s.safe ? 'bgm_village' : 'bgm_' + (rk || 'plain'));
   SFX.setLoop('amb', s.safe ? 'amb_forge' : 'amb_wind');
   $('death').hidden = !s.dead;
   if (s.dead) {
