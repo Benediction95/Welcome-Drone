@@ -397,3 +397,4 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 #skillbar .sk em { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 16px var(--serif); font-style: normal; color: #fff; text-shadow: 0 0 4px #000, 0 0 4px #000; pointer-events: none; }
 #skillbar .sk b { position: absolute; left: -2px; top: -4px; font: 400 12px var(--serif); color: #f0d28c; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 #skillbar .sk.lock { filter: grayscale(1) brightness(.4); } #skillbar .sk.lock em { font-size: 12px; color: #d8c8a8; }
+#log .clan { color: #9be37a; }

@@ -330,6 +330,15 @@ const Net = (() => {
         const [list, mine] = await Promise.all([rpc('wd_market_list', {}), rpc('wd_market_mine', { p_token: me.token, p_name: me.id })]);
         return emit({ t: 'market', list, proceeds: (mine && mine.proceeds) || 0, bag: (me.char && me.char.bag) || [], gold: (me.char && me.char.gold) || 0, me: me.id, msg, bad });
       }
+      if (o.t === 'clanRpc') {   // 혈맹: 수퍼베이스에 저장하고 결과를 돌려줌
+        const T = { create: ['wd_clan_create', { p_clan: o.name }], invite: ['wd_clan_invite', { p_target: o.name }], join: ['wd_clan_join', { p_clan: o.name }],
+          leave: ['wd_clan_leave', {}], kick: ['wd_clan_kick', { p_target: o.name }], rank: ['wd_clan_rank', { p_target: o.name, p_rank: o.rank }] }[o.op];
+        let r;
+        if (o.op === 'info') r = await rpc('wd_clan_info', { p_name: me.id });
+        else if (T) r = await rpc(T[0], { p_token: me.token, p_name: me.id, ...T[1] });
+        if (r && r.ok && me.char) { if (r.rank && (o.op === 'create' || o.op === 'join')) me.char.clan = { name: r.clan, rank: r.rank }; if (o.op === 'leave') delete me.char.clan; }
+        return emit({ t: 'clanRes', op: o.op, name: o.name, rank: o.rank, r });
+      }
       if (o.t === 'createRoom') return createRoom(o.name, o.pw);
       if (o.t === 'joinRoom') return joinRoom(o.name, o.pw);
       if (o.t === 'leaveRoom') return leaveRoom();

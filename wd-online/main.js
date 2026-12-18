@@ -240,6 +240,7 @@ function onMsg(m) {
   else if (m.t === 'chars') { $('game').hidden = true; state = null; $('login').hidden = true; $('lobby').hidden = true; $('charmake').hidden = true; showCharSel(m.list, m.made); }
   else if (m.t === 'mkerror') $('mkMsg').textContent = m.text;
   else if (m.t === 'market') renderMarket(m);
+  else if (m.t === 'clanRes') onClanRes(m);
   else if (m.t === 'cerror') $('cmsg').textContent = m.text;
   else if (m.t === 'welcome') {
     $('charsel').hidden = true;
@@ -272,6 +273,8 @@ function onState(s) {
     if (e.type === 'chat') log(`<b>${esc(e.from)}</b>: ${esc(e.text)}`, 'chat', true);
     else if (e.type === 'whisper') log(e.to ? `[귓속말 → ${esc(e.to)}] ${esc(e.text)}` : `[귓속말 ${esc(e.from)}] ${esc(e.text)}`, 'whisper', true);
     else if (e.type === 'fx') addFx(e);
+    else if (e.type === 'clanchat') log(`<b style="color:#9be37a">[혈맹] ${esc(e.from)}</b>: ${esc(e.text)}`, 'clan', true);
+    else if (e.type === 'clanReq') send({ t: 'clanRpc', op: e.op, name: e.name });
     else if (e.type === 'ranking') { rankList = e.list; if (npcOpen) renderNpc(true); }
     else {
       log(esc(e.text), e.type);
@@ -295,7 +298,7 @@ function soundText(t, type) {
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function log(html, cls = 'self', raw = false) {
   const d = document.createElement('div'); d.className = cls; d.innerHTML = raw ? html : html;
-  d.dataset.c = { chat: 'chat', whisper: 'whisper', kill: 'fight', bad: 'fight' }[cls] || 'sys';
+  d.dataset.c = { chat: 'chat', clan: 'chat', whisper: 'whisper', kill: 'fight', bad: 'fight' }[cls] || 'sys';
   if (typeof chatFilter !== 'undefined' && chatFilter !== 'all' && d.dataset.c !== chatFilter) d.style.display = 'none';
   const L = $('log'); L.appendChild(d); while (L.children.length > 200) L.firstChild.remove(); L.scrollTop = L.scrollHeight;
 }
@@ -893,7 +896,7 @@ function drawPlayer(e, p) {
   if (tf && !e.dead) tfAura(e.tf, s.x, base, true);
   g.globalAlpha = 1;
   const self = e.id === state.me;
-  if (SET.names) text(`${e.name}`, s.x, base - 104, self ? '#ffe9a8' : e.party ? '#8ff08a' : '#d8e4ff', 12, true);
+  if (SET.names) { text(`${e.name}`, s.x, base - 104, self ? '#ffe9a8' : e.party ? '#8ff08a' : e.myClan ? '#9be3ff' : '#d8e4ff', 12, true); if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
   if (!self && !e.dead && SET.bars) hpBar(s.x, base - 100, e.hp, e.maxHp, '#3f8f3a');
   if (e.id === targetId && !e.dead) selRing(s.x, base, 0.85);
 }
@@ -1079,6 +1082,37 @@ function drawFx() {
   }
 }
 
+
+// ---------- 혈맹 ----------
+const RANKN = { leader: '군주', officer: '수호기사', member: '혈맹원' };
+function clanCommand(v) {
+  if (/^[@]/.test(v) || /^\/혈\s/.test(v)) { cmd({ t: 'clanChat', text: v.replace(/^@|^\/혈\s+/, '') }); return true; }
+  const m = v.match(/^\/혈맹(창설|초대|가입|탈퇴|추방|위임|정보)?\s*(\S*)\s*(\S*)/); if (!m) { if (/^\/수호기사\s+\S+/.test(v)) { send({ t: 'clanRpc', op: 'rank', name: v.split(/\s+/)[1], rank: 'officer' }); return true; } return false; }
+  const [, op, a] = m;
+  if (!op || op === '정보') { send({ t: 'clanRpc', op: 'info' }); return true; }
+  if (op === '창설') { if (!a) log('/혈맹창설 이름 — 금화 10,000개, 10레벨부터', 'info'); else cmd({ t: 'clanCreate', name: a }); return true; }
+  if (op === '초대') { if (!a) log('/혈맹초대 아이디', 'info'); else send({ t: 'clanRpc', op: 'invite', name: a }); return true; }
+  if (op === '가입') { if (!a) log('/혈맹가입 혈맹이름 — 초대받은 혈맹에 들어가요', 'info'); else send({ t: 'clanRpc', op: 'join', name: a }); return true; }
+  if (op === '탈퇴') { if (confirm('혈맹을 떠날까요?')) send({ t: 'clanRpc', op: 'leave' }); return true; }
+  if (op === '추방') { if (a && confirm(`${a}님을 혈맹에서 내보낼까요?`)) send({ t: 'clanRpc', op: 'kick', name: a }); return true; }
+  if (op === '위임') { if (a && confirm(`군주 자리를 ${a}님에게 넘길까요?`)) send({ t: 'clanRpc', op: 'rank', name: a, rank: 'leader' }); return true; }
+  return true;
+}
+function onClanRes(m) {
+  const r = m.r || {};
+  if (m.op === 'info') {
+    if (!r.clan) { log(`혈맹이 없어요. /혈맹창설 이름 (금화 10,000 · 10레벨) 으로 세우거나 초대를 받아 /혈맹가입 혈맹이름${r.invites && r.invites.length ? ` — 받은 초대: ${r.invites.map(esc).join(', ')}` : ''}`, 'clan'); return; }
+    log(`<b>[${esc(r.clan)}]</b> 군주 ${esc(r.leader)} · ${(r.members || []).length}명 — ${(r.members || []).map(x => `${esc(x.name)}(${RANKN[x.rank] || ''} Lv${x.level})`).join(', ')}`, 'clan', true);
+    log('혈맹 명령: @말 · /혈맹초대 아이디 · /혈맹추방 아이디 · /수호기사 아이디 · /혈맹위임 아이디 · /혈맹탈퇴', 'info'); return;
+  }
+  if (!r.ok) { log(r.error || '실패했어요', 'bad'); if (m.op === 'create') cmd({ t: 'clanRefund' }); return; }
+  if (m.op === 'create') cmd({ t: 'clanSet', clan: r.clan });
+  else if (m.op === 'join') { cmd({ t: 'clanSet', clan: r.clan, joined: true }); log(`혈맹 [${esc(r.clan)}]에 들어갔어요!`, 'clan', true); }
+  else if (m.op === 'invite') cmd({ t: 'clanInvite', name: m.name });
+  else if (m.op === 'leave') { cmd({ t: 'clanSet', clan: null }); log(r.disbanded ? `혈맹 [${esc(r.disbanded)}]을(를) 해산했어요` : '혈맹을 떠났어요', 'clan', true); }
+  else if (m.op === 'kick') cmd({ t: 'clanKickSync', name: m.name });
+  else if (m.op === 'rank') cmd({ t: 'clanRankSync', name: m.name, rank: m.rank });
+}
 
 // ---------- 직업 기술 연출 ----------
 const SKCOL = { k: ['#cfe4ff', '#5a8ad8'], w: ['#ffd0a0', '#e0502a'], a: ['#e8ffd0', '#6ac04a'], p: ['#fff6c0', '#f0c040'], r: ['#e8d8ff', '#8a5ad8'], l: ['#d0f8ff', '#3ab0d0'], b: ['#ffb0a0', '#c01818'] };
@@ -1316,12 +1350,13 @@ function partyUi() {
       + (pt.leader === s.name ? '<div class="hint" style="margin-top:4px">사람을 오른쪽 단추로 눌러 더 부를 수 있어요</div>' : '');
     const L = $('partyList'); if (L.dataset.h !== html) { L.dataset.h = html; L.innerHTML = html; L.querySelectorAll('.pm').forEach(d => d.onclick = () => { const e = state.players.find(p => p.name === d.dataset.n); if (e) targetId = e.id; }); }
   }
-  $('invite').hidden = !s.invite;
+  $('invite').hidden = !s.invite && !s.clanInvite;
   if (s.invite) $('inviteTxt').textContent = `${s.invite}님이 파티에 초대했어요`;
+  else if (s.clanInvite) $('inviteTxt').textContent = `${s.clanInvite.from}님이 혈맹 [${s.clanInvite.clan}]에 초대했어요`;
 }
 $('btnPartyLeave').onclick = () => cmd({ t: 'partyLeave' });
-$('btnInvYes').onclick = () => { cmd({ t: 'partyAnswer', yes: true }); $('invite').hidden = true; };
-$('btnInvNo').onclick = () => { cmd({ t: 'partyAnswer', yes: false }); $('invite').hidden = true; };
+$('btnInvYes').onclick = () => { const s = state && state.self; if (s && !s.invite && s.clanInvite) send({ t: 'clanRpc', op: 'join', name: s.clanInvite.clan }); else cmd({ t: 'partyAnswer', yes: true }); $('invite').hidden = true; };
+$('btnInvNo').onclick = () => { const s = state && state.self; if (s && !s.invite && s.clanInvite) cmd({ t: 'clanDecline' }); else cmd({ t: 'partyAnswer', yes: false }); $('invite').hidden = true; };
 // ================= 화면 틀 (UI) =================
 let DATA = null; fetch('data.json').then(r => r.json()).then(d => { DATA = d; }).catch(() => {});
 let targetId = null, lastLevel = 0, wasDead = false; const FX = {};
@@ -1349,7 +1384,8 @@ addEventListener('keydown', e => {
   if (document.activeElement === chat) {
     if (e.key === 'Enter') {
       const v = chat.value.trim(), m = v.match(/^\/파티\s*(\S*)/);
-      if (m) { if (m[1] === '나가기' || m[1] === '탈퇴') cmd({ t: 'partyLeave' }); else if (m[1]) cmd({ t: 'partyInvite', name: m[1] }); else log('/파티 아이디 — 파티 신청, /파티 나가기 — 파티에서 나가기', 'info'); }
+      if (clanCommand(v)) {}
+      else if (m) { if (m[1] === '나가기' || m[1] === '탈퇴') cmd({ t: 'partyLeave' }); else if (m[1]) cmd({ t: 'partyInvite', name: m[1] }); else log('/파티 아이디 — 파티 신청, /파티 나가기 — 파티에서 나가기', 'info'); }
       else if (v) cmd({ t: 'chat', text: chat.value });
       chat.value = ''; chat.blur();
     }
