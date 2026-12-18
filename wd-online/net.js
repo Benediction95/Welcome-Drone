@@ -42,6 +42,7 @@ const Net = (() => {
     lobby.on('broadcast', { event: 'mk' }, () => emit({ t: 'mkPing' }));   // 누가 거래시장에 올리거나 사면 모두에게 바로 알림
     lobbyReady = new Promise(res => lobby.subscribe(st => { if (st === 'SUBSCRIBED') { track(); res(); } }));
     roomsTimer = setInterval(() => { if (!room) sendRooms(); }, 2000);
+    refreshAI(); clearInterval(aiTimer); aiTimer = setInterval(refreshAI, 60000);
   }
   function track() {
     if (!lobby) return;
@@ -51,9 +52,27 @@ const Net = (() => {
   }
   function presenceList() { const out = []; const st = lobby ? lobby.presenceState() : {}; for (const k in st) for (const p of st[k]) out.push(p); return out; }
   function hostsOf() { const m = new Map(); for (const p of presenceList()) if (p.host && p.room) { const o = m.get(p.room); if (!o || p.ts > o.ts) m.set(p.room, p); } return m; }
+  // ---------- AI 유저: 지금 접속 중인 AI 목록과 AI가 연 방 ----------
+  let AI = { online: 0, bots: [] }, aiTimer = null;
+  const AI_ROOM_NAMES = { low: ['초보 사냥 같이해요', '말하는섬 향수', '물약 나눔방', '아무나 오세요', '초원 오크 사냥', '숲 파티 구함', '느긋하게 사냥'], mid: ['사막 중간보스 잡으러', '혈맹원 모집', '설원 원정대', '강화 구경 오세요', '고룡 토벌대 모집', '밤샘 사냥', '아무나 오세요'], high: ['+5 이상만', '해안 파티', '묘지 정예 사냥', '화산 고렙방', '고룡 토벌대 모집', '밤샘 사냥', '혈맹원 모집'] };
+  async function refreshAI() { try { AI = await rpc('wd_bots_lobby', {}) || AI; rpc('wd_bots_tick', {}).catch(() => {}); } catch (e) {} if (!room) sendRooms(); }
+  function aiRooms() {   // 접속 중 AI를 차례대로 묶어 방을 만듦 (10분마다 바뀌고 모두에게 같게 보임)
+    const out = [], B = AI.bots || []; let i = 0, k = 0;
+    const bucket = Math.floor(Date.now() / 600000);
+    while (i < B.length && out.length < 7) {
+      const n = 2 + ((bucket + k * 7) % 6), members = B.slice(i, i + n); i += n;
+      if (!members.length) break;
+      const avg = members.reduce((a, b) => a + b.level, 0) / members.length;
+      const L = AI_ROOM_NAMES[avg < 15 ? 'low' : avg < 32 ? 'mid' : 'high'], nm = L[(bucket * 3 + k * 5) % L.length]; k++;
+      if (out.some(o => o.name === nm)) continue;
+      out.push({ name: nm, count: members.length, max: ROOM_MAX, locked: false, people: members.map(b => b.name), ai: true, avg: Math.round(avg) });
+    }
+    return out;
+  }
   function sendRooms() {
-    const rooms = [...hostsOf().values()].map(h => ({ name: h.room, count: (h.people || [h.id]).length, max: ROOM_MAX, locked: !!h.locked, people: h.people || [h.id] }));
-    emit({ t: 'rooms', rooms });
+    const real = [...hostsOf().values()].map(h => ({ name: h.room, count: (h.people || [h.id]).length, max: ROOM_MAX, locked: !!h.locked, people: h.people || [h.id] }));
+    const ai = aiRooms().filter(a => !real.some(r => r.name === a.name));
+    emit({ t: 'rooms', rooms: [...real, ...ai], online: (AI.online || 0) + presenceList().length });
   }
 
   // ---------- 방 채널: 신호 주고받기 ----------
@@ -71,6 +90,12 @@ const Net = (() => {
     r.worker = new Worker('hostw.js');
     r.worker.onmessage = e => hostFromWorker(r, e.data);
     r.worker.postMessage({ t: 'join', id: me.id, char: myChar, local: true });
+    // 이 방에 올 AI: AI 방이면 그 사람들 먼저, 나머지는 내 레벨과 비슷한 AI 위주로
+    { const lv = (myChar && myChar.level) || 1, B = (AI.bots || []).filter(b => !(r.aiPeople || []).includes(b.name));
+      const near = B.filter(b => Math.abs(b.level - lv) <= 8), far = B.filter(b => Math.abs(b.level - lv) > 8);
+      const pickN = (a, n) => a.slice().sort(() => Math.random() - 0.5).slice(0, n);
+      const first = (AI.bots || []).filter(b => (r.aiPeople || []).includes(b.name));
+      r.worker.postMessage({ t: 'bots', first, list: [...pickN(near, 30), ...pickN(far, 20)] }); }
     if (!r.members.includes(me.id)) r.members.unshift(me.id); else { r.members = [me.id, ...r.members.filter(x => x !== me.id)]; }
     r.rankTimer = setInterval(() => rpc('wd_ranking', {}).then(list => r.worker && r.worker.postMessage({ t: 'ranking', list })).catch(() => {}), 30000);
     rpc('wd_ranking', {}).then(list => r.worker && r.worker.postMessage({ t: 'ranking', list })).catch(() => {});
@@ -233,20 +258,20 @@ const Net = (() => {
   }
 
   // ---------- 방 만들기 / 들어가기 / 나가기 ----------
-  async function createRoom(name, pw) {
+  async function createRoom(name, pw, aiPeople) {
     name = String(name || '').trim().slice(0, 16); pw = String(pw || '').slice(0, 16);
     if (!name) return emit({ t: 'error', text: '방 이름을 적어 주세요' });
     await lobbyReady;
     if (hostsOf().has(name)) return emit({ t: 'error', text: '같은 이름의 방이 이미 있어요' });
     const { ch, ready } = openRoomChannel(name);
-    room = { name, pw, ch, members: [me.id], announced: true, isHost: true, hostId: me.id }; // 기다리는 동안에도 '내가 방장'으로 표시 (방장 사라짐으로 오해하지 않게)
+    room = { name, pw, ch, members: [me.id], announced: true, isHost: true, hostId: me.id, aiPeople: aiPeople || [] }; // 기다리는 동안에도 '내가 방장'으로 표시 (방장 사라짐으로 오해하지 않게)
     const r0 = room; await ready; if (room !== r0) return;
     startHost(room, me.char);
     emit({ t: 'joined', room: name });
   }
   async function joinRoom(name, pw) {
     await lobbyReady;
-    if (!hostsOf().has(name)) return emit({ t: 'error', text: '없어진 방이에요' });
+    if (!hostsOf().has(name)) { const a = aiRooms().find(x => x.name === name); if (a) return createRoom(name, '', a.people); return emit({ t: 'error', text: '없어진 방이에요' }); }
     const { ch, ready } = openRoomChannel(name);
     const r = room = { name, pw: String(pw || ''), ch, members: [], announced: false };
     await ready;
