@@ -342,13 +342,13 @@ const STATUS=['작성 중','서류 출력함','서명본 보관 완료'];
 const OPTS=[['nozzle','옵션노즐'],['charger','충전기'],['spreader','입제살포기'],['adapter','충전 어댑터'],['bat1','배터리 1'],['bat2','배터리 2'],['bat3','배터리 3'],['bat4','배터리 4']];
 const SECTIONS=[
  ['고객 정보',[['name','이름 (개인/법인명)','text'],['phone','연락처','tel'],['address','납품 주소 (서약서 거주지)','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email'],['djiid','DJI ID','text','비우면 이메일을 넣어요'],['onestop','드론원스톱 아이디','text']]],
- ['기체',[['date','납품일자 (계약일자)','date'],['model','모델명 (기체종류)','text'],['serial','기체 시리얼 (검은색 DJI 명판)','text'],['regno','기체 신고번호','text','드론원스톱 민원 처리 내역과 맞춰 보세요'],['mfg','제조번호','text'],['act','활성화일','date'],['ean','DJI EAN','text']]],
+ ['기체',[['date','납품일자 (계약일자)','date'],['model','모델명 (기체종류)','text'],['serial','기체 시리얼 (검은색 DJI 명판)','text'],['regno','기체 신고번호','text','드론원스톱 민원 처리 내역과 맞춰 보세요'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['mfg','제조번호','text'],['act','활성화일','date'],['ean','DJI EAN','text']]],
  ['금액 · 계약',[['price','총금액 (납품가)','text'],['deposit','계약금','text'],['middle','중도금','text'],['no','계약 번호','text'],['manager','담당자','text'],['seller','매도인','text'],['status','진행 상태','status']]]
 ];
 const DEF={manager:'최 용 진',seller:'이 미 진',status:0,priceAuto:true};
 const IND_SECTIONS=[
  ['소유자 · 업체',[['name','소유자 · 업체명','text'],['contact','담당자','text'],['phone','연락처','tel'],['address','주소','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email']]],
- ['기체',[['date','납품 · 신고일','date'],['model','기체 모델','text'],['serial','제작번호 (시리얼)','text'],['regno','기체 신고번호','text'],['prod','제작일','date'],['use','용도','text'],['keep','보관처','text']]],
+ ['기체',[['date','납품 · 신고일','date'],['model','기체 모델','text'],['serial','제작번호 (시리얼)','text'],['regno','기체 신고번호','text'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['prod','제작일','date'],['use','용도','text'],['keep','보관처','text']]],
  ['금액',[['price','납품가','text']]]
 ];
 /* 단가표 (부가세 포함 판매가, 2026-12 기준 · 사용자 제공) */
@@ -489,10 +489,12 @@ function list(){
     if(st==='nosign'){if(!r.sign||(r.sign.c&&r.sign.p))return false}
     else if(st!==''&&String(r.status??0)!==st)return false;
     if(!q)return true;
-    return [r.name,r.phone,r.model,r.serial,r.regno,r.mfg,r.address,r.region,r.email,r.contact,r.os?.owner,r.os?.sn].join(' ').toLowerCase().includes(q);
+    return [r.name,r.phone,r.model,r.serial,r.regno,r.mfg,r.address,r.region,r.email,r.contact,r.os?.owner,r.os?.sn,...appNos(r)].join(' ').toLowerCase().includes(q);
   }).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.seq||0)-(a.seq||0));
 }
 function certCell(r){return r.cert?.id?'<span class="sg y">✓ 증명서</span>':r.os?'<span class="sg n">✕ 없음</span>':'<span class="sg q">–</span>'}
+function appNos(r){const h=(r.os?.hist||[]).map(x=>x.no).filter(Boolean),m=String(r.appNo||'').trim();return m?[m,...h.filter(x=>x!==m)]:h}
+function appCell(r){const a=appNos(r);return a.length?`<td title="${esc(a.join(', '))}"><span class="mdl" style="white-space:nowrap">${esc(a[0])}</span>${a.length>1?`<span class="sub">외 ${a.length-1}건</span>`:''}</td>`:'<td><span class="sub">-</span></td>'}
 function osSt(r){const st=r.os?.st;return st?`<span class="chip ${st==='처리완료'?'c2':st==='신청'||st==='처리중'?'c1':'c0'}">${esc(st)}</span>`:'<span class="chip c0">기록 없음</span>'}
 function render(){
   const IND=TAB==='ind',every=[...items.values()],all=every.filter(r=>!r.hidden),ty=String(new Date().getFullYear());
@@ -505,17 +507,17 @@ function render(){
   $('sSum').textContent=IND?all.filter(r=>r.os?.st==='처리완료').length+'대':won(all.reduce((s,r)=>s+(num(r.price)||0),0))+'원';$('sSumL').textContent=IND?'드론원스톱 신고 처리완료':'납품가 합계';
   const ys=[...new Set(every.map(yearOf).filter(Boolean))].sort().reverse(),cur=$('fYear').value;
   $('fYear').innerHTML='<option value="">전체 연도</option>'+ys.map(y=>`<option${y===cur?' selected':''}>${esc(y)}</option>`).join('');
-  const H=IND?['순번','날짜','소유자 · 업체','기체','지역','신고 상태','신고증명서','사진']:['순번','납품일자','고객','기체','지역','납품가','상태','서명본','신고증명서','사진'];
+  const H=IND?['순번','날짜','소유자 · 업체','기체','신청번호','지역','신고 상태','신고증명서','사진']:['순번','납품일자','고객','기체','신청번호','지역','납품가','상태','서명본','신고증명서','사진'];
   $('thd').innerHTML=`<tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="모두 선택"></th>${H.map(x=>`<th>${x}</th>`).join('')}</tr>`;
   const L=list();
   const mk=r=>(r.date||'').slice(0,7),cnt={};L.forEach(r=>cnt[mk(r)]=(cnt[mk(r)]||0)+1);let prev=null;
-  $('rows').innerHTML=L.map(r=>{const k=mk(r),head=k!==prev?`<tr class="mh"><td colspan="11" data-l=""><div class="mhd"><b>${k?esc(k.slice(0,4))+'년 '+esc(String(+k.slice(5,7)))+'월':'날짜 없음'}</b><span>${cnt[k]}${IND?'대':'건'}</span><i></i></div></td></tr>`:'';prev=k;
+  $('rows').innerHTML=L.map(r=>{const k=mk(r),head=k!==prev?`<tr class="mh"><td colspan="12" data-l=""><div class="mhd"><b>${k?esc(k.slice(0,4))+'년 '+esc(String(+k.slice(5,7)))+'월':'날짜 없음'}</b><span>${cnt[k]}${IND?'대':'건'}</span><i></i></div></td></tr>`:'';prev=k;
    const who=`<td><div class="who"><span class="av">${esc((r.name||'?').replace(/^\(주\)|^주식회사\s*|^농업회사법인\s*/,'').trim().charAt(0))}</span><div><span class="nm">${esc(r.name||'(이름 없음)')}</span><span class="sub">${esc(r.phone||'')}</span></div></div></td>`;
    const mdl=`<td><span class="mdl">${esc(r.model||'-')}</span><span class="sub">${esc(r.regno||r.serial||'')}</span></td>`;
    const ph=`<td>${(r.photos||[]).length?esc((r.photos||[]).length)+'장':''}</td>`;
    return head+`<tr data-id="${esc(r.id)}" tabindex="0"${r.hidden?' class="hid"':''}>
    <td class="ck"><input type="checkbox" data-ck="${esc(r.id)}"${sel.has(r.id)?' checked':''} aria-label="선택"></td>
-   <td>${esc(r.seq??'')}</td><td>${esc(r.date||'-')}</td>${who}${mdl}
+   <td>${esc(r.seq??'')}</td><td>${esc(r.date||'-')}</td>${who}${mdl}${appCell(r)}
    <td>${esc(r.region||regionOf(r.address))}</td>`+(IND?`<td>${osSt(r)}${r.hidden?'<span class="chip h">숨김</span>':''}</td><td>${certCell(r)}</td>`:
    `<td class="num">${r.price?esc(won(num(r.price)))+'원':''}</td>
    <td><span class="chip c${r.status??0}">${STATUS[r.status??0]}</span>${r.hidden?'<span class="chip h">숨김</span>':''}</td>
