@@ -1635,16 +1635,28 @@ $('btnRespawn').onclick = () => { cmd({ t: 'respawn' }); SFX.play('buff', { vol:
 $('btnKeys').onclick = () => toggleWin('keys', true);
 $('btnSort').onclick = () => cmd({ t: 'bagSort' });
 $('miniCv').onclick = () => toggleWin('map', true);
-// 창 끌어 옮기기
-document.querySelectorAll('.win .wt').forEach(h => h.addEventListener('mousedown', e => {
-  if (e.target.classList.contains('x')) return;
-  const w = h.parentElement, r = w.getBoundingClientRect(); w.style.zIndex = ++zTop;
-  const ox = e.clientX - r.left, oy = e.clientY - r.top;
-  const Z = parseFloat(getComputedStyle(w).zoom) || 1;   // 커진 UI에서도 창이 마우스를 따라오게
-  const mv = ev => { w.style.transform = 'none'; w.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - ox)) / Z + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 40, ev.clientY - oy)) / Z + 'px'; w.style.right = 'auto'; };
-  const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); };
-  addEventListener('mousemove', mv); addEventListener('mouseup', up);
-}));
+// 창 끌어 옮기기: 제목 줄이나 창의 빈 곳·테두리를 잡고 끌면 옮겨짐. 옮긴 자리는 이 브라우저에 기억
+const WINPOS = (() => { try { return JSON.parse(localStorage.getItem('bk_winpos') || '{}'); } catch (e) { return {}; } })();
+const NODRAG = 'button,input,select,textarea,a,canvas,label,table,.slot,.sk,.skc,.grid,.seg,.seg4,.seg2,.seg7,[draggable="true"],[data-a],[data-close],[data-q],[data-cell],[data-eqs],.x,.opt span';
+function placeWin(w) { const P = WINPOS[w.id]; if (!P) return; w.style.transform = 'none'; w.style.right = 'auto'; w.style.left = Math.max(0, Math.min(innerWidth - 80, P.x)) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 60, P.y)) + 'px'; }
+document.querySelectorAll('.win').forEach(w => {
+  placeWin(w);
+  w.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    const onTitle = e.target.closest('.wt');
+    if (!onTitle && e.target.closest(NODRAG)) return;   // 단추·칸·글 입력은 원래대로
+    if (!onTitle && e.target !== w && getComputedStyle(e.target).cursor === 'pointer') return;
+    if (e.target.classList.contains('x')) return;
+    e.preventDefault();
+    const r = w.getBoundingClientRect(); w.style.zIndex = ++zTop;
+    const ox = e.clientX - r.left, oy = e.clientY - r.top;
+    const Z = parseFloat(getComputedStyle(w).zoom) || 1;   // 커진 UI에서도 창이 마우스를 따라오게
+    let x = 0, y = 0;
+    const mv = ev => { x = Math.max(0, Math.min(innerWidth - 60, ev.clientX - ox)) / Z; y = Math.max(0, Math.min(innerHeight - 40, ev.clientY - oy)) / Z; w.style.transform = 'none'; w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.right = 'auto'; };
+    const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); if (x || y) { WINPOS[w.id] = { x, y }; try { localStorage.setItem('bk_winpos', JSON.stringify(WINPOS)); } catch (e2) {} } };
+    addEventListener('mousemove', mv); addEventListener('mouseup', up);
+  });
+});
 document.querySelectorAll('.win').forEach(w => w.addEventListener('mousedown', () => { w.style.zIndex = ++zTop; }));
 
 // ---------- 설정 (이 브라우저에만 저장) ----------
