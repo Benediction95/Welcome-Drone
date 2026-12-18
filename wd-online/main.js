@@ -813,15 +813,15 @@ function drawWorldMap() {
   // 위에서 내려다본 지도: 칸 (x,y) → 그림 좌표
   const P = (x, y) => ({ x: mx + (WM.pad + x * WM.s) * sc, y: my + (WM.pad + y * WM.s) * sc });
   for (const pl of state.roster || []) {
-    if (pl.dead) continue;
+    if (pl.dead || pl.x == null) continue;   // 파티원·혈맹만 보임
     const p = P(pl.x, pl.y), mine = pl.me;
     if (mine) {
       const t = performance.now() / 300; g.strokeStyle = 'rgba(180,20,10,0.9)'; g.lineWidth = 2;
       g.beginPath(); g.arc(p.x, p.y, 9 + Math.sin(t) * 3, 0, Math.PI * 2); g.stroke();
     }
-    g.fillStyle = mine ? '#b0140a' : '#1e4a8c'; g.beginPath(); g.arc(p.x, p.y, mine ? 5 : 4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = mine ? '#b0140a' : pl.party ? '#2a7a2a' : '#1e4a8c'; g.beginPath(); g.arc(p.x, p.y, mine ? 5 : 4, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#f4e4c0'; g.lineWidth = 1.5; g.stroke();
-    if (!mine) text(pl.name, p.x, p.y - 9, '#1e3a6c', 12, true);
+    if (!mine) text(pl.name, p.x, p.y - 9, pl.party ? '#1e5a1e' : '#1e3a6c', 12, true);
   }
   if (state.raid) {   // 고룡 둥지
     const p = P(state.raid.x, state.raid.y), t = performance.now() / 250, on = state.raid.alive;
@@ -2129,7 +2129,7 @@ function drawMini() {
   m.drawImage(isoMap, cx - W / Z / 2, cy - H / Z / 2, W / Z, H / Z, 0, 0, W, H);
   const dot = (x, y, c, r) => { const [px, py] = P(x, y); const sx = (px - cx) * Z + W / 2, sy = (py - cy) * Z + H / 2; m.fillStyle = c; m.fillRect(sx - r, sy - r, r * 2, r * 2); };
   for (const mo of state.monsters) if (!mo.dead) dot(mo.x, mo.y, mo.boss ? '#c070ff' : '#e04030', mo.boss ? 2.5 : 1.5);
-  for (const p of state.roster || []) if (!p.me) dot(p.x, p.y, '#60a8ff', 2);
+  for (const p of state.roster || []) if (!p.me && p.x != null && !p.dead) dot(p.x, p.y, p.party ? '#70e070' : '#60a8ff', 2);   // 파티원 초록 · 혈맹 파랑
   if (state.raid) dot(state.raid.x, state.raid.y, state.raid.alive ? '#c040ff' : '#6a5a7a', 3.5);
   if (targetId) { const t = [...state.monsters, ...state.players].find(e => e.id === targetId); if (t) { const [px, py] = P(t.x, t.y); m.strokeStyle = '#ffd36a'; m.strokeRect((px - cx) * Z + W / 2 - 4, (py - cy) * Z + H / 2 - 4, 8, 8); } }
   m.fillStyle = '#fff'; m.beginPath(); m.arc(W / 2, H / 2, 3, 0, 7); m.fill(); m.strokeStyle = '#000'; m.stroke();
