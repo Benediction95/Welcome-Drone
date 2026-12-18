@@ -394,6 +394,11 @@ function addFx(e) {
     if (delay) setTimeout(() => impact(e, performance.now()), delay); else impact(e, t);
     soundAttack(e, delay);
     if (e.kind === 'arrow') { const a = findEnt(e.from); if (a) fx.push({ k: 'arrow', x0: a.x, y0: a.y, x1: e.x, y1: e.y, t: t + (String(e.from).startsWith('p:') ? 200 : 0) }); }
+  } else if (e.kind === 'skill') {
+    fx.push({ ...e, type: e.st, k: 'skill', t });
+    const me = myEnt(), near = me && Math.hypot(me.x - e.x, me.y - e.y) < 14;
+    if (e.st === 'aoe' || e.st === 'rain' || e.st === 'dash' || (e.st === 'strike' && !String(e.sk).startsWith('a_'))) { if (near) { SHK.amp = e.st === 'aoe' ? 7 : 5; SHK.until = t + 260; } }
+    SFX.at(e.st === 'buff' || e.st === 'heal' ? 'buff' : e.st === 'rain' || e.st === 'multi' ? 'bow' : 'swing_heavy', e.x, e.y, me, { vol: 0.8, rate: e.st === 'aoe' ? 0.8 : 1, gap: 80 });
   } else {
     fx.push({ k: e.kind, x: e.x, y: e.y, ok: e.ok, t, type: e.sub, tier: e.tier, who: e.who });
     if (e.kind === 'buff' || (e.kind === 'potion' && state && e.who !== state.me)) SFX.at(e.kind, e.x, e.y, myEnt(), { vol: 0.7, gap: 200 });
@@ -570,7 +575,7 @@ function draw() {
 let showMap = false, tileMap = null;
 // ---------- 도트 느낌: 화면을 작게 줄였다가 각지게 키우기 ----------
 const QS = new URLSearchParams(location.search);
-const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 1, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1, potpick: 0, arange: 22, aboss: 0, ui: 115, ascr: [] }, loadSet());
+const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 1, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1, potpick: 0, arange: 22, aboss: 0, ui: 115, ascr: [], askill: 1 }, loadSet());
 SET.px = 2; SET.retro = 0; SET.line = 0;   // 도트 크기는 2배로 고정, 옛날 색감·외곽선은 뺌
 document.documentElement.style.setProperty('--ui', (SET.ui || 115) / 100);
 let PIX = Math.max(1, Math.min(4, SET.px));
@@ -1063,6 +1068,8 @@ function drawFx() {
         for (let i = 0; i < 18; i++) { const ph = (i * 0.137 + k * 1.8) % 1, px = s.x + Math.sin(i * 1.7) * w * 0.9, py = base - ph * 260; g.globalAlpha = fade * (1 - ph); g.fillRect(px - 1.5, py - 6, 3, 12); }
         g.restore();
       }
+    } else if (f.k === 'skill') {
+      drawSkillFx(f, age);
     } else if (f.k === 'enchant' || f.k === 'levelup' || f.k === 'heal') {
       const s = toScreen(f.x, f.y), r = 10 + age / 15;
       g.strokeStyle = f.k === 'heal' ? '#ff7060' : (f.ok === false ? '#ff3020' : '#7fd3ff'); g.globalAlpha = 1 - age / 1000; g.lineWidth = 3;
@@ -1072,6 +1079,83 @@ function drawFx() {
   }
 }
 
+
+// ---------- 직업 기술 연출 ----------
+const SKCOL = { k: ['#cfe4ff', '#5a8ad8'], w: ['#ffd0a0', '#e0502a'], a: ['#e8ffd0', '#6ac04a'], p: ['#fff6c0', '#f0c040'], r: ['#e8d8ff', '#8a5ad8'], l: ['#d0f8ff', '#3ab0d0'], b: ['#ffb0a0', '#c01818'] };
+function drawSkillFx(f, age) {
+  const C = SKCOL[String(f.sk)[0]] || SKCOL.k, dur = f.type === 'rain' ? 900 : 650, k = age / dur; if (k > 1) return;
+  const fade = 1 - k; g.save(); g.globalCompositeOperation = 'lighter';
+  const ring = (x, y, R, w, a, col) => { const s = toScreen(x, y), b = s.y + TH / 2; g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.ellipse(s.x, b, R, R * 0.5, 0, 0, Math.PI * 2); g.stroke(); };
+  const glow = (sx, sy, R, a) => { const gr = g.createRadialGradient(sx, sy, 1, sx, sy, R); gr.addColorStop(0, C[0]); gr.addColorStop(0.4, C[1]); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, R, 0, 7); g.fill(); };
+  if (f.type === 'aoe') {
+    const s = toScreen(f.cx, f.cy), b = s.y + TH / 2, R = f.r * TW * 0.55;
+    // 바닥을 쓸고 지나가는 칼날 고리 + 바깥으로 번지는 충격파
+    for (let q = 0; q < 2; q++) ring(f.cx, f.cy, R * Math.min(1, k * 2.2 + q * 0.15), 6 - q * 3, fade * (q ? 0.5 : 0.9), q ? C[0] : C[1]);
+    g.globalAlpha = fade; g.strokeStyle = C[0]; g.lineWidth = 3; g.lineCap = 'round';
+    const rot = k * Math.PI * 3;
+    for (let i = 0; i < 3; i++) { const a = rot + i * 2.09; g.beginPath(); g.ellipse(s.x, b - 18, R * 0.7, R * 0.35, 0, a, a + 1.1); g.stroke(); }
+    glow(s.x, b - 20, R * 0.6, fade * 0.5);
+  } else if (f.type === 'rain') {
+    const s = toScreen(f.cx, f.cy), b = s.y + TH / 2, R = f.r * TW * 0.55;
+    ring(f.cx, f.cy, R, 2, Math.min(1, k * 4) * fade * 0.8, C[1]);
+    g.strokeStyle = C[0]; g.lineWidth = 2;
+    for (let i = 0; i < 26; i++) {   // 하늘에서 내리꽂히는 화살들
+      const ph = (k * 2.2 - (i % 9) * 0.12); if (ph < 0 || ph > 1) continue;
+      const ax = s.x + Math.sin(i * 7.1) * R * 0.85, ay = b + Math.cos(i * 3.7) * R * 0.38, y = ay - 260 * (1 - ph);
+      g.globalAlpha = fade; g.beginPath(); g.moveTo(ax - 6, y - 30); g.lineTo(ax, y); g.stroke();
+      if (ph > 0.92) { g.globalAlpha = fade * 0.8; g.beginPath(); g.ellipse(ax, ay, 6, 3, 0, 0, 7); g.stroke(); }
+    }
+  } else if (f.type === 'dash') {
+    const a = toScreen(f.x0 ?? f.x, f.y0 ?? f.y), b = toScreen(f.x, f.y);
+    for (let i = 0; i < 6; i++) {   // 지나간 길에 남는 잔상
+      const q = i / 6, x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q + TH / 2 - 40;
+      g.globalAlpha = fade * q * 0.7; glow(x, y, 26, fade * q * 0.5);
+    }
+    g.globalAlpha = fade; g.strokeStyle = C[0]; g.lineWidth = 4 * fade + 1; g.beginPath(); g.moveTo(a.x, a.y + TH / 2 - 40); g.lineTo(b.x, b.y + TH / 2 - 40); g.stroke();
+    if (f.tx != null) { const t2 = toScreen(f.tx, f.ty); glow(t2.x, t2.y + TH / 2 - 40, 50 * (1 - k * 0.5), fade); }
+  } else if (f.type === 'strike' || f.type === 'multi') {
+    const pts = f.tos || (f.tx != null ? [[f.tx, f.ty]] : []);
+    for (const [x, y] of pts) {
+      const s = toScreen(x, y), cy = s.y + TH / 2 - 42, del = f.type === 'multi' || String(f.sk).startsWith('a_') ? 0.3 : 0.2;
+      if (k < del) continue; const kk = (k - del) / (1 - del), ff = 1 - kk;
+      glow(s.x, cy, 30 + kk * 50, ff);
+      g.globalAlpha = ff; g.strokeStyle = C[0]; g.lineWidth = 3;
+      for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3, r0 = 10 + kk * 20, r1 = r0 + 18 + kk * 30; g.beginPath(); g.moveTo(s.x + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(s.x + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); }
+      ring(x, y, 20 + kk * 50, 3, ff * 0.8, C[1]);
+    }
+    const me = toScreen(f.x, f.y); glow(me.x, me.y + TH / 2 - 50, 30, fade * 0.6);
+  } else {   // buff · heal: 발밑 문양 + 몸을 감싸며 오르는 빛
+    const who = f.who && state.players.find(p => p.id === f.who), pp = who ? lerpEnt(who) : f, s = toScreen(pp.x, pp.y), b = s.y + TH / 2;
+    const rise = Math.min(1, k * 3);
+    ring(pp.x, pp.y, 26 + 20 * rise, 3, fade, C[1]); ring(pp.x, pp.y, 16 + 12 * rise, 2, fade * 0.7, C[0]);
+    g.fillStyle = f.type === 'heal' ? '#a0ffa0' : C[0];
+    for (let i = 0; i < 16; i++) { const ph = (i * 0.13 + k * 1.6) % 1, px = s.x + Math.sin(i * 2.1 + k * 6) * 22, py = b - ph * 120; g.globalAlpha = fade * (1 - ph); if (f.type === 'heal') { g.fillRect(px - 1, py - 4, 2, 8); g.fillRect(px - 4, py - 1, 8, 2); } else g.fillRect(px - 1.5, py - 5, 3, 10); }
+    glow(s.x, b - 50, 50, fade * 0.35);
+  }
+  g.restore();
+}
+// 기술 쓰기: 고른 대상(없으면 가장 가까운 괴물)에게
+function skillDef(i) { const s = state && state.self, cls = (s && s.stats && s.stats.cls) || 'knight'; return DATA && DATA.skills && DATA.skills[cls] ? DATA.skills[cls][i] : null; }
+function useSkill(i, quiet) {
+  const s = state && state.self, d = skillDef(i), info = s && s.skills && s.skills[i]; if (!d || !info) return false;
+  if (s.level < d.lv) { if (!quiet) log(`${d.name}은(는) ${d.lv}레벨에 배워요`, 'bad'); return false; }
+  if (info.left > 0) return false;
+  let tid = null;
+  if (!['buff', 'heal', 'aoe'].includes(d.type)) {
+    const cur = targetId && findEnt(targetId);
+    if (cur && !cur.dead) tid = targetId;
+    else { const me = myEnt(); let best = null, bd = 9; if (me) for (const m of state.monsters) { if (m.dead) continue; const dd = Math.hypot(m.x - me.x, m.y - me.y); if (dd < bd) { bd = dd; best = m; } } if (best) { tid = best.id; targetId = best.id; } }
+    if (!tid) { if (!quiet) log('먼저 대상을 골라 주세요', 'bad'); return false; }
+  }
+  cmd({ t: 'skill', i, targetId: tid }); info.left = d.cd * 1000; return true;
+}
+function renderSkills() {
+  const s = state.self, el = $('skillbar'); if (!s.skills || !DATA || !DATA.skills) return;
+  const html = s.skills.map((k, i) => { const d = skillDef(i); if (!d) return ''; const lock = s.level < d.lv, cd = k.left > 0 ? Math.min(1, k.left / (d.cd * 1000)) : 0;
+    return `<div class="sk${lock ? ' lock' : ''}" data-sk="${i}" style="background-image:url(assets/icons/skill_${d.id}.png)"><i style="--c:${(cd * 360).toFixed(0)}deg"></i>${lock ? `<em>Lv${d.lv}</em>` : k.left > 0 ? `<em>${Math.ceil(k.left / 1000)}</em>` : ''}<b>${SKEYS[i]}</b></div>`; }).join('');
+  if (el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html;
+  el.querySelectorAll('.sk').forEach(d => d.onclick = () => useSkill(+d.dataset.sk));
+}
 
 // ---------- 자동사냥 (Z) ----------
 // 가까운 괴물을 골라 공격하고, 떨어진 물건을 줍고, 체력이 낮으면 물약을 먹는다. 성 안에서는 쉰다.
@@ -1120,6 +1204,9 @@ function autoTick(now) {
   if (s.safe) return;
   // 2) 지금 싸우는 중이면 그대로
   const cur = targetId && state.monsters.find(m => m.id === targetId && !m.dead);
+  if (cur && SET.askill && Math.hypot(cur.x - me.x, cur.y - me.y) < 6) {   // 자동사냥 중 기술: 치유는 체력 절반 아래, 나머지는 쓸 수 있으면 바로
+    for (let i = 0; i < 3; i++) { const d = skillDef(i); if (!d || (d.type === 'heal' && s.hp / s.maxHp > 0.5)) continue; if (useSkill(i, true)) { autoNext = now + 500; return; } }
+  }
   if (cur && Math.hypot(cur.x - me.x, cur.y - me.y) < 14) { if (now - (autoTick.lastCmd || 0) > 1500) { autoTick.lastCmd = now; keepId = cur.id; cmd({ t: 'attack', targetId: cur.id, keep: true }); } return; }
   // 2-1) 나를 노리는 괴물이 남아 있으면 줍기보다 먼저 잡음 (맞으면서 줍지 않게). 가장 가까운 놈부터
   let foe = null, fd = 14;
@@ -1243,6 +1330,8 @@ const kOf = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
 // 단축칸 8개: 1 2 3 4 Q W E R (한글 자판 ㅂ ㅈ ㄷ ㄱ 도)
 const QKEYS = ['1', '2', '3', '4', 'Q', 'W', 'E', 'R'];
 const QKEY_OF = { '1': 0, '2': 1, '3': 2, '4': 3, q: 4, w: 5, e: 6, r: 7, 'ㅂ': 4, 'ㅈ': 5, 'ㄷ': 6, 'ㄱ': 7 };
+// 직업 기술 3개: A S D (한글 자판 ㅁ ㄴ ㅇ)
+const SKEY_OF = { a: 0, s: 1, d: 2, 'ㅁ': 0, 'ㄴ': 1, 'ㅇ': 2 }, SKEYS = ['A', 'S', 'D'];
 const KEYMAP = { c: 'charWin', 'ㅊ': 'charWin', i: 'inv', 'ㅑ': 'inv', p: 'roster', 'ㅔ': 'roster' };
 function toggleWin(w, on) {
   if (w === 'map') { showMap = on === undefined ? !showMap : on; return; }
@@ -1272,6 +1361,7 @@ addEventListener('keydown', e => {
   else if (KEYMAP[k]) toggleWin(KEYMAP[k]);
   else if (k === 'm' || k === 'ㅡ') toggleWin('map');
   else if (QKEY_OF[k] !== undefined) useQuick(QKEY_OF[k]);
+  else if (SKEY_OF[k] !== undefined) useSkill(SKEY_OF[k]);
   else if (k === 'z' || k === 'ㅋ') toggleAuto();
   else if (e.key === 'Escape') {
     hideCtx();
@@ -1297,6 +1387,7 @@ function renderAuto() {
     <div class="opt"><span>물건·금화 줍기</span>${seg('loot', [[0, '끄기'], [1, '켜기']])}</div>
     <div class="opt"><span>사냥 범위 (켠 자리에서)</span>${seg('arange', [[12, '좁게'], [22, '보통'], [35, '넓게']])}</div>
     <div class="opt"><span>중간보스도 잡기</span>${seg('aboss', [[0, '피하기'], [1, '잡기']])}</div>
+    <div class="opt"><span>기술 쓰기 (A·S·D)</span>${seg('askill', [[0, '안 쓰기'], [1, '쓰기']])}</div>
     <div class="opt ascr"><span>자동 스크롤<br><small>고른 가호가 끊기면 읽어요</small></span><span class="ascrs">${DATA ? Object.keys(DATA.buffs).map(k => {
       const n = (state && state.self ? state.self.bag : []).filter(i => i.kind === 'buff' && i.type === k).reduce((a, i) => a + (i.count || 1), 0);
       return `<i data-as="${k}" class="${(SET.ascr || []).includes(k) ? 'on' : ''}${n ? '' : ' none'}" title="${DATA.buffs[k].name.replace('가호', '스크롤')} — ${DATA.buffs[k].desc} (가방에 ${n}개)" style="background-image:url(${buffIcon(k)})">${n ? `<b>${n}</b>` : ''}</i>`;
@@ -1470,6 +1561,12 @@ let tipFor = null;
 document.addEventListener('mousemove', e => {
   const tip = $('tip');
   const place = () => { tip.hidden = false; const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 16) + 'px'; tip.style.top = Math.min(innerHeight - r.height - 8, e.clientY + 12) + 'px'; };
+  // 직업 기술 설명
+  const skb = e.target.closest && e.target.closest('#skillbar .sk');
+  if (skb && state) {
+    const d = skillDef(+skb.dataset.sk);
+    if (d) { tip.innerHTML = `<div class="tt">${d.name} <span style="font-size:13px;color:#a89070">${SKEYS[+skb.dataset.sk]}</span></div><div>${d.desc}</div><div class="k">다시 쓰기까지 ${d.cd}초 · ${d.lv}레벨에 배움</div>`; tipFor = 'sk'; return place(); }
+  }
   // 왼쪽 위 가호: 이름·단계·효과·남은 시간
   const bf = e.target.closest && e.target.closest('#buffs .bf');
   if (bf && state) {
@@ -1596,7 +1693,7 @@ function ui(force) {
     el.classList.toggle('ending', b.left <= 10);
   }
   for (const b of document.querySelectorAll('#bar .menu button')) b.classList.toggle('on', b.dataset.w === 'map' ? showMap : !$(b.dataset.w).hidden);
-  renderQuick();
+  renderQuick(); renderSkills();
   if (!$('inv').hidden) inv(force);
   if (!$('charWin').hidden) charWin(force);
   if (!$('roster').hidden) roster();

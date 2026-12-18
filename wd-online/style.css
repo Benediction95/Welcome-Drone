@@ -388,3 +388,12 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 #autoWin .ascrs i.on::after { content: '✓'; position: absolute; left: -2px; top: -4px; font-size: 13px; color: #9be37a; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 #autoWin .ascrs i b { position: absolute; right: -3px; bottom: -3px; font: 400 11px var(--serif); color: #fff; background: #2a1c0e; border: 1px solid #7a5a2a; border-radius: 7px; padding: 0 3px; line-height: 13px; }
 #autoWin .ascrs i.none.on { filter: drop-shadow(0 0 4px #f0d28c) grayscale(.6); }
+
+/* 직업 기술 A·S·D: 금빛 메달 + 다시 쓰기까지 남은 시간(시계 방향으로 걷힘) */
+#skillbar { display: flex; gap: 6px; }
+#skillbar .sk { width: 50px; height: 50px; border-radius: 50%; background-size: cover; position: relative; cursor: pointer; filter: drop-shadow(0 2px 4px #000); }
+#skillbar .sk:hover { filter: drop-shadow(0 0 6px #f0d28c) brightness(1.1); }
+#skillbar .sk i { position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(#000c var(--c), transparent 0); pointer-events: none; }
+#skillbar .sk em { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 16px var(--serif); font-style: normal; color: #fff; text-shadow: 0 0 4px #000, 0 0 4px #000; pointer-events: none; }
+#skillbar .sk b { position: absolute; left: -2px; top: -4px; font: 400 12px var(--serif); color: #f0d28c; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+#skillbar .sk.lock { filter: grayscale(1) brightness(.4); } #skillbar .sk.lock em { font-size: 12px; color: #d8c8a8; }
