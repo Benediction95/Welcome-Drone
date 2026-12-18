@@ -7,6 +7,8 @@
   --serif: "SongMyung", "GowunBatang", "Batang", serif; --body: "GowunBatang", "Batang", serif;
 }
 * { box-sizing: border-box; }
+/* 숨긴 창은 확실히 숨김 (display를 따로 준 창도) */
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: #0b0907; color: #d9cdb4; font-family: var(--body); overflow: hidden; }
 /* 검게 그을린 쇠판 + 청동 얇은 테 */
 .frame { background: url(assets/ui/iron.jpg) #1d1a16; border: 9px solid transparent; border-image: url(assets/ui/frame_thin.png) 16 / 16px / 2px; box-shadow: 0 6px 24px #000c; }
