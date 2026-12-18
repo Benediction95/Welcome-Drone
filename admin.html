@@ -39,20 +39,20 @@ header button.pri{background:#fff;color:#1240e0;border-color:#fff}
 .stat span{font-size:13px;color:var(--mute)}
 </style>
 <header><div class="in">
-  <div><h1><a href="index.html" style="color:inherit;text-decoration:none">농업용 드론 납품 서류</a></h1><p>웰컴드론 관리자 · DJI 기체 2026년 납품분부터 — 고객을 누르면 바로 고치고, 계약서·서약서를 바로 내려받아요</p></div>
+  <div><h1><a href="index.html" id="hTitle" style="color:inherit;text-decoration:none">농업용 드론 납품 서류</a></h1><p id="hSub">웰컴드론 관리자 · DJI 기체 2026년 납품분부터 — 고객을 누르면 바로 고치고, 계약서·서약서를 바로 내려받아요</p></div>
   <div class="act">
     <button class="pri" id="btnNew" type="button">+ 신규 작성</button>
-    <button id="btnImport" type="button">엑셀 불러오기</button>
+    <button id="btnImport" class="agri-only" type="button">엑셀 불러오기</button>
     <input id="fileXlsx" type="file" accept=".xlsx,.xls" hidden>
     <button id="btnSet" type="button">설정</button>
     <button id="btnOut" type="button">로그아웃</button>
   </div>
 </div></header>
 <div class="stats"><div class="in">
-  <div class="stat"><b id="sCount">–</b><span>등록 고객 (납품 건)</span></div>
+  <div class="stat"><b id="sCount">–</b><span id="sCountL">등록 고객 (납품 건)</span></div>
   <div class="stat"><b id="sYear">–</b><span id="sYearL">올해 납품</span></div>
   <div class="stat"><b id="sTodo" style="color:var(--warn)">–</b><span id="sTodoL">서명본 빠진 고객</span></div>
-  <div class="stat"><b id="sSum">–</b><span>납품가 합계</span></div>
+  <div class="stat"><b id="sSum">–</b><span id="sSumL">납품가 합계</span></div>
 </div></div>
 
 <style>
@@ -98,17 +98,31 @@ td.ck input,th.ck input{width:22px;min-height:22px;height:22px}
 .links a{color:var(--blue2)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td.num{text-align:start}.stack tr.mh td{padding-inline-start:0;display:block}.stack tr.mh{display:block}}
 </style>
+<style>
+.tabs{max-width:1240px;margin:0 auto;padding:18px 16px 0;display:flex;gap:8px}
+.tabs button{flex:1 1 0;max-width:260px;min-height:52px;border-radius:12px;font-size:17px;font-weight:800;background:var(--card);border:1px solid var(--line);color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs button b{font-size:13px;font-weight:700;background:var(--zone);color:var(--blue2);padding:2px 9px;border-radius:99px}
+.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:var(--sh)}
+.tabs button.on b{background:rgba(255,255,255,.2);color:#fff}
+body[data-tab=ind] .agri-only{display:none!important}
+.osg{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px 16px}
+.osg>div>div{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
+.oshist{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.oshist th,.oshist td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ostag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--zone);color:var(--blue2)}
+</style>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="agri" class="on">농업용 <b id="tnA">–</b></button><button type="button" role="tab" data-tab="ind">산업용 <b id="tnI">–</b></button></div>
 <main>
   <p class="note" id="storeNote">로그인하면 고객 목록이 보여요.</p>
   <div class="tools">
     <input id="q" class="srch" type="search" placeholder="이름, 연락처, 모델, 시리얼, 신고번호, 주소로 찾기" aria-label="검색">
     <select id="fYear" aria-label="연도"><option value="">전체 연도</option></select>
-    <select id="fStatus" aria-label="진행 상태"><option value="">모든 상태</option><option value="0">작성 중</option><option value="1">서류 출력함</option><option value="2">서명본 보관 완료</option><option value="nosign">서명본 빠진 것만</option></select>
+    <select id="fStatus" class="agri-only" aria-label="진행 상태"><option value="">모든 상태</option><option value="0">작성 중</option><option value="1">서류 출력함</option><option value="2">서명본 보관 완료</option><option value="nosign">서명본 빠진 것만</option></select>
     <label class="tog"><input type="checkbox" id="fHidden"> 숨긴 고객 보기 <span id="hidN"></span></label>
   </div>
-  <div class="sel" id="selBar"><b id="selN">0건</b> 선택됨 <button class="pri" id="btnBundle" type="button">선택한 고객 서류 한꺼번에 내려받기 (날짜 폴더 압축)</button><button id="btnHide" type="button">선택한 고객 숨기기</button><button class="ghost" id="btnSelClear" type="button">선택 해제</button></div>
+  <div class="sel" id="selBar"><b id="selN">0건</b> 선택됨 <button class="pri agri-only" id="btnBundle" type="button">선택한 고객 서류 한꺼번에 내려받기 (날짜 폴더 압축)</button><button id="btnHide" type="button">선택한 고객 숨기기</button><button class="ghost" id="btnSelClear" type="button">선택 해제</button></div>
   <div class="card"><div class="scroll"><table class="stack" id="tbl">
-    <thead><tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="모두 선택"></th><th>순번</th><th>납품일자</th><th>고객</th><th>기체</th><th>지역</th><th>납품가</th><th>상태</th><th>서명본</th><th>사진</th></tr></thead>
+    <thead id="thd"><tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="모두 선택"></th><th>순번</th><th>납품일자</th><th>고객</th><th>기체</th><th>지역</th><th>납품가</th><th>상태</th><th>서명본</th><th>신고증명서</th><th>사진</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <div class="empty" id="empty" hidden>아직 고객이 없어요. ‘신규 작성’을 누르거나 ‘엑셀 불러오기’로 고객 목록을 가져오세요.</div></div>
@@ -246,6 +260,7 @@ label input,label select,label textarea{margin-top:3px;color:var(--ink);font-wei
   <div class="row"><button id="npSave" type="button">바꾸기</button></div>
   <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="ghost" id="setClose" type="button">닫기</button></div>
 </div></div>
+<datalist id="indModels"><option value="DJI Matrice 400"><option value="DJI Matrice 350 RTK"><option value="DJI Matrice 300 RTK"><option value="DJI Matrice 30T"><option value="DJI Matrice 4T"><option value="DJI Matrice 4E"><option value="DJI Mavic 3T"><option value="DJI Mavic 3E"><option value="DJI FlyCart 100"></datalist>
 <datalist id="djiModels"><option value="DJI T100"><option value="DJI T70P"><option value="DJI T50"><option value="DJI T25P"><option value="DJI T25"><option value="DJI T40"><option value="DJI T20P"><option value="DJI T30"><option value="DJI T10"></datalist>
 
 <style>
@@ -331,6 +346,11 @@ const SECTIONS=[
  ['금액 · 계약',[['price','총금액 (납품가)','text'],['deposit','계약금','text'],['middle','중도금','text'],['no','계약 번호','text'],['manager','담당자','text'],['seller','매도인','text'],['status','진행 상태','status']]]
 ];
 const DEF={manager:'최 용 진',seller:'이 미 진',status:0,priceAuto:true};
+const IND_SECTIONS=[
+ ['소유자 · 업체',[['name','소유자 · 업체명','text'],['contact','담당자','text'],['phone','연락처','tel'],['address','주소','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email']]],
+ ['기체',[['date','납품 · 신고일','date'],['model','기체 모델','text'],['serial','제작번호 (시리얼)','text'],['regno','기체 신고번호','text'],['prod','제작일','date'],['use','용도','text'],['keep','보관처','text']]],
+ ['금액',[['price','납품가','text']]]
+];
 /* 단가표 (부가세 포함 판매가, 2026-12 기준 · 사용자 제공) */
 const PRICE={
  'DJI T25':{body:13640000,label:'T25 (3WWDZ-20B)',code:'2100053104033',note:'기체 단가에 항공안전기술원 안전성 검사비용 550,000원 포함',nozzle:1430000,charger:2266000,spreader:2090000,adapter:null,bat:{'T25 배터리 (DB800)':1870000,'T30 배터리':2695000}},
@@ -340,7 +360,7 @@ const OPTNAME={nozzle:'확장노즐',charger:'C8000 충전기',spreader:'입제�
 function unitOf(r,k){const P=PRICE[r.model];if(!P)return null;if(/^bat/.test(k)){const b=P.bat;return b[r.batType]??Object.values(b)[0]}return P[k]??null}
 function qtyOf(r,k){const o=r.opts?.[k]||{};const q=num(o.q);return q!==null?q:(o.v?1:0)}
 function calc(r){const P=PRICE[r.model];if(!P)return null;let opt=0;const rows={};for(const [k] of OPTS){const u=unitOf(r,k),q=qtyOf(r,k);rows[k]={u,q,a:u==null?null:u*q};if(u!=null)opt+=u*q}return {P,body:P.body,opt,total:P.body+opt,rows}}
-let store=null, items=new Map(), openId=null, draft=null, dirty=false, sel=new Set();const ocrOk=null,ocrChk=new Set();
+let TAB='agri';const DB={agri:new Map(),ind:new Map()};let store=null, items=DB.agri, openId=null, draft=null, dirty=false, sel=new Set();const ocrOk=null,ocrChk=new Set();
 
 /* ---------- 저장소: 홈페이지 저장소(깃허브)에 비밀번호로 잠근 파일 ---------- */
 const GH={owner:'Benediction95',repo:'welcome-drone',branch:'main',data:'admin/data.enc',dir:'admin/files/'};
@@ -374,15 +394,17 @@ async function login(u,p){
   try{pl=await openData(d,kek)}catch{throw Object.assign(new Error('아이디 또는 비밀번호가 맞지 않아요'),{bad:true})}
   const dek=await crypto.subtle.importKey('raw',fromB64(pl.dek),'AES-GCM',false,['encrypt','decrypt']);
   S={kek,salt,dek,dekRaw:pl.dek,token:pl.token||'',sha:d.sha};
-  items=new Map(Object.entries(pl.customers||{}));store=true;
+  DB.agri=new Map(Object.entries(pl.customers||{}));DB.ind=new Map(Object.entries(pl.industrial||{}));items=DB[TAB];S.rest=restOf(pl);store=true;
 }
-function payload(){return {customers:Object.fromEntries(items),dek:S.dekRaw,token:S.token,updatedAt:new Date().toISOString()}}
+function restOf(pl){const o={...pl};for(const k of ['customers','industrial','dek','token','updatedAt'])delete o[k];return o}
+function payload(){return {...(S.rest||{}),customers:Object.fromEntries(DB.agri),industrial:Object.fromEntries(DB.ind),dek:S.dekRaw,token:S.token,updatedAt:new Date().toISOString()}}
 async function commit(msg){const env={v:1,iter:ITER,salt:toB64(S.salt),...await seal(S.kek,TE.encode(JSON.stringify(payload())))};S.sha=await ghPut(GH.data,TE.encode(JSON.stringify(env)),msg,S.sha)}
 async function mergeLatest(ch,gn){
   const d=await readData();if(!d)return;let pl;
   try{pl=await openData(d,S.kek)}catch{throw new Error('다른 곳에서 비밀번호가 바뀌었어요. 다시 로그인해 주세요.')}
-  const L=pl.customers||{};for(const id of ch)if(items.has(id))L[id]=items.get(id);for(const id of gn)delete L[id];
-  items=new Map(Object.entries(L));if(!S.token&&pl.token)S.token=pl.token;S.sha=d.sha;render();
+  const L={agri:pl.customers||{},ind:pl.industrial||{}},sp=k=>{const i=k.indexOf(':');return [k.slice(0,i),k.slice(i+1)]};
+  for(const k of ch){const [t,id]=sp(k);if(DB[t]?.has(id))L[t][id]=DB[t].get(id)}for(const k of gn){const [t,id]=sp(k);if(L[t])delete L[t][id]}
+  DB.agri=new Map(Object.entries(L.agri));DB.ind=new Map(Object.entries(L.ind));items=DB[TAB];S.rest=restOf(pl);if(!S.token&&pl.token)S.token=pl.token;S.sha=d.sha;render();
 }
 function hhmm(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function setSt(t,c){const el=$('saveSt');if(el){el.textContent=t;el.className=c||''}}
@@ -400,8 +422,8 @@ async function flush(tries=0){
   finally{saving=false}
   if(chg.size||gone.size){if(!/맞지 않거나/.test($('saveSt').textContent))qT=setTimeout(flush,4000)}
 }
-async function put(id,obj){items.set(id,obj);chg.add(id);gone.delete(id);render();queue()}
-async function del(id){items.delete(id);gone.add(id);chg.delete(id);render();queue()}
+async function put(id,obj){items.set(id,obj);chg.add(TAB+':'+id);gone.delete(TAB+':'+id);render();queue()}
+async function del(id){items.delete(id);gone.add(TAB+':'+id);chg.delete(TAB+':'+id);render();queue()}
 addEventListener('beforeunload',e=>{if(chg.size||gone.size||saving||dirty){e.preventDefault();e.returnValue=''}});
 addEventListener('focus',async()=>{if(!S||saving||chg.size||gone.size)return;try{const j=await ghGet(GH.data);if(j&&j.sha!==S.sha){await mergeLatest([],[]);toast('다른 곳에서 고친 내용을 불러왔어요')}}catch{}});
 /* 사진·첨부: 같은 비밀 열쇠로 잠가서 admin/files/ 에 보관 */
@@ -467,30 +489,37 @@ function list(){
     if(st==='nosign'){if(!r.sign||(r.sign.c&&r.sign.p))return false}
     else if(st!==''&&String(r.status??0)!==st)return false;
     if(!q)return true;
-    return [r.name,r.phone,r.model,r.serial,r.regno,r.address,r.region,r.email].join(' ').toLowerCase().includes(q);
+    return [r.name,r.phone,r.model,r.serial,r.regno,r.mfg,r.address,r.region,r.email,r.contact,r.os?.owner,r.os?.sn].join(' ').toLowerCase().includes(q);
   }).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.seq||0)-(a.seq||0));
 }
+function certCell(r){return r.cert?.id?'<span class="sg y">✓ 증명서</span>':r.os?'<span class="sg n">✕ 없음</span>':'<span class="sg q">–</span>'}
+function osSt(r){const st=r.os?.st;return st?`<span class="chip ${st==='처리완료'?'c2':st==='신청'||st==='처리중'?'c1':'c0'}">${esc(st)}</span>`:'<span class="chip c0">기록 없음</span>'}
 function render(){
-  const every=[...items.values()],all=every.filter(r=>!r.hidden),ty=String(new Date().getFullYear());
-  $('sCount').textContent=all.length+'건';const hn=every.length-all.length;$('hidN').textContent=hn?'('+hn+')':'';
-  $('sYear').textContent=all.filter(r=>yearOf(r)===ty).length+'건';$('sYearL').textContent=ty+'년 납품';
-  $('sTodo').textContent=all.filter(r=>r.sign?!(r.sign.c&&r.sign.p):(r.status??0)<2).length+'건';
-  const at=all.map(r=>r.sign?.at||'').sort().pop();$('sTodoL').textContent='서명본 빠진 고객'+(at?' (확인 '+at.slice(5,10).replace('-','/')+')':'');
-  $('sSum').textContent=won(all.reduce((s,r)=>s+(num(r.price)||0),0))+'원';
+  const IND=TAB==='ind',every=[...items.values()],all=every.filter(r=>!r.hidden),ty=String(new Date().getFullYear());
+  $('tnA').textContent=[...DB.agri.values()].filter(r=>!r.hidden).length;$('tnI').textContent=[...DB.ind.values()].filter(r=>!r.hidden).length;
+  $('sCount').textContent=all.length+(IND?'대':'건');$('sCountL').textContent=IND?'등록 산업용 기체':'등록 고객 (납품 건)';const hn=every.length-all.length;$('hidN').textContent=hn?'('+hn+')':'';
+  $('sYear').textContent=all.filter(r=>yearOf(r)===ty).length+(IND?'대':'건');$('sYearL').textContent=ty+(IND?'년 신고·납품':'년 납품');
+  if(IND){$('sTodo').textContent=all.filter(r=>!r.cert?.id).length+'대';$('sTodoL').textContent='신고증명서 없는 기체'}
+  else{$('sTodo').textContent=all.filter(r=>r.sign?!(r.sign.c&&r.sign.p):(r.status??0)<2).length+'건';
+    const at=all.map(r=>r.sign?.at||'').sort().pop();$('sTodoL').textContent='서명본 빠진 고객'+(at?' (확인 '+at.slice(5,10).replace('-','/')+')':'')}
+  $('sSum').textContent=IND?all.filter(r=>r.os?.st==='처리완료').length+'대':won(all.reduce((s,r)=>s+(num(r.price)||0),0))+'원';$('sSumL').textContent=IND?'드론원스톱 신고 처리완료':'납품가 합계';
   const ys=[...new Set(every.map(yearOf).filter(Boolean))].sort().reverse(),cur=$('fYear').value;
   $('fYear').innerHTML='<option value="">전체 연도</option>'+ys.map(y=>`<option${y===cur?' selected':''}>${esc(y)}</option>`).join('');
+  const H=IND?['순번','날짜','소유자 · 업체','기체','지역','신고 상태','신고증명서','사진']:['순번','납품일자','고객','기체','지역','납품가','상태','서명본','신고증명서','사진'];
+  $('thd').innerHTML=`<tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="모두 선택"></th>${H.map(x=>`<th>${x}</th>`).join('')}</tr>`;
   const L=list();
   const mk=r=>(r.date||'').slice(0,7),cnt={};L.forEach(r=>cnt[mk(r)]=(cnt[mk(r)]||0)+1);let prev=null;
-  $('rows').innerHTML=L.map(r=>{const k=mk(r),head=k!==prev?`<tr class="mh"><td colspan="10" data-l=""><div class="mhd"><b>${k?esc(k.slice(0,4))+'년 '+esc(String(+k.slice(5,7)))+'월':'납품일자 없음'}</b><span>${cnt[k]}건</span><i></i></div></td></tr>`:'';prev=k;return head+`<tr data-id="${esc(r.id)}" tabindex="0"${r.hidden?' class="hid"':''}>
+  $('rows').innerHTML=L.map(r=>{const k=mk(r),head=k!==prev?`<tr class="mh"><td colspan="11" data-l=""><div class="mhd"><b>${k?esc(k.slice(0,4))+'년 '+esc(String(+k.slice(5,7)))+'월':'날짜 없음'}</b><span>${cnt[k]}${IND?'대':'건'}</span><i></i></div></td></tr>`:'';prev=k;
+   const who=`<td><div class="who"><span class="av">${esc((r.name||'?').replace(/^\(주\)|^주식회사\s*|^농업회사법인\s*/,'').trim().charAt(0))}</span><div><span class="nm">${esc(r.name||'(이름 없음)')}</span><span class="sub">${esc(r.phone||'')}</span></div></div></td>`;
+   const mdl=`<td><span class="mdl">${esc(r.model||'-')}</span><span class="sub">${esc(r.regno||r.serial||'')}</span></td>`;
+   const ph=`<td>${(r.photos||[]).length?esc((r.photos||[]).length)+'장':''}</td>`;
+   return head+`<tr data-id="${esc(r.id)}" tabindex="0"${r.hidden?' class="hid"':''}>
    <td class="ck"><input type="checkbox" data-ck="${esc(r.id)}"${sel.has(r.id)?' checked':''} aria-label="선택"></td>
-   <td>${esc(r.seq??'')}</td><td>${esc(r.date||'-')}</td>
-   <td><div class="who"><span class="av">${esc((r.name||'?').replace(/^\(주\)|^주식회사\s*/,'').trim().charAt(0))}</span><div><span class="nm">${esc(r.name||'(이름 없음)')}</span><span class="sub">${esc(r.phone||'')}</span></div></div></td>
-   <td><span class="mdl">${esc(r.model||'-')}</span><span class="sub">${esc(r.regno||r.serial||'')}</span></td>
-   <td>${esc(r.region||regionOf(r.address))}</td>
-   <td class="num">${r.price?esc(won(num(r.price)))+'원':''}</td>
+   <td>${esc(r.seq??'')}</td><td>${esc(r.date||'-')}</td>${who}${mdl}
+   <td>${esc(r.region||regionOf(r.address))}</td>`+(IND?`<td>${osSt(r)}${r.hidden?'<span class="chip h">숨김</span>':''}</td><td>${certCell(r)}</td>`:
+   `<td class="num">${r.price?esc(won(num(r.price)))+'원':''}</td>
    <td><span class="chip c${r.status??0}">${STATUS[r.status??0]}</span>${r.hidden?'<span class="chip h">숨김</span>':''}</td>
-   <td>${signCell(r)}</td>
-   <td>${(r.photos||[]).length?esc((r.photos||[]).length)+'장':''}</td></tr>`}).join('');
+   <td>${signCell(r)}</td><td>${certCell(r)}</td>`)+ph+`</tr>`}).join('');
   $('empty').hidden=items.size>0;
   for(const id of [...sel])if(!items.has(id))sel.delete(id);
   selBar();
@@ -511,12 +540,12 @@ $('rows').addEventListener('click',e=>{
   const tr=e.target.closest('tr[data-id]');if(tr)openEditor(tr.dataset.id);
 });
 $('rows').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-id]'))openEditor(e.target.dataset.id)});
-$('ckAll').addEventListener('change',e=>{list().forEach(r=>e.target.checked?sel.add(r.id):sel.delete(r.id));render()});
+$('thd').addEventListener('change',e=>{if(e.target.id==='ckAll')ckAllFn(e)});const ckAllFn=(e=>{list().forEach(r=>e.target.checked?sel.add(r.id):sel.delete(r.id));render()});
 $('btnSelClear').addEventListener('click',()=>{sel.clear();$('ckAll').checked=false;render()});
 
 /* ---------- 편집 ---------- */
 function openEditor(id){
-  openId=id;const base=id&&items.get(id)?items.get(id):{...DEF,date:today()};
+  openId=id;const base=id&&items.get(id)?items.get(id):(TAB==='ind'?{date:today()}:{...DEF,date:today()});
   ocrChk.clear();draft=JSON.parse(JSON.stringify(base));draft.opts=draft.opts||{};draft.photos=draft.photos||[];
   dirty=false;renderEditor();$('ed').classList.add('on');document.body.style.overflow='hidden';
   setTimeout(()=>$('edBody').querySelector('input')?.focus(),50);
@@ -524,23 +553,24 @@ function openEditor(id){
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function fieldHtml([k,lab,type,hint]){
   const v=draft[k]??'';
-  if(k==='model'){const known=Object.keys(PRICE),other=draft._other||(v&&!known.includes(v));
+  if(k==='model'&&TAB==='agri'){const known=Object.keys(PRICE),other=draft._other||(v&&!known.includes(v));
     return `<label>기체 (계약서 기체종류)<select data-f="modelSel" id="f_modelSel"><option value="">기체 고르기</option>${known.map(m=>`<option value="${m}"${m===v?' selected':''}>${m}</option>`).join('')}<option value="__other"${other?' selected':''}>기타 (직접 입력)</option></select>${other?`<input data-f="model" id="f_model" value="${esc(v)}" list="djiModels" placeholder="모델명 입력" style="margin-top:6px">`:''}${PRICE[v]?`<span class="hint">${esc(PRICE[v].label)} · 기체 ${won(PRICE[v].body)}원${PRICE[v].code?' · 융자코드 '+PRICE[v].code:''}</span>`:''}</label>`}
   if(k==='price')return `<label>${lab}<input data-f="price" id="f_price" inputmode="numeric" value="${esc(v===''||v==null?'':won(num(v)))}"><span class="hint" id="priceHint"></span></label>`;
   if(type==='status')return `<label>${lab}<select data-f="status">${STATUS.map((s,i)=>`<option value="${i}"${Number(v||0)===i?' selected':''}>${s}</option>`).join('')}</select></label>`;
-  return `<label>${lab}<input data-f="${k}" id="f_${k}" type="${type==='tel'?'tel':type==='email'?'email':type==='date'?'date':'text'}" value="${esc(v)}"${['price','deposit','middle'].includes(k)?' inputmode="numeric"':''}${k==='model'?' list="djiModels"':''}>${hint?`<span class="hint">${hint}</span>`:''}</label>`;
+  return `<label>${lab}<input data-f="${k}" id="f_${k}" type="${type==='tel'?'tel':type==='email'?'email':type==='date'?'date':'text'}" value="${esc(v)}"${['price','deposit','middle'].includes(k)?' inputmode="numeric"':''}${k==='model'?` list="${TAB==='ind'?'indModels':'djiModels'}"`:''}>${hint?`<span class="hint">${hint}</span>`:''}</label>`;
 }
 function renderEditor(){
   const isNew=!openId;
   $('edTitle').textContent=isNew?'신규 작성':(draft.name||'(이름 없음)')+(draft.model?' · '+draft.model:'');
   $('edDel').hidden=isNew;$('edHide').hidden=isNew;$('edHide').textContent=draft.hidden?'숨김 풀기':'목록에서 숨기기';
+  if(TAB==='ind'){$('edTitle').textContent=isNew?'산업용 신규 작성':(draft.name||'(이름 없음)')+(draft.model?' · '+draft.model:'');$('edBody').innerHTML=indHtml();setDirty(dirty);hydrate();return}
   let h=SECTIONS.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="grid">${fs.map(fieldHtml).join('')}</div></fieldset>`).join('');
   const ocr=true,ocrAll=false,cam=true,P=PRICE[draft.model];
   const pc=k=>(draft.photos||[]).filter(p=>p.opt===k).length;
   h+=`<fieldset><legend>옵션 (계약서 구입 품목)</legend>${P&&Object.keys(P.bat).length>1?`<label style="max-width:320px;margin-bottom:10px">배터리 종류<select data-f="batType" id="f_batType">${Object.entries(P.bat).map(([n,u])=>`<option value="${esc(n)}"${(draft.batType||Object.keys(P.bat)[0])===n?' selected':''}>${esc(n)} · ${won(u)}원</option>`).join('')}</select></label>`:''}${P?'':'<p class="hint" style="margin:0 0 8px">위에서 기체를 고르면 품목마다 단가와 금액이 나와요.</p>'}${ocrAll?`<label class="drop ocr" data-ocr="all">명판 사진 여러 장을 여기에 끌어다 놓으면 시리얼을 읽어서 맞는 칸에 넣어요<br><span class="hint">줄마다 있는 ‘사진’ 버튼에 한 장씩 놓아도 돼요 · 눌러서 고르기</span><input type="file" accept="image/*" multiple data-ocrpick="all" hidden></label><p class="hint" id="ocrMsg" style="margin:6px 0 0"></p>`:''}<div class="scroll"><table class="opt"><thead><tr><th>품목</th><th>수량</th><th>제품 시리얼 / 내용</th><th class="amt">금액</th>${cam?'<th></th>':''}</tr></thead><tbody>${OPTS.map(([k,l])=>{const o=draft.opts[k]||{},n=pc(k);const nm=P?(/^bat/.test(k)?l:(OPTNAME[k]||l)):l;return `<tr><td>${esc(nm)}<span class="sub" id="unit_${k}"></span></td><td><input data-o="${k}" data-p="q" id="o_${k}_q" inputmode="numeric" value="${esc(o.q??'')}" aria-label="${l} 수량"></td><td><input data-o="${k}" data-p="v" id="o_${k}_v" value="${esc(o.v??'')}" aria-label="${l} 시리얼"${ocrChk.has(k)?' class="ocrchk" title="사진에서 읽은 값이에요 — 명판과 맞는지 확인해 주세요"':''}></td><td class="amt" id="amt_${k}"></td>${cam?`<td class="cam"><label class="camb${n?' has':''}" data-camdrop="${k}" title="${l} 사진을 끌어다 놓거나 눌러서 고르기${ocr?' — 시리얼을 읽어서 넣어요':''}">사진${n?' '+n:''}<input type="file" accept="image/*" data-ocrpick="${k}" hidden></label></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="3" style="text-align:right;font-weight:700">옵션 합계</td><td class="amt" id="amt_sum" style="font-weight:800"></td>${cam?'<td></td>':''}</tr></tfoot></table></div></fieldset>`;
   h+=`<fieldset><legend>특이사항</legend><textarea data-f="note" id="f_note" rows="4">${esc(draft.note||'')}</textarea></fieldset>`;
   h+=`<fieldset><legend>사진 · 자료</legend><div class="photos" id="phs">${(draft.photos||[]).map((p,i)=>photoHtml(p,i)).join('')}${assets?'<label class="addph" for="phIn">+ 사진·PDF 추가</label>':''}</div><input type="file" id="phIn" accept="image/*,application/pdf" multiple hidden></fieldset>`;
-  h+=`${signBox()}<div class="docs"><h3>서류 만들기</h3><div class="hint" id="docHint"></div><p class="miss" id="miss"></p><div class="row"><button class="pri" type="button" id="mkContract">계약서 (한글)</button><button class="pri" type="button" id="mkPledge">서약서 (워드)</button><button type="button" id="mkBundle">둘 다 날짜 폴더로 압축</button></div>${draft.driveUrl&&/^https:\/\//.test(draft.driveUrl)?`<p class="hint" style="margin:8px 0 0">드라이브에 넣은 적 있어요${draft.driveAt?' ('+esc(draft.driveAt.slice(0,10))+')':''} · <a href="${esc(draft.driveUrl)}" target="_blank" rel="noopener">날짜 폴더 열기</a></p>`:''}</div>`;
+  h+=`${osBox()}${certBox()}${signBox()}<div class="docs"><h3>서류 만들기</h3><div class="hint" id="docHint"></div><p class="miss" id="miss"></p><div class="row"><button class="pri" type="button" id="mkContract">계약서 (한글)</button><button class="pri" type="button" id="mkPledge">서약서 (워드)</button><button type="button" id="mkBundle">둘 다 날짜 폴더로 압축</button></div>${draft.driveUrl&&/^https:\/\//.test(draft.driveUrl)?`<p class="hint" style="margin:8px 0 0">드라이브에 넣은 적 있어요${draft.driveAt?' ('+esc(draft.driveAt.slice(0,10))+')':''} · <a href="${esc(draft.driveUrl)}" target="_blank" rel="noopener">날짜 폴더 열기</a></p>`:''}</div>`;
   $('edBody').innerHTML=h;updDocHint();setDirty(dirty);updCalc();hydrate();
 }
 function updCalc(){
@@ -557,11 +587,45 @@ function updCalc(){
     else ph.innerHTML=`직접 넣은 금액이에요. 단가표로 계산하면 ${won(c.total)}원 <button type="button" class="mini" data-act="recalc">이 금액으로</button>`;
   }
 }
+function indHtml(){
+  let h=IND_SECTIONS.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="grid">${fs.map(fieldHtml).join('')}</div></fieldset>`).join('');
+  h+=`<fieldset><legend>특이사항</legend><textarea data-f="note" id="f_note" rows="4">${esc(draft.note||'')}</textarea></fieldset>`;
+  h+=`<fieldset><legend>사진 · 자료</legend><div class="photos" id="phs">${(draft.photos||[]).map((p,i)=>photoHtml(p,i)).join('')}<label class="addph" for="phIn">+ 사진·PDF 추가</label></div><input type="file" id="phIn" accept="image/*,application/pdf" multiple hidden></fieldset>`;
+  return h+certBox()+osBox();
+}
+const f8=v=>/^\d{8}$/.test(String(v||''))?String(v).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'):(v||'');
+function osBox(){
+  const o=draft.os;if(!o)return '';
+  const row=(l,v)=>v?`<div><span class="hint">${l}</span><div>${esc(v)}</div></div>`:'';
+  return `<fieldset><legend>드론원스톱 신고 내용 <span class="ostag">${esc(o.st||'')}</span></legend><div class="grid osg">${row('신고번호',o.reg)}${row('제작번호',o.sn)}${row('제작일',f8(o.prod))}${row('신고상 소유자',o.owner)}${row('생년월일 · 설립일',f8(o.birth))}${row('연락처',o.phone)}${row('소유자 주소',o.addr)}${row('보관처',o.keep)}${row('용도',o.profit)}${row('중량 구분',o.wclass)}${row('자체중량 / 최대이륙중량',o.w?o.w+'kg / '+o.mtow+'kg':'')}${row('규격',o.std)}${row('카메라',o.cam)}${row('변경 · 이전 전',o.chgB)}${row('변경 · 이전 후',o.chgA)}</div>
+  <div class="scroll"><table class="oshist"><thead><tr><th>신청번호</th><th>신청일</th><th>신고 종류</th><th>처리 상태</th></tr></thead><tbody>${(o.hist||[]).map(x=>`<tr><td>${esc(x.no)}</td><td>${esc(x.ymd)}</td><td>${esc(x.kind)}</td><td>${esc(x.st)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="hint" style="margin:8px 0 0">드론원스톱 민원 신청 이력에서 ${esc((o.at||'').slice(0,10))}에 가져온 내용이에요.</p></fieldset>`;
+}
+function certBox(){
+  const c=draft.cert;
+  return `<fieldset><legend>초경량비행장치 신고증명서</legend>${c?.id?`<p style="margin:0 0 8px"><span class="sg y">✓ 보관 중</span> ${esc(c.name||'')} · <a href="#" data-open="${esc(c.id)}">보기</a> · <a href="#" data-certdl="1">내려받기</a></p>`:'<p class="hint" style="margin:0 0 8px">아직 신고증명서가 없어요.</p>'}${openId?`<label class="drop${c?.id?' ok':''}" data-certdrop="1">신고증명서 PDF를 여기에 끌어다 놓기${c?.id?' (바꾸기)':''}<br><span class="hint">또는 눌러서 고르기</span><input type="file" accept="application/pdf,image/*" data-certpick="1" hidden></label>`:''}</fieldset>`;
+}
+async function certUpload(id,files){
+  const f=[...files][0];if(!f)return;
+  if(!/pdf|image\//.test(f.type)&&!/\.(pdf|jpe?g|png)$/i.test(f.name)){toast('PDF나 사진 파일을 넣어 주세요');return}
+  const cur=items.get(id);if(!cur){toast('먼저 저장해 주세요');return}
+  try{toast('신고증명서 올리는 중…');const r=await assets.upload(f);
+    const cert={id:r.id,name:f.name,type:r.contentType,reg:(f.name.match(/C\d[A-Z]{2}\d{7}/)||[''])[0],at:new Date().toISOString()};
+    await put(id,{...items.get(id),cert});if(openId===id&&draft){draft.cert=cert;renderEditor()}toast(`${cur.name||''} 신고증명서를 보관했어요`)}
+  catch(e){toast(e.message||'올리지 못했어요')}
+}
+$('edBody').addEventListener('change',e=>{if(!e.target.dataset?.certpick)return;const fs=[...e.target.files];e.target.value='';if(fs.length)certUpload(openId,fs)});
+$('edBody').addEventListener('dragover',e=>{const z=e.target.closest('[data-certdrop]');if(!z||!hasFiles(e))return;e.preventDefault();z.classList.add('over')});
+$('edBody').addEventListener('dragleave',e=>{const z=e.target.closest('[data-certdrop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
+$('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-certdrop]');if(!z||!hasFiles(e))return;e.preventDefault();e.stopPropagation();z.classList.remove('over');certUpload(openId,e.dataTransfer.files)});
+$('edBody').addEventListener('click',async e=>{if(!e.target.closest('[data-certdl]'))return;e.preventDefault();const c=draft?.cert;if(!c?.id)return;
+  try{const u=await fileUrl(c.id);const a=document.createElement('a');a.href=u;a.download=c.name||'초경량비행장치 신고증명서.pdf';document.body.appendChild(a);a.click();a.remove()}catch(err){toast(err.message)}});
 function photoHtml(p,i){
   const isPdf=/pdf/i.test(p.type||'')||/\.pdf$/i.test(p.name||'');
   return `<div class="ph">${isPdf?`<a class="pdf" href="#" data-open="${esc(p.id)}">PDF<br>${esc(p.name||'')}</a>`:`<img alt="${esc(p.name||'첨부 사진')}" data-fid="${esc(p.id)}" data-big="1">`}<button type="button" data-rm="${i}">빼기</button><span>${esc(p.name||'')}</span></div>`;
 }
 function updDocHint(){
+  if(!$('docHint'))return;
   const d=draft.date?draft.date.slice(2).replace(/-/g,'.'):'(납품일자 없음)';
   $('docHint').textContent=`${draft.name||'이름'}_한빛드론 상품매매계약서.hwpx · ${draft.name||'이름'}_최종 사용자 및 최종 사용 서약서.docx 로 내려받아요. 압축은 ‘${d}’ 폴더째 들어 있어서 드라이브 ‘대조’ 폴더에 그대로 올리면 돼요.`;
   const m=[];if(!draft.name)m.push('이름');if(!draft.date)m.push('납품일자');if(!draft.model)m.push('모델명');if(!draft.serial)m.push('기체 시리얼');if(!draft.regno)m.push('신고번호');if(!draft.email)m.push('이메일');if(!draft.address)m.push('주소');if(!draft.price)m.push('총금액');
@@ -623,6 +687,19 @@ $('edDel').addEventListener('click',async()=>{
   try{await del(openId);dirty=false;openId=null;$('ed').classList.remove('on');document.body.style.overflow='';toast('지웠어요')}catch{toast('지우지 못했어요')}
 });
 $('btnNew').addEventListener('click',()=>openEditor(null));
+function setTab(t){
+  if(t===TAB)return;if($('ed').classList.contains('on')){toast('먼저 고객 화면을 닫아 주세요');return}
+  TAB=t;items=DB[t];sel.clear();$('q').value='';$('fStatus').value='';$('fYear').value='';document.body.dataset.tab=t;
+  document.querySelectorAll('.tabs [data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
+  $('dropHint').textContent=t==='ind'?'기체 줄 위에 놓으면 그 기체의 신고증명서로 올라가요':'고객 줄 위에 놓으면 그 고객의 서명본으로 올라가요';
+  $('btnNew').textContent=t==='ind'?'+ 산업용 신규 작성':'+ 신규 작성';
+  $('hTitle').textContent=t==='ind'?'산업용 드론 기록':'농업용 드론 납품 서류';
+  $('hSub').textContent=t==='ind'?'웰컴드론 관리자 · DJI 산업용 기체 — 소유자·기체·드론원스톱 신고 내용과 신고증명서를 모아 둬요':'웰컴드론 관리자 · DJI 기체 2026년 납품분부터 — 고객을 누르면 바로 고치고, 계약서·서약서를 바로 내려받아요';
+  try{sessionStorage.setItem('wdTab',t)}catch{}
+  render();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+document.body.dataset.tab='agri';
 $('edHide').addEventListener('click',async()=>{
   if(!openId)return;const h=!draft.hidden;
   try{const base=items.get(openId)||{};await put(openId,{...base,hidden:h,updatedAt:new Date().toISOString()});draft.hidden=h;renderEditor();toast(h?'목록에서 숨겼어요. ‘숨긴 고객 보기’로 다시 볼 수 있어요.':'숨김을 풀었어요')}
@@ -780,7 +857,7 @@ addEventListener('dragover',e=>{if(hasFiles(e)){e.preventDefault();$('dropHint')
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('dropHint').classList.remove('on')});
 addEventListener('drop',e=>{if(hasFiles(e))e.preventDefault();$('dropHint').classList.remove('on');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
 $('rows').addEventListener('dragover',e=>{const tr=e.target.closest('tr[data-id]');if(!tr||!hasFiles(e))return;e.preventDefault();document.querySelectorAll('tr.over').forEach(x=>x!==tr&&x.classList.remove('over'));tr.classList.add('over')});
-$('rows').addEventListener('drop',e=>{const tr=e.target.closest('tr[data-id]');if(!tr||!hasFiles(e))return;e.preventDefault();e.stopPropagation();tr.classList.remove('over');$('dropHint').classList.remove('on');uploadSigned(tr.dataset.id,e.dataTransfer.files)});
+$('rows').addEventListener('drop',e=>{const tr=e.target.closest('tr[data-id]');if(!tr||!hasFiles(e))return;e.preventDefault();e.stopPropagation();tr.classList.remove('over');$('dropHint').classList.remove('on');if(TAB==='ind')certUpload(tr.dataset.id,e.dataTransfer.files);else uploadSigned(tr.dataset.id,e.dataTransfer.files)});
 $('edBody').addEventListener('dragover',e=>{const z=e.target.closest('[data-drop]');if(!z||!hasFiles(e))return;e.preventDefault();z.classList.add('over')});
 $('edBody').addEventListener('dragleave',e=>{const z=e.target.closest('[data-drop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
 $('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(!z||!hasFiles(e))return;e.preventDefault();e.stopPropagation();z.classList.remove('over');if(dirty){toast('먼저 저장을 눌러 주세요');return}uploadSigned(openId,e.dataTransfer.files,e.dataTransfer.files.length===1?z.dataset.drop:null)});
@@ -869,7 +946,7 @@ $('edBody').addEventListener('dragleave',e=>{const z=e.target.closest('[data-cam
 $('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-camdrop]');if(!z||!hasFiles(e))return;e.preventDefault();e.stopPropagation();z.classList.remove('over');optPhoto(z.dataset.camdrop,e.dataTransfer.files)});
 
 /* ---------- 엑셀 불러오기 ---------- */
-$('btnImport').addEventListener('click',()=>$('fileXlsx').click());
+$('btnImport').addEventListener('click',()=>{if(TAB!=='agri')return;$('fileXlsx').click()});
 $('fileXlsx').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
