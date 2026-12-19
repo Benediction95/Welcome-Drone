@@ -88,7 +88,7 @@ function showLobby(c) {
   if (c) $('mychar').textContent = `${myId} · Lv.${c.level} · ${(CLS[c.cls] || CLS.knight)[0]} · ${c.weapon ? WNAME[c.weapon] : '맨손'}`;
 }
 function renderRooms(list) {
-  const html = list.length ? list.map(r => `<div class="room ${r.count >= r.max ? 'full' : ''}" data-n="${esc(r.name)}" data-l="${r.locked ? 1 : 0}"><span>${r.locked ? '🔒 ' : ''}${esc(r.name)}${r.avg ? ` <span class="hint">평균 Lv${r.avg}</span>` : ''}</span><span class="ppl">${r.count}/${r.max} · ${r.people.slice(0, 4).map(esc).join(', ')}${r.people.length > 4 ? ' 외' : ''}</span></div>`).join('')
+  const html = list.length ? list.map(r => `<div class="room ${r.count >= r.max ? 'full' : ''}" data-n="${esc(r.name)}" data-l="${r.locked ? 1 : 0}"><span>${r.locked ? '🔒 ' : ''}${esc(r.name)}${r.avg ? ` <span class="hint">평균 Lv${r.avg}</span>` : ''}</span><span class="ppl">${r.people.slice(0, 4).map(esc).join(', ')}${r.people.length > 4 ? ' 외' : ''}</span></div>`).join('')
     : '<div class="hint" style="padding:12px">열린 방이 없어요. 오른쪽에서 방을 만들어 보세요.</div>';
   const el = $('roomlist'); if (el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html;
   el.querySelectorAll('.room').forEach(d => d.onclick = () => {
