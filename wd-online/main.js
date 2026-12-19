@@ -1620,6 +1620,9 @@ function scrollTick(now) {
 function lootWant(d) {
   if (d.kind === 'gold') return true;
   if (SET.loot === 2) return false;   // 금화만
+  // 가방이 가득 차면 금화와 이미 있는 묶음(물약·주문서·화살)에 보탤 것만 줍고, 나머지는 건너뛰고 사냥을 이어감
+  const bag = (state && state.self && state.self.bag) || [];
+  if (bag.length >= ((DATA && DATA.bagSize) || 64) && !(['potion', 'scroll', 'arrows'].includes(d.kind) && bag.some(b => b.kind === d.kind && b.type === d.type))) return false;
   if (d.kind === 'weapon' || d.kind === 'armor') return !!d.set || (d.rarity || 0) >= (SET.lootMin || 0);
   return !!SET.lootEtc;
 }
