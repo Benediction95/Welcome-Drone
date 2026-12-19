@@ -336,6 +336,15 @@ const Net = (() => {
       }
       if (!me.id) return;
       if (o.t === 'rooms') return sendRooms();
+      if (o.t === 'market' && o.op === 'item') {   // 물건 하나의 매물 모두 (싼 순)
+        const list = await rpc('wd_market_item', { p_kind: o.kind, p_type: o.type });
+        return emit({ t: 'mkItem', kind: o.kind, type: o.type, list: Array.isArray(list) ? list : [] });
+      }
+      if (o.t === 'market' && o.op === 'fair') {   // 올릴 물건의 추천 값
+        const it = ((me.char && me.char.bag) || []).find(i => i.id === o.itemId); if (!it) return;
+        const r = await rpc('wd_market_fair', { p_item: it });
+        return emit({ t: 'mkFair', itemId: o.itemId, r });
+      }
       if (o.t === 'market' && (o.op === 'stats' || o.op === 'hot')) {   // 시세
         const r = o.op === 'hot' ? await rpc('wd_market_hot', {}) : await rpc('wd_market_stats', { p_kind: o.kind, p_type: o.type, p_plus: o.plus || 0, p_tier: o.tier || 0 });
         return emit({ t: 'mkStats', op: o.op, key: o.key, r });
@@ -358,8 +367,8 @@ const Net = (() => {
             msg = { post: '거래시장에 올렸어요', cancel: '물건을 가방으로 되돌렸어요', buy: '샀어요! 가방에 넣었어요', claim: r.got ? `판매 대금 금화 ${r.got}개를 받았어요` : '받을 대금이 없어요' }[o.op];
           }
         }
-        const [list, mine] = await Promise.all([rpc('wd_market_list', {}), rpc('wd_market_mine', { p_token: me.token, p_name: me.id })]);
-        return emit({ t: 'market', list, proceeds: (mine && mine.proceeds) || 0, bag: (me.char && me.char.bag) || [], gold: (me.char && me.char.gold) || 0, me: me.id, msg, bad });
+        const [groups, mine] = await Promise.all([rpc('wd_market_groups', {}), rpc('wd_market_mine', { p_token: me.token, p_name: me.id })]);
+        return emit({ t: 'market', groups: Array.isArray(groups) ? groups : [], mine: (mine && mine.list) || [], proceeds: (mine && mine.proceeds) || 0, bag: (me.char && me.char.bag) || [], gold: (me.char && me.char.gold) || 0, me: me.id, msg, bad, op: o.op });
       }
       if (o.t === 'clanRpc') {   // 혈맹: 수퍼베이스에 저장하고 결과를 돌려줌
         const T = { create: ['wd_clan_create', { p_clan: o.name }], invite: ['wd_clan_invite', { p_target: o.name }], join: ['wd_clan_join', { p_clan: o.name }],

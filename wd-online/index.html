@@ -46,20 +46,34 @@
   <div id="mychar"></div><button id="btnCharSel" class="ghost small">캐릭터 선택으로</button>
   <div class="ltabs"><span data-lt="rooms" class="on">방 목록</span><span data-lt="market">거래시장</span></div>
   <div id="lt_market" hidden>
-    <div class="mwrap">
-      <div class="mleft">
-        <div class="mtop"><span id="mGold"></span><span id="mProc"></span><button id="mClaim" class="small">대금 받기</button><span id="mLive"><i></i>실시간</span><input id="mFind" placeholder="물건 이름 찾기"></div>
-        <div class="mlist"><table id="mTable"></table></div>
-        <div class="title" style="margin-top:10px">내 물건 올리기 <span class="hint">(장비·2단계 이상 스크롤만 · 상점 물건은 안 돼요 · 한 번에 10개까지)</span></div>
-        <div class="mpost"><div id="mBag" class="grid"></div><div class="mform"><div id="mSel" class="hint">물건을 고르세요</div><input id="mPrice" type="number" min="1" placeholder="값 (금화)"><button id="mPost">올리기</button></div></div>
-        <div id="mMsg"></div>
+    <div class="mtop"><span id="mGold"></span><span id="mProc"></span><button id="mClaim" class="small">대금 받기</button><span id="mLive"><i></i>실시간</span><span id="mTotal" class="hint"></span><input id="mFind" placeholder="물건 이름 찾기"></div>
+    <div class="mwrap3">
+      <div class="mcats" id="mCats"></div>
+      <div class="mmain">
+        <div id="mGroupsView">
+          <div class="mhead"><span class="hint">물건을 누르면 올라온 매물이 싼 순서로 모두 보여요</span><select id="mSort"><option value="new">최근 올라온 순</option><option value="n">매물 많은 순</option><option value="low">싼 순</option><option value="high">비싼 순</option><option value="name">이름 순</option></select></div>
+          <div class="mlist big"><table id="mGroups"></table></div>
+        </div>
+        <div id="mItemView" hidden>
+          <div class="mhead"><button id="mBack" class="small">← 물건 목록</button><b id="mItemName"></b><span id="mItemN" class="hint"></span></div>
+          <div class="mlist big"><table id="mTable"></table></div>
+        </div>
       </div>
       <div class="mright">
         <div class="title">시세</div>
-        <div id="mStatName" class="hint">물건 줄을 누르면 그 물건의 시세가 보여요</div>
-        <canvas id="mChart" width="300" height="150"></canvas>
+        <div id="mStatName" class="hint">물건을 누르면 그 물건의 시세가 보여요</div>
+        <canvas id="mChart" width="300" height="130"></canvas>
         <div id="mStatNums"></div>
-        <div class="title" style="margin-top:10px">최근 7일 많이 거래된 물건</div>
+        <div class="title" style="margin-top:8px">내 물건 올리기 <span class="hint">(장비·고서·2단계 이상 스크롤 · 한 번에 10개까지)</span></div>
+        <div id="mBag" class="grid"></div>
+        <div class="mform"><div id="mSel" class="hint">물건을 고르세요</div>
+          <div id="mFair" class="hint"></div>
+          <div class="mprice"><button data-pm="0.9" class="small" title="추천 값보다 10% 싸게">−10%</button><input id="mPrice" type="number" min="1" placeholder="값 (금화)"><button data-pm="1.1" class="small" title="추천 값보다 10% 비싸게">+10%</button><button id="mPost">올리기</button></div>
+        </div>
+        <div id="mMsg"></div>
+        <div class="title" style="margin-top:8px">내가 올린 물건 <span id="mMineN" class="hint"></span></div>
+        <div id="mMine"></div>
+        <div class="title" style="margin-top:8px">최근 7일 많이 거래된 물건</div>
         <div id="mHot"></div>
       </div>
     </div>
