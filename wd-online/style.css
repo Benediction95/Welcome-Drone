@@ -542,3 +542,4 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 #who b { color: #f0d28c; font-weight: 400; } #who i { font-style: normal; color: #8a7a5a; }
 
 #party .pm .go { margin-left: auto; font-size: 11px; padding: 1px 7px; cursor: pointer; }
+#roster td.cls { color: #8a5a2a; font-size: 12px; white-space: nowrap; }

@@ -370,10 +370,15 @@ async function loadMap() {
 
 // ---------- 상태 받기 ----------
 function onState(s) {
-  prev = {};
-  if (state) for (const e of [...state.players, ...state.monsters]) prev[e.id] = e;
   const nowT = performance.now(); if (lastStateAt) snapIv = snapIv * 0.8 + Math.max(40, Math.min(250, nowT - lastStateAt)) * 0.2;
   state = s; lastStateAt = nowT;
+  // 움직임 기록: 받은 시각과 자리를 몇 개 쌓아 두고, 조금 지난 시각을 그 사이로 이어 그림 (받는 간격이 들쭉날쭉해도 뚝뚝 끊기지 않게)
+  const seen = new Set();
+  for (const e of [...s.players, ...s.monsters]) {
+    seen.add(e.id); const h = TRAIL[e.id] || (TRAIL[e.id] = []);
+    h.push({ t: nowT, x: e.x, y: e.y }); if (h.length > 8) h.shift();
+  }
+  for (const k in TRAIL) if (!seen.has(k)) delete TRAIL[k];
   for (const e of s.events || []) {
     if (e.type === 'chat') log(`<b>${esc(e.from)}</b>: ${esc(e.text)}`, 'chat', true);
     else if (e.type === 'whisper') log(e.to ? `[귓속말 → ${esc(e.to)}] ${esc(e.text)}` : `[귓속말 ${esc(e.from)}] ${esc(e.text)}`, 'whisper', true);
@@ -549,9 +554,17 @@ function toWorld(sx, sy) {
   const px = sx - cv.width / 2 + view.x, py = sy - cv.height / 2 + 20 + view.y;
   return { x: (py / (TH / 2) + px / (TW / 2)) / 2, y: (py / (TH / 2) - px / (TW / 2)) / 2 };
 }
+const TRAIL = {};
 function lerpEnt(e) {
-  const p = prev[e.id]; const a = Math.min(1, (performance.now() - lastStateAt) / snapIv);
-  return p ? { x: p.x + (e.x - p.x) * a, y: p.y + (e.y - p.y) * a } : { x: e.x, y: e.y };
+  const h = TRAIL[e.id]; if (!h || h.length < 2) return { x: e.x, y: e.y };
+  const rt = performance.now() - Math.min(220, snapIv * 1.4);   // 한 박자 남짓 뒤의 모습을 그림
+  let i = h.length - 1; while (i > 0 && h[i - 1].t > rt) i--;
+  if (i === 0) return { x: h[0].x, y: h[0].y };
+  const a = h[i - 1], b = h[i];
+  if (rt >= b.t) return { x: b.x, y: b.y };
+  if (Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > 4) return { x: b.x, y: b.y };   // 순간이동은 이어 그리지 않음
+  const k = (rt - a.t) / Math.max(1, b.t - a.t);
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
 }
 const tileAt = (x, y) => (x < 0 || y < 0 || x >= map.w || y >= map.h) ? 255 : map.tiles[y * map.w + x];
 const hash = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -2212,7 +2225,7 @@ function inv(force) {
 // ---------- 사람 목록 ----------
 function roster() {
   const list = (state.roster || []).slice().sort((a, b) => (b.level || 0) - (a.level || 0));
-  const html = `<table>${list.map(r => `<tr class="${r.me ? 'me' : ''}"><td>${esc(r.name)}${r.dead ? ' <span class="hint">(쓰러짐)</span>' : ''}</td><td class="r">Lv ${r.level || '-'}</td><td class="r">${r.bounty ? '현상금 ' + r.bounty : r.pk ? 'PK ' + r.pk : ''}</td><td class="r">${r.me ? '' : `<span class="w" data-n="${esc(r.name)}">귓속말</span>`}</td><td class="r">${r.me ? '' : r.ai ? (r.rec ? '<span class="tag">영입됨</span>' : `<button class="small ask" data-op="recruit" data-n="${esc(r.name)}">영입</button>`) : (r.party ? '<span class="tag">파티원</span>' : `<button class="small ask" data-op="party" data-n="${esc(r.name)}">파티</button>`)}</td></tr>`).join('')}</table><div class="hint" style="margin-top:6px">${list.length}명 접속 중</div>`;
+  const html = `<table>${list.map(r => `<tr class="${r.me ? 'me' : ''}"><td>${esc(r.name)}${r.dead ? ' <span class="hint">(쓰러짐)</span>' : ''}</td><td class="cls">${CLS[r.cls] ? CLS[r.cls][0] : ''}</td><td class="r">Lv ${r.level || '-'}</td><td class="r">${r.bounty ? '현상금 ' + r.bounty : r.pk ? 'PK ' + r.pk : ''}</td><td class="r">${r.me ? '' : `<span class="w" data-n="${esc(r.name)}">귓속말</span>`}</td><td class="r">${r.me ? '' : r.ai ? (r.rec ? '<span class="tag">영입됨</span>' : `<button class="small ask" data-op="recruit" data-n="${esc(r.name)}">영입</button>`) : (r.party ? '<span class="tag">파티원</span>' : `<button class="small ask" data-op="party" data-n="${esc(r.name)}">파티</button>`)}</td></tr>`).join('')}</table><div class="hint" style="margin-top:6px">${list.length}명 접속 중</div>`;
   const el = $('rosterBody'); if (el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html;
   el.querySelectorAll('.w').forEach(w => w.onclick = () => { const c = $('chat'); c.value = `/귓 ${w.dataset.n} `; c.focus(); });
   // 이 창에서 바로 영입(이 세계 사람) · 파티 신청(모험가)
