@@ -437,7 +437,7 @@ function impact(e, t) {
   // 변신한 사람의 공격: 변신마다 다른 맞는 순간 효과
   if (src && src.tf && TFS[src.tf]) {
     fx.push({ k: 'tfhit', tf: src.tf, x: e.x, y: e.y, t, dx, dy });
-    if (PCOL['tf_' + src.tf]) for (let i = 0; i < 16; i++) { const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 2.6, v = 2 + Math.random() * 5; parts2.push({ x: e.x, y: e.y, t, ox: 0, oy: -40 - Math.random() * 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3 - Math.random() * 2, mat: 'tf_' + src.tf, s: 2 + Math.random() * 2.5, glow: 1 }); }
+    if (PCOL['tf_' + src.tf]) for (let i = 0, nP = src.tf === 'stars' ? 4 : 16; i < nP; i++) { const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 2.6, v = 2 + Math.random() * 5; parts2.push({ x: e.x, y: e.y, t, ox: 0, oy: -40 - Math.random() * 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3 - Math.random() * 2, mat: 'tf_' + src.tf, s: 2 + Math.random() * 2.5, glow: 1 }); }
     if (src.tf === 'rock' || src.tf === 'ember') { const me = myEnt(); if (me && Math.hypot(me.x - e.x, me.y - e.y) < 14) { SHK.amp = src.tf === 'rock' ? 9 : 6; SHK.until = t + 280; } }
   }
   // 파편
@@ -1036,10 +1036,24 @@ function tfSwing(e, sx, base) {
     const gr = g.createLinearGradient(x0, y0, x0 + Math.cos(th) * L, y0 + Math.sin(th) * L * 0.5); gr.addColorStop(0, 'rgba(168,232,255,0)'); gr.addColorStop(1, `rgba(216,244,255,${fade})`);
     g.strokeStyle = gr; g.lineWidth = 7; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(th) * L, y0 + Math.sin(th) * L * 0.5); g.stroke();
     g.fillStyle = '#e8faff'; for (let i = 0; i < 5; i++) { const d = L * (0.3 + i * 0.15), x = x0 + Math.cos(th) * d + Math.sin(i * 3) * 8, y = y0 + Math.sin(th) * d * 0.5 + Math.cos(i * 3) * 6; g.globalAlpha = fade; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 3, y); g.lineTo(x, y + 6); g.lineTo(x - 3, y); g.fill(); }
-  } else if (T.fx === 'stars') {   // 별무리: 금빛 궤적 뒤로 별똥별이 흩날림
-    const p = arc(86, -150, 35, 12, '#ffd860');
-    g.fillStyle = '#fff6d0'; for (let i = 0; i < 7; i++) { const k = i / 7, x = p.x - Math.cos(th) * 30 * k + Math.sin(i * 5.3) * 10, y = p.y - Math.sin(th) * 12 * k - 8 * k + Math.cos(i * 4.1) * 6; g.globalAlpha = fade * (1 - k); star(x, y, 5 - k * 3); }
-    const gr = g.createRadialGradient(p.x, p.y, 1, p.x, p.y, 26); gr.addColorStop(0, `rgba(255,246,208,${fade})`); gr.addColorStop(1, 'rgba(255,200,80,0)'); g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, 26, 0, 7); g.fill();
+  } else if (T.fx === 'stars') {   // 별무리: 휘두르는 쪽이 화려하게 — 두 겹 금빛 궤적, 칼끝의 큰 별, 휘두를 때 터지는 빛, 궤적을 따라 이어지는 별자리
+    const halo = g.createRadialGradient(sx, cy, 4, sx, cy, 110); halo.addColorStop(0, `rgba(255,224,138,${0.35 * fade})`); halo.addColorStop(1, 'rgba(255,200,80,0)');
+    g.fillStyle = halo; g.beginPath(); g.ellipse(sx, cy + 10, 110, 70, 0, 0, 7); g.fill();
+    arc(112, -170, 55, 22, '#ffb030', 0.6); arc(104, -170, 55, 10, '#ffe08a', 0.6); const p = arc(96, -170, 55, 4, '#fff6d0', 0.6);
+    const a0 = th + side * -170 * Math.PI / 180, a1 = th + side * 55 * Math.PI / 180, cur = a0 + (a1 - a0) * u;
+    // 궤적을 따라 남는 별자리: 별 여섯이 가는 선으로 이어짐
+    const pts = []; for (let i = 1; i <= 6; i++) { const a = a0 + (cur - a0) * (i / 6.5), R = 104 + Math.sin(i * 2.3) * 12; pts.push([sx + Math.cos(a) * R, cy + 14 + Math.sin(a) * R * 0.6]); }
+    g.strokeStyle = '#fff0c0'; g.lineWidth = 1; g.globalAlpha = 0.7 * fade; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.lineTo(p.x, p.y); g.stroke();
+    g.fillStyle = '#fff6d0'; pts.forEach((q, i) => { g.globalAlpha = fade * (0.5 + 0.5 * i / 6); star(q[0], q[1], 3 + i * 0.5); });
+    // 칼끝: 크고 밝은 별 + 십자 빛줄기
+    const tw = 1 + 0.25 * Math.sin(now / 40); let gr = g.createRadialGradient(p.x, p.y, 1, p.x, p.y, 46 * tw); gr.addColorStop(0, `rgba(255,255,240,${fade})`); gr.addColorStop(0.3, `rgba(255,216,96,${0.8 * fade})`); gr.addColorStop(1, 'rgba(255,170,40,0)');
+    g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, 46 * tw, 0, 7); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.globalAlpha = fade; g.beginPath(); g.moveTo(p.x - 40 * tw, p.y); g.lineTo(p.x + 40 * tw, p.y); g.moveTo(p.x, p.y - 28 * tw); g.lineTo(p.x, p.y + 28 * tw); g.stroke();
+    g.fillStyle = '#ffffff'; star(p.x, p.y, 9);
+    // 다 휘두른 순간: 앞쪽으로 금빛 충격 고리와 별 조각이 퍼짐
+    if (u > 0.85) { const k = Math.min(1, (e.anim - 290) / 170), fx0 = sx + Math.cos(th) * 70, fy0 = cy + 14 + Math.sin(th) * 40;
+      g.globalAlpha = (1 - k) * 0.9; g.strokeStyle = '#ffd860'; g.lineWidth = 4 * (1 - k) + 1; g.beginPath(); g.ellipse(fx0, fy0, 20 + 70 * k, (20 + 70 * k) * 0.5, 0, 0, 7); g.stroke();
+      g.fillStyle = '#fff0c0'; for (let i = 0; i < 10; i++) { const a = th + (i - 4.5) * 0.28, d = 20 + 110 * k; g.globalAlpha = 1 - k; star(fx0 + Math.cos(a) * d, fy0 + Math.sin(a) * d * 0.55, 4 * (1 - k) + 1.5); } }
   } else if (T.fx === 'ember') {   // 불티: 불꽃 궤적 + 불똥
     const p = arc(96, -170, 45, 16, '#ff6a10', 0.6); arc(90, -170, 45, 6, '#ffe08a', 0.6);
     g.fillStyle = '#ffb040'; for (let i = 0; i < 10; i++) { const ph = ((now / 260) + i / 10) % 1; g.globalAlpha = fade * (1 - ph); g.fillRect(p.x + Math.sin(i * 7.7) * 22 * ph, p.y - 30 * ph, 3, 3); }
@@ -1254,10 +1268,8 @@ function drawFx() {
         g.fillStyle = '#d8f4ff'; g.strokeStyle = '#7fd0ff';
         for (let i = 0; i < 10; i++) { const a = i * 0.63, d = 8 + k * 60, x = s.x + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.7; g.globalAlpha = fade; g.beginPath(); g.moveTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12); g.lineTo(x + Math.cos(a + 1.6) * 3, y + Math.sin(a + 1.6) * 3); g.lineTo(x + Math.cos(a - 1.6) * 3, y + Math.sin(a - 1.6) * 3); g.fill(); }
         g.globalAlpha = fade * 0.6; g.lineWidth = 2; g.beginPath(); g.ellipse(s.x, base, 18 + k * 50, (18 + k * 50) * 0.42, 0, 0, Math.PI * 2); g.stroke();
-      } else if (f.tf === 'stars') {
-        g.fillStyle = '#ffe08a';
-        for (let i = 0; i < 9; i++) { const a = i * 0.7 + k, d = 6 + k * 70, px = s.x + Math.cos(a) * d, py = cy + Math.sin(a) * d * 0.7; g.globalAlpha = fade; g.beginPath(); for (let q = 0; q < 10; q++) { const r = q % 2 ? 2 : 6 * (1 - k * 0.5), aa = q * Math.PI / 5; g.lineTo(px + Math.cos(aa) * r, py + Math.sin(aa) * r); } g.fill(); }
-        const gr = g.createRadialGradient(s.x, cy, 1, s.x, cy, 40); gr.addColorStop(0, '#fff6d0'); gr.addColorStop(1, 'rgba(255,200,80,0)'); g.globalAlpha = fade * 0.8; g.fillStyle = gr; g.beginPath(); g.arc(s.x, cy, 40, 0, 7); g.fill();
+      } else if (f.tf === 'stars') {   // 맞는 쪽은 작게 반짝이기만 (화려함은 휘두르는 쪽에)
+        const kk = Math.min(1, k * 2); if (kk < 1) { const gr = g.createRadialGradient(s.x, cy, 1, s.x, cy, 22); gr.addColorStop(0, `rgba(255,246,208,${1 - kk})`); gr.addColorStop(1, 'rgba(255,200,80,0)'); g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(s.x, cy, 22, 0, 7); g.fill(); }
       } else if (f.tf === 'crescent') {
         const a0 = Math.atan2(f.dy, f.dx) + Math.PI / 2; g.globalAlpha = fade; g.strokeStyle = '#ff2030'; g.lineWidth = 6 * fade + 1;
         g.beginPath(); g.arc(s.x, cy, 30 + k * 20, a0 - 1.2 + k, a0 + 1.2 + k); g.stroke(); g.strokeStyle = '#ffd0d0'; g.lineWidth = 1.5; g.stroke();
@@ -1853,7 +1865,7 @@ function renderAuto() {
     <div class="opt ascr"><span>강화 물약<br><small>자동사냥 중 효과가 끊기면 마셔요</small></span><span class="ascrs">${potPick('abpot', ['green', 'purple', 'blue'], [])}</span></div>
     <div class="opt"><span>어떤 물약부터</span>${seg('potpick', [[0, '모자란 만큼 알맞게'], [1, '작은 것부터'], [2, '큰 것부터']])}</div>
     <div class="opt"><span>물건·금화 줍기</span>${seg('loot', [[0, '끄기'], [1, '켜기'], [2, '금화만']])}</div>
-    <div class="opt"><span>줍는 장비 등급<br><small>무기·방어구는 이 등급 이상만</small></span>${seg('lootMin', (DATA && DATA.rarity ? DATA.rarity : []).map((r, i) => [i, i === 0 ? '모두' : r.name + ' 이상']))}</div>
+    <div class="opt"><span>줍는 장비 등급<br><small>무기·방어구는 고른 등급 이상만</small></span>${seg('lootMin', (DATA && DATA.rarity ? DATA.rarity : []).map((r, i) => [i, i === 0 ? '모두' : r.name]))}</div>
     <div class="opt"><span>물약·주문서·화살·고서</span>${seg('lootEtc', [[0, '안 줍기'], [1, '줍기']])}</div>
     <div class="opt"><span>사냥 범위 (켠 자리에서)</span>${seg('arange', [[12, '좁게'], [22, '보통'], [35, '넓게']])}</div>
     <div class="opt"><span>중간보스도 잡기</span>${seg('aboss', [[0, '피하기'], [1, '잡기']])}</div>
