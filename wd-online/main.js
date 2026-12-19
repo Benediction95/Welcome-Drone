@@ -1670,6 +1670,9 @@ let zTop = 10;
 addEventListener('keydown', e => {
   if (!myId || $('game').hidden || !state) return;
   const chat = $('chat');
+  // 상점 개수·가격 칸 같은 입력칸에 글자를 넣는 중이면 단축키(스킬·물약·창 열기)를 쓰지 않음. Esc 만 그 칸에서 빠져나옴
+  const ae = document.activeElement;
+  if (ae && ae !== chat && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) { if (e.key === 'Escape') ae.blur(); return; }
   if (document.activeElement === chat) {
     if (e.key === 'Enter') {
       const v = chat.value.trim(), m = v.match(/^\/파티\s*(\S*)/);
