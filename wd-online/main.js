@@ -529,8 +529,9 @@ function soundAttack(e, delay) {
   const mat = toP ? 'metal' : (tgt && MAT[tgt.type]) || 'flesh';
   setTimeout(() => {
     const big = e.dmg >= 18;
-    if (mat === 'metal' || mat === 'bone' || mat === 'stone') SFX.at('hit_metal', e.x, e.y, me, { vol: mat === 'metal' ? 0.6 : 0.75, rate: mat === 'stone' ? 0.7 : mat === 'bone' ? 1.25 : 1, gap: 50 });
-    if (mat !== 'metal' || big) SFX.at(Math.random() < 0.5 ? 'hit_flesh' : 'hit_flesh2', e.x, e.y, me, { vol: big ? 1 : 0.8, rate: big ? 0.85 : 1, gap: 50 });
+    // 쇠 부딪히는 '깽' 소리는 빼고, 맞는 소리는 둔탁한 타격음 하나로 (재질에 따라 높낮이만)
+    const rate = (big ? 0.85 : 1) * (mat === 'stone' ? 0.8 : mat === 'bone' ? 1.15 : mat === 'metal' ? 0.9 : 1);
+    SFX.at(Math.random() < 0.5 ? 'hit_flesh' : 'hit_flesh2', e.x, e.y, me, { vol: big ? 1 : 0.8, rate, gap: 50 });
     if (onMe) SFX.play('hurt', { vol: 0.7, gap: 900 });
   }, delay || (e.kind === 'arrow' ? 230 : 120));
 }
@@ -768,16 +769,18 @@ function lightSources(cx, cy, R) {
   const L = [], t = performance.now() / 1000;
   for (const st of map.structures || []) {
     if (Math.abs(st.x - cx) > R || Math.abs(st.y - cy) > R) continue;
-    if (st.kind === 'forge') L.push([st.x + 3.1, st.y + 0.6, 170 + Math.sin(t * 9) * 12 + Math.sin(t * 23) * 6, [255, 140, 50]]);
-    if (st.kind === 'temple') L.push([st.x + 1.5, st.y + 1.5, 140, [170, 200, 255]]);
-    if (st.kind === 'house' && st.v % 2) L.push([st.x + 1.5, st.y + 3, 90 + Math.sin(t * 5 + st.x) * 6, [255, 170, 80]]);
-    if (st.kind === 'well') L.push([st.x + 0.5, st.y + 0.5, 60, [255, 180, 100]]);
+    // 빛은 그림 속 불빛(창문·화덕) 바로 앞 땅에 둔다. 벽 위에 얹히면 건물이 통째로 빛나 보임
+    if (st.kind === 'forge') L.push([st.x + 3.98, st.y + 0.39, 150 + Math.sin(t * 9) * 12 + Math.sin(t * 23) * 6, [255, 140, 50]]);
+    if (st.kind === 'temple') L.push([st.x + 2, st.y + 2, 120, [170, 200, 255]]);
+    const win = (st.kind === 'house' && st.v % 2) || st.kind === 'forge' || st.kind === 'storage';
+    if (win) L.push([st.x + 1.92, st.y + 4.14, 80 + Math.sin(t * 5 + st.x) * 5, [255, 170, 80]]);
   }
   for (const c of map.castles) {
     if (Math.abs(c.cx - cx) > R + 10 || Math.abs(c.cy - cy) > R + 10) continue;
     L.push([(c.tpx ?? c.cx) + 0.5, (c.tpy ?? c.cy) + 0.5, 150 + Math.sin(t * 2) * 15, [120, 170, 255]]);
     const X = c.cx + 0.5, Y = c.cy + 0.5, TP = [];
-    for (const [nu, nv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const s of [-1, 1]) TP.push([X + nu * 13.45 - nv * s * 1.55, Y + nv * 13.45 + nu * s * 1.55]);
+    // 성문 양옆 횃불: 앞(화면 아래쪽) 문은 바깥 땅에, 뒤쪽 문은 안마당 쪽에 — 성벽 위에 빛이 얹히지 않게
+    for (const [nu, nv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const rr = (nu + nv > 0) ? 14.5 : 11.4; for (const s of [-1, 1]) TP.push([X + nu * rr - nv * s * 1.7, Y + nv * rr + nu * s * 1.7]); }
     for (const [gx, gy] of TP)
       L.push([gx, gy, 110 + Math.sin(t * 11 + gx) * 10 + Math.sin(t * 17 + gy) * 6, [255, 150, 60]]);
   }
@@ -800,7 +803,8 @@ function drawAtmosphere(me, cx, cy, R) {
     fogTex = fogTex || makeFog();
     g.globalAlpha = Math.min(0.6, fogW * 0.5) * (1 - 0.45 * ((new URLSearchParams(location.search).get('t') === 'night') ? 1 : 0)); const pat = g.createPattern(fogTex, 'repeat');
     for (const [sp, sc] of [[18, 3], [-11, 2.2]]) {
-      g.save(); g.translate(-(view.x * 0.6 + t * sp) % (256 * sc), -(view.y * 0.6 + t * sp * 0.3) % (256 * sc)); g.scale(sc, sc);
+      const pm = 256 * sc, md = v => ((v % pm) + pm) % pm;
+      g.save(); g.translate(-md(view.x * 0.6 + t * sp), -md(view.y * 0.6 + t * sp * 0.3)); g.scale(sc, sc);
       g.fillStyle = pat; g.fillRect(0, 0, W / sc + 512, H / sc + 512); g.restore();
     }
     g.globalAlpha = 1;
@@ -816,18 +820,23 @@ function drawAtmosphere(me, cx, cy, R) {
   const L = lightSources(cx, cy, R);
   if (me) { const m = lerpEnt(me); L.push([m.x, m.y, 170, [255, 210, 150]]); }
   lightG.globalCompositeOperation = 'destination-out';
-  for (const [x, y, r] of L) {
-    const s2 = toScreen(x, y); const gr = lightG.createRadialGradient(s2.x, s2.y + 8, 0, s2.x, s2.y + 8, r);
-    gr.addColorStop(0, 'rgba(0,0,0,0.9)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); lightG.fillStyle = gr; lightG.fillRect(s2.x - r, s2.y + 8 - r, r * 2, r * 2);
-  }
+  // 건물·횃불 빛은 땅에 깔리는 납작한 타원(마름모 바닥에 맞춤) — 둥글게 그리면 앞쪽 벽·지붕까지 환해짐
+  const FLAT = 0.55, nG = L.length - (me ? 1 : 0);
+  L.forEach(([x, y, r], i) => {
+    const s2 = toScreen(x, y), fy = i < nG ? FLAT : 1;
+    lightG.save(); lightG.translate(s2.x, s2.y + 8); lightG.scale(1, fy);
+    const gr = lightG.createRadialGradient(0, 0, 0, 0, 0, r);
+    gr.addColorStop(0, 'rgba(0,0,0,0.9)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); lightG.fillStyle = gr; lightG.fillRect(-r, -r, r * 2, r * 2); lightG.restore();
+  });
   g.drawImage(lightC, 0, 0);
   // 불빛 색 (더하기)
   g.globalCompositeOperation = 'lighter';
-  for (const [x, y, r, c] of L) {
-    if (!c) continue; const s2 = toScreen(x, y); const k = 0.10 + night * 0.18;
-    const gr = g.createRadialGradient(s2.x, s2.y + 4, 0, s2.x, s2.y + 4, r * 0.8);
-    gr.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${k})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(s2.x - r, s2.y - r, r * 2, r * 2);
-  }
+  L.forEach(([x, y, r, c], i) => {
+    if (!c) return; const s2 = toScreen(x, y), k = 0.10 + night * 0.18, fy = i < nG ? FLAT : 1;
+    g.save(); g.translate(s2.x, s2.y + 4); g.scale(1, fy);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 0.8);
+    gr.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${k})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+  });
   g.globalCompositeOperation = 'source-over';
   // 날씨 알갱이
   const want = { snow: ['snow', 220], volcano: ['ember', 120], desert: ['dust', 60], forest: ['leaf', 25], plain: ['mote', 20], swamp: ['mote', 30], grave: ['ash', 40], coast: ['mote', 15] }[rk];
@@ -2184,9 +2193,11 @@ function inv(force) {
 // ---------- 사람 목록 ----------
 function roster() {
   const list = (state.roster || []).slice().sort((a, b) => (b.level || 0) - (a.level || 0));
-  const html = `<table>${list.map(r => `<tr class="${r.me ? 'me' : ''}"><td>${esc(r.name)}${r.dead ? ' <span class="hint">(쓰러짐)</span>' : ''}</td><td class="r">Lv ${r.level || '-'}</td><td class="r">${r.bounty ? '현상금 ' + r.bounty : r.pk ? 'PK ' + r.pk : ''}</td><td class="r">${r.me ? '' : `<span class="w" data-n="${esc(r.name)}">귓속말</span>`}</td></tr>`).join('')}</table><div class="hint" style="margin-top:6px">${list.length}명 접속 중</div>`;
+  const html = `<table>${list.map(r => `<tr class="${r.me ? 'me' : ''}"><td>${esc(r.name)}${r.dead ? ' <span class="hint">(쓰러짐)</span>' : ''}</td><td class="r">Lv ${r.level || '-'}</td><td class="r">${r.bounty ? '현상금 ' + r.bounty : r.pk ? 'PK ' + r.pk : ''}</td><td class="r">${r.me ? '' : `<span class="w" data-n="${esc(r.name)}">귓속말</span>`}</td><td class="r">${r.me ? '' : r.ai ? (r.rec ? '<span class="tag">영입됨</span>' : `<button class="small ask" data-op="recruit" data-n="${esc(r.name)}">영입</button>`) : (r.party ? '<span class="tag">파티원</span>' : `<button class="small ask" data-op="party" data-n="${esc(r.name)}">파티</button>`)}</td></tr>`).join('')}</table><div class="hint" style="margin-top:6px">${list.length}명 접속 중</div>`;
   const el = $('rosterBody'); if (el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html;
   el.querySelectorAll('.w').forEach(w => w.onclick = () => { const c = $('chat'); c.value = `/귓 ${w.dataset.n} `; c.focus(); });
+  // 이 창에서 바로 영입(이 세계 사람) · 파티 신청(모험가)
+  el.querySelectorAll('.ask').forEach(b => b.onclick = () => { cmd(b.dataset.op === 'recruit' ? { t: 'recruit', name: b.dataset.n } : { t: 'partyInvite', name: b.dataset.n }); b.disabled = true; b.textContent = '보냄'; });
 }
 
 // ---------- 대화창 거르기 ----------
@@ -2328,7 +2339,7 @@ function renderNpc(force) {
   });
 }
 
-window.__bk = { get state() { return state; }, get map() { return map; }, toScreen, lerpEnt, cmd, playVfx, playVfxSet: (k, x, y, ago) => playVfxSet(SKVFX[k], x, y, ago), vfxClear: () => { vfx.length = 0; } };
+window.__bk = { get state() { return state; }, get map() { return map; }, toScreen, lerpEnt, lightSources, cmd, playVfx, playVfxSet: (k, x, y, ago) => playVfxSet(SKVFX[k], x, y, ago), vfxClear: () => { vfx.length = 0; } };
 loadMap().then(() => { connect(); resize(); draw(); });
 })();
 
