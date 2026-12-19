@@ -1624,9 +1624,9 @@ function partyUi() {
   const s = state.self, pt = s.party, el = $('party');
   el.hidden = !pt;
   if (pt) {
-    const html = pt.members.filter(m => m.name !== s.name).map(m => `<div class="pm${m.dead ? ' dead' : ''}" data-n="${esc(m.name)}"><div class="nm"><span>${m.name === pt.leader ? '<i>♛</i>' : ''}${esc(m.name)}</span><span class="hint">Lv ${m.level} ${CLS[m.cls] ? CLS[m.cls][0] : ''}</span></div><div class="bar"><b style="width:${Math.round(100 * Math.max(0, m.hp) / m.maxHp)}%"></b></div></div>`).join('')
+    const html = pt.members.filter(m => m.name !== s.name).map(m => `<div class="pm${m.dead ? ' dead' : ''}" data-n="${esc(m.name)}"><div class="nm"><span>${m.name === pt.leader ? '<i>♛</i>' : ''}${esc(m.name)}</span><span class="hint">Lv ${m.level} ${CLS[m.cls] ? CLS[m.cls][0] : ''}</span>${m.dead ? '' : `<button class="go" data-go="${esc(m.name)}" title="이 파티원 곁으로 순간이동 (금화 50 · 30초마다)">곁으로</button>`}</div><div class="bar"><b style="width:${Math.round(100 * Math.max(0, m.hp) / m.maxHp)}%"></b></div></div>`).join('')
       + (pt.leader === s.name ? '<div class="hint" style="margin-top:4px">사람을 오른쪽 단추로 눌러 더 부를 수 있어요</div>' : '');
-    const L = $('partyList'); if (L.dataset.h !== html) { L.dataset.h = html; L.innerHTML = html; L.querySelectorAll('.pm').forEach(d => d.onclick = () => { const e = state.players.find(p => p.name === d.dataset.n); if (e) targetId = e.id; }); }
+    const L = $('partyList'); if (L.dataset.h !== html) { L.dataset.h = html; L.innerHTML = html; L.querySelectorAll('.pm').forEach(d => d.onclick = () => { const e = state.players.find(p => p.name === d.dataset.n); if (e) targetId = e.id; }); L.querySelectorAll('[data-go]').forEach(b => b.onclick = ev => { ev.stopPropagation(); cmd({ t: 'partyGoto', name: b.dataset.go }); }); }
   }
   $('invite').hidden = !s.invite && !s.clanInvite;
   if (s.invite) $('inviteTxt').textContent = `${s.invite}님이 파티에 초대했어요`;
