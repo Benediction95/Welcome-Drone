@@ -1045,7 +1045,7 @@ function drawPlayer(e, p) {
   if (tf && !e.dead) tfAura(e.tf, s.x, base, true);
   g.globalAlpha = 1;
   const self = e.id === state.me;
-  if (SET.names) { text(`${e.name}`, s.x, base - 104, self ? '#ffe9a8' : e.party ? '#8ff08a' : e.rec ? '#f0c878' : e.myClan ? '#9be3ff' : '#d8e4ff', 12, true); if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
+  if (SET.names) { text(`${e.name}`, s.x, base - 104, self ? '#ffffff' : (e.party || e.rec) ? '#7fb8ff' : '#ffd84a', 12, true); /* 파티원·영입한 사람은 파란 이름, 그 밖의 사람은 노란 이름 */ if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
   if (!self && !e.dead && SET.bars) hpBar(s.x, base - 100, e.hp, e.maxHp, '#3f8f3a');
   if (e.id === targetId && !e.dead) selRing(s.x, base, 0.85);
 }
