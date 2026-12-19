@@ -697,6 +697,8 @@ function draw() {
   // 가장자리 어둡게
   const grd = g.createRadialGradient(cv.width / 2, cv.height / 2, Math.min(cv.width, cv.height) * 0.35, cv.width / 2, cv.height / 2, Math.max(cv.width, cv.height) * 0.75);
   grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,0.75)'); g.fillStyle = grd; g.fillRect(0, 0, cv.width, cv.height);
+  // 명암 깊게: 화면을 자기 자신과 곱해 살짝 섞음 — 밝은 곳(1)은 그대로, 어두운 곳은 더 어둡게
+  g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.35; g.drawImage(cv, 0, 0); g.restore();
   if (PIX > 1) pixelate();
   deferUI = false; for (const f of uiQ) f(); uiQ.length = 0;   // 이름·체력바는 또렷하게
   if (showMap) drawWorldMap();
@@ -1012,7 +1014,7 @@ function tfSwing(e, sx, base) {
   const cy = base - 52, c = T.col, now = performance.now();
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   const arc = (R, a0d, a1d, w, col, sq = 0.6) => {   // 앞쪽으로 휘는 빛 궤적
-    const a0 = th + side * a0d * Math.PI / 180, a1 = th + side * a1d * Math.PI / 180, cur = a0 + (a1 - a0) * u;
+    const a0 = th + side * a1d * Math.PI / 180, a1 = th + side * a0d * Math.PI / 180, cur = a0 + (a1 - a0) * u;   // 그림 속 칼이 휘는 쪽(반대 방향)으로
     g.save(); g.translate(sx, cy + 14); g.scale(1, sq);
     for (let i = 0; i < 12; i++) { const f0 = a0 + (cur - a0) * (i / 12), f1 = a0 + (cur - a0) * ((i + 1) / 12), k = (i + 1) / 12;
       g.globalAlpha = 0.85 * k * k * fade; g.strokeStyle = col; g.lineWidth = 2 + w * k * k; g.beginPath(); g.arc(0, 0, R, Math.min(f0, f1), Math.max(f0, f1)); g.stroke(); }
@@ -1041,7 +1043,7 @@ function tfSwing(e, sx, base) {
     const halo = g.createRadialGradient(sx, cy, 4, sx, cy, 110); halo.addColorStop(0, `rgba(255,224,138,${0.35 * fade})`); halo.addColorStop(1, 'rgba(255,200,80,0)');
     g.fillStyle = halo; g.beginPath(); g.ellipse(sx, cy + 10, 110, 70, 0, 0, 7); g.fill();
     arc(112, -170, 55, 22, '#ffb030', 0.6); arc(104, -170, 55, 10, '#ffe08a', 0.6); const p = arc(96, -170, 55, 4, '#fff6d0', 0.6);
-    const a0 = th + side * -170 * Math.PI / 180, a1 = th + side * 55 * Math.PI / 180, cur = a0 + (a1 - a0) * u;
+    const a0 = th + side * 55 * Math.PI / 180, a1 = th + side * -170 * Math.PI / 180, cur = a0 + (a1 - a0) * u;
     // 궤적을 따라 남는 별자리: 별 여섯이 가는 선으로 이어짐
     const pts = []; for (let i = 1; i <= 6; i++) { const a = a0 + (cur - a0) * (i / 6.5), R = 104 + Math.sin(i * 2.3) * 12; pts.push([sx + Math.cos(a) * R, cy + 14 + Math.sin(a) * R * 0.6]); }
     g.strokeStyle = '#fff0c0'; g.lineWidth = 1; g.globalAlpha = 0.7 * fade; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.lineTo(p.x, p.y); g.stroke();
