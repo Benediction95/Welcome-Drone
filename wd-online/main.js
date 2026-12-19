@@ -425,6 +425,7 @@ for (const k of ['skeleton', 'skel_archer', 'ice_skeleton', 'lich']) MAT[k] = 'b
 for (const k of ['sand_golem', 'moss_golem', 'sand_giant', 'treant']) MAT[k] = 'stone';
 for (const k of ['lava_golem', 'fire_giant', 'magma_worm', 'fire_bat', 'fire_imp', 'salamander', 'hellhound']) MAT[k] = 'ember';
 for (const k of ['ghost', 'bog_wraith', 'ice_wisp']) MAT[k] = 'mist';
+for (const k of ['mb_golem_lord', 'wb_volcano', 'mb_demon_general']) MAT[k] = 'ember'; for (const k of ['wb_desert', 'wb_forest']) MAT[k] = 'stone'; for (const k of ['wb_coast', 'wb_grave', 'wb_snow']) MAT[k] = 'mist'; MAT.wb_grave = 'bone'; MAT.mb_mummy_king = 'bone';
 for (const k of ['crab', 'scorpion', 'giant_scorpion', 'spider', 'spider_queen']) MAT[k] = 'ichor';
 const HEAVY = { greatsword: 1, axe: 1 };
 function impact(e, t) {
