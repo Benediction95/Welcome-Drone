@@ -918,7 +918,7 @@ function drawWorldMap() {
     g.strokeStyle = `rgba(255,60,40,${0.5 + 0.4 * Math.sin(t)})`; g.beginPath(); g.arc(p.x, p.y, 12 + Math.sin(t) * 2, 0, 7); g.stroke();
     text(`월드보스 ${b.name}`, p.x, p.y - 15, '#7a0a0a', 12, true);
   }
-  text('M 또는 Esc: 닫기   ·   붉은 점: 나   ·   초록: 파티   ·   주황: 영입한 사람   ·   파랑: 혈맹   ·   붉은 원: 월드보스   ·   보라 마름모: 고룡 둥지', W / 2, my + mh + 22, '#c9b48a', 13);
+  text('M 또는 Esc: 닫기   ·   붉은 점: 나   ·   초록: 파티   ·   주황: 영입한 사람   ·   붉은 원: 월드보스   ·   보라 마름모: 고룡 둥지', W / 2, my + mh + 22, '#c9b48a', 13);
 }
 function diamond(x, y) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + TW / 2, y + TH / 2); g.lineTo(x, y + TH); g.lineTo(x - TW / 2, y + TH / 2); g.closePath(); g.fill(); }
 function text(s, x, y, color = '#eee', size = 12, bold = false) {
@@ -1254,6 +1254,7 @@ function drawFx() {
 // ---------- 혈맹 ----------
 const RANKN = { leader: '군주', officer: '수호기사', member: '혈맹원' };
 function clanCommand(v) {
+  if (/^@|^\/혈|^\/수호기사/.test(v)) { log('혈맹은 새로 고치는 중이라 잠시 쓸 수 없어요', 'info'); return true; }   // 혈맹 꺼 둠 (개편 예정)
   if (/^[@]/.test(v) || /^\/혈\s/.test(v)) { cmd({ t: 'clanChat', text: v.replace(/^@|^\/혈\s+/, '') }); return true; }
   const m = v.match(/^\/혈맹(창설|초대|가입|탈퇴|추방|위임|정보)?\s*(\S*)\s*(\S*)/); if (!m) { if (/^\/수호기사\s+\S+/.test(v)) { send({ t: 'clanRpc', op: 'rank', name: v.split(/\s+/)[1], rank: 'officer' }); return true; } return false; }
   const [, op, a] = m;
@@ -1482,17 +1483,19 @@ function toggleAuto(on) {
   if (typeof SFX !== 'undefined') SFX.play('ui_click', { vol: 0.6 });
 }
 setInterval(() => autoTick(performance.now()), 350);
+setInterval(() => potTick(performance.now()), 120);   // 물약은 따로 자주 살핌
 // 자동 물약: 설정한 체력(%) 아래로 내려가면 마심. 0 끄기 · 1 자동사냥 때만 · 2 항상
 function potTick(now) {
   if (!state || !state.self || state.self.dead) return;
   if (!(SET.autopot === 2 || (SET.autopot === 1 && AUTO))) return;
   const s = state.self;
-  if (s.hp / s.maxHp * 100 >= SET.pot || now - (potTick.last || 0) < 900) return;
+  const hpPct = s.hp / s.maxHp * 100;
+  if (hpPct >= SET.pot || now - (potTick.last || 0) < (hpPct < 35 ? 250 : 450)) return;   // 위험할수록 더 빨리 연달아 마심
   const heal = i => (DATA && DATA.potions && DATA.potions[i.type] ? DATA.potions[i.type].heal || 0 : i.type === 'red' ? 35 : 0);
   const use = SET.apot || ['red', 'orange', 'clear'];   // 자동으로 마실 회복 물약 (설정에서 고름)
   const pots = s.bag.filter(i => i.kind === 'potion' && heal(i) > 0 && use.includes(i.type)).sort((a, b) => heal(a) - heal(b)); if (!pots.length) return;
   const need = s.maxHp - s.hp;
-  const pot = SET.potpick === 1 ? pots[0] : SET.potpick === 2 ? pots[pots.length - 1] : (pots.find(i => heal(i) >= need * 0.8) || pots[pots.length - 1]);
+  const pot = hpPct < 30 ? pots[pots.length - 1] : SET.potpick === 1 ? pots[0] : SET.potpick === 2 ? pots[pots.length - 1] : (pots.find(i => heal(i) >= need * 0.8) || pots[pots.length - 1]);   // 아주 위험하면 가장 큰 물약부터
   potTick.last = now; cmd({ t: 'use', itemId: pot.id });
 }
 // 자동사냥 중 고른 가호가 없거나 곧 끝나면 가방의 스크롤을 읽음 (높은 단계부터)
@@ -1661,10 +1664,13 @@ function recruitUi() {
   el.style.top = ($('party').hidden ? 74 : 74 + $('party').offsetHeight + 8) + 'px';
   $('recCount').textContent = `${R.list.length}/10`;
   document.querySelectorAll('#recCmd [data-op]').forEach(b => b.classList.toggle('on', b.dataset.op === R.mode));
-  const html = R.list.map(m => `<div class="pm${m.dead ? ' dead' : ''}" data-n="${esc(m.name)}" title="오른쪽 단추: 보내 주기"><div class="nm"><span>${esc(m.name)}</span><span class="hint">Lv ${m.level} ${CLS[m.cls] ? CLS[m.cls][0] : ''}</span></div><div class="bar"><b style="width:${Math.round(100 * Math.max(0, m.hp) / m.maxHp)}%"></b></div></div>`).join('');
+  const html = R.list.map(m => `<div class="pm${m.dead ? ' dead' : ''}" data-n="${esc(m.name)}" title="오른쪽 단추: 보내 주기"><div class="nm"><span>${esc(m.name)}</span><span class="hint">${m.companion ? '<b style="color:#ffd84a" title="늘 함께하는 동료">★</b> ' : ''}Lv ${m.level} ${CLS[m.cls] ? CLS[m.cls][0] : ''}</span><span class="rb">${m.companion ? '' : '<button class="rbp" title="앞으로 늘 함께하자고 제안해요 (나갔다 들어와도 함께함)">제안</button>'}<button class="rbx" title="이 사람만 보내 주기">✕</button></span></div><div class="bar"><b style="width:${Math.round(100 * Math.max(0, m.hp) / m.maxHp)}%"></b></div></div>`).join('');
   const L = $('recList'); if (L.dataset.h !== html) {
     L.dataset.h = html; L.innerHTML = html;
-    L.querySelectorAll('.pm').forEach(d => { d.onclick = () => { const e = state.players.find(p => p.name === d.dataset.n); if (e) targetId = e.id; }; d.oncontextmenu = ev => { ev.preventDefault(); showCtx(ev.clientX, ev.clientY, [[`${esc(d.dataset.n)}님 보내 주기`, () => cmd({ t: 'recruitCmd', op: 'dismiss', name: d.dataset.n })]]); }; });
+    const bye = n => { const m = (state.self.recruits.list || []).find(x => x.name === n); if (m && m.companion && !confirm(`${n}님은 늘 함께하기로 한 동료예요. 정말 보내 줄까요? (동료 약속도 풀려요)`)) return; cmd({ t: 'recruitCmd', op: 'dismiss', name: n }); };
+    L.querySelectorAll('.rbx').forEach(b => { b.onclick = ev => { ev.stopPropagation(); bye(b.closest('.pm').dataset.n); }; });
+    L.querySelectorAll('.rbp').forEach(b => { b.onclick = ev => { ev.stopPropagation(); const n = b.closest('.pm').dataset.n; cmd({ t: 'pledge', name: n }); log(`${esc(n)}님에게 앞으로 늘 함께하자고 제안했어요`, 'info'); }; });
+    L.querySelectorAll('.pm').forEach(d => { d.onclick = () => { const e = state.players.find(p => p.name === d.dataset.n); if (e) targetId = e.id; }; d.oncontextmenu = ev => { ev.preventDefault(); showCtx(ev.clientX, ev.clientY, [[`${esc(d.dataset.n)}님 보내 주기`, () => bye(d.dataset.n)]]); }; });
   }
 }
 document.querySelectorAll('#recCmd [data-op]').forEach(b => b.onclick = () => {

@@ -543,3 +543,9 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 
 #party .pm .go { margin-left: auto; font-size: 11px; padding: 1px 7px; cursor: pointer; }
 #roster td.cls { color: #8a5a2a; font-size: 12px; white-space: nowrap; }
+#recList .pm .nm { align-items: center; gap: 4px; }
+#recList .pm .nm > span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#recList .pm .rb { display: flex; gap: 3px; }
+#recList .pm .rb button { font: 11px var(--serif); padding: 0 5px; line-height: 16px; background: #2a1c12; color: #f0d8a8; border: 1px solid #5a4028; cursor: pointer; }
+#recList .pm .rb button:hover { background: #4a3020; }
+#recList .pm .rb .rbx { color: #e8a0a0; }
