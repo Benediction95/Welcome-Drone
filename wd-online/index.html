@@ -42,8 +42,7 @@
 </div>
 
 <div id="lobby" class="frame" hidden>
-  <h2>대기실</h2>
-  <div id="mychar"></div><button id="btnCharSel" class="ghost small">캐릭터 선택으로</button>
+  <div class="lhead"><h2>대기실</h2><div id="mychar"></div><button id="btnCharSel" class="ghost small">캐릭터 선택으로</button></div>
   <div class="ltabs"><span data-lt="rooms" class="on">방 목록</span><span data-lt="market">거래시장</span></div>
   <div id="lt_market" hidden>
     <div class="mtop"><span id="mGold"></span><span id="mProc"></span><button id="mClaim" class="small">대금 받기</button><span id="mLive"><i></i>실시간</span><span id="mTotal" class="hint"></span><input id="mFind" placeholder="물건 이름 찾기"></div>
@@ -96,6 +95,7 @@
   </div>
 </div>
 
+<div id="tip" class="frame" hidden></div>
 <div id="game" hidden>
   <canvas id="cv"></canvas>
   <!-- 왼쪽 위: 대화창 -->
@@ -161,7 +161,6 @@
   </div>
   <div id="npc" class="frame win" hidden><div class="wt"><span id="npcTitle"></span><b class="x" id="npcClose">✕</b></div><div id="npcBody"></div></div>
   <div id="ctx" class="frame" hidden></div>
-  <div id="tip" class="frame" hidden></div>
   <!-- 아래: 주 막대 -->
   <div id="bar">
     <div id="expLine"><div id="gExp"></div><canvas id="expGl"></canvas><span id="tExp"></span></div>

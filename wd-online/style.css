@@ -508,3 +508,30 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 #mMine .mm img { width: 22px; height: 22px; } #mMine .mm b { margin-left: auto; color: #f0c040; font-weight: 400; }
 #mMine .mm button { padding: 1px 6px; font-size: 11px; }
 #lt_market #mBag > .hint { grid-column: 1 / -1; }
+/* 거래시장 창: 화면 높이에 맞추고(위아래 잘리지 않게) 안의 목록만 스크롤 */
+#lobby.wide { top: 1.5vh; transform: translateX(-50%); height: 97vh; box-sizing: border-box; display: flex; flex-direction: column; padding-top: 10px; padding-bottom: 10px; }
+#lobby.wide h2 { display: inline-block; margin: 0 14px 0 0; vertical-align: middle; }
+#lobby.wide #mychar { display: inline-block; vertical-align: middle; margin-right: 12px; }
+#lobby.wide #btnCharSel { vertical-align: middle; }
+#lobby.wide .ltabs { margin: 8px 0 8px; }
+#lobby.wide #lt_market { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#lobby.wide #lt_market .mwrap3 { flex: 1; min-height: 0; height: auto; margin-top: 8px; }
+#lt_market .mright { min-height: 0; }
+#lt_market #mBag { background: transparent; overflow-x: hidden; overflow-y: auto; grid-template-columns: repeat(auto-fill, 40px); width: 100%; max-height: 132px; }
+#lobby.wide .lhead { display: flex; align-items: center; gap: 14px; }
+#lobby.wide .lhead h2 { margin: 0; }
+#lobby.wide .lhead #btnCharSel { width: auto; margin: 0; }
+#lt_market .mmain, #lt_market .mcats, #lt_market .mright { min-height: 0; overflow: hidden; }
+#lt_market .mcats, #lt_market .mright { overflow-y: auto; }
+#lt_market .mmain > div { min-height: 0; }
+#lt_market .mlist.big { overflow-y: auto; }
+
+/* 스크롤 막대: 설정 화면의 게이지 막대처럼 (어두운 홈 + 붉은빛→금빛 막대) */
+@supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: #b07a32 #1a120a; } }   /* 파이어폭스 */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: #1a120a; border: 1px solid #5a3d1c; border-radius: 6px; box-shadow: inset 0 2px 3px #000a; }
+::-webkit-scrollbar-thumb { border-radius: 6px; border: 2px solid #1a120a; background: linear-gradient(90deg, #7a1c12, #c99a4e 55%, #f0d28c); box-shadow: inset 0 1px 0 #fff2c055; }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, #9a2c18, #e0b060 55%, #fff0b8); }
+::-webkit-scrollbar-corner, ::-webkit-scrollbar-button { background: transparent; display: none; }
+#lt_market select { background: #15110c; color: #e8dcc0; border: 1px solid #5a4a32; font: 13px var(--body); padding: 4px 8px; }
+#lt_market select option { background: #15110c; color: #e8dcc0; }

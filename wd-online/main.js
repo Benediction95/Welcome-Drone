@@ -79,7 +79,9 @@ $('lpw').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin')
 
 let isAdmin = false;
 const WNAME = { shortsword: '숏소드', longsword: '롱소드', greatsword: '대검', axe: '도끼', spear: '창', bow: '활', crossbow: '석궁' };
+let LCHAR = null;   // 로비에서의 내 캐릭터 (거래시장 설명에 씀)
 function showLobby(c) {
+  if (c) LCHAR = c;
   $('lobby').hidden = false; $('rmsg').textContent = '';
   if (c) $('mychar').textContent = `${myId} · Lv.${c.level} · ${(CLS[c.cls] || CLS.knight)[0]} · ${c.weapon ? WNAME[c.weapon] : '맨손'}`;
 }
@@ -120,6 +122,7 @@ function itemNameC(it) {
   return it.type;
 }
 // 거래시장: 왼쪽 종류 → 가운데 물건별 묶음(매물 수·최저가·7일 평균) → 누르면 그 물건의 매물 모두(싼 순)
+const MTIP = new Map(); const mtip = it => { const k = 't' + MTIP.size; MTIP.set(k, it); return `data-mtip="${k}"`; };
 const MSEEN = new Set(); let MFIRST = true, MSTAT = null, MCAT = 'all', MITEM = null, MFAIR = null;
 const mKey = it => `${it.kind}:${it.type}:${it.plus || 0}:${it.tier || it.rarity || 0}`;
 const MCATS = [['all', '전체'], ['weapon', '무기'], ['armor', '갑옷'], ['helmet', '투구'], ['shield', '방패'], ['boots', '신발'], ['cloak', '망토'], ['tf', '변신 망토'], ['book', '능력의 고서'], ['buff', '가호 스크롤'], ['etc', '기타']];
@@ -134,7 +137,7 @@ const ago = t => { const s = (Date.now() - new Date(t)) / 1000; return s < 60 ? 
 const rarCol = it => it.set ? '#5ae0a0' : it.rarity && DATA && DATA.rarity ? DATA.rarity[it.rarity].color : 'inherit';
 const optLine = it => it.opts && it.opts.length && DATA && DATA.opts ? `<div class="mopt">${it.opts.map(o => `${DATA.opts[o.k] ? DATA.opts[o.k].name : o.k} +${o.v}${DATA.opts[o.k] && DATA.opts[o.k].pct ? '%' : ''}`).join(' · ')}</div>` : '';
 function renderMarket(m) {
-  MKT = m;
+  MKT = m; MTIP.clear();
   $('mGold').textContent = `내 금화 ${(m.gold || 0).toLocaleString()}`;
   $('mProc').textContent = m.proceeds ? `받을 판매 대금 ${m.proceeds.toLocaleString()}` : '';
   $('mClaim').hidden = !m.proceeds;
@@ -151,14 +154,14 @@ function renderMarket(m) {
   rows.sort(S);
   $('mGroups').innerHTML = `<tr class="th"><td></td><td>물건</td><td>매물</td><td>최저가</td><td>7일 평균</td><td>최근</td></tr>` + (rows.length ? rows.map(g => {
     const key = `${g.kind}:${g.type}`, fresh = !MFIRST && !MSEEN.has(key + g.at); MSEEN.add(key + g.at);
-    return `<tr data-g="${key}" class="${fresh ? 'new' : ''}"><td><img src="${icon(g.sample)}" width="28" height="28"></td><td>${esc(baseName(g.kind, g.type))}<div class="mopt hint">${MCATS.find(c => c[0] === mCat(g.kind, g.type))[1]}</div></td><td>${g.n}</td><td class="p">${(+g.low).toLocaleString()}</td><td class="p dim">${g.avg7 ? (+g.avg7).toLocaleString() : '–'}</td><td class="s">${ago(g.at)}</td></tr>`;
+    return `<tr data-g="${key}" class="${fresh ? 'new' : ''}" ${mtip({ ...g.sample, plus: 0, opts: null, rarity: 0, set: null, named: null })}><td><img src="${icon(g.sample)}" width="28" height="28"></td><td>${esc(baseName(g.kind, g.type))}<div class="mopt hint">${MCATS.find(c => c[0] === mCat(g.kind, g.type))[1]}</div></td><td>${g.n}</td><td class="p">${(+g.low).toLocaleString()}</td><td class="p dim">${g.avg7 ? (+g.avg7).toLocaleString() : '–'}</td><td class="s">${ago(g.at)}</td></tr>`;
   }).join('') : '<tr><td colspan="6" class="s" style="padding:14px">올라온 물건이 없어요</td></tr>');
   MFIRST = false;
   $('mGroups').querySelectorAll('tr[data-g]').forEach(tr => tr.onclick = () => { const [kind, type] = tr.dataset.g.split(':'); openItem(kind, type); });
   // 내가 올린 물건
   const mine = m.mine || [];
   $('mMineN').textContent = `${mine.length}/10`;
-  $('mMine').innerHTML = mine.length ? mine.map(l => `<div class="mm"><img src="${icon(l.item)}"><span style="color:${rarCol(l.item)}">${esc(itemNameC(l.item))}</span><b>${l.price.toLocaleString()}</b><button class="small" data-mc="${l.id}">내리기</button></div>`).join('') : '<div class="hint">올린 물건이 없어요</div>';
+  $('mMine').innerHTML = mine.length ? mine.map(l => `<div class="mm" ${mtip(l.item)}><img src="${icon(l.item)}"><span style="color:${rarCol(l.item)}">${esc(itemNameC(l.item))}</span><b>${l.price.toLocaleString()}</b><button class="small" data-mc="${l.id}">내리기</button></div>`).join('') : '<div class="hint">올린 물건이 없어요</div>';
   $('mMine').querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { mBusy(); send({ t: 'market', op: 'cancel', id: +b.dataset.mc }); });
   // 올릴 물건: 상점 물건(물약·화살·강화·귀환 주문서·1단계 스크롤)은 빼고
   const bag = (m.bag || []).filter(i => i.kind !== 'gold' && !['potion', 'arrows', 'scroll'].includes(i.kind) && !(i.kind === 'buff' && (i.tier || 1) <= 1));
@@ -180,7 +183,7 @@ function onMkItem(m) {
   if (!MITEM || m.kind !== MITEM.kind || m.type !== MITEM.type) return;
   const L = m.list; MITEM.list = L;
   $('mItemN').textContent = L.length ? `매물 ${L.length}개 · 싼 순서` : '';
-  $('mTable').innerHTML = L.length ? L.map(l => `<tr data-mk="${mKey(l.item)}" class="${l.seller === MKT.me ? 'mine' : ''}${MSTAT === mKey(l.item) ? ' pick' : ''}"><td><img src="${icon(l.item)}" width="28" height="28"></td><td><span style="color:${rarCol(l.item)}">${l.item.rarity && DATA && DATA.rarity ? `[${DATA.rarity[l.item.rarity].name}] ` : ''}${esc(itemNameC(l.item))}</span>${optLine(l.item)}</td><td class="p">${l.price.toLocaleString()} 금화</td><td class="s">${esc(l.seller)}<div class="hint">${ago(l.at)}</div></td><td>${l.seller === MKT.me ? `<button data-mc="${l.id}">내리기</button>` : `<button data-mb="${l.id}">사기</button>`}</td></tr>`).join('')
+  $('mTable').innerHTML = L.length ? L.map(l => `<tr data-mk="${mKey(l.item)}" ${mtip(l.item)} class="${l.seller === MKT.me ? 'mine' : ''}${MSTAT === mKey(l.item) ? ' pick' : ''}"><td><img src="${icon(l.item)}" width="28" height="28"></td><td><span style="color:${rarCol(l.item)}">${l.item.rarity && DATA && DATA.rarity ? `[${DATA.rarity[l.item.rarity].name}] ` : ''}${esc(itemNameC(l.item))}</span>${optLine(l.item)}</td><td class="p">${l.price.toLocaleString()} 금화</td><td class="s">${esc(l.seller)}<div class="hint">${ago(l.at)}</div></td><td>${l.seller === MKT.me ? `<button data-mc="${l.id}">내리기</button>` : `<button data-mb="${l.id}">사기</button>`}</td></tr>`).join('')
     : '<tr><td class="s" style="padding:14px">이 물건은 다 팔렸어요</td></tr>';
   $('mTable').querySelectorAll('[data-mb]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const l = L.find(x => x.id == b.dataset.mb); if (l && confirm(`${itemNameC(l.item)}을(를) 금화 ${l.price.toLocaleString()}개에 살까요?`)) { mBusy(); send({ t: 'market', op: 'buy', id: +b.dataset.mb }); } });
   $('mTable').querySelectorAll('[data-mc]').forEach(b => b.onclick = ev => { ev.stopPropagation(); mBusy(); send({ t: 'market', op: 'cancel', id: +b.dataset.mc }); });
@@ -1384,11 +1387,11 @@ function bookSkill(id) { if (!DATA || !DATA.skills) return null; for (const [c, 
 // ---------- 기술: 직업마다 20개, 고서를 읽어 배우고, 6칸(A S D F G H)에 골라 넣어 씀 ----------
 const BGRADE = ['', '기본', '숙련', '비기', '비전'], GRADEC = ['', '#c8b48a', '#6ab8ff', '#c070ff', '#ffb040'];
 let SKSLOT = null;
-const myCls = () => (state && state.self && state.self.stats && state.self.stats.cls) || 'knight';
+const myCls = () => (state && state.self && state.self.stats && state.self.stats.cls) || (LCHAR && LCHAR.cls) || 'knight';
 const clsSkills = () => (DATA && DATA.skills && DATA.skills[myCls()]) || [];
 function loadSkSlot() { if (SKSLOT && SKSLOT.cls === myCls()) return SKSLOT; try { SKSLOT = JSON.parse(localStorage.getItem('bk_sk_' + myId) || 'null'); } catch (e) {} if (!SKSLOT || SKSLOT.cls !== myCls()) SKSLOT = { cls: myCls(), s: [null, null, null, null, null, null] }; return SKSLOT; }
 function saveSkSlot() { try { localStorage.setItem('bk_sk_' + myId, JSON.stringify(SKSLOT)); } catch (e) {} }
-const learnedSet = () => new Set((state && state.self && state.self.learned) || []);
+const learnedSet = () => new Set((state && state.self && state.self.learned) || (LCHAR && LCHAR.learned) || []);
 function skillDef(slot) { const id = loadSkSlot().s[slot]; return id ? clsSkills().find(k => k.id === id) : null; }
 function useSkill(slot, quiet) {
   const s = state && state.self, d = skillDef(slot); if (!s || !d) { if (!quiet && s) log('비어 있는 기술칸이에요 (K: 기술창에서 넣어요)', 'info'); return false; }
@@ -1920,6 +1923,12 @@ document.addEventListener('mousemove', e => {
       tip.innerHTML = `<div class="tt">${D.name} <span style="font-size:13px;color:#a89070">${b.tier}단계</span></div><div class="good">${D.desc} ${val}</div><div class="k">남은 시간 ${Math.floor(b.left / 60)}분 ${b.left % 60}초</div>`;
       tipFor = 'bf'; return place();
     }
+  }
+  // 거래시장: 물건 줄·내가 올린 물건·올릴 물건 칸에 마우스를 올리면 성능(공격력·방어·추가 능력·세트 등)
+  const mrow = e.target.closest && (e.target.closest('[data-mtip]') || e.target.closest('#mBag [data-mp]'));
+  if (mrow && !$('lobby').hidden) {
+    const it = mrow.dataset.mtip ? MTIP.get(mrow.dataset.mtip) : ((MKT && MKT.bag) || []).find(i => i.id === mrow.dataset.mp);
+    if (it) { const key = 'm' + (mrow.dataset.mtip || mrow.dataset.mp); if (tipFor !== key) { tip.innerHTML = itemTip({ ...it, name: itemNameC(it), plus: it.plus || 0, tier: it.tier || 1 }, false).replace(/<div class="use">[^]*?<\/div>/, ''); tipFor = key; } return place(); }
   }
   // 상점 물건 줄: 물건 설명 + 값
   const row = e.target.closest && e.target.closest('[data-shop]');
