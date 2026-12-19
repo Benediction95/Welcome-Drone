@@ -700,6 +700,7 @@ function draw() {
   if (PIX > 1) pixelate();
   deferUI = false; for (const f of uiQ) f(); uiQ.length = 0;   // 이름·체력바는 또렷하게
   if (showMap) drawWorldMap();
+  if (document.body.classList.contains('mapon') !== showMap) document.body.classList.toggle('mapon', showMap);   // 큰 지도를 펴면 대화창 등 떠 있는 창을 잠깐 숨김
   if (state.self.dead) { g.fillStyle = 'rgba(60,0,0,0.35)'; g.fillRect(0, 0, cv.width, cv.height); }
 }
 let showMap = false, tileMap = null;

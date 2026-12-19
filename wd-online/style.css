@@ -549,3 +549,6 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 #recList .pm .rb button { font: 11px var(--serif); padding: 0 5px; line-height: 16px; background: #2a1c12; color: #f0d8a8; border: 1px solid #5a4028; cursor: pointer; }
 #recList .pm .rb button:hover { background: #4a3020; }
 #recList .pm .rb .rbx { color: #e8a0a0; }
+
+/* 큰 지도(M)를 펴는 동안 지도를 가리는 떠 있는 창들은 숨김 */
+body.mapon #chatbox, body.mapon #party, body.mapon #recruits, body.mapon #target, body.mapon #buffs { visibility: hidden; }
