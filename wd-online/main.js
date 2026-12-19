@@ -54,7 +54,8 @@ fetch('assets/bg/worldmap_illust.json').then(r => r.ok ? r.json() : null).then(a
 const bgCache = new Map();
 fetch('assets/bg/meta.json').then(r => r.ok ? r.json() : null).then(m => { BG = m; }).catch(() => {});
 fetch('assets/props/walls.json').then(r => r.ok ? r.json() : []).then(w => { WALLS = w; }).catch(() => {});   // 성벽 조각 그림은 화면 가까이 올 때 불러옴 (조각이 수천 개)
-const wallImg = x => img['w:' + x.img] || (loadSoft('w:' + x.img, 'assets/props/' + x.img), img['w:' + x.img]);
+// 성벽 조각은 칸마다 잘린 그림이라, 흐리게 하면 조각 가장자리가 비쳐 선이 생김 → 원본 그대로
+const wallImg = x => img['w:' + x.img] || (load('w:' + x.img, 'assets/props/' + x.img), img['w:' + x.img]);
 function bgChunk(i, j) {
   const k = i + ',' + j; let im = bgCache.get(k);
   if (!im) { im = new Image(); im.onload = () => { bgCache.set(k, softCanvas(im)); }; im.src = `assets/bg/c_${i}_${j}.jpg`; im.onerror = () => { im.bad = true; }; bgCache.set(k, im); }
@@ -638,7 +639,7 @@ function draw() {
     items.push({ d: st.x + st.w + st.y + st.h - 1, k: 'struct', nm, st });
   }
   for (const w of WALLS) {
-    const sx = w.gx - (BG ? BG.ox : 7680) + s0.x, sy = w.gy - (BG ? BG.oy : 64) + s0.y;
+    const sx = Math.round(w.gx - (BG ? BG.ox : 7680) + s0.x), sy = Math.round(w.gy - (BG ? BG.oy : 64) + s0.y);   // 정수 자리에 그려야 조각 사이에 실금이 안 생김
     if (sx > cv.width || sy > cv.height || sx < -400 || sy < -600) continue;
     items.push({ d: w.d, k: 'wall', w, sx, sy });
   }
