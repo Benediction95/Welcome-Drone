@@ -686,7 +686,8 @@ function draw() {
 let showMap = false, tileMap = null;
 // ---------- 도트 느낌: 화면을 작게 줄였다가 각지게 키우기 ----------
 const QS = new URLSearchParams(location.search);
-const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 1, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1, potpick: 0, arange: 22, aboss: 0, ui: 115, ascr: [], askill: 1 }, loadSet());
+const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 0, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1, potpick: 0, arange: 22, aboss: 0, ui: 115, ascr: [], askill: 1 }, loadSet());
+if (SET.dmgv !== 2) { SET.dmg = 0; SET.dmgv = 2; try { saveSet(); } catch (e) {} }   // 피해 숫자는 기본으로 끔 (설정에서 다시 켤 수 있음)
 SET.px = 2; SET.retro = 0; SET.line = 0;   // 도트 크기는 2배로 고정, 옛날 색감·외곽선은 뺌
 document.documentElement.style.setProperty('--ui', (SET.ui || 115) / 100);
 let PIX = Math.max(1, Math.min(4, SET.px));
@@ -1468,20 +1469,28 @@ function potTick(now) {
   const s = state.self;
   if (s.hp / s.maxHp * 100 >= SET.pot || now - (potTick.last || 0) < 900) return;
   const heal = i => (DATA && DATA.potions && DATA.potions[i.type] ? DATA.potions[i.type].heal || 0 : i.type === 'red' ? 35 : 0);
-  const pots = s.bag.filter(i => i.kind === 'potion' && heal(i) > 0).sort((a, b) => heal(a) - heal(b)); if (!pots.length) return;
+  const use = SET.apot || ['red', 'orange', 'clear'];   // 자동으로 마실 회복 물약 (설정에서 고름)
+  const pots = s.bag.filter(i => i.kind === 'potion' && heal(i) > 0 && use.includes(i.type)).sort((a, b) => heal(a) - heal(b)); if (!pots.length) return;
   const need = s.maxHp - s.hp;
   const pot = SET.potpick === 1 ? pots[0] : SET.potpick === 2 ? pots[pots.length - 1] : (pots.find(i => heal(i) >= need * 0.8) || pots[pots.length - 1]);
   potTick.last = now; cmd({ t: 'use', itemId: pot.id });
 }
 // 자동사냥 중 고른 가호가 없거나 곧 끝나면 가방의 스크롤을 읽음 (높은 단계부터)
 function scrollTick(now) {
-  if (!AUTO || !state || !state.self || state.self.dead || !(SET.ascr || []).length || now - (scrollTick.last || 0) < 1200) return;
+  if (!AUTO || !state || !state.self || state.self.dead || !((SET.ascr || []).length || (SET.abpot || []).length) || now - (scrollTick.last || 0) < 1200) return;
   const s = state.self;
   for (const k of SET.ascr) {
     const on = s.buffs.find(b => b.k === k);
     if (on && on.left > 5) continue;
     const sc = s.bag.filter(i => i.kind === 'buff' && i.type === k && (!on || i.tier >= on.tier)).sort((a, b) => b.tier - a.tier)[0];
     if (sc) { scrollTick.last = now; cmd({ t: 'use', itemId: sc.id }); return; }
+  }
+  // 고른 강화 물약(초록·보라·파랑): 효과가 없거나 곧 끝나면 마심
+  for (const t of SET.abpot || []) {
+    const bf = DATA && DATA.potions[t] && DATA.potions[t].buff; if (!bf) continue;
+    const on = s.buffs.find(b => b.k === bf[0]); if (on && on.left > 3) continue;
+    const it = s.bag.find(i => i.kind === 'potion' && i.type === t);
+    if (it) { scrollTick.last = now; cmd({ t: 'use', itemId: it.id }); return; }
   }
 }
 function autoTick(now) {
@@ -1491,7 +1500,7 @@ function autoTick(now) {
   if (!me) return;
   if (s.dead) { toggleAuto(false); return; }
   // 1) 체력: 물약은 potTick 이 마심. 물약이 없고 체력이 많이 낮으면 멈춤
-  if (!s.bag.some(i => i.kind === 'potion' && (!DATA || !DATA.potions || (DATA.potions[i.type] || {}).heal)) && s.hp / s.maxHp < Math.min(0.25, SET.pot / 100)) { toggleAuto(false); log('물약이 떨어져서 자동사냥을 멈췄어요', 'bad'); return; }
+  if (!s.bag.some(i => i.kind === 'potion' && (SET.apot || ['red', 'orange', 'clear']).includes(i.type) && (!DATA || !DATA.potions || (DATA.potions[i.type] || {}).heal)) && s.hp / s.maxHp < Math.min(0.25, SET.pot / 100)) { toggleAuto(false); log('물약이 떨어져서 자동사냥을 멈췄어요', 'bad'); return; }
   if (s.safe) return;
   // 1-1) 버프: 기술칸의 버프가 안 걸려 있거나 곧(10초 안에) 끝나면 다시 걸기 — 싸우지 않을 때도
   //      (체력을 채우는 버프는 체력이 절반 아래일 때도 씀)
@@ -1708,11 +1717,17 @@ $('btnAutoGo').onclick = () => { toggleAuto(); renderAuto(); if (AUTO) toggleWin
 // 자동사냥 창: 물약·줍기·사냥 범위·중간보스
 function renderAuto() {
   const seg = (k, opts) => `<span class="seg">${opts.map(([v, t]) => `<span data-ak="${k}" data-v="${v}" class="${SET[k] == v ? 'on' : ''}">${t}</span>`).join('')}</span>`;
-  const pots = (state && state.self ? state.self.bag : []).filter(i => i.kind === 'potion' && DATA && DATA.potions[i.type] && DATA.potions[i.type].heal);
+  const pots = (state && state.self ? state.self.bag : []).filter(i => i.kind === 'potion' && DATA && DATA.potions[i.type] && DATA.potions[i.type].heal && (SET.apot || ['red', 'orange', 'clear']).includes(i.type));
   const potCnt = pots.reduce((n, i) => n + (i.count || 1), 0);
+  const potPick = (key, types, def) => types.map(t => {
+    const n = (state && state.self ? state.self.bag : []).filter(i => i.kind === 'potion' && i.type === t).reduce((a, i) => a + (i.count || 1), 0), P = DATA && DATA.potions[t];
+    return `<i data-ap="${key}" data-t="${t}" class="${(SET[key] || def).includes(t) ? 'on' : ''}${n ? '' : ' none'}" title="${P ? P.name + ' — ' + P.desc : t} (가방에 ${n}개)" style="background-image:url(assets/icons/potion_${t}.png)">${n ? `<b>${n}</b>` : ''}</i>`;
+  }).join('');
   $('autoBody').innerHTML = `
     <div class="opt"><span>자동 물약</span>${seg('autopot', [[0, '끄기'], [1, '자동사냥 때만'], [2, '항상']])}</div>
     <div class="opt"><span>체력이 <b id="potV">${SET.pot}%</b> 아래면 마시기</span><input type="range" min="10" max="90" step="5" value="${SET.pot}" id="potR" style="width:150px"></div>
+    <div class="opt ascr"><span>마실 회복 물약<br><small>고른 것만 마셔요</small></span><span class="ascrs">${potPick('apot', ['red', 'orange', 'clear'], ['red', 'orange', 'clear'])}</span></div>
+    <div class="opt ascr"><span>강화 물약<br><small>자동사냥 중 효과가 끊기면 마셔요</small></span><span class="ascrs">${potPick('abpot', ['green', 'purple', 'blue'], [])}</span></div>
     <div class="opt"><span>어떤 물약부터</span>${seg('potpick', [[0, '모자란 만큼 알맞게'], [1, '작은 것부터'], [2, '큰 것부터']])}</div>
     <div class="opt"><span>물건·금화 줍기</span>${seg('loot', [[0, '끄기'], [1, '켜기']])}</div>
     <div class="opt"><span>사냥 범위 (켠 자리에서)</span>${seg('arange', [[12, '좁게'], [22, '보통'], [35, '넓게']])}</div>
@@ -1721,9 +1736,10 @@ function renderAuto() {
       const n = (state && state.self ? state.self.bag : []).filter(i => i.kind === 'buff' && i.type === k).reduce((a, i) => a + (i.count || 1), 0);
       return `<i data-as="${k}" class="${(SET.ascr || []).includes(k) ? 'on' : ''}${n ? '' : ' none'}" title="${DATA.buffs[k].name.replace('가호', '스크롤')} — ${DATA.buffs[k].desc} (가방에 ${n}개)" style="background-image:url(${buffIcon(k)})">${n ? `<b>${n}</b>` : ''}</i>`;
     }).join('') : ''}</span></div>
-    <div class="hint" style="margin-top:6px">가방의 회복 물약 ${potCnt}개 · 물약이 떨어지고 체력이 아주 낮으면 스스로 멈춰요</div>`;
+    <div class="hint" style="margin-top:6px">마실 회복 물약 가방에 ${potCnt}개 · 물약이 떨어지고 체력이 아주 낮으면 스스로 멈춰요</div>`;
   $('potR').oninput = () => { SET.pot = +$('potR').value; $('potV').textContent = SET.pot + '%'; saveSet(); };
   $('autoBody').querySelectorAll('[data-as]').forEach(el => el.onclick = () => { const k = el.dataset.as, a = SET.ascr = (SET.ascr || []).filter(x => x !== k); if (!el.classList.contains('on')) a.push(k); saveSet(); renderAuto(); });
+  $('autoBody').querySelectorAll('[data-ap]').forEach(el => el.onclick = () => { const k = el.dataset.ap, t = el.dataset.t, cur = SET[k] || (k === 'apot' ? ['red', 'orange', 'clear'] : []); SET[k] = el.classList.contains('on') ? cur.filter(x => x !== t) : [...cur, t]; saveSet(); renderAuto(); });
   $('autoBody').querySelectorAll('[data-ak]').forEach(el => el.onclick = () => { SET[el.dataset.ak] = +el.dataset.v; saveSet(); renderAuto(); });
   $('btnAutoGo').textContent = AUTO ? '자동사냥 멈추기' : '자동사냥 시작'; $('btnAutoGo').classList.toggle('stop', AUTO);
 }
