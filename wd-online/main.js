@@ -1758,7 +1758,7 @@ cv.addEventListener('mousemove', ev => {
 });
 // 파티 창·초대
 function partyUi() {
-  setTimeout(recruitUi, 0);
+  leftTop(); setTimeout(recruitUi, 0);
   const s = state.self, pt = s.party, el = $('party');
   el.hidden = !pt;
   if (pt) {
@@ -1772,11 +1772,17 @@ function partyUi() {
 }
 $('btnPartyLeave').onclick = () => cmd({ t: 'partyLeave' });
 // 영입한 사람들과 지휘 단추
+// 왼쪽 위 창들(파티·영입)은 가호 아이콘 줄 아래에서 시작 (가호가 두 줄이 되면 같이 내려감)
+function leftTop() {
+  const b = $('buffs'), t = Math.max(74, b && b.children.length ? b.offsetTop + b.offsetHeight + 8 : 74);
+  if ($('party').style.top !== t + 'px') $('party').style.top = t + 'px';
+  return t;
+}
 function recruitUi() {
   const s = state.self, R = s.recruits, el = $('recruits');
   el.hidden = !R;
   if (!R) return;
-  el.style.top = ($('party').hidden ? 74 : 74 + $('party').offsetHeight + 8) + 'px';
+  const t0 = leftTop(); el.style.top = ($('party').hidden ? t0 : t0 + $('party').offsetHeight + 8) + 'px';
   $('recCount').textContent = `${R.list.length}/10`;
   document.querySelectorAll('#recCmd [data-op]').forEach(b => b.classList.toggle('on', b.dataset.op === R.mode));
   const html = R.list.map(m => `<div class="pm${m.dead ? ' dead' : ''}" data-n="${esc(m.name)}" title="오른쪽 단추: 보내 주기"><div class="nm"><span>${esc(m.name)}</span><span class="hint">${m.companion ? '<b style="color:#ffd84a" title="늘 함께하는 동료">★</b> ' : ''}Lv ${m.level} ${CLS[m.cls] ? CLS[m.cls][0] : ''}</span><span class="rb">${m.companion ? '' : '<button class="rbp" title="앞으로 늘 함께하자고 제안해요 (나갔다 들어와도 함께함)">제안</button>'}<button class="rbx" title="이 사람만 보내 주기">✕</button></span></div><div class="bar"><b style="width:${Math.round(100 * Math.max(0, m.hp) / m.maxHp)}%"></b></div></div>`).join('');
