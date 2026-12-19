@@ -535,3 +535,6 @@ input[type=range]:focus-visible { outline: 1px solid #f0d28c88; outline-offset: 
 ::-webkit-scrollbar-corner, ::-webkit-scrollbar-button { background: transparent; display: none; }
 #lt_market select { background: #15110c; color: #e8dcc0; border: 1px solid #5a4a32; font: 13px var(--body); padding: 4px 8px; }
 #lt_market select option { background: #15110c; color: #e8dcc0; }
+
+#who { font: 12px var(--serif); color: #c9b48a; text-align: center; margin-top: 2px; border-top: 1px solid #3a2e20; padding-top: 3px; }
+#who b { color: #f0d28c; font-weight: 400; } #who i { font-style: normal; color: #8a7a5a; }

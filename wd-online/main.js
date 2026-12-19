@@ -2240,6 +2240,8 @@ function drawMini() {
   const frac = (Date.now() % DAY_MS) / DAY_MS, hr = (frac * 24 + 12) % 24, hh = Math.floor(hr), mm = Math.floor((hr - hh) * 60);
   const FT = QS.get('t'); const tag = FT === 'day' ? '☀ 낮' : FT === 'night' ? '☾ 밤' : hh >= 6 && hh < 18 ? '☀ 낮' : '☾ 밤';
   const ct = `${tag} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; if ($('clock').textContent !== ct) $('clock').textContent = ct;
+  { const R = state.roster || [], adv = R.filter(p => !p.ai).length, npc = R.length - adv;   // 미니맵 아래: 이 방에 있는 사람 수
+    const wt = `접속 <b>${R.length}</b>명 <i>· 모험가 ${adv} · 주민 ${npc}</i>`; if ($('who').innerHTML !== wt) $('who').innerHTML = wt; }
 }
 setInterval(drawMini, 200);
 // 게임 밖(로그인·캐릭터 선택·로비·거래시장)에서도 배경 음악: 마을 곡 (브라우저는 첫 클릭·키 입력 뒤부터 소리를 냄)
