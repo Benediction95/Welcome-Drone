@@ -242,7 +242,9 @@ setInterval(() => { if (!$('lobby').hidden && !$('lt_market').hidden) { send({ t
 // ---------- 캐릭터 선택 (칸 3개) ----------
 const CLS = { knight: ['기사', '단단한 판금 갑옷. 방어가 좋고 고르게 강해요.'], warrior: ['전사', '두꺼운 몸과 큰 힘. 체력과 공격이 높지만 방어가 약해요.'], archer: ['궁수', '가볍고 빨라요. 활·석궁 피해가 크고 이동이 빨라요.'], paladin: ['성기사', '신의 축복. 가호가 오래가고 체력이 빨리 차올라요.'], rogue: ['도적', '검은 옷과 두건. 빠르고, 가끔 두 배 피해(치명타)를 줘요.'], lancer: ['창기병', '긴 창과 방패. 창을 들면 더 멀리·세게 찌르고 방어가 좋아요.'], berserker: ['광전사', '갑옷 없이 문신. 체력이 낮을수록 공격이 세져요.'] };
 let SLOTS = [], pickSlot = -1, pvTimer = null, pvDir = 0;
-function charSum(c) { c = c || {}; return { level: c.level || 1, cls: c.cls || 'knight', gender: c.gender || 'm', weapon: (c.equip && c.equip.weapon && c.equip.weapon.type) || c.startWeapon || 'longsword' }; }
+function charSum(c) { c = c || {}; return { level: c.level || 1, cls: c.cls || 'knight', gender: c.gender || 'm', weapon: wBase((c.equip && c.equip.weapon && c.equip.weapon.type) || c.startWeapon) }; }
+// 등급 붙은 무기(longsword_t2 등)도 그림은 바탕 무기 것을 씀
+function wBase(t) { if (!t) return 'longsword'; const d = DATA && DATA.weapons && DATA.weapons[t]; return (d && d.base) || t.replace(/_t\d+$/, ''); }
 // 캐릭터 고르는 화면용 미리보기: 직업·성별마다 한 장(서 있는 모습 8방향 × 무기 7종)을 미리 받아 둠 → 직업을 바꿔도 바로 뜸
 const PV_W = ['shortsword', 'longsword', 'greatsword', 'axe', 'spear', 'bow', 'crossbow'], PV = {};
 function preloadPv() { for (const s of CHARSETS) if (!PV[s]) { PV[s] = new Image(); PV[s].onload = () => { if (!$('charmake').hidden) mkRender(); }; PV[s].src = `assets/chars/pv/${s}.webp`; } }
@@ -2125,7 +2127,7 @@ function charWin(force) {
   const s = state.self, st = s.stats || {};
   const slots = Object.entries(DOLL).map(([k, [x, y]]) => slotHtml(s.equip[k] ? { ...s.equip[k], name: s.equipNames[k] } : null, '', `data-eq="${k}" style="left:${x}px;top:${y}px"`)
     .replace('</div>', s.equip[k] ? '</div>' : `<span class="lbl">${SLOT[k]}</span></div>`)).join('');
-  const wt = (s.equip.weapon && s.equip.weapon.type) || 'longsword', cset = setOf(s.stats && s.stats.cls, s.stats && s.stats.gender);
+  const wt = wBase(s.equip.weapon && s.equip.weapon.type), cset = setOf(s.stats && s.stats.cls, s.stats && s.stats.gender);
   const doll = `<img class="fig" src="${cset ? `assets/chars/${cset}/${wt}` : `assets/knight/${wt}`}/idle_0.png">${slots}`;
   const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
   const stats = `<table>
@@ -2157,7 +2159,7 @@ function inv(force) {
   const html = cells.join('') + (s.bag.length > BAGN ? `<div class="hint" style="grid-column: span 8">+ ${s.bag.length - BAGN}개 더</div>` : '');
   const eqHtml = Object.entries(DOLL).map(([k, [x, y]]) => slotHtml(s.equip[k] ? { ...s.equip[k], name: s.equipNames[k] } : null, '', `data-eqs="${k}" style="left:${x}px;top:${y}px"` + (s.equip[k] ? ' draggable="true"' : ''))
     .replace('</div>', s.equip[k] ? '</div>' : `<span class="lbl">${SLOT[k]}</span></div>`)).join('');
-  const wt = (s.equip.weapon && s.equip.weapon.type) || 'longsword', cset = setOf(s.stats && s.stats.cls, s.stats && s.stats.gender);
+  const wt = wBase(s.equip.weapon && s.equip.weapon.type), cset = setOf(s.stats && s.stats.cls, s.stats && s.stats.gender);
   const eq = `<img class="fig" src="${cset ? `assets/chars/${cset}/${wt}` : `assets/knight/${wt}`}/idle_0.png">${eqHtml}`;
   const hint = enchantScroll ? '강화할 장비를 클릭하세요 (착용 중인 장비도 돼요 · Esc: 취소)' : `${s.bag.length}칸 사용 · 끌어서 칸 옮기기 · 오른쪽 장비 칸에 끌어 놓으면 착용, 가방으로 끌면 벗기 · 두 번 클릭: 착용·사용`;
   const key = html + eq + hint + s.gold; if (!force && $('inv').dataset.k === key) return;
