@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const TW = 64, TH = 32;
 const TILE = ['grass', 'dirt', 'forest', 'water', 'boulder', 'tree', 'floor', 'wall'];
 const PROP = { 4: 'rock', 5: 'tree', 14: 'deadtree', 15: 'tomb', 16: 'snowtree' };
-const TILECOL = ['#3d4a2a', '#4a3f2e', '#2a3320', '#0d1a26', '#333', '#223', '#555', '#444', '#8a7448', '#c8ccd0', '#33331f', '#2a2624', '#4a4636', '#a03a10', '#2b2016', '#777', '#cfd6d8', '#a89870', '#3a3a2a', '#6a5232'];   // 18 구조물, 19 흙길
+const TILECOL = ['#3d4a2a', '#4a3f2e', '#2a3320', '#0d1a26', '#333', '#223', '#555', '#444', '#8a7448', '#c8ccd0', '#33331f', '#2a2624', '#4a4636', '#a03a10', '#2b2016', '#777', '#cfd6d8', '#a89870', '#3a3a2a', '#6a5232', '#4a4038', '#7a5a34'];   // 18 구조물, 19 흙길, 20 산·절벽, 21 다리
 const BUFF = { wind: ['풍랑', '#7fd3ff'], hawk: ['매', '#f2e27a'], lion: ['사자', '#ff9a3c'], turtle: ['거북', '#6fd17a'], bear: ['곰', '#c08a5a'], spring: ['샘물', '#5aa8ff'], fox: ['여우', '#ff7a2a'], boar: ['멧돼지', '#9a6a4a'], owl: ['올빼미', '#c9b3ff'], raven: ['까마귀', '#4a4a6a'] };
 const potName = t => (DATA && DATA.potions && DATA.potions[t] ? DATA.potions[t].name : '빨간 물약');
 const SLOT = { weapon: '무기', helmet: '투구', armor: '갑옷', shield: '방패', cloak: '망토', boots: '장화' };
@@ -53,7 +53,8 @@ fetch('assets/props/anchors.json').then(r => r.ok ? r.json() : null).then(a => {
 fetch('assets/bg/worldmap_illust.json').then(r => r.ok ? r.json() : null).then(a => { if (a) { WM = a; load('worldmap', 'assets/bg/worldmap_illust.jpg'); } }).catch(() => {});
 const bgCache = new Map();
 fetch('assets/bg/meta.json').then(r => r.ok ? r.json() : null).then(m => { BG = m; }).catch(() => {});
-fetch('assets/props/walls.json').then(r => r.ok ? r.json() : []).then(w => { WALLS = w; for (const x of w) loadSoft('w:' + x.img, 'assets/props/' + x.img); }).catch(() => {});
+fetch('assets/props/walls.json').then(r => r.ok ? r.json() : []).then(w => { WALLS = w; }).catch(() => {});   // 성벽 조각 그림은 화면 가까이 올 때 불러옴 (조각이 수천 개)
+const wallImg = x => img['w:' + x.img] || (loadSoft('w:' + x.img, 'assets/props/' + x.img), img['w:' + x.img]);
 function bgChunk(i, j) {
   const k = i + ',' + j; let im = bgCache.get(k);
   if (!im) { im = new Image(); im.onload = () => { bgCache.set(k, softCanvas(im)); }; im.src = `assets/bg/c_${i}_${j}.jpg`; im.onerror = () => { im.bad = true; }; bgCache.set(k, im); }
@@ -653,7 +654,7 @@ function draw() {
     g.globalAlpha = 1;
     if (meBox && it.d > meD && (it.k === 'tile' || it.k === 'wall' || it.k === 'struct')) {
       let x, y, w, h;
-      if (it.k === 'wall') { const im = img['w:' + it.w.img]; x = it.sx; y = it.sy; w = im ? im.width : 0; h = im ? im.height : 0; }
+      if (it.k === 'wall') { const im = wallImg(it.w); x = it.sx; y = it.sy; w = im ? im.width : 0; h = im ? im.height : 0; }
       else if (it.k === 'npc') {
       const n = it.n, sr = NPC_SPRITE[n.role] || n.role, im = img[`npc:${sr}_${n.dir}`], a = NPCANCH[sr], s2 = toScreen(n.x, n.y);
       shadow(s2.x, s2.y + TH / 2, 10);
@@ -667,7 +668,7 @@ function draw() {
       else if (it.k === 'wall' && state.self.safe) g.globalAlpha = 0.55;  // 성 안에 있으면 앞쪽 성벽을 비춰 보이게
     }
     if (it.k === 'tile') drawTile(it);
-    else if (it.k === 'wall') { const im = img['w:' + it.w.img]; if (ok(im)) g.drawImage(im, it.sx, it.sy); }
+    else if (it.k === 'wall') { const im = wallImg(it.w); if (ok(im)) g.drawImage(im, it.sx, it.sy); }
     else if (it.k === 'npc') {
       const n = it.n, sr = NPC_SPRITE[n.role] || n.role, im = img[`npc:${sr}_${n.dir}`], a = NPCANCH[sr], s2 = toScreen(n.x, n.y);
       shadow(s2.x, s2.y + TH / 2, 10);
@@ -792,13 +793,16 @@ function lightSources(cx, cy, R) {
     if (win) L.push([st.x + 1.92, st.y + 4.14, 80 + Math.sin(t * 5 + st.x) * 5, [255, 170, 80]]);
   }
   for (const c of map.castles) {
-    if (Math.abs(c.cx - cx) > R + 10 || Math.abs(c.cy - cy) > R + 10) continue;
+    if (Math.abs(c.cx - cx) > R + c.R || Math.abs(c.cy - cy) > R + c.R) continue;
     L.push([(c.tpx ?? c.cx) + 0.5, (c.tpy ?? c.cy) + 0.5, 150 + Math.sin(t * 2) * 15, [120, 170, 255]]);
-    const X = c.cx + 0.5, Y = c.cy + 0.5, TP = [];
-    // 성문 양옆 횃불: 앞(화면 아래쪽) 문은 바깥 땅에, 뒤쪽 문은 안마당 쪽에 — 성벽 위에 빛이 얹히지 않게
-    for (const [nu, nv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const rr = (nu + nv > 0) ? 14.5 : 11.4; for (const s of [-1, 1]) TP.push([X + nu * rr - nv * s * 1.7, Y + nv * rr + nu * s * 1.7]); }
-    for (const [gx, gy] of TP)
-      L.push([gx, gy, 110 + Math.sin(t * 11 + gx) * 10 + Math.sin(t * 17 + gy) * 6, [255, 150, 60]]);
+    // 횃불: 성 설계도에 적힌 자리 (성문 안쪽 양옆 등)
+    for (const tc of c.torches || []) L.push([tc.x, tc.y, 110 + Math.sin(t * 11 + tc.x) * 10 + Math.sin(t * 17 + tc.y) * 6, [255, 150, 60]]);
+  }
+  // 관문·다리·고개: 길목 양쪽 끝에 횃불
+  for (const p of map.passes || []) {
+    if (Math.abs(p.x - cx) > R + 8 || Math.abs(p.y - cy) > R + 8) continue;
+    const lx = p.dir[1] ? 1 : 0, ly = p.dir[0] ? 1 : 0;
+    for (const e of [-9, 9]) for (const s2 of [-3, 3]) L.push([p.x + 0.5 + p.dir[0] * e + lx * s2, p.y + 0.5 + p.dir[1] * e + ly * s2, 95 + Math.sin(t * 9 + e + s2) * 8, [255, 150, 60]]);
   }
   for (let y = cy - R; y <= cy + R; y += 2) for (let x = cx - R; x <= cx + R; x += 2) if (tileAt(x, y) === 13) L.push([x + 1, y + 1, 85 + Math.sin(t * 1.5 + x * 0.7 + y) * 15, [255, 90, 20]]);
   return L;
@@ -2256,13 +2260,14 @@ function buildIsoMap() {
     const t = map.tiles[ty * map.w + tx], rk = keys[map.regions[ty * map.w + tx]];
     let cc = RC[rk] || [30, 30, 30];
     if (t === 3) cc = [32, 62, 96]; else if (t === 13) cc = [190, 70, 20]; else if (t === 7 || t === 18) cc = [150, 140, 120]; else if (t === 6) cc = [120, 112, 98];
+    else if (t === 20) cc = [96, 86, 74]; else if (t === 21) cc = [140, 100, 60]; else if (t === 19) cc = [130, 104, 70];
     else if (t === 4) cc = cc.map(v => v * 0.6); else if (t === 5 || t === 16 || t === 2) cc = cc.map(v => v * 0.75); else if (t === 1) cc = cc.map(v => v * 1.12);
     const px = tx - ty + map.h - 1, py = (tx + ty) >> 1;
     for (const ox of [0, 1]) { const i = (py * W + px + ox) * 4; d[i] = cc[0]; d[i + 1] = cc[1]; d[i + 2] = cc[2]; d[i + 3] = 255; }
   }
   x.putImageData(id, 0, 0);
   x.strokeStyle = '#ffd070'; x.lineWidth = 1;
-  for (const k of map.castles) { const p = (a, b) => [a - b + map.h - 1, (a + b) / 2]; const X = k.cx + 0.5, Y = k.cy + 0.5; x.beginPath(); for (const [u, v] of [[12.5, -5.5], [12.5, 5.5], [5.5, 12.5], [-5.5, 12.5], [-12.5, 5.5], [-12.5, -5.5], [-5.5, -12.5], [5.5, -12.5], [12.5, -5.5]]) x.lineTo(...p(X + u, Y + v)); x.stroke(); }
+  for (const k of map.castles) { const p = (a, b) => [a - b + map.h - 1, (a + b) / 2], r = k.R || 13, X = k.cx + 0.5, Y = k.cy + 0.5; x.beginPath(); [[-r, -r], [r, -r], [r, r], [-r, r]].forEach(([u, v], i) => { const [px, py] = p(X + u, Y + v); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath(); x.stroke(); }
   isoMap = c;
 }
 function drawMini() {
