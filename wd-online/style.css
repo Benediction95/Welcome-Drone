@@ -71,7 +71,7 @@ input { background: #0d0a07; color: #eadfc6; border: 1px solid #5d4a2a; padding:
 #clock { font: 11px var(--serif); color: #9a8662; text-align: center; }
 
 /* --- 가호 --- */
-#buffs { position: absolute; top: 8px; left: 10px; z-index: 3; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 5px; max-width: 46vw; }   /* 걸린 가호: 왼쪽 위부터 한 줄로 */
+#buffs { position: absolute; top: 8px; left: 10px; z-index: 3; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 5px; max-width: calc(50vw / var(--ui) - 180px);   /* 가운데 몬스터 체력 칸(300px)과 겹치지 않게 그 앞에서 줄바꿈 */ }   /* 걸린 가호: 왼쪽 위부터 한 줄로 */
 #buffs .bf { width: 40px; text-align: center; font: 11px var(--serif); color: #e2d6bc; text-shadow: 0 1px 2px #000; }
 #buffs .bf i { display: block; width: 40px; height: 40px; background-size: cover; position: relative; border-radius: 50%; filter: drop-shadow(0 2px 3px #000); }
 #buffs .bf i b { position: absolute; right: 2px; bottom: 0; font: 400 12px var(--serif); color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
