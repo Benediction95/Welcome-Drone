@@ -417,6 +417,7 @@ function log(html, cls = 'self', raw = false) {
   const L = $('log'); L.appendChild(d); while (L.children.length > 200) L.firstChild.remove(); L.scrollTop = L.scrollHeight;
 }
 // ---------- 타격 손맛 ----------
+let NIGHT = 0;   // 0=낮 1=한밤 (명암 깊게 하기를 밤엔 끄려고)
 const HIT = {};            // 맞은 대상 id → { t, dx, dy, heavy }
 const parts2 = [];         // 튀는 파편
 let hitStopUntil = 0;
@@ -698,7 +699,7 @@ function draw() {
   const grd = g.createRadialGradient(cv.width / 2, cv.height / 2, Math.min(cv.width, cv.height) * 0.35, cv.width / 2, cv.height / 2, Math.max(cv.width, cv.height) * 0.75);
   grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,0.75)'); g.fillStyle = grd; g.fillRect(0, 0, cv.width, cv.height);
   // 명암 깊게: 화면을 자기 자신과 곱해 살짝 섞음 — 밝은 곳(1)은 그대로, 어두운 곳은 더 어둡게
-  g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.35; g.drawImage(cv, 0, 0); g.restore();
+  if (NIGHT < 0.6) { g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.35 * (1 - NIGHT / 0.6); g.drawImage(cv, 0, 0); g.restore(); }   // 밤에는 끔 (안 그래도 어두움)
   if (PIX > 1) pixelate();
   deferUI = false; for (const f of uiQ) f(); uiQ.length = 0;   // 이름·체력바는 또렷하게
   if (showMap) drawWorldMap();
@@ -839,7 +840,8 @@ function drawAtmosphere(me, cx, cy, R) {
   const ph = ((Date.now() % DAY_MS) / DAY_MS) * Math.PI * 2;
   const FT = new URLSearchParams(location.search).get('t');
   const night = FT === 'night' ? 1 : FT === 'day' ? 0 : Math.max(0, Math.min(1, (-Math.cos(ph) + 0.25) / 1.1));   // 0=낮 1=한밤
-  const dark = 0.12 + night * 0.5 + (regionMix.grave || 0) * 0.1;
+  NIGHT = night;
+  const dark = 0.1 + night * 0.4 + (regionMix.grave || 0) * 0.08;   // 밤 어둠 (너무 안 보여서 조금 밝힘)
   if (lightC.width !== W || lightC.height !== H) { lightC.width = W; lightC.height = H; }
   lightG.globalCompositeOperation = 'source-over'; lightG.clearRect(0, 0, W, H);
   lightG.fillStyle = `rgba(6,8,18,${dark})`; lightG.fillRect(0, 0, W, H);
