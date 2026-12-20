@@ -77,6 +77,28 @@ const cmd = c => {
 
 $('btnLogin').onclick = () => send({ t: 'login', id: $('lid').value, pw: $('lpw').value });
 $('btnReg').onclick = () => send({ t: 'register', id: $('lid').value, pw: $('lpw').value });
+// ---------- 게임 알림창 (브라우저 기본 창 대신) ----------
+// dlg({ title, text, ok, cancel, input, danger }) → Promise: 확인이면 true(입력칸이 있으면 적은 글), 취소면 false/null
+function dlg(o) {
+  return new Promise(res => {
+    const box = $('dlg'), w = $('dlgWin');
+    $('dlgTitle').textContent = o.title || '알림';
+    $('dlgText').textContent = o.text || '';
+    const inp = $('dlgInput'); inp.hidden = !o.input; inp.value = ''; inp.placeholder = (o.input && o.input.placeholder) || '';
+    const ok = $('dlgOk'), no = $('dlgNo');
+    ok.textContent = o.ok || '확인'; ok.classList.toggle('danger', !!o.danger);
+    no.hidden = o.cancel === null; no.textContent = o.cancel || '취소';
+    box.hidden = false; w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop');
+    setTimeout(() => (o.input ? inp : ok).focus(), 30);
+    const done = v => { box.hidden = true; document.removeEventListener('keydown', key, true); res(v); };
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); done(o.input ? null : false); } else if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); ok.click(); } else e.stopPropagation(); };
+    document.addEventListener('keydown', key, true);
+    ok.onclick = () => done(o.input ? inp.value : true);
+    no.onclick = () => done(o.input ? null : false);
+    box.onmousedown = e => { if (e.target === box && o.cancel !== null) done(o.input ? null : false); };
+  });
+}
+const ask = (text, opt = {}) => dlg({ title: opt.title || '확인', text, ok: opt.ok || '예', cancel: opt.cancel || '아니요', danger: opt.danger });
 $('lpw').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); });
 
 let isAdmin = false;
@@ -187,7 +209,7 @@ function onMkItem(m) {
   $('mItemN').textContent = L.length ? `매물 ${L.length}개 · 싼 순서` : '';
   $('mTable').innerHTML = L.length ? L.map(l => `<tr data-mk="${mKey(l.item)}" ${mtip(l.item)} class="${l.seller === MKT.me ? 'mine' : ''}${MSTAT === mKey(l.item) ? ' pick' : ''}"><td><img src="${icon(l.item)}" width="28" height="28"></td><td><span style="color:${rarCol(l.item)}">${l.item.rarity && DATA && DATA.rarity ? `[${DATA.rarity[l.item.rarity].name}] ` : ''}${esc(itemNameC(l.item))}</span>${optLine(l.item)}</td><td class="p">${l.price.toLocaleString()} 금화</td><td class="s">${esc(l.seller)}<div class="hint">${ago(l.at)}</div></td><td>${l.seller === MKT.me ? `<button data-mc="${l.id}">내리기</button>` : `<button data-mb="${l.id}">사기</button>`}</td></tr>`).join('')
     : '<tr><td class="s" style="padding:14px">이 물건은 다 팔렸어요</td></tr>';
-  $('mTable').querySelectorAll('[data-mb]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const l = L.find(x => x.id == b.dataset.mb); if (l && confirm(`${itemNameC(l.item)}을(를) 금화 ${l.price.toLocaleString()}개에 살까요?`)) { mBusy(); send({ t: 'market', op: 'buy', id: +b.dataset.mb }); } });
+  $('mTable').querySelectorAll('[data-mb]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const l = L.find(x => x.id == b.dataset.mb); if (l) ask(`${itemNameC(l.item)}을(를) 금화 ${l.price.toLocaleString()}개에 살까요?`, { title: '거래시장 구매', ok: '사기', cancel: '그만두기' }).then(y => { if (y) { mBusy(); send({ t: 'market', op: 'buy', id: +b.dataset.mb }); } }); });
   $('mTable').querySelectorAll('[data-mc]').forEach(b => b.onclick = ev => { ev.stopPropagation(); mBusy(); send({ t: 'market', op: 'cancel', id: +b.dataset.mc }); });
   $('mTable').querySelectorAll('tr[data-mk]').forEach(tr => tr.onclick = () => askStats(tr.dataset.mk));
 }
@@ -286,9 +308,9 @@ function showCharSel(list, made) {
   setTimeout(tick, 400); setTimeout(tick, 1200);
 }
 $('btnStart').onclick = () => { if (pickSlot >= 0) send({ t: 'charPick', slot: pickSlot }); };
-$('btnDelChar').onclick = () => {
+$('btnDelChar').onclick = async () => {
   const c = SLOTS.find(x => x.slot === pickSlot); if (!c) return;
-  const n = prompt(`정말 지울까요? 지우면 되돌릴 수 없어요.\n지우려면 캐릭터 이름 "${c.name}"을(를) 똑같이 적어 주세요.`);
+  const n = await dlg({ title: '캐릭터 지우기', text: `정말 지울까요? 지우면 되돌릴 수 없어요.\n지우려면 캐릭터 이름 "${c.name}"을(를) 똑같이 적어 주세요.`, input: { placeholder: c.name }, ok: '지우기', danger: true });
   if (n === c.name) send({ t: 'charDelete', slot: pickSlot, name: c.name }); else if (n != null) $('cmsg').textContent = '이름이 맞지 않아서 지우지 않았어요';
 };
 $('btnLogout').onclick = () => location.reload();
@@ -341,7 +363,7 @@ $('mkName').onkeydown = e => { if (e.key === 'Enter') $('mkOk').click(); };
 function onMsg(m) {
   if (m.t === 'error') { if (!myId) $('lmsg').textContent = m.text; else if (!$('lobby').hidden) $('rmsg').textContent = m.text; else log(m.text, 'bad'); }
   else if (m.t === 'registered') { $('lmsg').textContent = '가입 완료! 이제 접속을 눌러 주세요.'; }
-  else if (m.t === 'kicked') { alert(m.text); }
+  else if (m.t === 'kicked') { dlg({ title: m.soft ? '다른 곳에서 접속했어요' : '접속이 끊겼어요', text: m.text, cancel: null }); }
   else if (m.t === 'chars') { $('game').hidden = true; state = null; $('login').hidden = true; $('lobby').hidden = true; $('charmake').hidden = true; showCharSel(m.list, m.made); }
   else if (m.t === 'mkerror') $('mkMsg').textContent = m.text;
   else if (m.t === 'market') renderMarket(m);
@@ -363,7 +385,7 @@ function onMsg(m) {
     resize();
   } else if (m.t === 'left') { $('game').hidden = true; state = null; showLobby(m.char); }
   else if (m.t === 'state') onState(m.s);
-  else if (m.t === 'note') { if (!$('game').hidden) log(esc(m.text), m.type || 'info'); else if (!$('lobby').hidden) $('rmsg').textContent = m.text; }
+  else if (m.t === 'note') { if (!$('game').hidden) log(esc(m.text), m.type || 'info'); else if (!$('lobby').hidden) $('rmsg').textContent = m.text; else if (!myId) $('lmsg').textContent = m.text; }
 }
 
 async function loadMap() {
@@ -1664,9 +1686,9 @@ function clanCommand(v) {
   if (op === '창설') { if (!a) log('/혈맹창설 이름 — 금화 10,000개, 10레벨부터', 'info'); else cmd({ t: 'clanCreate', name: a }); return true; }
   if (op === '초대') { if (!a) log('/혈맹초대 아이디', 'info'); else send({ t: 'clanRpc', op: 'invite', name: a }); return true; }
   if (op === '가입') { if (!a) log('/혈맹가입 혈맹이름 — 초대받은 혈맹에 들어가요', 'info'); else send({ t: 'clanRpc', op: 'join', name: a }); return true; }
-  if (op === '탈퇴') { if (confirm('혈맹을 떠날까요?')) send({ t: 'clanRpc', op: 'leave' }); return true; }
-  if (op === '추방') { if (a && confirm(`${a}님을 혈맹에서 내보낼까요?`)) send({ t: 'clanRpc', op: 'kick', name: a }); return true; }
-  if (op === '위임') { if (a && confirm(`군주 자리를 ${a}님에게 넘길까요?`)) send({ t: 'clanRpc', op: 'rank', name: a, rank: 'leader' }); return true; }
+  if (op === '탈퇴') { ask('혈맹을 떠날까요?', { title: '혈맹' }).then(y => y && send({ t: 'clanRpc', op: 'leave' })); return true; }
+  if (op === '추방') { if (a) ask(`${a}님을 혈맹에서 내보낼까요?`, { title: '혈맹', danger: true }).then(y => y && send({ t: 'clanRpc', op: 'kick', name: a })); return true; }
+  if (op === '위임') { if (a) ask(`군주 자리를 ${a}님에게 넘길까요?`, { title: '혈맹' }).then(y => y && send({ t: 'clanRpc', op: 'rank', name: a, rank: 'leader' })); return true; }
   return true;
 }
 function onClanRes(m) {
@@ -2022,11 +2044,11 @@ $('log').addEventListener('mousedown', ev => { if (ev.button !== 0 || ev.offsetX
 
 // 소지품에서 물건을 끌어 창 밖(게임 화면)에 놓으면 바닥에 떨어뜨림
 cv.addEventListener('dragover', ev => { if (ev.dataTransfer.types.includes('text/bkinv')) ev.preventDefault(); });
-cv.addEventListener('drop', ev => {
+cv.addEventListener('drop', async ev => {
   ev.preventDefault(); const d = JSON.parse(ev.dataTransfer.getData('text/bkinv') || 'null'); if (!d || !state) return;
   const s = state.self, it = d.from === 'bag' ? s.bag.find(i => i.id === d.id) : s.equip[d.slot]; if (!it) return;
   const nm = it.name || s.equipNames[d.slot] || '물건', precious = it.plus > 0 || (it.kind === 'armor' && DATA && DATA.armors[it.type] && DATA.armors[it.type].tf);
-  if (precious && !confirm(`${nm}을(를) 바닥에 버릴까요?`)) return;
+  if (precious && !(await ask(`${nm}을(를) 바닥에 버릴까요?`, { title: '버리기', ok: '버리기', danger: true }))) return;
   if (d.from === 'eq') { cmd({ t: 'unequip', slot: d.slot }); setTimeout(() => cmd({ t: 'drop', itemId: it.id }), 150); }
   else cmd({ t: 'drop', itemId: it.id });
 });
@@ -2093,7 +2115,7 @@ function recruitUi() {
   const html = R.list.map(m => `<div class="pm${m.dead ? ' dead' : ''}" data-n="${esc(m.name)}" title="오른쪽 단추: 보내 주기"><div class="nm"><span>${esc(m.name)}</span><span class="hint">${m.companion ? '<b style="color:#ffd84a" title="늘 함께하는 동료">★</b> ' : ''}Lv ${m.level} ${CLS[m.cls] ? CLS[m.cls][0] : ''}</span><span class="rb">${m.companion ? '' : '<button class="rbp" title="앞으로 늘 함께하자고 제안해요 (나갔다 들어와도 함께함)">제안</button>'}<button class="rbx" title="이 사람만 보내 주기">✕</button></span></div><div class="bar"><b style="width:${Math.round(100 * Math.max(0, m.hp) / m.maxHp)}%"></b></div></div>`).join('');
   const L = $('recList'); if (L.dataset.h !== html) {
     L.dataset.h = html; L.innerHTML = html;
-    const bye = n => { const m = (state.self.recruits.list || []).find(x => x.name === n); if (m && m.companion && !confirm(`${n}님은 늘 함께하기로 한 동료예요. 정말 보내 줄까요? (동료 약속도 풀려요)`)) return; cmd({ t: 'recruitCmd', op: 'dismiss', name: n }); };
+    const bye = n => { const m = (state.self.recruits.list || []).find(x => x.name === n); if (m && m.companion) return ask(`${n}님은 늘 함께하기로 한 동료예요. 정말 보내 줄까요? (동료 약속도 풀려요)`, { title: '동료 보내기', danger: true }).then(y => y && cmd({ t: 'recruitCmd', op: 'dismiss', name: n })); cmd({ t: 'recruitCmd', op: 'dismiss', name: n }); };
     L.querySelectorAll('.rbx').forEach(b => { b.onclick = ev => { ev.stopPropagation(); bye(b.closest('.pm').dataset.n); }; });
     L.querySelectorAll('.rbp').forEach(b => { b.onclick = ev => { ev.stopPropagation(); const n = b.closest('.pm').dataset.n; cmd({ t: 'pledge', name: n }); log(`${esc(n)}님에게 앞으로 늘 함께하자고 제안했어요`, 'info'); }; });
     L.querySelectorAll('.pm').forEach(d => { d.onclick = () => { const e = state.players.find(p => p.name === d.dataset.n); if (e) targetId = e.id; }; d.oncontextmenu = ev => { ev.preventDefault(); showCtx(ev.clientX, ev.clientY, [[`${esc(d.dataset.n)}님 보내 주기`, () => bye(d.dataset.n)]]); }; });
@@ -2667,7 +2689,7 @@ function inv(force) {
       if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || it.kind === 'chest' || (it.kind === 'scroll' && it.type === 'return')) m.push([it.kind === 'potion' ? '마시기' : it.kind === 'chest' ? '열기' : '읽기', () => cmd({ t: 'use', itemId: id })]);
       if (it.kind === 'scroll' && it.type !== 'return') m.push(['강화하기', () => { enchantScroll = id; ui(true); }]);
       if (it.kind !== 'arrows') m.push(['단축칸에 등록', () => addQuick(it)]);
-      m.push(['버리기', () => { if (confirm(`${it.name}을(를) 땅에 버릴까요?`)) cmd({ t: 'drop', itemId: id }); }]);
+      m.push(['버리기', () => { ask(`${it.name}을(를) 땅에 버릴까요?`, { title: '버리기', ok: '버리기', danger: true }).then(y => y && cmd({ t: 'drop', itemId: id })); }]);
       showCtx(ev.clientX, ev.clientY, m);
     };
   });
@@ -2961,7 +2983,7 @@ function stallUi(s) {
   renderStall(false);
 }
 window.__bk.openStallOf = openStallOf;
-$('btnStall').onclick = () => { if (state && state.stall) { if (confirm('노점을 닫을까요? 남은 물건은 가방으로 돌아와요.')) cmd({ t: 'stallClose' }); } else openStallSetup(); };
+$('btnStall').onclick = () => { if (state && state.stall) { ask('노점을 닫을까요? 남은 물건은 가방으로 돌아와요.', { title: '노점 닫기', ok: '닫기' }).then(y => y && cmd({ t: 'stallClose' })); } else openStallSetup(); };
 
 })();
 

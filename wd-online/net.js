@@ -20,12 +20,13 @@ const Net = (() => {
   const summary = c => ({ level: (c && c.level) || 1, cls: (c && c.cls) || 'knight', gender: (c && c.gender) || 'm', weapon: c && c.equip && c.equip.weapon ? c.equip.weapon.type : (c && c.startWeapon) || 'longsword' });
 
   // ---------- 저장 ----------
-  async function save(force) {
+  async function save(force, final) {
     if (!me.token || !me.char || !me.char.level || !me.id) return;
     if (!force && (!me.dirty || Date.now() - me.savedAt < 20000)) return;
     me.dirty = false; me.savedAt = Date.now();
     try {
       const r = await rpc('wd_save2', { p_token: me.token, p_name: me.id, p_char: me.char });
+      if (final) return;   // 다른 곳에 넘겨주기 전 마지막 저장
       if (r && r.ok === false && r.error === 'kicked') { emit({ t: 'kicked', text: '다른 곳에서 같은 아이디로 접속해서 연결을 끊었어요' }); location.reload(); }
     } catch (e) { me.dirty = true; }
   }
@@ -35,6 +36,44 @@ const Net = (() => {
     try { fetch(URL + '/rest/v1/rpc/wd_save2', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: me.token, p_name: me.id, p_char: me.char }) }); } catch (e) {}
   });
   function gotChar(c) { if (c) { me.char = c; me.dirty = true; } }
+
+  // ---------- 다른 컴퓨터에서 같은 아이디로 접속할 때: 진행을 잃지 않게 넘겨주기 ----------
+  // 새 컴퓨터가 로그인하면 계정 채널로 '넘겨줘'를 보냄 → 먼저 있던 곳은 방을 정리(방장이면 넘김)하고 마지막 저장을 한 뒤 '다 넘겼어'를 보내고 첫 화면으로.
+  // 새 컴퓨터는 '다 넘겼어'를 받은(또는 아무도 없던) 뒤 캐릭터를 새로 불러옴.
+  let acctCh = null;
+  const mySid = Math.random().toString(36).slice(2);
+  function acctChannel(acc) {
+    return new Promise(res => {
+      if (acctCh) { try { sb.removeChannel(acctCh); } catch (e) {} }
+      const ch = sb.channel('wd_acct_' + acc, { config: { broadcast: { self: false } } });
+      acctCh = ch;
+      ch.on('broadcast', { event: 'takeover' }, async ({ payload }) => {
+        if (!payload || payload.sid === mySid || ch.gone) return;
+        ch.gone = true;
+        ch.send({ type: 'broadcast', event: 'here', payload: { to: payload.sid } });
+        emit({ t: 'kicked', text: '다른 컴퓨터에서 같은 아이디로 접속했어요.\n지금까지의 진행을 저장하고 그쪽으로 넘겨줬어요.', soft: true });
+        try { if (room) await leaveRoom(true); } catch (e) {}
+        try { await save(true, true); } catch (e) {}
+        ch.send({ type: 'broadcast', event: 'released', payload: { to: payload.sid } });
+        setTimeout(() => location.reload(), 2500);
+      });
+      ch.subscribe(st => { if (st === 'SUBSCRIBED') res(ch); });
+      setTimeout(() => res(ch), 4000);
+    });
+  }
+  async function takeOver(acc) {
+    const ch = await acctChannel(acc);
+    let here = false, done;
+    const released = new Promise(r => { done = r; });
+    ch.on('broadcast', { event: 'here' }, ({ payload }) => { if (payload && payload.to === mySid) here = true; });
+    ch.on('broadcast', { event: 'released' }, ({ payload }) => { if (payload && payload.to === mySid) done(); });
+    ch.send({ type: 'broadcast', event: 'takeover', payload: { sid: mySid } });
+    await new Promise(r => setTimeout(r, 1200));   // 먼저 접속한 곳이 있나
+    if (!here) return false;
+    emit({ t: 'note', text: '다른 곳에 접속해 있던 캐릭터를 저장하고 넘겨받는 중…', type: 'info' });
+    await Promise.race([released, new Promise(r => setTimeout(r, 8000))]);
+    return true;
+  }
 
   // ---------- 로비: 누가 어느 방에 있는지 ----------
   function joinLobby() {
@@ -317,6 +356,9 @@ const Net = (() => {
         const r = await rpc('wd_login', { p_id: o.id, p_pw: o.pw });
         if (!r.ok) return emit({ t: 'error', text: r.error });
         me.account = r.id; me.token = r.token; me.admin = !!r.admin; me.chars = r.chars || [];
+        if (await takeOver(r.id)) {   // 넘겨받았으면 방금 저장된 캐릭터로 다시 불러옴
+          try { const r2 = await rpc('wd_login', { p_id: o.id, p_pw: o.pw }); if (r2 && r2.ok) { me.token = r2.token; me.chars = r2.chars || me.chars; } } catch (e) {}
+        }
         return emit({ t: 'chars', list: me.chars });
       }
       if (o.t === 'charCreate' || o.t === 'charDelete') {

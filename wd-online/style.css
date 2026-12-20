@@ -592,3 +592,17 @@ body.mapon #chatbox, body.mapon #party, body.mapon #recruits, body.mapon #target
 #stallWin .muted { color: #6a5030; font-size: 13px; font-weight: 500; }
 #stallWin .sale { font-size: 13px; color: #3a5a10; }
 .room.mkroom { background: linear-gradient(90deg, #5a2a0a55, transparent); border-left: 3px solid #e0902a; }
+
+/* ---------- 게임 알림창 (브라우저 기본 창 대신) ---------- */
+#dlg { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(ellipse at center, #0008, #000c); }
+#dlg[hidden] { display: none; }
+#dlgWin { position: relative; width: min(420px, 90vw); padding: 10px 16px 12px; text-align: center; cursor: default; }
+#dlgWin.pop { animation: dlgPop .16s ease-out; }
+@keyframes dlgPop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+#dlgTitle { font: 400 20px var(--serif); color: var(--ink); padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #8a6a3a66; }
+#dlgText { white-space: pre-line; font-size: 15px; line-height: 1.55; color: #2a1a0a; margin-bottom: 14px; }
+#dlgInput { width: 100%; box-sizing: border-box; padding: 7px 9px; margin-bottom: 14px; font: 600 15px var(--body); background: #f6ead0; border: 1px solid #8a6a3a; color: #2a1a0a; text-align: center; }
+.dlgBtns { display: flex; gap: 10px; justify-content: center; }
+.dlgBtns button { min-width: 96px; padding: 8px 16px; font-size: 15px; }
+.dlgBtns button.danger { background: linear-gradient(#8a2a1a, #4a0e06); border-color: #c0402a; color: #ffe0d0; }
+@media (prefers-reduced-motion: reduce) { #dlgWin.pop { animation: none; } }
