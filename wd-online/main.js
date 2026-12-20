@@ -47,7 +47,7 @@ const tintOf = (cls, gen) => setOf(cls, gen) ? null : CLS_TINT[cls] || null;
 const ok = i => i && i.complete && i.naturalWidth > 0;
 for (let v = 0; v < 6; v++) for (const k of ['tree', 'rock', 'snowtree', 'deadtree', 'tomb']) loadSoft(`${k}_${v}`, `assets/props/${k}_${v}.png`);
 let NPCANCH = {}; fetch('assets/npc/anchors.json').then(r => r.ok ? r.json() : {}).then(a => { NPCANCH = a; for (const k of Object.keys(a)) for (let d = 0; d < 8; d++) load(`npc:${k}_${d}`, `assets/npc/${k}_idle_${d}.png`); }).catch(() => {});
-let STANCH = {}; fetch('assets/props/struct_anchors.json').then(r => r.ok ? r.json() : {}).then(a => { STANCH = a; for (const k of Object.keys(a)) loadSoft('st:' + k, `assets/props/${k}.png`); }).catch(() => {});
+let STANCH = {}; fetch('assets/props/struct_anchors.json').then(r => r.ok ? r.json() : {}).then(a => { STANCH = a; for (const k of Object.keys(a)) (k.startsWith('vship_') || k === 'ship_0' ? load : loadSoft)('st:' + k, `assets/props/${k}.${a[k][2] || 'png'}`); }).catch(() => {});
 let BG = null, WALLS = [], ANCH = { tree: [112, 344], rock: [64, 80] }, WM = null;
 fetch('assets/props/anchors.json').then(r => r.ok ? r.json() : null).then(a => { if (a) ANCH = a; }).catch(() => {});
 fetch('assets/bg/worldmap_illust.json').then(r => r.ok ? r.json() : null).then(a => { if (a) { WM = a; load('worldmap', 'assets/bg/worldmap_illust.jpg'); } }).catch(() => {});
@@ -592,8 +592,10 @@ function draw() {
   const cx = Math.floor(c.x), cy = Math.floor(c.y);
   // 바닥: 통짜 배경 조각이 있으면 그것을, 없으면 칸 그림
   const s0 = toScreen(0, 0);
-  let needTiles = !BG;
-  if (BG) {
+  const atSea = !!me && inVoyC(me.x, me.y);
+  let needTiles = !BG && !atSea;
+  if (atSea) drawSea(nowD, me);
+  else if (BG) {
     // 화면 (0,0) 의 전체 배경 좌표. 정수로 맞춰야 조각 사이에 실금(격자)이 안 생김
     const gx0 = Math.round(-s0.x + BG.ox), gy0 = Math.round(-s0.y + BG.oy);
     const i0 = Math.floor(gx0 / BG.cw), i1 = Math.floor((gx0 + cv.width) / BG.cw), j0 = Math.floor(gy0 / BG.ch), j1 = Math.floor((gy0 + cv.height) / BG.ch);
@@ -616,6 +618,7 @@ function draw() {
     if (ok(im)) g.drawImage(im, s.x - TW / 2, s.y - 1, TW + 1, TH + 2);
     else { g.fillStyle = TILECOL[t] || '#000'; diamond(s.x, s.y); }
   }
+  if (atSea) drawShipHull(nowD);
   // 옛날 도트 느낌: 바닥만 살짝 뭉개서 자잘한 무늬를 덩어리로 (서 있는 것들은 또렷하게)
   // 성 이름
   // 서 있는 것들: 벽, 바위, 나무, 캐릭터, 괴물, 아이템 → 깊이 순서로
@@ -638,9 +641,15 @@ function draw() {
     g.restore();
   }
   for (const st of map.structures || []) {
-    if (Math.abs(st.x - cx) > R + 4 || Math.abs(st.y - cy) > R + 4) continue;
+    const big = st.kind === 'ship' ? 60 : 4;
+    if (Math.abs(st.x - cx) > R + big || Math.abs(st.y - cy) > R + big) continue;
+    if (st.voyage && state.voy && state.voy.st === 'sea') continue;   // 모험 배가 바다에 나가 있으면 부두가 빔
     const nm = st.kind === 'ruinwall' ? `${st.kind}_${st.w}x${st.h}_${st.v}` : `${st.kind}_${st.v}`;
-    items.push({ d: st.x + st.w + st.y + st.h - 1, k: 'struct', nm, st });
+    items.push({ d: st.kind === 'ship' ? st.x + st.y : st.x + st.w + st.y + st.h - 1, k: 'struct', nm, st });   // 배는 물 위라 늘 사람 뒤
+  }
+  if (atSea && VG()) {   // 배 위: 돛대는 사람과 앞뒤를 맞춰 그림
+    const V = VG();
+    V.masts.forEach(([u, v], i) => items.push({ d: V.x + u + V.y + v + 0.5, k: 'mast', i, x: V.x + u, y: V.y + v + 0.5 }));
   }
   for (const w of WALLS) {
     const sx = Math.round(w.gx - (BG ? BG.ox : 7680) + s0.x), sy = Math.round(w.gy - (BG ? BG.oy : 64) + s0.y);   // 정수 자리에 그려야 조각 사이에 실금이 안 생김
@@ -667,7 +676,7 @@ function draw() {
       else { g.fillStyle = '#665'; g.fillRect(s2.x - 7, s2.y - 30, 14, 46); }
       text(n.name, s2.x, s2.y + TH / 2 - 84, '#9fe0a0', 12, true);
     }
-    else if (it.k === 'struct') { const c = toScreen(it.st.x, it.st.y); x = c.x - 160; y = c.y - 140; w = 320; h = 320; }
+    else if (it.k === 'struct') { if (it.st.kind === 'ship') { x = -9999; y = -9999; w = 0; h = 0; } else { const c = toScreen(it.st.x, it.st.y); x = c.x - 160; y = c.y - 140; w = 320; h = 320; } }
       else { const c = toScreen(it.x + 0.5, it.y + 0.5); x = c.x - 100; y = c.y - 340; w = 200; h = 340; }
       if (covers(x, y, w, h)) g.globalAlpha = 0.4;
       else if (it.k === 'wall' && state.self.safe) g.globalAlpha = 0.55;  // 성 안에 있으면 앞쪽 성벽을 비춰 보이게
@@ -689,6 +698,7 @@ function draw() {
         if (deferUI) uiQ.push(draw); else draw();
       }
     }
+    else if (it.k === 'mast') drawMast(it, meBox);
     else if (it.k === 'drop') drawDrop(it.e);
     else if (it.k === 'mon') drawMonster(it.e, it.p);
     else drawPlayer(it.e, it.p);
@@ -892,6 +902,67 @@ function drawAtmosphere(me, cx, cy, R) {
   }
 }
 // 대륙 지도: 블렌더 배경을 줄인 그림 위에 성·지역 이름·나와 같은 방 사람들
+// ---------- 배 모험: 먼 바다 위 큰 배 ----------
+const VG = () => DATA && DATA.voyage;
+function inVoyC(x, y) { const V = VG(); if (!V) return false; const r = V.rect; return x >= r.x0 && y >= r.y0 && x < r.x0 + r.w && y < r.y0 + r.h; }
+let seaTile = null, seaFlow = 0, seaSpeed = 0, seaLast = 0; const foam = [];
+function makeSeaTile() {   // 바다 물결 무늬 한 장 (반복해서 깔림)
+  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0d2a3a'); gr.addColorStop(0.5, '#103244'); gr.addColorStop(1, '#0c2636'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  let sd = 9; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const wrap = (f) => { for (const dx of [-W, 0, W]) for (const dy of [-H, 0, H]) f(dx, dy); };
+  for (let i = 0; i < 260; i++) {   // 물결 마루(밝은 선)와 골(어두운 선): 화면 가로로 길게
+    const px = rnd() * W, py = rnd() * H, L = 18 + rnd() * 46, dark = rnd() < 0.45, a = dark ? 0.25 : 0.12 + rnd() * 0.2, th = 1 + rnd() * 2.2;
+    wrap((dx, dy) => { x.strokeStyle = dark ? `rgba(2,10,18,${a})` : `rgba(150,210,230,${a})`; x.lineWidth = th; x.beginPath(); x.moveTo(px + dx - L / 2, py + dy); x.quadraticCurveTo(px + dx, py + dy - 3 - rnd() * 3, px + dx + L / 2, py + dy); x.stroke(); });
+  }
+  for (let i = 0; i < 90; i++) { const px = rnd() * W, py = rnd() * H; wrap((dx, dy) => { x.fillStyle = 'rgba(220,245,255,0.18)'; x.fillRect(px + dx, py + dy, 2 + rnd() * 3, 1); }); }   // 반짝임
+  return c;
+}
+function drawSea(now, me) {
+  const run = state.voy && state.voy.run, dt = Math.min(0.1, (now - (seaLast || now)) / 1000); seaLast = now;
+  const want = run && run.moving ? 3.2 : 0.25;   // 칸/초: 나아가는 중이면 빠르게, 멈추면 출렁이기만
+  seaSpeed += (want - seaSpeed) * Math.min(1, dt * 0.8); seaFlow += seaSpeed * dt;
+  if (!seaTile) seaTile = makeSeaTile();
+  const s0 = toScreen(0, 0);
+  // 물은 배 뒤쪽(+y 칸 방향 = 화면 왼쪽 아래)으로 흐름 → 배가 앞으로 가는 느낌
+  for (const [k, sp, al] of [[1, 1, 1], [1.7, 0.55, 0.45]]) {
+    const ox = s0.x - seaFlow * 32 * sp, oy = s0.y + seaFlow * 16 * sp + Math.sin(now / 1400) * 3 * k;
+    g.save(); g.globalAlpha = al; g.translate(((ox % 512) + 512) % 512 - 512, ((oy % 256) + 256) % 256 - 256);
+    if (k !== 1) g.scale(k, k);
+    g.fillStyle = g.createPattern(seaTile, 'repeat'); g.fillRect(0, 0, cv.width / (k === 1 ? 1 : k) + 1024, cv.height / (k === 1 ? 1 : k) + 512); g.restore();
+  }
+  // 뱃머리 물보라·뱃전 거품·고물 뒤 항적: 칸 좌표로 띄워 물과 함께 흘려보냄
+  const V = VG(); if (!V) return;
+  const spawn = run && run.moving ? 1 : 0.15;
+  for (let k = 0; k < 6 * spawn + (Math.random() < spawn ? 1 : 0); k++) {
+    const side = Math.random() < 0.5 ? -1 : 1, v = Math.random() < 0.35 ? Math.random() * 6 : Math.random() * V.L;
+    const hw = V.hw[Math.max(0, Math.min(V.L, Math.round(v)))] || 2;
+    foam.push({ x: V.x + V.B / 2 + side * (hw + 0.15), y: V.y + v, vx: side * (0.25 + Math.random() * 0.5) * (v < 6 ? 2.2 : 1), t: now, life: 1600 + Math.random() * 1800, r: v < 6 ? 5 + Math.random() * 6 : 2 + Math.random() * 4 });
+  }
+  if (run && run.moving && Math.random() < 0.9) foam.push({ x: V.x + V.B / 2 + (Math.random() - 0.5) * 9, y: V.y + V.L + 0.5, vx: (Math.random() - 0.5) * 0.6, t: now, life: 2600, r: 4 + Math.random() * 6, wake: 1 });
+  const WL = 53;   // 물 높이: 갑판보다 1.35칸 아래 (화면에서 53픽셀 아래)
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = foam.length - 1; i >= 0; i--) {
+    const f = foam[i], age = now - f.t; if (age > f.life) { foam.splice(i, 1); continue; }
+    f.y += seaSpeed * dt; f.x += f.vx * dt; const k = age / f.life, p = toScreen(f.x, f.y);
+    g.globalAlpha = (1 - k) * (f.wake ? 0.28 : 0.42); g.fillStyle = '#cfeaf2';
+    g.beginPath(); g.ellipse(p.x, p.y + TH / 2 + WL, f.r * (1 + k * 1.5), f.r * 0.4 * (1 + k), -0.46, 0, 7); g.fill();
+  }
+  g.restore();
+}
+function drawShipHull(now) {
+  const V = VG(), im = img['st:vship_hull'], a = STANCH.vship_hull; if (!V || !ok(im) || !a) return;
+  const p = toScreen(V.x, V.y), bob = Math.sin(now / 1500) * 1.2;
+  g.drawImage(im, Math.round(p.x - a[0]), Math.round(p.y - a[1] + bob));
+}
+function drawMast(it, meBox) {
+  const V = VG(), im = img['st:vship_mast' + it.i], a = STANCH['vship_mast' + it.i]; if (!V || !ok(im) || !a) return;
+  const p = toScreen(V.x, V.y), x = Math.round(p.x - a[0]), y = Math.round(p.y - a[1] + Math.sin(performance.now() / 1500) * 1.2);
+  // 돛은 반쯤 비쳐서 갑판의 싸움이 보이게, 내 캐릭터를 가리면 더 옅게
+  const m = toScreen(it.x, it.y), covers = meBox && meBox.x1 > m.x - 230 && meBox.x0 < m.x + 230 && meBox.y1 > m.y - 620 && meBox.y0 < m.y;
+  g.globalAlpha = covers ? 0.28 : 0.6; g.drawImage(im, x, y); g.globalAlpha = 1;
+}
+
 function drawWorldMap() {
   const W = cv.width, H = cv.height;
   g.fillStyle = 'rgba(0,0,0,0.8)'; g.fillRect(0, 0, W, H);
@@ -1520,6 +1591,22 @@ function drawFx() {
       g.restore();
     } else if (f.k === 'skill') {
       drawSkillFx(f, age);
+    } else if (f.k === 'splash' || f.k === 'kraken') {   // 배 모험: 바다에서 뱃전으로 기어오를 때 물보라 (크라켄은 크게)
+      const s2 = toScreen(f.x, f.y), big = f.k === 'kraken' ? 3 : 1, k = age / 1000, by = s2.y + TH / 2;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let j = 0; j < 10 * big; j++) {
+        const a2 = (j * 2.39) % 6.28, sp = (40 + (j * 37) % 50) * big, up = (90 + (j * 53) % 70) * big;
+        const px = s2.x + Math.cos(a2) * sp * k, py = by - up * k + 260 * big * k * k * 0.9;
+        g.globalAlpha = (1 - k) * 0.7; g.fillStyle = j % 3 ? '#bfe6f5' : '#ffffff'; g.beginPath(); g.arc(px, py, (2.5 + (j % 3)) * (big > 1 ? 1.6 : 1), 0, 7); g.fill();
+      }
+      g.globalAlpha = (1 - k) * 0.5; g.strokeStyle = '#d8f2ff'; g.lineWidth = 2 * big; g.beginPath(); g.ellipse(s2.x, by, 20 * big + k * 50 * big, (8 + k * 20) * big, 0, 0, 7); g.stroke();
+      g.restore();
+    } else if (f.k === 'shiphit') {   // 몬스터가 돛대를 부숨: 나뭇조각이 튐
+      const s2 = toScreen(f.x, f.y), k = age / 700; if (k <= 1) {
+        for (let j = 0; j < 7; j++) { const a2 = j * 0.9 + 0.3, d = 14 + 40 * k; g.globalAlpha = 1 - k; g.fillStyle = j % 2 ? '#6a4a2a' : '#a07a4a';
+          g.save(); g.translate(s2.x + Math.cos(a2) * d, s2.y - 30 + Math.sin(a2) * d * 0.5 + 60 * k * k); g.rotate(a2 + k * 6); g.fillRect(-4, -1.5, 8, 3); g.restore(); }
+        g.globalAlpha = 1;
+      }
     } else if (f.k === 'enchant' || f.k === 'levelup' || f.k === 'heal') {
       const s = toScreen(f.x, f.y), r = 10 + age / 15;
       g.strokeStyle = f.k === 'heal' ? '#ff7060' : (f.ok === false ? '#ff3020' : '#7fd3ff'); g.globalAlpha = 1 - age / 1000; g.lineWidth = 3;
@@ -2213,6 +2300,7 @@ function itemTip(it, worn) {
   const RC = DATA && DATA.rarity && it.rarity ? DATA.rarity[it.rarity] : null;
   let h = `<div class="tt ${it.plus ? 'plus' : ''}" style="${RC ? `color:${it.set ? '#5ae0a0' : RC.color}` : ''}">${esc(it.name)}</div>`;
   if (!DATA) return h;
+  if (it.kind === 'chest') h += `<div class="k">바다 모험 ${it.band || ''}단계 보상</div><div>두 번 클릭하면 열려요: 영웅 이상 장비 3개와 금화</div><div class="k">가방 빈칸 3칸 필요</div>`;
   if (RC || it.set) h += `<div style="color:${it.set ? '#5ae0a0' : RC.color};font-size:12px">${it.set ? `세트 장비 · ${esc(DATA.sets[it.set].name)}` : RC.name}</div>`;
   { const def = it.kind === 'weapon' ? DATA.weapons[it.type] : it.kind === 'armor' ? DATA.armors[it.type] : null;
     if (def && def.lv > 1) h += `<div class="${state && state.self && state.self.level < def.lv ? 'warn' : 'k'}">${def.lv}레벨부터 · ${DATA.tiers && DATA.tiers[def.tier] ? ['', '초원', '숲', '사막', '설원', '늪', '해안', '묘지', '화산'][def.tier] + ' 장비' : ''}</div>`; }
@@ -2331,7 +2419,7 @@ function useQuick(i) {
   const it = quickItem(QUICK[i]); if (!it || it.ghost) return;
   const inBag = state.self.bag.find(b => b.id === it.id);
   if (it.kind === 'weapon' || it.kind === 'armor') { if (inBag) cmd({ t: 'equip', itemId: it.id }); }
-  else if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || (it.kind === 'scroll' && it.type === 'return')) cmd({ t: 'use', itemId: it.id });
+  else if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || it.kind === 'chest' || (it.kind === 'scroll' && it.type === 'return')) cmd({ t: 'use', itemId: it.id });
   else if (it.kind === 'scroll') { enchantScroll = it.id; toggleWin('inv', true); }
 }
 function addQuick(it) { const k = quickKey(it); if (QUICK.includes(k)) return; const i = QUICK.indexOf(null); if (i < 0) { log('단축칸이 가득 찼어요', 'bad'); return; } QUICK[i] = k; saveQuick(); ui(true); }
@@ -2356,6 +2444,26 @@ function renderQuick() {
 }
 
 // ---------- 매 상태마다 화면 틀 갱신 ----------
+// 미니맵 아래 배 모험 진행도: 모험 시작 → 모험지역 도착 → 복귀
+const mmss = ms => { const t = Math.ceil(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+function voyUi(s) {
+  const v = state.voy || {}, el = $('voyProg'); if (!el) return;
+  let h = '';
+  if (v.run) {
+    const r = v.run, hp = Math.max(0, r.hp / r.max);
+    const steps = r.names.map((n, i) => `<span class="vs ${i < r.phase || r.result === 'ok' ? 'done' : i === r.phase && !r.result ? 'now' : ''}">${i < r.phase || r.result === 'ok' ? '✓ ' : ''}${n}</span>`).join('');
+    h = `<div class="vt">바다 모험 <b>${r.band}단계</b></div><div class="vsteps">${steps}</div>
+      <div class="vbar"><div style="width:${(r.pct * 100).toFixed(1)}%"></div><span class="vship" style="left:${(r.pct * 100).toFixed(1)}%"></span></div>
+      <div class="vrow">${r.result === 'ok' ? '<b class="good">모험 성공! 곧 항구로</b>' : r.result === 'fail' ? '<b class="bad">모험 실패… 곧 항구로</b>' : `${r.names[r.phase]} · 남은 시간 <b>${mmss(r.left)}</b>`}</div>
+      <div class="vrow">배 내구도 <span class="vhp"><span style="width:${(hp * 100).toFixed(0)}%;background:${hp > 0.5 ? '#5fae5a' : hp > 0.25 ? '#d8a030' : '#d03a2a'}"></span></span></div>
+      ${r.boss ? `<div class="vrow">크라켄 <span class="vhp"><span style="width:${(100 * r.boss.hp / r.boss.max).toFixed(0)}%;background:#a0309a"></span></span></div>` : ''}
+      <div class="vrow dim">탑승 ${r.crew}명 · 배 위 몬스터 ${r.foes}</div>`;
+  } else if (v.st === 'boarding' && v.mine) {
+    h = `<div class="vt">바다 모험 출항 준비</div><div class="vrow">출항까지 <b>${mmss(v.left)}</b> · 탑승 <b>${v.n}/${v.cap}</b></div><div class="vrow dim">파티원은 부두 선장에게 탑승 요청</div>`;
+  }
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+  el.hidden = !h;
+}
 function ui(force) {
   const s = state.self;
   if (!QUICK) loadQuick();
@@ -2368,7 +2476,9 @@ function ui(force) {
   $('orb').classList.toggle('low', s.hp / s.maxHp < 0.3);
   $('gExp').style.width = (s.level >= 99 ? 100 : 100 * s.exp / s.expNext) + '%'; $('tExp').textContent = s.level >= 99 ? '만렙 (99)' : `경험치 ${(100 * s.exp / s.expNext).toFixed(2)}%`;
   const sub = s.bounty ? `현상금 ${s.bounty}` : s.pk ? `PK ${s.pk}` : (s.castle || s.terrain || ''); if ($('sSub').textContent !== sub) $('sSub').textContent = sub;
-  $('where').textContent = s.castle || (s.site ? `${s.terrain} · ${s.site}` : s.terrain);
+  const meV = myEnt(), aboard = !!meV && inVoyC(meV.x, meV.y);
+  $('where').textContent = aboard ? '먼 바다 · 모험 배 위' : s.castle || (s.site ? `${s.terrain} · ${s.site}` : s.terrain);
+  voyUi(s);
   // 레벨업·죽음 알림
   if (lastLevel && s.level > lastLevel) toast(`레벨 ${s.level}!`, '');
   if (lastLevel && s.level < lastLevel) toast(`레벨이 ${s.level}(으)로 내려갔습니다`, 'bad');
@@ -2379,8 +2489,8 @@ function ui(force) {
   // 성 안은 마을 곡, 가까이 중간보스·레이드 보스가 있거나 공성 중이면 전투 곡, 그 밖은 지역마다 테마곡
   const meE = myEnt(), bossNear = meE && state.monsters.some(m => m.boss && !m.dead && Math.hypot(m.x - meE.x, m.y - meE.y) < 14);
   const rk = map && map.regionNames ? Object.keys(map.regionNames).find(k => map.regionNames[k] === s.terrain) : null;
-  SFX.setLoop('music', (bossNear || s.siegeHere) ? 'bgm_boss' : s.safe ? 'bgm_village' : 'bgm_' + (rk || 'plain'));
-  SFX.setLoop('amb', s.safe ? 'amb_forge' : 'amb_wind');
+  SFX.setLoop('music', (bossNear || s.siegeHere) ? 'bgm_boss' : aboard ? 'bgm_coast' : s.safe ? 'bgm_village' : 'bgm_' + (rk || 'plain'));
+  SFX.setLoop('amb', s.safe && !aboard ? 'amb_forge' : 'amb_wind');
   $('death').hidden = !s.dead;
   if (s.dead) {
     const wait = Math.ceil((s.respawnIn || 0) / 1000), b = $('btnRespawn');
@@ -2502,12 +2612,12 @@ function inv(force) {
     el.ondblclick = () => {
       if (enchantScroll) return;
       if (it.kind === 'weapon' || it.kind === 'armor') cmd({ t: 'equip', itemId: id });
-      else if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || (it.kind === 'scroll' && it.type === 'return')) cmd({ t: 'use', itemId: id });
+      else if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || it.kind === 'chest' || (it.kind === 'scroll' && it.type === 'return')) cmd({ t: 'use', itemId: id });
     };
     el.oncontextmenu = ev => {
       ev.preventDefault(); const m = [];
       if (it.kind === 'weapon' || it.kind === 'armor') m.push([it.kind === 'weapon' ? '들기' : '입기', () => cmd({ t: 'equip', itemId: id })]);
-      if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || (it.kind === 'scroll' && it.type === 'return')) m.push([it.kind === 'potion' ? '마시기' : '읽기', () => cmd({ t: 'use', itemId: id })]);
+      if (it.kind === 'potion' || it.kind === 'buff' || it.kind === 'book' || it.kind === 'chest' || (it.kind === 'scroll' && it.type === 'return')) m.push([it.kind === 'potion' ? '마시기' : it.kind === 'chest' ? '열기' : '읽기', () => cmd({ t: 'use', itemId: id })]);
       if (it.kind === 'scroll' && it.type !== 'return') m.push(['강화하기', () => { enchantScroll = id; ui(true); }]);
       if (it.kind !== 'arrows') m.push(['단축칸에 등록', () => addQuick(it)]);
       m.push(['버리기', () => { if (confirm(`${it.name}을(를) 땅에 버릴까요?`)) cmd({ t: 'drop', itemId: id }); }]);
@@ -2622,7 +2732,7 @@ setInterval(() => { if ($('game').hidden && typeof SFX !== 'undefined') { SFX.se
 
 // ---------- NPC 창 ----------
 let npcOpen = null, rankList = null;
-const NPC_SPRITE = { merchant: 'keeper', cloaker: 'keeper' };
+const NPC_SPRITE = { merchant: 'keeper', cloaker: 'keeper' };   // captain: 자기 그림 (없으면 아래에서 창고지기로)
 const SHOPQ = {};   // 상점에서 적어 둔 개수
 let SHOPLIST = null; fetch('data.json').then(r => r.json()).then(d => { SHOPLIST = d.shop || null; }).catch(() => {});
 const shopName = g => g.kind === 'book' ? `능력의 고서(${(bookSkill(g.type) || {}).name || g.type})` : g.kind === 'potion' ? potName(g.type) : g.kind === 'arrows' ? `화살 ${g.count}개` : g.kind === 'scroll' ? (g.type === 'return' ? '귀환 주문서' : g.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') : g.kind === 'buff' ? `${BUFF[g.type] ? BUFF[g.type][0] : g.type}의 스크롤 1단계` : g.type;
@@ -2630,7 +2740,7 @@ function sellPrice(it) { const pl = it.plus || 0, W = DATA && DATA.weapons, A = 
   if (it.kind === 'weapon') { const d = W && W[it.type]; return Math.round(20 + (d ? (d.dmg[0] + d.dmg[1]) * 3 : 0) + pl * pl * 80); }
   if (it.kind === 'armor') { const a = A && A[it.type]; return Math.round((a && a.tf ? 3000 : 15 + (a ? a.ac * 12 : 0)) + pl * pl * 60); }
   if (it.kind === 'scroll') return (it.type === 'weapon' ? 300 : it.type === 'return' ? 20 : 230) * (it.count || 1); if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1);
-  if (it.kind === 'potion') return ({ red: 5, orange: 12, clear: 27, green: 20, purple: 20, blue: 17 }[it.type] || 5) * (it.count || 1); if (it.kind === 'arrows') return Math.floor((it.count || 1) / 5); return 1; }
+  if (it.kind === 'potion') return ({ red: 5, orange: 12, clear: 27, green: 20, purple: 20, blue: 17 }[it.type] || 5) * (it.count || 1); if (it.kind === 'arrows') return Math.floor((it.count || 1) / 5); if (it.kind === 'chest') return 5000; return 1; }
 const ROLE_SAY = {
   cloaker: '휘장을 모두 받아 가겠소?',
   merchant: '물약, 화살, 주문서, 스크롤 다 있소. 쓸모없는 물건은 내가 사 주지.',
@@ -2640,6 +2750,7 @@ const ROLE_SAY = {
   mage: '어디로 보내 드릴까요? 차원의 문은 성과 성 사이에만 열립니다. (금화 50)',
   bounty: '사람을 쓰러뜨릴 때마다 현상금이 1씩 붙지. 현상금 붙은 놈을 잡으면 보상을 주겠네.',
   guard: '성 안에서는 칼을 뽑을 수 없소. 밖은… 몸조심하시오.',
+  captain: '먼 바다로 모험을 떠나 보겠소? 금화 10,000개면 배를 내어 주지. 배를 빌리면 1분 동안 일행을 태우고 떠나오. 파티원과 영입한 동료까지 스무 명까지 탈 수 있소. 바다 괴물이 배로 기어오를 테니 배를 잘 지키시오!',
 };
 function openNpc(n) {
   const me = state.players.find(p => p.id === state.me); if (!me) return;
@@ -2676,6 +2787,15 @@ function renderNpc(force) {
       <div class="gold-row">내 금화 <b class="gold">${(s.gold || 0).toLocaleString()}</b></div></div></div>`;
   }
   if (n.role === 'keeper') body += `<div class="btns gold-row">지닌 금화 ${(s.gold || 0).toLocaleString()} · 창고 금화 ${(s.stashGold || 0).toLocaleString()} <button data-a="gin">모두 맡기기</button><button data-a="gout">모두 찾기</button></div>`;
+  if (n.role === 'captain') {
+    const v = state.voy || {};
+    if (v.st === 'boarding') {
+      body += `<div class="hint">${esc(v.payer)}님이 빌린 배 · 출항까지 <b>${mmss(v.left)}</b> · 탑승 ${v.n}/${v.cap}</div><div class="hint">탄 사람: ${v.crew.map(esc).join(', ')} (영입한 동료는 주인과 함께 탐)</div>`;
+      body += v.mine ? '<div class="btns"><button disabled>탔어요 · 출항을 기다리는 중</button></div>' : v.can ? '<div class="btns"><button data-a="voyboard" class="lit">탑승 요청</button></div>' : `<div class="hint">${esc(v.payer)}님의 파티원만 탈 수 있어요</div>`;
+    } else if (v.st === 'sea') body += `<div class="hint">${esc(v.payer || '')}님 일행의 배가 바다에 나가 있어요. 돌아오면 다시 빌릴 수 있어요.</div>`;
+    else body += `<div class="hint">순서: 모험 시작 → 모험지역 도착(바다 괴물) → 복귀 · 약 10분</div><div class="hint">보상: 많은 경험치·금화, 해적의 보물 상자, 가끔 휘장, 높은 단계에선 심해 군주 세트</div>
+      <div class="btns"><button data-a="voystart" class="lit">배 빌리기 (금화 ${(DATA && DATA.voyage ? DATA.voyage.fee : 10000).toLocaleString()})</button></div>`;
+  }
   if (n.role === 'mage') body += `<div class="btns">${map.castles.filter(c => c.key !== n.castle).map(c => `<button data-a="tp" data-k="${c.key}">${c.name}</button>`).join('')}</div>`;
   if (n.role === 'bounty') {
     body += `<div class="hint">내 PK ${s.pk}회 · 내 현상금 ${s.bounty}</div>`;
@@ -2694,6 +2814,8 @@ function renderNpc(force) {
     if (a === 'deposit' || a === 'withdraw') cmd({ t: a, itemId: el.dataset.id });
     if (a === 'bless') cmd({ t: 'bless', type: el.dataset.t, tier: +el.dataset.tier });
     if (a === 'tp') { cmd({ t: 'teleport', castle: el.dataset.k }); toggleWin('npc', false); }
+    if (a === 'voystart') cmd({ t: 'voyStart' });
+    if (a === 'voyboard') cmd({ t: 'voyBoard' });
     if (a === 'buy') { const q = Math.max(1, Math.min(999, Math.floor(+($('npcBody').querySelector(`[data-q="${el.dataset.i}"]`) || {}).value || 1))); cmd({ t: 'buy', i: +el.dataset.i, n: q }); }
     if (a === 'sell') cmd({ t: 'sell', itemId: el.dataset.id });
     if (a === 'gin') cmd({ t: 'goldStash', dir: 'in', n: s.gold || 0 });
