@@ -88,7 +88,7 @@ function showLobby(c) {
   if (c) $('mychar').textContent = `${myId} · Lv.${c.level} · ${(CLS[c.cls] || CLS.knight)[0]} · ${c.weapon ? WNAME[c.weapon] : '맨손'}`;
 }
 function renderRooms(list) {
-  const html = list.length ? list.map(r => `<div class="room ${r.count >= r.max ? 'full' : ''}" data-n="${esc(r.name)}" data-l="${r.locked ? 1 : 0}"><span>${r.locked ? '🔒 ' : ''}${esc(r.name)}${r.avg ? ` <span class="hint">평균 Lv${r.avg}</span>` : ''}</span><span class="ppl">${r.people.slice(0, 4).map(esc).join(', ')}${r.people.length > 4 ? ' 외' : ''}</span></div>`).join('')
+  const html = list.length ? list.map(r => `<div class="room ${r.count >= r.max ? 'full' : ''} ${r.market ? 'mkroom' : ''}" data-n="${esc(r.name)}" data-l="${r.locked ? 1 : 0}"><span>${r.locked ? '🔒 ' : ''}${r.market ? '🏮 ' : ''}${esc(r.name)}${r.market ? ' <span class="hint">시작의 성 노점 거리</span>' : ''}${r.avg ? ` <span class="hint">평균 Lv${r.avg}</span>` : ''}</span><span class="ppl">${r.people.slice(0, 4).map(esc).join(', ')}${r.people.length > 4 ? ' 외' : ''}</span></div>`).join('')
     : '<div class="hint" style="padding:12px">열린 방이 없어요. 오른쪽에서 방을 만들어 보세요.</div>';
   const el = $('roomlist'); if (el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html;
   el.querySelectorAll('.room').forEach(d => d.onclick = () => {
@@ -1351,6 +1351,7 @@ function tfAura(tf, x, base, front) {
 }
 function drawPlayer(e, p) {
   const s = toScreen(p.x, p.y); const base = s.y + TH / 2;
+  if (e.stall && !e.dead) return drawStall(e, s.x, base);
   if (e.dead) { g.globalAlpha = 0.35; }
   shadow(s.x, base, 11);
   for (const b of e.buffs) { const col = BUFF[b][1]; g.strokeStyle = col; g.globalAlpha *= 0.6; g.lineWidth = 2; g.beginPath(); g.ellipse(s.x, base, 22 + Object.keys(BUFF).indexOf(b) * 2, 8, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = e.dead ? 0.35 : 1; }
@@ -1375,6 +1376,20 @@ function drawPlayer(e, p) {
   if (SET.names) { text(`${e.name}`, s.x, base - 104, self ? '#ffffff' : (e.party || e.rec) ? '#7fb8ff' : '#ffd84a', 12, true); /* 파티원·영입한 사람은 파란 이름, 그 밖의 사람은 노란 이름 */ if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
   if (!self && !e.dead && SET.bars) hpBar(s.x, base - 100, e.hp, e.maxHp, '#3f8f3a');
   if (e.id === targetId && !e.dead) selRing(s.x, base, 0.85);
+}
+// 노점: 캐릭터 대신 포장마차 + 간판
+function drawStall(e, x, base) {
+  shadow(x, base, 30);
+  const im = img['st:stall_cart'], a = STANCH.stall_cart;
+  if (ok(im) && a) g.drawImage(im, x - a[0] * 0.72, base - a[1] * 0.72, im.width * 0.72, im.height * 0.72);
+  else { g.fillStyle = '#7a3a12'; g.fillRect(x - 30, base - 60, 60, 60); }
+  const t = e.stall.title || '노점', y = base - 128;
+  g.font = '700 13px sans-serif'; const tw = Math.max(70, g.measureText(t).width + 18);
+  g.fillStyle = 'rgba(40,16,4,.88)'; g.strokeStyle = '#e0a040'; g.lineWidth = 1.5;
+  g.beginPath(); g.roundRect ? g.roundRect(x - tw / 2, y - 13, tw, 22, 5) : g.rect(x - tw / 2, y - 13, tw, 22); g.fill(); g.stroke();
+  text(t, x, y + 3, '#ffe2a0', 13, true);
+  if (SET.names) text(`${e.name} · ${e.stall.n}개`, x, y + 22, e.id === state.me ? '#ffffff' : '#ffd84a', 11, true);
+  if (e.id === targetId) selRing(x, base, 1.4);
 }
 // 몬스터 임시 그림(블렌더 그림이 나오기 전): 모양 6가지 × 색
 const SHAPE_H = { beast: 26, crawler: 16, flyer: 30, human: 50, small: 34, brute: 62 };
@@ -1952,7 +1967,7 @@ function autoTick(now) {
 // ---------- 입력 ----------
 function pick(sx, sy) {
   let best = null, bd = 40;
-  const cand = [...state.monsters.filter(m => !m.dead), ...state.players.filter(p => !p.dead && p.id !== state.me)];
+  const cand = [...state.monsters.filter(m => !m.dead), ...state.players.filter(p => !p.dead && (p.id !== state.me || p.stall))];
   for (const e of cand) { const p = lerpEnt(e); const s = toScreen(p.x, p.y); const d = Math.hypot(s.x - sx, s.y + TH / 2 - 30 - sy); if (d < bd) { bd = d; best = e; } }
   return best;
 }
@@ -1965,6 +1980,8 @@ cv.addEventListener('mousedown', ev => {
     if (Math.hypot(s2.x - ev.clientX, s2.y + TH / 2 - 35 - ev.clientY) < 26) { openNpc(n); return; }
   }
   const e = pick(ev.clientX, ev.clientY);
+  if (e && e.stall) { if (e.id === state.me) openStallSetup(); else openStallOf(e); return; }   // 노점(포장마차)을 누르면 구경
+  if (state.stall) { if (ev.detail < 2) log('노점을 연 동안에는 움직일 수 없어요. 오른쪽 아래 [노점 닫기]로 닫으세요', 'info'); return; }
   if (e) targetId = e.id;
   if (e) {
     if (e.id.startsWith('p:')) {
@@ -2385,7 +2402,7 @@ document.addEventListener('mousemove', e => {
   const el = e.target.closest && e.target.closest('.slotbox[data-id]');
   if (!el || !state || !$('ctx').hidden) { tip.hidden = true; tipFor = null; return; }
   const id = el.dataset.id, s = state.self;
-  const it = s.bag.find(i => i.id === id) || Object.values(s.equip).find(i => i && i.id === id) || s.stash.find(i => i.id === id);
+  const it = s.bag.find(i => i.id === id) || Object.values(s.equip).find(i => i && i.id === id) || s.stash.find(i => i.id === id) || stallItems().find(i => i.id === id);
   if (!it) { tip.hidden = true; return; }
   const nm = it.name || s.equipNames[Object.keys(s.equip).find(k => s.equip[k] && s.equip[k].id === id)];
   const worn = Object.values(s.equip).some(i => i && i.id === id);
@@ -2479,7 +2496,7 @@ function ui(force) {
   const sub = s.bounty ? `현상금 ${s.bounty}` : s.pk ? `PK ${s.pk}` : (s.castle || s.terrain || ''); if ($('sSub').textContent !== sub) $('sSub').textContent = sub;
   const meV = myEnt(), aboard = !!meV && inVoyC(meV.x, meV.y);
   $('where').textContent = aboard ? '먼 바다 · 모험 배 위' : s.castle || (s.site ? `${s.terrain} · ${s.site}` : s.terrain);
-  voyUi(s);
+  voyUi(s); stallUi(s);
   // 레벨업·죽음 알림
   if (lastLevel && s.level > lastLevel) toast(`레벨 ${s.level}!`, '');
   if (lastLevel && s.level < lastLevel) toast(`레벨이 ${s.level}(으)로 내려갔습니다`, 'bad');
@@ -2827,6 +2844,97 @@ function renderNpc(force) {
 
 window.__bk = { get state() { return state; }, get map() { return map; }, toScreen, lerpEnt, lightSources, cmd, playVfx, playVfxSet: (k, x, y, ago) => playVfxSet(SKVFX[k], x, y, ago), vfxClear: () => { vfx.length = 0; } };
 loadMap().then(() => { connect(); resize(); draw(); });
+
+// ---------- 노점: 성 안에서 물건을 늘어놓고 팔기 · 다른 사람 노점 구경하고 사기 ----------
+let stMode = null, stList = [], stTitle = '', stLookAt = null;   // stMode: 'setup' 내 노점 준비 · 'mine' 연 노점 · 'look' 남의 노점
+const STALL_MAX = 20;
+const stFair = it => Math.max(5, Math.round(sellPrice({ ...it, count: 1 }) * 3.5 / 10) * 10 || 10);
+function stallItems() { return [...((state && state.stall && state.stall.items) || []), ...((state && state.look && state.look.items) || [])].map(e => e.item); }
+function openStallSetup() {
+  if (!state) return;
+  if (state.stall) { stMode = 'mine'; toggleWin('stallWin', true); return renderStall(true); }
+  if (!state.self.safe) return log('노점은 성 안에서만 열 수 있어요', 'info');
+  stMode = 'setup'; stList = stList.filter(x => state.self.bag.some(i => i.id === x.id));
+  if (!stTitle) stTitle = `${state.self.name}의 노점`;
+  toggleWin('stallWin', true); renderStall(true);
+}
+function openStallOf(e) {
+  stLookAt = e.name; stMode = 'look';
+  const me = myEnt(); if (me && Math.hypot(me.x - e.x, me.y - e.y) > 4) cmd({ t: 'move', x: e.x + 0.5, y: e.y + 1.5 });
+  cmd({ t: 'stallLook', owner: e.name });
+  toggleWin('stallWin', true); renderStall(true);
+}
+let stKey = '';
+function renderStall(force) {
+  const w = $('stallWin'); if (w.hidden || !state) return;
+  const s = state.self, body = $('stBody');
+  if (stMode === 'setup' && state.stall) stMode = 'mine';
+  if (stMode === 'mine' && !state.stall) stMode = 'setup';
+  if (stMode === 'setup') {
+    const key = 'setup' + Object.keys(iconCache).length + s.bag.map(i => i.id + ':' + (i.count || 1)).join() + stList.length;
+    if (!force && stKey === key) return; stKey = key;
+    $('stTitle').textContent = '노점 열기';
+    const used = new Set(stList.map(x => x.id));
+    const bag = s.bag.filter(i => i.kind !== 'gold');
+    const rows = stList.map((x, k) => { const it = bag.find(i => i.id === x.id); if (!it) return '';
+      return `<tr><td>${slotHtml(it)}</td><td>${esc(it.name || '')}</td><td>${(it.count || 1) > 1 ? `<input class="n" type="number" min="1" max="${it.count}" value="${x.n}" data-sn="${k}"> 개` : ''}</td><td>개당 <input type="number" min="1" value="${x.price}" data-sp="${k}"></td><td class="rm" data-rm="${k}">✕</td></tr>`; }).join('');
+    body.innerHTML = `<div class="stcols"><div><div class="sth">내 가방 <span class="muted">눌러서 올리기</span></div><div class="grid">${bag.map(i => slotHtml(i, used.has(i.id) ? 'used' : '', `data-add="${i.id}"`)).join('')}</div></div>
+      <div><div class="sth">팔 물건 ${stList.length} / ${STALL_MAX}</div><div class="muted" style="margin-bottom:6px">값은 처음에 적당한 값으로 적혀 있어요. 싸게 올리면 손님이 금방 사 가요.</div>
+      <table>${rows || '<tr><td class="muted">왼쪽 가방에서 팔 물건을 눌러 주세요</td></tr>'}</table>
+      <div class="sth" style="margin-top:10px">노점 이름</div><input class="tt" maxlength="24" id="stTt" value="${esc(stTitle)}"></div></div>
+      <div class="foot"><span class="muted">노점을 열면 포장마차로 바뀌고, 닫을 때까지 움직일 수 없어요.</span><button class="lit" id="stGo">노점 열기</button></div>`;
+    body.querySelectorAll('[data-add]').forEach(el => el.onclick = () => {
+      if (stList.length >= STALL_MAX) return log(`물건은 ${STALL_MAX}개까지 올릴 수 있어요`, 'info');
+      const it = bag.find(i => i.id === el.dataset.add); if (!it || used.has(it.id)) return;
+      stList.push({ id: it.id, n: it.count || 1, price: stFair(it) }); renderStall(true);
+    });
+    body.querySelectorAll('[data-rm]').forEach(el => el.onclick = () => { stList.splice(+el.dataset.rm, 1); renderStall(true); });
+    body.querySelectorAll('[data-sp]').forEach(el => el.oninput = () => { stList[+el.dataset.sp].price = Math.max(1, Math.floor(+el.value || 0)); });
+    body.querySelectorAll('[data-sn]').forEach(el => el.oninput = () => { const x = stList[+el.dataset.sn], it = bag.find(i => i.id === x.id); x.n = Math.max(1, Math.min(it ? it.count || 1 : 1, Math.floor(+el.value || 1))); });
+    $('stTt').oninput = e => { stTitle = e.target.value; };
+    $('stGo').onclick = () => {
+      if (!stList.length) return log('팔 물건을 하나 이상 올려 주세요', 'info');
+      if (stList.some(x => !(x.price >= 1))) return log('값을 1 이상으로 적어 주세요', 'info');
+      cmd({ t: 'stallOpen', title: stTitle, items: stList.map(x => ({ id: x.id, n: x.n, price: x.price })) }); stList = [];
+    };
+    return;
+  }
+  const st = stMode === 'mine' ? state.stall : state.look;
+  if (stMode === 'look' && !st) { const k = 'wait'; if (stKey !== k) { stKey = k; $('stTitle').textContent = `${stLookAt || ''}의 노점`; body.innerHTML = '<div class="muted" style="padding:14px">노점이 닫혔거나 너무 멀어요.</div>'; } return; }
+  if (!st) return;
+  const key = stMode + Object.keys(iconCache).length + JSON.stringify([st.items.map(e => e.sid + ':' + (e.item.count || 1)), st.sales, st.lookers, st.far, s.gold]);
+  if (!force && stKey === key) return; stKey = key;
+  $('stTitle').textContent = st.title;
+  const rows = st.items.map(e => `<tr><td>${slotHtml(e.item, '', 'data-stall="1"')}</td><td>${esc(e.item.name || '')}</td><td class="price">${e.price.toLocaleString()}${(e.item.count || 1) > 1 ? ' <span class="muted">/개 · ' + e.item.count + '개</span>' : ''}</td>`
+    + (stMode === 'look' ? `<td>${(e.item.count || 1) > 1 ? `<input class="n" type="number" min="1" max="${e.item.count}" value="1" data-bn="${e.sid}">` : ''}</td><td><button class="btn-sm" data-buy="${e.sid}">사기</button></td>` : '') + '</tr>').join('');
+  if (stMode === 'mine') {
+    const sold = (st.sales || []).map(x => `<div class="sale">${esc(x.who)}님이 ${esc(x.name)} — 금화 ${x.gold.toLocaleString()}</div>`).join('');
+    const look = (st.lookers || []).length ? `지금 구경하는 사람: ${st.lookers.map(esc).join(', ')}` : '아직 구경하는 사람이 없어요';
+    body.innerHTML = `<div class="stcols"><div><div class="sth">늘어놓은 물건 (${st.items.length})</div><table>${rows}</table></div>
+      <div><div class="sth">손님</div><div class="muted">${look}</div><div class="sth" style="margin-top:10px">팔린 것</div>${sold || '<div class="muted">아직 없어요</div>'}</div></div>
+      <div class="foot"><span class="muted">닫으면 남은 물건은 가방으로 돌아와요.</span><button class="lit" id="stClose">노점 닫기</button></div>`;
+    $('stClose').onclick = () => cmd({ t: 'stallClose' });
+  } else {
+    body.innerHTML = `<div class="muted" style="margin-bottom:6px">${esc(st.owner)}님의 노점${st.far ? ' · <b style="color:#a02010">조금 더 가까이 가야 살 수 있어요</b>' : ''} · 내 금화 ${s.gold.toLocaleString()}</div><table>${rows}</table>`;
+    body.querySelectorAll('[data-buy]').forEach(el => el.onclick = () => {
+      const e = st.items.find(x => x.sid === el.dataset.buy); if (!e) return;
+      const ni = body.querySelector(`[data-bn="${e.sid}"]`), n = ni ? Math.max(1, Math.min(e.item.count, Math.floor(+ni.value || 1))) : 1;
+      if (e.price * n > s.gold) return log(`금화가 모자라요 (${(e.price * n).toLocaleString()})`, 'info');
+      if (st.far) { const me = myEnt(), o = state.players.find(p => p.name === st.owner); if (o) cmd({ t: 'move', x: o.x + 0.5, y: o.y + 1.5 }); }
+      cmd({ t: 'stallBuy', owner: st.owner, sid: e.sid, n });
+    });
+  }
+}
+function stallUi(s) {
+  const b = $('btnStall'), open = !!state.stall, show = open || (s.safe && !s.dead);
+  if (b.hidden !== !show) b.hidden = !show;
+  const t = open ? '노점 닫기' : '노점 열기'; if (b.textContent !== t) b.textContent = t;
+  b.classList.toggle('open', open);
+  renderStall(false);
+}
+window.__bk.openStallOf = openStallOf;
+$('btnStall').onclick = () => { if (state && state.stall) { if (confirm('노점을 닫을까요? 남은 물건은 가방으로 돌아와요.')) cmd({ t: 'stallClose' }); } else openStallSetup(); };
+
 })();
 
 // 밀대 채움 길이(--p)를 값에 맞춤: 새로 생긴 밀대도 바로 칠함
