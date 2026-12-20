@@ -249,7 +249,7 @@ function charSum(c) { c = c || {}; return { level: c.level || 1, cls: c.cls || '
 function wBase(t) { if (!t) return 'longsword'; const d = DATA && DATA.weapons && DATA.weapons[t]; return (d && d.base) || t.replace(/_t\d+$/, ''); }
 // 캐릭터 고르는 화면용 미리보기: 직업·성별마다 한 장(서 있는 모습 8방향 × 무기 7종)을 미리 받아 둠 → 직업을 바꿔도 바로 뜸
 const PV_W = ['shortsword', 'longsword', 'greatsword', 'axe', 'spear', 'bow', 'crossbow'], PV = {};
-function preloadPv() { for (const s of CHARSETS) if (!PV[s]) { PV[s] = new Image(); PV[s].onload = () => { if (!$('charmake').hidden) mkRender(); }; PV[s].src = `assets/chars/pv/${s}.webp`; } }
+function preloadPv() { for (const s of CHARSETS) if (!PV[s] && !s.startsWith('tf_')) { PV[s] = new Image(); PV[s].onload = () => { if (!$('charmake').hidden) mkRender(); }; PV[s].src = `assets/chars/pv/${s}.webp`; } }
 function drawFig(cv, sum, dir, scale = 1) {
   const x = cv.getContext('2d');
   const set = setOf(sum.cls, sum.gender), sh = set && PV[set], row = PV_W.indexOf(sum.weapon);
