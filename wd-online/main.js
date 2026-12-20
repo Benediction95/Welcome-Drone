@@ -649,7 +649,7 @@ function draw() {
   }
   if (atSea && VG()) {   // 배 위: 돛대는 사람과 앞뒤를 맞춰 그림
     const V = VG();
-    V.masts.forEach(([u, v], i) => items.push({ d: V.x + u + V.y + v + 0.5, k: 'mast', i, x: V.x + u, y: V.y + v + 0.5 }));
+    for (const q of V.parts || []) items.push({ d: V.x + q.u + V.y + q.v + 0.5, k: 'mast', key: q.key, stern: q.stern, x: V.x + (q.stern ? 8 : q.u), y: V.y + q.v + 0.5 });
   }
   for (const w of WALLS) {
     const sx = Math.round(w.gx - (BG ? BG.ox : 7680) + s0.x), sy = Math.round(w.gy - (BG ? BG.oy : 64) + s0.y);   // 정수 자리에 그려야 조각 사이에 실금이 안 생김
@@ -940,7 +940,7 @@ function drawSea(now, me) {
     foam.push({ x: V.x + V.B / 2 + side * (hw + 0.15), y: V.y + v, vx: side * (0.25 + Math.random() * 0.5) * (v < 6 ? 2.2 : 1), t: now, life: 1600 + Math.random() * 1800, r: v < 6 ? 5 + Math.random() * 6 : 2 + Math.random() * 4 });
   }
   if (run && run.moving && Math.random() < 0.9) foam.push({ x: V.x + V.B / 2 + (Math.random() - 0.5) * 9, y: V.y + V.L + 0.5, vx: (Math.random() - 0.5) * 0.6, t: now, life: 2600, r: 4 + Math.random() * 6, wake: 1 });
-  const WL = 53;   // 물 높이: 갑판보다 1.35칸 아래 (화면에서 53픽셀 아래)
+  const WL = V.wl || 53;   // 물 높이: 갑판보다 아래 (갤리온은 높아서 98픽셀)
   g.save(); g.globalCompositeOperation = 'lighter';
   for (let i = foam.length - 1; i >= 0; i--) {
     const f = foam[i], age = now - f.t; if (age > f.life) { foam.splice(i, 1); continue; }
@@ -956,11 +956,13 @@ function drawShipHull(now) {
   g.drawImage(im, Math.round(p.x - a[0]), Math.round(p.y - a[1] + bob));
 }
 function drawMast(it, meBox) {
-  const V = VG(), im = img['st:vship_mast' + it.i], a = STANCH['vship_mast' + it.i]; if (!V || !ok(im) || !a) return;
+  const V = VG(), im = img['st:' + it.key], a = STANCH[it.key]; if (!V || !ok(im) || !a) return;
   const p = toScreen(V.x, V.y), x = Math.round(p.x - a[0]), y = Math.round(p.y - a[1] + Math.sin(performance.now() / 1500) * 1.2);
   // 돛은 반쯤 비쳐서 갑판의 싸움이 보이게, 내 캐릭터를 가리면 더 옅게
-  const m = toScreen(it.x, it.y), covers = meBox && meBox.x1 > m.x - 230 && meBox.x0 < m.x + 230 && meBox.y1 > m.y - 620 && meBox.y0 < m.y;
-  g.globalAlpha = covers ? 0.28 : 0.6; g.drawImage(im, x, y); g.globalAlpha = 1;
+  const m = toScreen(it.x, it.y);
+  // 고물 성채는 단단한 나무라 평소엔 그대로, 내 캐릭터를 가리면 비침 / 돛은 늘 반쯤 비침
+  const covers = meBox && (it.stern ? meBox.y1 > m.y - 260 && meBox.y0 < m.y + 40 && meBox.x1 > m.x - 330 && meBox.x0 < m.x + 260 : meBox.x1 > m.x - 260 && meBox.x0 < m.x + 260 && meBox.y1 > m.y - 820 && meBox.y0 < m.y);
+  g.globalAlpha = it.stern ? (covers ? 0.35 : 1) : covers ? 0.28 : 0.62; g.drawImage(im, x, y); g.globalAlpha = 1;
 }
 
 function drawWorldMap() {
