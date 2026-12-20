@@ -2954,7 +2954,7 @@ function renderStall(force) {
   }
 }
 function stallUi(s) {
-  const b = $('btnStall'), open = !!state.stall, show = open || (s.safe && !s.dead);
+  const b = $('btnStall'), open = !!state.stall, show = open || (!!state.market && s.safe && !s.dead);   // 노점 열기는 노점방에서만
   if (b.hidden !== !show) b.hidden = !show;
   const t = open ? '노점 닫기' : '노점 열기'; if (b.textContent !== t) b.textContent = t;
   b.classList.toggle('open', open);
