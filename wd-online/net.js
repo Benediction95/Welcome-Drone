@@ -9,7 +9,9 @@ const Net = (() => {
   const URL = 'https://riofikbgbshumjdkbbmu.supabase.co';
   const KEY = 'sb_publishable_EH1mqLV6-T1gvEDYdYxOTQ_MpBv03C6';
   const ROOM_MAX = 30;
-  const MARKET = '노점방';   // 늘 맨 위에 있는 방: 모두 시작의 성에서 노점을 염   // 한 방 최대 30명 (사람 + AI)
+  const MARKET = '노점방';
+  const MARKET_MAX = 200;   // 노점방만 최대 200명
+  const maxOf = name => name === MARKET ? MARKET_MAX : ROOM_MAX;   // 늘 맨 위에 있는 방: 모두 시작의 성에서 노점을 염   // 한 방 최대 30명 (사람 + AI)
   const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
   const sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 30 } } });
   let emit = () => {};
@@ -111,11 +113,11 @@ const Net = (() => {
     return out;
   }
   function sendRooms() {
-    const real = [...hostsOf().values()].map(h => ({ name: h.room, count: Math.min(ROOM_MAX, (h.people || [h.id]).length + (h.ai || 0)), max: ROOM_MAX, locked: !!h.locked, people: h.people || [h.id] }));
+    const real = [...hostsOf().values()].map(h => ({ name: h.room, count: Math.min(maxOf(h.room), (h.people || [h.id]).length + (h.ai || 0)), max: maxOf(h.room), locked: !!h.locked, people: h.people || [h.id] }));
     const ai = aiRooms().filter(a => !real.some(r => r.name === a.name) && a.name !== MARKET);
     let mk = real.find(r => r.name === MARKET);
     if (mk) real.splice(real.indexOf(mk), 1);
-    else mk = { name: MARKET, count: 15 + (new Date().getMinutes() * 7) % 9, max: ROOM_MAX, locked: false, people: [] };
+    else mk = { name: MARKET, count: 110 + (new Date().getMinutes() * 7) % 21, max: MARKET_MAX, locked: false, people: [] };
     mk.market = true;
     emit({ t: 'rooms', rooms: [mk, ...real, ...ai], online: (AI.online || 0) + presenceList().length });
   }
@@ -180,7 +182,7 @@ const Net = (() => {
   function hostHello(r, m) {
     const id = m.from;
     if (r.pw && r.pw !== m.pw) return sig({ k: 'deny', to: id, text: '방 비밀번호가 틀렸어요' });
-    if (!r.members.includes(id) && r.members.length + Math.max(0, (r.botCount || 0) - 5) >= ROOM_MAX) return sig({ k: 'deny', to: id, text: '방이 꽉 찼어요 (최대 30명)' });
+    if (!r.members.includes(id) && r.members.length + (r.name === MARKET ? 0 : Math.max(0, (r.botCount || 0) - 5)) >= maxOf(r.name)) return sig({ k: 'deny', to: id, text: `방이 꽉 찼어요 (최대 ${maxOf(r.name)}명)` });
     const old = r.peers.get(id); if (old) closePeer(old);
     const p = { id, char: m.char, admin: !!m.admin, ready: false, relay: false };
     r.peers.set(id, p);
