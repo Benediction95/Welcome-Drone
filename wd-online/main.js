@@ -471,12 +471,11 @@ function drawParts2(now) {
   }
   g.globalAlpha = 1;
 }
-// 맞은 대상: 밀려남 정도(0~1)와 번쩍임(0~1)
+// 맞은 대상: 번쩍임(0~1). 밀려나는 움직임은 뺌
 function hitState(id, now) {
   const h = HIT[id]; if (!h) return null; const age = now - h.t;
   if (age < 0) return null; if (age > 260) { delete HIT[id]; return null; }
-  const push = Math.sin(Math.min(1, age / 260) * Math.PI) * (h.heavy ? 11 : 7);
-  return { ox: h.dx * push, oy: h.dy * push * 0.6, flash: Math.max(0, 1 - age / 120) };
+  return { ox: 0, oy: 0, flash: Math.max(0, 1 - age / 120) };   // 맞아도 자리에서 밀려나지 않음 (하얗게 번쩍이기만)
 }
 // 칼 궤적: 공격 2~5장 사이에 앞쪽으로 휘는 빛
 const MELEE_ARC = { longsword: [-150, 25, 78], shortsword: [-80, 40, 58], greatsword: [-170, 40, 95], axe: [-140, 10, 80] };
