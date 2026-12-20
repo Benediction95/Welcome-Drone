@@ -87,7 +87,7 @@ const Net = (() => {
   // ---------- 방장 ----------
   function startHost(r, myChar) {
     r.isHost = true; r.hostId = me.id; r.peers = new Map();
-    r.worker = new Worker('hostw.js');
+    r.worker = new Worker('hostw.js?v=' + (window.WDV || Date.now()));   // 새로 올린 세상 코드가 바로 쓰이게
     r.worker.onmessage = e => hostFromWorker(r, e.data);
     r.worker.postMessage({ t: 'join', id: me.id, char: myChar, local: true });
     // 이 방에 올 AI: AI 방이면 그 사람들 먼저, 나머지는 내 레벨과 비슷한 AI 위주로
