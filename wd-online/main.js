@@ -1416,10 +1416,6 @@ function drawFx() {
         for (let r = 0; r < 2; r++) { g.globalAlpha = fade * (r ? 0.5 : 0.8); g.strokeStyle = r ? '#e8d8b0' : '#5a4a32'; g.lineWidth = 5 - r * 2; g.beginPath(); g.ellipse(s.x, base, 20 + k * 110 + r * 12, (20 + k * 110 + r * 12) * 0.42, 0, 0, Math.PI * 2); g.stroke(); }
         g.fillStyle = '#7a6a52'; for (let i = 0; i < 14; i++) { const a = i * 0.45, d = k * 90, h = Math.sin(k * Math.PI) * (30 + (i % 4) * 12); g.globalAlpha = fade; g.fillRect(s.x + Math.cos(a) * d - 3, base + Math.sin(a) * d * 0.42 - h - 3, 6, 6); }
         g.strokeStyle = '#2a2016'; g.lineWidth = 2; g.globalAlpha = fade * 0.9; for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.3; g.beginPath(); g.moveTo(s.x, base); g.lineTo(s.x + Math.cos(a) * 30 * Math.min(1, k * 4), base + Math.sin(a) * 13 * Math.min(1, k * 4)); g.lineTo(s.x + Math.cos(a + 0.2) * 60 * Math.min(1, k * 3), base + Math.sin(a + 0.2) * 26 * Math.min(1, k * 3)); g.stroke(); }
-      } else if (f.tf === 'ember') {
-        const R = 25 + k * 70, gr = g.createRadialGradient(s.x, cy, 2, s.x, cy, R); gr.addColorStop(0, '#fff2a0'); gr.addColorStop(0.3, '#ff7a10'); gr.addColorStop(1, 'rgba(120,20,0,0)');
-        g.globalAlpha = fade; g.fillStyle = gr; g.beginPath(); g.arc(s.x, cy, R, 0, 7); g.fill();
-        g.fillStyle = '#ffb040'; for (let i = 0; i < 16; i++) { const a = i * 0.4, d = 10 + k * 80; g.globalAlpha = fade; g.fillRect(s.x + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7 - k * 30, 3, 3); }
       } else if (f.tf === 'ice') {
         g.fillStyle = '#d8f4ff'; g.strokeStyle = '#7fd0ff';
         for (let i = 0; i < 10; i++) { const a = i * 0.63, d = 8 + k * 60, x = s.x + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.7; g.globalAlpha = fade; g.beginPath(); g.moveTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12); g.lineTo(x + Math.cos(a + 1.6) * 3, y + Math.sin(a + 1.6) * 3); g.lineTo(x + Math.cos(a - 1.6) * 3, y + Math.sin(a - 1.6) * 3); g.fill(); }
@@ -1436,6 +1432,33 @@ function drawFx() {
       } else if (f.tf === 'isle') {
         g.fillStyle = '#9ff0e8'; for (let i = 0; i < 14; i++) { const a = -Math.PI * (0.1 + 0.8 * (i / 13)), v = 50 + (i % 3) * 20, px = s.x + Math.cos(a) * v * k, py = cy + 20 - Math.sin(-a) * v * k + 120 * k * k; g.globalAlpha = fade; g.beginPath(); g.arc(px, py, 2.5, 0, 7); g.fill(); }
         g.strokeStyle = '#40d0c0'; g.globalAlpha = fade * 0.7; g.lineWidth = 2; g.beginPath(); g.ellipse(s.x, base, 15 + k * 45, (15 + k * 45) * 0.42, 0, 0, Math.PI * 2); g.stroke();
+      } else if (TFK[f.tf]) {   // 휘장 타격: 맞은 방향으로 베인 빛 + 섬광 + 뒤로 튀는 조각 (동그란 고리 대신)
+        const K = TFK[f.tf], ha = Math.atan2(f.dy || 0, f.dx || 1), q = Math.min(1, k * 7), fl = Math.max(0, 1 - k * 2.5);
+        // 섬광: 짧고 밝게, 맞은 방향으로 길쭉하게
+        g.save(); g.translate(s.x, cy); g.rotate(ha); g.scale(2, 0.8);
+        let gr = g.createRadialGradient(0, 0, 1, 0, 0, 40); gr.addColorStop(0, `rgba(255,255,255,${fl})`); gr.addColorStop(0.35, K.c + Math.round(fl * 220).toString(16).padStart(2, '0')); gr.addColorStop(1, K.c + '00');
+        g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill(); g.restore();
+        g.lineCap = 'round';
+        const cut = (ang, L, w) => {   // 빛나는 베인 자국 한 줄 (가운데가 굵고 끝이 가늘게)
+          const cx_ = Math.cos(ang), sy_ = Math.sin(ang) * 0.75, x0 = s.x - cx_ * L * q, y0 = cy - sy_ * L * q, x1 = s.x + cx_ * L * q, y1 = cy + sy_ * L * q;
+          for (const [ww, c2] of [[w * 3.2, K.d], [w * 1.6, K.c], [w * 0.6, '#ffffff']]) { g.globalAlpha = fade; g.strokeStyle = c2; g.lineWidth = ww * fade + 0.5; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(s.x, cy - 4, x1, y1); g.stroke(); }
+        };
+        if (K.sw === 'thrust' || K.sw === 'charge') {   // 꿰뚫기: 맞은 방향으로 관통하는 빛줄기 + 뒤로 뿜는 꼬리
+          const L = 30 + 100 * q, x1 = s.x + Math.cos(ha) * L, y1 = cy + Math.sin(ha) * L * 0.6;
+          for (const [ww, c2] of [[16, K.d], [8, K.c], [3, '#ffffff']]) { const lg = g.createLinearGradient(s.x - Math.cos(ha) * 14, cy, x1, y1); lg.addColorStop(0, c2); lg.addColorStop(1, c2 + '00'); g.globalAlpha = fade; g.strokeStyle = lg; g.lineWidth = ww * fade + 0.5; g.beginPath(); g.moveTo(s.x - Math.cos(ha) * 14, cy - Math.sin(ha) * 8); g.lineTo(x1, y1); g.stroke(); }
+          cut(ha + Math.PI / 2, 26, 4);
+        } else if (K.sw === 'claw' || K.sw === 'slam') {   // 발톱·내려찍기: 비스듬한 세 줄
+          for (let n = -1; n <= 1; n++) { g.save(); g.translate(Math.cos(ha + Math.PI / 2) * n * 9, Math.sin(ha + Math.PI / 2) * n * 7); cut(ha + Math.PI / 2 + 0.5, 36, 4); g.restore(); }
+        } else {   // 휘두르기: 엇갈린 두 줄 (X)
+          cut(ha + Math.PI / 2 + 0.55, 48, 5.5); cut(ha + Math.PI / 2 - 0.65, 36 * Math.min(1, k * 9), 4);
+        }
+        // 뒤로 튀는 조각: 맞은 방향 쪽 부채꼴로 흩어지며 떨어짐
+        g.fillStyle = K.l;
+        for (let n = 0; n < 18; n++) { const a = ha + (n / 17 - 0.5) * 1.8, v = 50 + (n * 37 % 70), px = s.x + Math.cos(a) * v * k, py = cy + Math.sin(a) * v * k * 0.6 + 40 * k * k;
+          g.globalAlpha = fade; g.fillStyle = n % 3 ? K.c : K.l; shapeAt(K.p, px, py, 4.5 * (1 - k * 0.6), a + k * 6); }
+        // 발밑: 짧은 그림자 번짐 (동그란 고리 대신 맞은 방향으로 끌린 자국)
+        g.save(); g.translate(s.x + Math.cos(ha) * 10 * q, base); g.rotate(Math.atan2(Math.sin(ha) * 0.4, Math.cos(ha)));
+        g.globalAlpha = fade * 0.55; g.strokeStyle = K.c; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, 0); g.lineTo(18 + 26 * q, 0); g.stroke(); g.restore();
       } else {   // 서슬·북소리 (원거리): 빛 고리 두 겹
         for (let r = 0; r < 2; r++) { const kk = Math.min(1, k * 1.3 + r * 0.2); g.globalAlpha = (1 - kk) * 0.9; g.strokeStyle = col; g.lineWidth = 3 - r; g.beginPath(); g.ellipse(s.x, cy, 8 + kk * 45, 8 + kk * 45, 0, 0, Math.PI * 2); g.stroke(); }
       }
