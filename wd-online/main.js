@@ -1412,8 +1412,8 @@ function drawMonster(e, p) {
       const top = c.y + TH / 2 - (a.ay - a.top) * k2;
       if (!e.dead) {
         if (!SET.names && !SET.bars) {}
-        else if (e.boss) { if (SET.names) text(`[${e.world ? '월드보스' : '중간보스'}] ${e.name}`, s.x, top - 10, e.world ? '#ff8a70' : '#d7a0ff', 13, true); const bar = () => { g.fillStyle = '#000'; g.fillRect(s.x - 34, top - 5, 68, 6); g.fillStyle = '#8a2be2'; g.fillRect(s.x - 34, top - 5, 68 * Math.max(0, e.hp) / e.maxHp, 6); }; if (SET.bars) { if (deferUI) uiQ.push(bar); else bar(); } }
-        else { if (SET.names) text(e.name, s.x, top - 8, e.elite ? '#ff9a7a' : '#c9b99a', 11, e.elite); if (SET.bars) hpBar(s.x, top - 4, e.hp, e.maxHp); }
+        else if (e.boss) { if (SET.names) text(`[${e.world ? '월드보스' : '중간보스'}] ${e.name}`, s.x, top - 10, e.world ? '#ff8a70' : '#d7a0ff', 13, true); }   // 몬스터 체력 막대는 보이지 않음
+        else { if (SET.names) text(e.name, s.x, top - 8, e.elite ? '#ff9a7a' : '#c9b99a', 11, e.elite); }
         if (e.id === targetId) selRing(c.x, c.y + TH / 2, k2);
       }
       return;
@@ -2193,7 +2193,6 @@ const SETDEF = [
   ['names', '이름 표시', [[0, '끄기'], [1, '켜기']]],
   ['dmg', '피해 숫자', [[0, '끄기'], [1, '켜기']]],
   ['weather', '날씨 (눈·불티·낙엽)', [[0, '끄기'], [1, '켜기']]],
-  ['bars', '괴물 체력바', [[0, '끄기'], [1, '켜기']]],
 ];
 function renderSettings() {
   $('setBody').innerHTML = SETDEF.map(([k, label, opts]) => `<div class="opt"><span>${label}</span><span class="seg">${opts.map(([v, t]) => `<span data-k="${k}" data-v="${v}" class="${SET[k] == v ? 'on' : ''}">${t}</span>`).join('')}</span></div>`).join('');
@@ -2537,6 +2536,7 @@ function toast(text, cls) {
 function renderTarget() {
   const e = targetId && [...state.monsters, ...state.players].find(x => x.id === targetId);
   const el = $('target');
+  el.hidden = true; if (e && e.dead) targetId = null; return;   // 화면 위 대상 창은 쓰지 않음
   if (!e || e.dead) { el.hidden = true; if (e && e.dead) targetId = null; return; }
   el.hidden = false;
   const isP = e.id.startsWith('p:');
