@@ -117,7 +117,7 @@ function itemNameC(it) {
   if (it.kind === 'weapon') return pl + ((DATA && DATA.weapons[it.type] && DATA.weapons[it.type].name) || WNAME[it.type] || it.type);
   if (it.kind === 'armor') return pl + ((DATA && DATA.armors[it.type] && DATA.armors[it.type].name) || it.type);
   if (it.kind === 'scroll') return (it.type === 'return' ? '귀환 주문서' : it.type === 'weapon' ? '무기 강화 주문서' : '갑옷 강화 주문서') + (it.count > 1 ? ` ${it.count}장` : '');
-  if (it.kind === 'buff') return `${BUFF[it.type] ? BUFF[it.type][0] : it.type}의 스크롤 ${it.tier || 1}단계`;
+  if (it.kind === 'buff') return `${BUFF[it.type] ? BUFF[it.type][0] : it.type}의 스크롤 ${it.tier || 1}단계` + (it.count > 1 ? ` ${it.count}장` : '');
   if (it.kind === 'potion') return `${potName(it.type)} ${it.count || 1}개`;
   if (it.kind === 'arrows') return `화살 ${it.count || 1}개`;
   if (it.kind === 'book') { const k = bookSkill(it.type); return `능력의 고서(${k ? k.name : it.type})`; }
@@ -2741,7 +2741,7 @@ const shopName = g => g.kind === 'book' ? `능력의 고서(${(bookSkill(g.type)
 function sellPrice(it) { const pl = it.plus || 0, W = DATA && DATA.weapons, A = DATA && DATA.armors;
   if (it.kind === 'weapon') { const d = W && W[it.type]; return Math.round(20 + (d ? (d.dmg[0] + d.dmg[1]) * 3 : 0) + pl * pl * 80); }
   if (it.kind === 'armor') { const a = A && A[it.type]; return Math.round((a && a.tf ? 3000 : 15 + (a ? a.ac * 12 : 0)) + pl * pl * 60); }
-  if (it.kind === 'scroll') return (it.type === 'weapon' ? 300 : it.type === 'return' ? 20 : 230) * (it.count || 1); if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1);
+  if (it.kind === 'scroll') return (it.type === 'weapon' ? 300 : it.type === 'return' ? 20 : 230) * (it.count || 1); if (it.kind === 'buff') return 50 * Math.pow(3, (it.tier || 1) - 1) * (it.count || 1);
   if (it.kind === 'potion') return ({ red: 5, orange: 12, clear: 27, green: 20, purple: 20, blue: 17 }[it.type] || 5) * (it.count || 1); if (it.kind === 'arrows') return Math.floor((it.count || 1) / 5); if (it.kind === 'chest') return 5000; return 1; }
 const ROLE_SAY = {
   cloaker: '휘장을 모두 받아 가겠소?',
