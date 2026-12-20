@@ -2188,7 +2188,7 @@ function ui(force) {
   if (FX.orb) { FX.orb.level = Math.max(0, s.hp) / s.maxHp; FX.orb.low = s.hp / s.maxHp < 0.3 ? 1 : 0; }
   if (FX.exp) FX.exp.level = s.exp / s.expNext; $('tHp').textContent = `${Math.max(0, s.hp)} / ${s.maxHp}`;
   $('orb').classList.toggle('low', s.hp / s.maxHp < 0.3);
-  $('gExp').style.width = (100 * s.exp / s.expNext) + '%'; $('tExp').textContent = `경험치 ${(100 * s.exp / s.expNext).toFixed(2)}%`;
+  $('gExp').style.width = (s.level >= 99 ? 100 : 100 * s.exp / s.expNext) + '%'; $('tExp').textContent = s.level >= 99 ? '만렙 (99)' : `경험치 ${(100 * s.exp / s.expNext).toFixed(2)}%`;
   const sub = s.bounty ? `현상금 ${s.bounty}` : s.pk ? `PK ${s.pk}` : (s.castle || s.terrain || ''); if ($('sSub').textContent !== sub) $('sSub').textContent = sub;
   $('where').textContent = s.castle || (s.site ? `${s.terrain} · ${s.site}` : s.terrain);
   // 레벨업·죽음 알림
@@ -2266,7 +2266,7 @@ function charWin(force) {
   const doll = `<img class="fig" src="${cset ? `assets/chars/${cset}/${wt}` : `assets/knight/${wt}`}/idle_0.png">${slots}`;
   const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
   const stats = `<table>
-    ${row('레벨', s.level)}${row('경험치', `${s.exp} / ${s.expNext}`)}${row('체력', `${s.hp} / ${s.maxHp}`)}
+    ${row('레벨', s.level)}${row('경험치', s.level >= 99 ? '만렙' : `${s.exp} / ${s.expNext}`)}${row('체력', `${s.hp} / ${s.maxHp}`)}
     <tr><td class="sec" colspan="2">싸움</td></tr>
     ${row('공격력', st.atk ? `${st.atk[0]} ~ ${st.atk[1]}` : '-')}${row('공격 속도', st.cd ? (1000 / st.cd).toFixed(2) + '회/초' : '-')}${row('사거리', (st.range || 1) + '칸')}
     ${row('방어', s.ac)}${st.pierce ? row('방어 무시', Math.round(st.pierce * 100) + '%') : ''}${row('힘', st.str || 10)}
