@@ -478,11 +478,11 @@ function hitState(id, now) {
   if (age < 0) return null; if (age > 260) { delete HIT[id]; return null; }
   return { ox: 0, oy: 0, flash: Math.max(0, 1 - age / 120) };   // 맞아도 자리에서 밀려나지 않음 (하얗게 번쩍이기만)
 }
-// 칼 궤적: 공격 2~5장 사이에 앞쪽으로 휘는 빛
+// 칼 궤적: 공격 2~5장 사이에 앞쪽으로 휘는 빛 (방향 d: 0 아래 · 1 왼아래 … 그림 속 바라보는 쪽 = 화면 각도 90 - 45×d)
 const MELEE_ARC = { longsword: [-150, 25, 78], shortsword: [-80, 40, 58], greatsword: [-170, 40, 95], axe: [-140, 10, 80] };
 function drawSlash(e, sx, cy) {
   const w = e.weapon || 'longsword'; if (e.anim < 150 || e.anim > 420) return;
-  const th = (90 + 45 * e.dir) * Math.PI / 180;
+  const th = (90 - 45 * e.dir) * Math.PI / 180;
   if (w === 'spear') {   // 곧게 찌르는 빛줄기
     const u = Math.min(1, (e.anim - 150) / 120), fade = 1 - Math.max(0, (e.anim - 270) / 150);
     const L = 30 + 80 * u, x0 = sx + Math.cos(th) * 20, y0 = cy + Math.sin(th) * 10 + 20;
@@ -1043,6 +1043,10 @@ const TFK = {
   dragoon:  { c: '#ff5020', l: '#ffd080', d: '#7a0a04', p: 'flame', rise: 1, n: 6, back: 'wings', sw: 'thrust' },
   frenzy:   { c: '#ff1a10', l: '#ff9080', d: '#500000', p: 'drop', rise: 1, n: 3, back: 'flames', sw: 'slam' },
   bear:     { c: '#ffa040', l: '#ffe0b0', d: '#5a3010', p: 'fang', rise: -1, n: 4, back: 'none', sw: 'claw' },
+  // 이동용 (공격 없음 → 입은 모습 꾸밈만)
+  gale:     { c: '#a8ffe0', l: '#ffffff', d: '#208a70', p: 'feather', rise: 1, n: 6, back: 'ring', sw: 'arc' },
+  kingfisher: { c: '#30a8ff', l: '#ffd080', d: '#0a3a8a', p: 'feather', rise: -1, n: 6, back: 'wings', sw: 'arc' },
+  shade:    { c: '#9a50ff', l: '#e0c0ff', d: '#1a0430', p: 'blade', rise: 1, n: 5, back: 'blades', sw: 'arc' },
 };
 // 작은 조각 하나 그리기 (x, y 중심, r 크기, a 회전)
 function shapeAt(kind, x, y, r, a = 0) {
@@ -1108,13 +1112,14 @@ function richAura(tf, x, base, front) {
 // 휘장 평타: 휘두르는 쪽이 화려하게 — 모양(sw)마다 궤적, 날 끝의 큰 빛, 궤적을 따라 흩날리는 조각, 다 휘두른 순간 터지는 고리와 조각
 function richSwing(e, sx, base) {
   const K = TFK[e.tf]; if (!K) return; if (!(e.anim >= 120 && e.anim < 470)) return;
-  const u = Math.min(1, (e.anim - 120) / 200), fade = 1 - Math.max(0, (e.anim - 330) / 140), th = (90 + 45 * e.dir) * Math.PI / 180, side = Math.cos(th) >= 0 ? 1 : -1;
+  const u = Math.min(1, (e.anim - 120) / 200), fade = 1 - Math.max(0, (e.anim - 330) / 140), th = (90 - 45 * e.dir) * Math.PI / 180, side = Math.cos(th) >= 0 ? 1 : -1;
   const cy = base - 52, now = performance.now();
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   const glow = (px, py, R, a) => { const gr = g.createRadialGradient(px, py, 1, px, py, R); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.3, K.c + Math.round(a * 200).toString(16).padStart(2, '0')); gr.addColorStop(1, K.c + '00'); g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(px, py, R, 0, 7); g.fill(); };
   let tip;
   if (K.sw === 'arc' || K.sw === 'slam') {
-    const a0d = K.sw === 'slam' ? 30 : 55, a1d = K.sw === 'slam' ? -160 : -170, a0 = th + side * a0d * Math.PI / 180, a1 = th + side * a1d * Math.PI / 180, cur = a0 + (a1 - a0) * u, R = K.sw === 'slam' ? 100 : 106, sq = 0.6;
+    const a0d = K.sw === 'slam' ? -160 : -170, a1d = K.sw === 'slam' ? 30 : 55, a0 = th + side * a0d * Math.PI / 180, a1 = th + side * a1d * Math.PI / 180,   // 뒤(머리 위)에서 시작해 앞쪽으로 휘어 끝남
+    cur = a0 + (a1 - a0) * u, R = K.sw === 'slam' ? 100 : 106, sq = 0.6;
     const halo = g.createRadialGradient(sx, cy, 4, sx, cy, 110); halo.addColorStop(0, K.c + Math.round(90 * fade).toString(16).padStart(2, '0')); halo.addColorStop(1, K.c + '00'); g.fillStyle = halo; g.beginPath(); g.ellipse(sx, cy + 10, 110, 70, 0, 0, 7); g.fill();
     for (const [rr, w, col] of [[R + 8, 22, K.d], [R, 11, K.c], [R - 8, 4, K.l]]) {
       g.save(); g.translate(sx, cy + 14); g.scale(1, sq);
@@ -1156,11 +1161,11 @@ function tfSwing(e, sx, base) {
   if (e.tf !== 'stars' && TFK[e.tf]) return richSwing(e, sx, base);
   const T = TFS[e.tf]; if (!T || T.fx === 'wind' || T.fx === 'feather' || T.fx === 'smoke') return;
   if (!(e.anim >= 120 && e.anim < 460)) return;
-  const u = Math.min(1, (e.anim - 120) / 200), fade = 1 - Math.max(0, (e.anim - 320) / 140), th = (90 + 45 * e.dir) * Math.PI / 180, side = Math.cos(th) >= 0 ? 1 : -1;
+  const u = Math.min(1, (e.anim - 120) / 200), fade = 1 - Math.max(0, (e.anim - 320) / 140), th = (90 - 45 * e.dir) * Math.PI / 180, side = Math.cos(th) >= 0 ? 1 : -1;
   const cy = base - 52, c = T.col, now = performance.now();
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   const arc = (R, a0d, a1d, w, col, sq = 0.6) => {   // 앞쪽으로 휘는 빛 궤적
-    const a0 = th + side * a1d * Math.PI / 180, a1 = th + side * a0d * Math.PI / 180, cur = a0 + (a1 - a0) * u;   // 그림 속 칼이 휘는 쪽(반대 방향)으로
+    const a0 = th + side * a0d * Math.PI / 180, a1 = th + side * a1d * Math.PI / 180, cur = a0 + (a1 - a0) * u;   // 뒤에서 시작해 앞으로
     g.save(); g.translate(sx, cy + 14); g.scale(1, sq);
     for (let i = 0; i < 12; i++) { const f0 = a0 + (cur - a0) * (i / 12), f1 = a0 + (cur - a0) * ((i + 1) / 12), k = (i + 1) / 12;
       g.globalAlpha = 0.85 * k * k * fade; g.strokeStyle = col; g.lineWidth = 2 + w * k * k; g.beginPath(); g.arc(0, 0, R, Math.min(f0, f1), Math.max(f0, f1)); g.stroke(); }
@@ -1189,7 +1194,7 @@ function tfSwing(e, sx, base) {
     const halo = g.createRadialGradient(sx, cy, 4, sx, cy, 110); halo.addColorStop(0, `rgba(255,224,138,${0.35 * fade})`); halo.addColorStop(1, 'rgba(255,200,80,0)');
     g.fillStyle = halo; g.beginPath(); g.ellipse(sx, cy + 10, 110, 70, 0, 0, 7); g.fill();
     arc(112, -170, 55, 22, '#ffb030', 0.6); arc(104, -170, 55, 10, '#ffe08a', 0.6); const p = arc(96, -170, 55, 4, '#fff6d0', 0.6);
-    const a0 = th + side * 55 * Math.PI / 180, a1 = th + side * -170 * Math.PI / 180, cur = a0 + (a1 - a0) * u;
+    const a0 = th + side * -170 * Math.PI / 180, a1 = th + side * 55 * Math.PI / 180, cur = a0 + (a1 - a0) * u;
     // 궤적을 따라 남는 별자리: 별 여섯이 가는 선으로 이어짐
     const pts = []; for (let i = 1; i <= 6; i++) { const a = a0 + (cur - a0) * (i / 6.5), R = 104 + Math.sin(i * 2.3) * 12; pts.push([sx + Math.cos(a) * R, cy + 14 + Math.sin(a) * R * 0.6]); }
     g.strokeStyle = '#fff0c0'; g.lineWidth = 1; g.globalAlpha = 0.7 * fade; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.lineTo(p.x, p.y); g.stroke();
