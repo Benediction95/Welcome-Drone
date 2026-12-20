@@ -584,7 +584,7 @@ function draw() {
   const nowD = performance.now();
   if (nowD < hitStopUntil) return;                        // 맞는 순간 한 박자 멈춤
   SHK.x = SHK.y = 0;   // 화면 흔들림은 쓰지 않음
-  deferUI = PIX > 1; uiQ.length = 0;
+  deferUI = PIX > 1; uiQ.length = 0; tagQ.length = 0;
   const me = state.players.find(p => p.id === state.me);
   if (me) { const m = lerpEnt(me); const t = iso(m.x, m.y); view.x += (t.x - view.x) * 0.25; view.y += (t.y - view.y) * 0.25; }
   g.fillStyle = '#050403'; g.fillRect(0, 0, cv.width, cv.height);
@@ -674,7 +674,7 @@ function draw() {
       shadow(s2.x, s2.y + TH / 2, 10);
       if (ok(im) && a) { castShadow(im, 0, 0, im.width, im.height, s2.x - a[0], s2.y + TH / 2 - a[1], im.width, im.height, s2.x, s2.y + TH / 2); g.drawImage(im, s2.x - a[0], s2.y + TH / 2 - a[1]); }
       else { g.fillStyle = '#665'; g.fillRect(s2.x - 7, s2.y - 30, 14, 46); }
-      text(n.name, s2.x, s2.y + TH / 2 - 84, '#9fe0a0', 12, true);
+      tag(n.name, s2.x, s2.y + TH / 2 - 84, '#9fe0a0', 12, true);
     }
     else if (it.k === 'struct') { if (it.st.kind === 'ship') { x = -9999; y = -9999; w = 0; h = 0; } else { const c = toScreen(it.st.x, it.st.y); x = c.x - 160; y = c.y - 140; w = 320; h = 320; } }
       else { const c = toScreen(it.x + 0.5, it.y + 0.5); x = c.x - 100; y = c.y - 340; w = 200; h = 340; }
@@ -688,7 +688,7 @@ function draw() {
       shadow(s2.x, s2.y + TH / 2, 10);
       if (ok(im) && a) { castShadow(im, 0, 0, im.width, im.height, s2.x - a[0], s2.y + TH / 2 - a[1], im.width, im.height, s2.x, s2.y + TH / 2); g.drawImage(im, s2.x - a[0], s2.y + TH / 2 - a[1]); }
       else { g.fillStyle = '#665'; g.fillRect(s2.x - 7, s2.y - 30, 14, 46); }
-      text(n.name, s2.x, s2.y + TH / 2 - 84, '#9fe0a0', 12, true);
+      tag(n.name, s2.x, s2.y + TH / 2 - 84, '#9fe0a0', 12, true);
     }
     else if (it.k === 'struct') {
       const im = img['st:' + it.nm], a = STANCH[it.nm]; if (ok(im) && a) { const c = toScreen(it.st.x, it.st.y); g.drawImage(im, c.x - a[0], c.y - a[1]); }
@@ -712,7 +712,7 @@ function draw() {
   // 명암 깊게: 화면을 자기 자신과 곱해 살짝 섞음 — 밝은 곳(1)은 그대로, 어두운 곳은 더 어둡게
   if (NIGHT < 0.6) { g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.35 * (1 - NIGHT / 0.6); g.drawImage(cv, 0, 0); g.restore(); }   // 밤에는 끔 (안 그래도 어두움)
   if (PIX > 1) pixelate();
-  deferUI = false; for (const f of uiQ) f(); uiQ.length = 0;   // 이름·체력바는 또렷하게
+  deferUI = false; for (const f of uiQ) f(); uiQ.length = 0; flushTags();   // 이름·체력바는 또렷하게
   if (showMap) drawWorldMap();
   if (document.body.classList.contains('mapon') !== showMap) document.body.classList.toggle('mapon', showMap);   // 큰 지도를 펴면 대화창 등 떠 있는 창을 잠깐 숨김
   if (state.self.dead) { g.fillStyle = 'rgba(60,0,0,0.35)'; g.fillRect(0, 0, cv.width, cv.height); }
@@ -1002,6 +1002,25 @@ function drawWorldMap() {
   text('M 또는 Esc: 닫기   ·   붉은 점: 나   ·   초록: 파티   ·   주황: 영입한 사람   ·   붉은 원: 월드보스   ·   보라 마름모: 고룡 둥지', W / 2, my + mh + 22, '#c9b48a', 13);
 }
 function diamond(x, y) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + TW / 2, y + TH / 2); g.lineTo(x, y + TH); g.lineTo(x - TW / 2, y + TH / 2); g.closePath(); g.fill(); }
+// 이름표: 한 화면에 모아 두었다가 서로 겹치면 위로 조금씩 비켜 그림 (몬스터가 몰려도 읽히게)
+const tagQ = [];
+function tag(s, x, y, color, size = 12, bold = false) { tagQ.push({ s, x, y, color, size, bold }); }
+function flushTags() {
+  const placed = [];
+  tagQ.sort((a, b) => b.y - a.y);   // 앞(아래)에 있는 것부터 자리 잡기
+  for (const t of tagQ) {
+    g.font = `${t.bold ? 'bold ' : ''}${t.size}px "Malgun Gothic", sans-serif`;
+    const w = g.measureText(t.s).width + 4, h = t.size + 2;
+    let y = t.y;
+    for (let k = 0; k < 6; k++) {
+      const hit = placed.find(r => Math.abs(r.x - t.x) * 2 < (r.w + w) && Math.abs(r.y - y) < (r.h + h) / 2);
+      if (!hit) break; y = hit.y - (hit.h + h) / 2;
+    }
+    placed.push({ x: t.x, y, w, h });
+    text(t.s, t.x, y, t.color, t.size, t.bold);
+  }
+  tagQ.length = 0;
+}
 function text(s, x, y, color = '#eee', size = 12, bold = false) {
   if (deferUI) { uiQ.push(() => text(s, x, y, color, size, bold)); return; }
   g.font = `${bold ? 'bold ' : ''}${size}px "Malgun Gothic", sans-serif`; g.textAlign = 'center';
@@ -1373,7 +1392,7 @@ function drawPlayer(e, p) {
   if (tf && !e.dead) { tfAura(e.tf, s.x, base, true); tfSwing(e, s.x, base); }
   g.globalAlpha = 1;
   const self = e.id === state.me;
-  if (SET.names) { text(`${e.name}`, s.x, base - 104, self ? '#ffffff' : (e.party || e.rec) ? '#7fb8ff' : '#ffd84a', 12, true); /* 파티원·영입한 사람은 파란 이름, 그 밖의 사람은 노란 이름 */ if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
+  if (SET.names) { tag(`${e.name}`, s.x, base - 104, self ? '#ffffff' : (e.party || e.rec) ? '#7fb8ff' : '#ffd84a', 12, true); /* 파티원·영입한 사람은 파란 이름, 그 밖의 사람은 노란 이름 */ if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
   if (!self && !e.dead && SET.bars) hpBar(s.x, base - 100, e.hp, e.maxHp, '#3f8f3a');
   if (e.id === targetId && !e.dead) selRing(s.x, base, 0.85);
 }
@@ -1427,8 +1446,8 @@ function drawMonster(e, p) {
       const top = c.y + TH / 2 - (a.ay - a.top) * k2;
       if (!e.dead) {
         if (!SET.names && !SET.bars) {}
-        else if (e.boss) { if (SET.names) text(`[${e.world ? '월드보스' : '중간보스'}] ${e.name}`, s.x, top - 10, e.world ? '#ff8a70' : '#d7a0ff', 13, true); }   // 몬스터 체력 막대는 보이지 않음
-        else { if (SET.names) text(e.name, s.x, top - 8, e.elite ? '#ff9a7a' : '#c9b99a', 11, e.elite); }
+        else if (e.boss) { if (SET.names) tag(`[${e.world ? '월드보스' : '중간보스'}] ${e.name}`, s.x, top - 10, e.world ? '#ff8a70' : '#d7a0ff', 13, true); }   // 몬스터 체력 막대는 보이지 않음
+        else { if (SET.names) tag(e.name, s.x, top - 8, e.elite ? '#ff9a7a' : '#c9b99a', 11, e.elite); }
         if (e.id === targetId) selRing(c.x, c.y + TH / 2, k2);
       }
       return;
@@ -1458,14 +1477,14 @@ function drawMonster(e, p) {
     g.strokeStyle = '#8a8a8a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + w * (dx || 1), y - H * 0.5); g.lineTo(x + (w + 12) * (dx || 1), y - H * 0.75); g.stroke();
   }
   g.globalAlpha = 1;
-  if (!e.dead) { text(`${e.name}`, s.x, base - H - 16, e.elite ? '#ff9a7a' : '#c9b99a', 11, e.elite); hpBar(s.x, base - H - 12, e.hp, e.maxHp); }
+  if (!e.dead) { tag(`${e.name}`, s.x, base - H - 16, e.elite ? '#ff9a7a' : '#c9b99a', 11, e.elite); }
 }
 function drawDrop(d) {
   const s = toScreen(d.x, d.y);
   const col = d.set ? '#5ae0a0' : d.rarity && DATA && DATA.rarity ? DATA.rarity[d.rarity].color : { gold: '#ffd84a', weapon: '#c8c8d0', armor: '#a08a60', scroll: '#e8d07a', buff: '#9be3a0', potion: '#d03a30', arrows: '#9a7a50' }[d.kind] || '#aaa';
   const tw = Math.sin(performance.now() / 300 + d.x) * 0.3 + 0.7;
   g.fillStyle = col; g.globalAlpha = tw; g.beginPath(); g.arc(s.x, s.y + TH / 2 - 4, 4, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
-  text(d.name, s.x, s.y + TH / 2 - 10, col, 10);
+  tag(d.name, s.x, s.y + TH / 2 - 10, col, 10);
 }
 function drawFx() {
   const now = performance.now();
@@ -1971,7 +1990,7 @@ function pick(sx, sy) {
   for (const e of cand) { const p = lerpEnt(e); const s = toScreen(p.x, p.y); const d = Math.hypot(s.x - sx, s.y + TH / 2 - 30 - sy); if (d < bd) { bd = d; best = e; } }
   return best;
 }
-cv.addEventListener('mousedown', ev => {
+function onWorldDown(ev) {
   if (!state || ev.button !== 0) return;
   if (ev.detail < 2) keepId = null;   // 한 번 누르면 계속 공격 표시를 끔 (두 번째 누름은 곧 두 번 누르기로 이어지므로 그대로 둠)
   if (showMap) { showMap = false; return; }
@@ -1996,7 +2015,11 @@ cv.addEventListener('mousedown', ev => {
   if (near) return cmd({ t: 'pickup', dropId: near.id });
   if (AUTO) autoHome = { x: w.x, y: w.y };
   cmd({ t: 'move', x: w.x, y: w.y });
-});
+}
+cv.addEventListener('mousedown', onWorldDown);
+// 대화창 글 위를 눌러도 그 아래 게임 화면을 누른 것으로 (대화창에 가려진 NPC·땅·괴물도 누를 수 있게). 탭·입력칸은 그대로
+$('log').addEventListener('mousedown', ev => { if (ev.button !== 0 || ev.offsetX >= $('log').clientWidth) return; ev.preventDefault(); onWorldDown(ev); });   // 오른쪽 스크롤 막대는 그대로
+
 // 소지품에서 물건을 끌어 창 밖(게임 화면)에 놓으면 바닥에 떨어뜨림
 cv.addEventListener('dragover', ev => { if (ev.dataTransfer.types.includes('text/bkinv')) ev.preventDefault(); });
 cv.addEventListener('drop', ev => {
@@ -2010,7 +2033,7 @@ cv.addEventListener('drop', ev => {
 // 두 번 빠르게 누르면 그 대상을 계속 공격
 cv.addEventListener('dblclick', ev => {
   if (!state || showMap) return;
-  const e = pick(ev.clientX, ev.clientY); if (!e) return;
+  const e = pick(ev.clientX, ev.clientY); if (!e || e.stall) return;
   if (e.party || e.rec) { log(e.rec ? '같은 편은 공격할 수 없어요' : '같은 파티원은 공격할 수 없어요', 'info'); return; }
   targetId = e.id; keepId = e.id; keepAt = performance.now(); cmd({ t: 'attack', targetId: e.id, keep: true });
   log(`${esc(e.name || '')} — 계속 공격해요 (땅을 누르면 멈춰요)`, 'info');
@@ -2018,7 +2041,7 @@ cv.addEventListener('dblclick', ev => {
 // 오른쪽 단추: 사람 위에서 파티 메뉴
 cv.addEventListener('contextmenu', ev => {
   ev.preventDefault(); if (!state) return;
-  const e = pick(ev.clientX, ev.clientY); if (!e || !e.id.startsWith('p:')) return;
+  const e = pick(ev.clientX, ev.clientY); if (!e || !e.id.startsWith('p:') || e.stall) return;
   const pt = state.self.party, lead = !pt || pt.leader === state.self.name, items = [];
   if (e.ai) {   // 이 세계에 사는 사람: 파티 대신 영입
     if (e.rec) items.push([`${esc(e.name)}님 보내 주기`, () => cmd({ t: 'recruitCmd', op: 'dismiss', name: e.name })]);
@@ -2236,9 +2259,14 @@ function buffIcon(k) { return `assets/icons/buffmark_${k}.png`; }   // 가호 �
 // 블렌더로 찍은 아이템 그림 (assets/icons/<종류>_<이름>.png). 다 받기 전에는 예전 그림을 씀
 const ICONIMG = {};
 function iconFile(it) { return `${it.kind}_${it.type}`; }
+let iconGen = 0, iconT = 0;
 function wantIcon(name) {
   if (ICONIMG[name]) return ICONIMG[name];
-  const im = new Image(); im.onload = () => { for (const k in iconCache) if (k.startsWith(name.replace('_', ':') + ':')) delete iconCache[k]; if (state) ui(true); if (!$('npc').hidden) renderNpc(true); };
+  const im = new Image(); im.onload = () => { for (const k in iconCache) if (k.startsWith(name.replace('_', ':') + ':')) delete iconCache[k]; iconGen++;
+    clearTimeout(iconT); iconT = setTimeout(() => {   // 그림이 늦게 오면 그 그림을 쓰는 창을 다시 그림 (빈 네모로 남지 않게)
+      if (state) ui(true); if (!$('npc').hidden) renderNpc(true); if (!$('stallWin').hidden) renderStall(true);
+      if (MKT && !$('lobby').hidden && !$('lt_market').hidden) renderMarket(MKT);
+    }, 120); };
   im.src = `assets/icons/${name}.png`; ICONIMG[name] = im; return im;
 }
 function icon(it) {
@@ -2871,7 +2899,7 @@ function renderStall(force) {
   if (stMode === 'setup' && state.stall) stMode = 'mine';
   if (stMode === 'mine' && !state.stall) stMode = 'setup';
   if (stMode === 'setup') {
-    const key = 'setup' + Object.keys(iconCache).length + s.bag.map(i => i.id + ':' + (i.count || 1)).join() + stList.length;
+    const key = 'setup' + iconGen + s.bag.map(i => i.id + ':' + (i.count || 1)).join() + stList.length;
     if (!force && stKey === key) return; stKey = key;
     $('stTitle').textContent = '노점 열기';
     const used = new Set(stList.map(x => x.id));
@@ -2902,7 +2930,7 @@ function renderStall(force) {
   const st = stMode === 'mine' ? state.stall : state.look;
   if (stMode === 'look' && !st) { const k = 'wait'; if (stKey !== k) { stKey = k; $('stTitle').textContent = `${stLookAt || ''}의 노점`; body.innerHTML = '<div class="muted" style="padding:14px">노점이 닫혔거나 너무 멀어요.</div>'; } return; }
   if (!st) return;
-  const key = stMode + Object.keys(iconCache).length + JSON.stringify([st.items.map(e => e.sid + ':' + (e.item.count || 1)), st.sales, st.lookers, st.far, s.gold]);
+  const key = stMode + iconGen + JSON.stringify([st.items.map(e => e.sid + ':' + (e.item.count || 1)), st.sales, st.lookers, st.far, s.gold]);
   if (!force && stKey === key) return; stKey = key;
   $('stTitle').textContent = st.title;
   const rows = st.items.map(e => `<tr><td>${slotHtml(e.item, '', 'data-stall="1"')}</td><td>${esc(e.item.name || '')}</td><td class="price">${e.price.toLocaleString()}${(e.item.count || 1) > 1 ? ' <span class="muted">/개 · ' + e.item.count + '개</span>' : ''}</td>`
