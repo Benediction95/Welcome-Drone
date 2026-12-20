@@ -98,7 +98,7 @@ function renderRooms(list) {
   });
 }
 $('btnMake').onclick = () => send({ t: 'createRoom', name: $('rname').value, pw: $('rpw').value });
-$('btnLeave').onclick = () => send({ t: 'leaveRoom' });
+$('btnLeave').onclick = () => { document.querySelectorAll('#game .win').forEach(w => { w.hidden = true; }); send({ t: 'leaveRoom' }); };   // 나갈 때 설정 창 등 열린 창을 모두 닫음 (다음 방에 들어가도 안 떠 있게)
 $('btnCharSel').onclick = () => { $('lobby').hidden = true; send({ t: 'charSelect' }); };
 
 // ---------- 로비 거래시장 (모든 방이 함께 쓰는 시장) ----------
@@ -357,6 +357,7 @@ function onMsg(m) {
   } else if (m.t === 'rooms') { renderRooms(m.rooms); if (m.online) $('online').textContent = `지금 접속 중 ${m.online.toLocaleString()}명`; }
   else if (m.t === 'joined') {
     $('lobby').hidden = true; $('game').hidden = false; state = null; prev = {}; $('log').innerHTML = '';
+    document.querySelectorAll('#game .win').forEach(w => { w.hidden = true; });   // 새 방에 들어오면 열려 있던 창(설정 등)은 닫힌 채로 시작
     log(`[${esc(m.room)}] 방에 들어왔습니다.`, 'good');
     if (isAdmin) log('관리자 명령: /비번 아이디 새비번 · /삭제 아이디 · /목록', 'info');
     resize();
