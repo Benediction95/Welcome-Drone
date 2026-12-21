@@ -117,7 +117,7 @@ body[data-tab=ind] .agri-only{display:none!important}
 <main>
   <p class="note" id="storeNote">로그인하면 고객 목록이 보여요.</p>
   <div class="tools">
-    <input id="q" class="srch" type="search" placeholder="이름, 연락처, 모델, 시리얼, 신고번호, 주소, 말소·변경·이전으로 찾기" aria-label="검색">
+    <input id="q" class="srch" type="search" placeholder="이름, 연락처, 모델, 시리얼, 신고번호, 주소, 신규·말소·변경·이전으로 찾기" aria-label="검색">
     <select id="fYear" aria-label="연도"><option value="">전체 연도</option></select>
     <select id="fStatus" class="agri-only" aria-label="진행 상태"><option value="">모든 상태</option><option value="0">작성 중</option><option value="1">서류 출력함</option><option value="2">서명본 보관 완료</option><option value="nosign">서명본 빠진 것만</option></select>
     <label class="tog"><input type="checkbox" id="fHidden"> 숨긴 고객 보기 <span id="hidN"></span></label>
@@ -309,7 +309,7 @@ tbody tr[data-id]:last-child td{border-bottom:0}
 .mdl{font-weight:600}
 .chip{border:0;padding:0;font-size:13px;display:inline-flex;align-items:center;gap:6px}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.chip.h{border:1px solid currentColor;padding:1px 8px;border-radius:99px}.mdl+.chip.h{margin-left:6px}.chip.h.chg{color:var(--blue2)}.chip.h::before{display:none}
+.chip.h{border:1px solid currentColor;padding:1px 8px;border-radius:99px}.mdl+.chip.h{margin-left:6px}.chip.h.chg{color:var(--blue2)}.chip.h.new{color:var(--ok)}.chip.h::before{display:none}
 .sg{border-radius:99px;padding:2px 8px;font-size:12px}
 tr.mh td{padding:20px 12px 8px;border-bottom:0;background:var(--card)}
 .mhd{display:flex;align-items:center;gap:10px}
@@ -352,13 +352,13 @@ const STATUS=['작성 중','서류 출력함','서명본 보관 완료'];
 const OPTS=[['nozzle','옵션노즐'],['charger','충전기'],['spreader','입제살포기'],['adapter','충전 어댑터'],['bat1','배터리 1'],['bat2','배터리 2'],['bat3','배터리 3'],['bat4','배터리 4']];
 const SECTIONS=[
  ['고객 정보',[['name','이름 (개인/법인명)','text'],['phone','연락처','tel'],['address','납품 주소 (서약서 거주지)','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email'],['djiid','DJI ID','text','비우면 이메일을 넣어요'],['onestop','드론원스톱 아이디','text']]],
- ['기체',[['date','납품일자 (계약일자)','date'],['model','모델명 (기체종류)','text'],['serial','기체 시리얼 (검은색 DJI 명판)','text'],['regno','기체 신고번호','text','드론원스톱 민원 처리 내역과 맞춰 보세요'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['mfg','제조번호','text'],['act','활성화일','date'],['ean','DJI EAN','text'],['dereg','신고 구분 (말소 · 변경 · 이전)','dereg']]],
+ ['기체',[['date','납품일자 (계약일자)','date'],['model','모델명 (기체종류)','text'],['serial','기체 시리얼 (검은색 DJI 명판)','text'],['regno','기체 신고번호','text','드론원스톱 민원 처리 내역과 맞춰 보세요'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['mfg','제조번호','text'],['act','활성화일','date'],['ean','DJI EAN','text'],['dereg','신고 구분 (신규 · 말소 · 변경 · 이전)','dereg']]],
  ['금액 · 계약',[['price','총금액 (납품가)','text'],['deposit','계약금','text'],['middle','중도금','text'],['no','계약 번호','text'],['manager','담당자','text'],['seller','매도인','text'],['status','진행 상태','status']]]
 ];
 const DEF={manager:'최 용 진',seller:'이 미 진',status:0,priceAuto:true};
 const IND_SECTIONS=[
  ['소유자 · 업체',[['name','소유자 · 업체명','text'],['contact','담당자','text'],['phone','연락처','tel'],['address','주소','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email']]],
- ['기체',[['date','납품 · 신고일','date'],['model','기체 모델','text'],['serial','제작번호 (시리얼)','text'],['regno','기체 신고번호','text'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['prod','제작일','date'],['use','용도','text'],['keep','보관처','text'],['dereg','신고 구분 (말소 · 변경 · 이전)','dereg']]],
+ ['기체',[['date','납품 · 신고일','date'],['model','기체 모델','text'],['serial','제작번호 (시리얼)','text'],['regno','기체 신고번호','text'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['prod','제작일','date'],['use','용도','text'],['keep','보관처','text'],['dereg','신고 구분 (신규 · 말소 · 변경 · 이전)','dereg']]],
  ['금액',[['price','납품가','text']]]
 ];
 /* 단가표 (부가세 포함 판매가, 2026-12 기준 · 사용자 제공) */
@@ -505,10 +505,10 @@ function list(){
 /* 말소 여부: 손으로 고른 값이 먼저, 없으면 드론원스톱 신고 이력에서 가장 최근 신고 종류로 판단 */
 function lastKind(r){const h=(r.os?.hist||[]).filter(x=>x&&x.kind&&!/반려|취하|취소/.test(x.st||''));if(!h.length)return '';return h.slice().sort((a,b)=>String(a.ymd||'').localeCompare(String(b.ymd||''))||String(a.no||'').localeCompare(String(b.no||''))).pop().kind}
 function isDereg(r){if(r.dereg==='y')return true;if(r.dereg==='n'||r.dereg==='c')return false;return /말소/.test(lastKind(r))}
-/* 신고 구분: 손으로 고른 값이 먼저, 없으면 드론원스톱 최근 신고 종류 — '말소' / '변경' / '이전' / '변경·이전' / '' (신규 등) */
-function kindLabel(r){if(r.dereg==='y')return '말소';if(r.dereg==='n')return '';const k=lastKind(r);if(r.dereg==='c')return /이전/.test(k)&&!/변경/.test(k)?'이전':/변경/.test(k)&&!/이전/.test(k)?'변경':'변경·이전';
-  if(/말소/.test(k))return '말소';const c=/변경/.test(k),t=/이전/.test(k);return c&&t?'변경·이전':t?'이전':c?'변경':''}
-const deregChip=r=>{const l=kindLabel(r);return l==='말소'?'<span class="chip h" title="드론원스톱에서 말소 신고된 기체예요">말소</span>':l?`<span class="chip h chg" title="드론원스톱 ${l} 신고 건이에요">${l}</span>`:''};
+/* 신고 구분: 손으로 고른 값이 먼저, 없으면 드론원스톱 최근 신고 종류 — '말소' / '변경' / '이전' / '변경·이전' / '신규' / '' (이력 없음) */
+function kindLabel(r){if(r.dereg==='y')return '말소';if(r.dereg==='n')return '신규';const k=lastKind(r);if(r.dereg==='c')return /이전/.test(k)&&!/변경/.test(k)?'이전':/변경/.test(k)&&!/이전/.test(k)?'변경':'변경·이전';
+  if(/말소/.test(k))return '말소';const c=/변경/.test(k),t=/이전/.test(k);return c&&t?'변경·이전':t?'이전':c?'변경':/신규/.test(k)?'신규':''}
+const deregChip=r=>{const l=kindLabel(r);return l==='말소'?'<span class="chip h" title="드론원스톱에서 말소 신고된 기체예요">말소</span>':l?`<span class="chip h ${l==='신규'?'new':'chg'}" title="드론원스톱 ${l} 신고 건이에요">${l}</span>`:''};
 /* 엑셀에 쓰는 시리얼: 기체 시리얼 칸이 비어 있으면 드론원스톱 신고 내용의 제작번호, 그다음 제조번호 칸을 써요 */
 const snOf=r=>String(r.serial||r.os?.sn||r.mfg||'').trim();
 function certCell(r){return r.cert?.id?'<span class="sg y">✓ 증명서</span>':r.os?'<span class="sg n">✕ 없음</span>':'<span class="sg q">–</span>'}
@@ -586,7 +586,7 @@ function fieldHtml([k,lab,type,hint]){
   if(k==='model'&&TAB==='agri'){const known=Object.keys(PRICE),other=draft._other||(v&&!known.includes(v));
     return `<label>기체 (계약서 기체종류)<select data-f="modelSel" id="f_modelSel"><option value="">기체 고르기</option>${known.map(m=>`<option value="${m}"${m===v?' selected':''}>${m}</option>`).join('')}<option value="__other"${other?' selected':''}>기타 (직접 입력)</option></select>${other?`<input data-f="model" id="f_model" value="${esc(v)}" list="djiModels" placeholder="모델명 입력" style="margin-top:6px">`:''}${PRICE[v]?`<span class="hint">${esc(PRICE[v].label)} · 기체 ${won(PRICE[v].body)}원${PRICE[v].code?' · 융자코드 '+PRICE[v].code:''}</span>`:''}</label>`}
   if(k==='price')return `<label>${lab}<input data-f="price" id="f_price" inputmode="numeric" value="${esc(v===''||v==null?'':won(num(v)))}"><span class="hint" id="priceHint"></span></label>`;
-  if(type==='dereg'){const k0=lastKind(draft),auto=kindLabel({os:draft.os})||'신규 · 해당 없음';return `<label>${lab}<select data-f="dereg" id="f_dereg"><option value=""${!v?' selected':''}>자동 — 드론원스톱 신고 이력대로 (${esc(auto)})</option><option value="y"${v==='y'?' selected':''}>말소</option><option value="c"${v==='c'?' selected':''}>변경 · 이전</option><option value="n"${v==='n'?' selected':''}>해당 없음 (신규 납품)</option></select><span class="hint">${k0?'드론원스톱 최근 신고 종류: '+esc(k0):'드론원스톱 신고 이력이 없어요. 말소나 변경 · 이전 건이면 직접 골라 주세요.'}</span></label>`}
+  if(type==='dereg'){const k0=lastKind(draft),auto=kindLabel({os:draft.os})||'이력 없음';return `<label>${lab}<select data-f="dereg" id="f_dereg"><option value=""${!v?' selected':''}>자동 — 드론원스톱 신고 이력대로 (${esc(auto)})</option><option value="y"${v==='y'?' selected':''}>말소</option><option value="c"${v==='c'?' selected':''}>변경 · 이전</option><option value="n"${v==='n'?' selected':''}>신규</option></select><span class="hint">${k0?'드론원스톱 최근 신고 종류: '+esc(k0):'드론원스톱 신고 이력이 없어요. 신규 · 말소 · 변경 · 이전 중에서 직접 골라 주세요.'}</span></label>`}
   if(type==='status')return `<label>${lab}<select data-f="status">${STATUS.map((s,i)=>`<option value="${i}"${Number(v||0)===i?' selected':''}>${s}</option>`).join('')}</select></label>`;
   return `<label>${lab}<input data-f="${k}" id="f_${k}" type="${type==='tel'?'tel':type==='email'?'email':type==='date'?'date':'text'}" value="${esc(v)}"${['price','deposit','middle'].includes(k)?' inputmode="numeric"':''}${k==='model'?` list="${TAB==='ind'?'indModels':'djiModels'}"`:''}>${hint?`<span class="hint">${hint}</span>`:''}</label>`;
 }
