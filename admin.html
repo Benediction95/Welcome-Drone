@@ -214,7 +214,7 @@ label input,label select,label textarea{margin-top:3px;color:var(--ink);font-wei
 <div id="xlsD" role="dialog" aria-modal="true" aria-labelledby="xlsT"><div class="box">
   <h3 id="xlsT">엑셀 내려받기 — 기간 고르기</h3>
   <p class="hint" style="margin:0">납품일자가 이 기간 안에 있는 건만 엑셀에 담아요. 두 칸을 모두 비우면 전체를 받아요.</p>
-  <div class="two"><label>시작일<input id="xlsFrom" type="date"></label><label>종료일<input id="xlsTo" type="date"></label></div>
+  <div class="two"><label>시작일<input id="xlsFrom" type="date" min="1900-01-01" max="2099-12-31"></label><label>종료일<input id="xlsTo" type="date" min="1900-01-01" max="2099-12-31"></label></div>
   <div class="row"><button type="button" class="mini" data-xp="year">올해</button><button type="button" class="mini" data-xp="h1">상반기</button><button type="button" class="mini" data-xp="h2">하반기</button><button type="button" class="mini" data-xp="month">이번 달</button><button type="button" class="mini" data-xp="all">전체 기간</button></div>
   <p class="hint" id="xlsN" style="margin:12px 0 0"></p>
   <div class="row" style="justify-content:flex-end"><button class="ghost" id="xlsNo" type="button">취소</button><button class="pri" id="xlsGo" type="button">내려받기</button></div>
@@ -604,7 +604,7 @@ function fieldHtml([k,lab,type,hint]){
   if(k==='price')return `<label>${lab}<input data-f="price" id="f_price" inputmode="numeric" value="${esc(v===''||v==null?'':won(num(v)))}"><span class="hint" id="priceHint"></span></label>`;
   if(type==='dereg'){const k0=lastKind(draft),auto=kindLabel({os:draft.os})||'이력 없음';return `<label>${lab}<select data-f="dereg" id="f_dereg"><option value=""${!v?' selected':''}>자동 — 드론원스톱 신고 이력대로 (${esc(auto)})</option><option value="y"${v==='y'?' selected':''}>말소</option><option value="c"${v==='c'?' selected':''}>변경 · 이전</option><option value="n"${v==='n'?' selected':''}>신규</option></select><span class="hint">${k0?'드론원스톱 최근 신고 종류: '+esc(k0):'드론원스톱 신고 이력이 없어요. 신규 · 말소 · 변경 · 이전 중에서 직접 골라 주세요.'}</span></label>`}
   if(type==='status')return `<label>${lab}<select data-f="status">${STATUS.map((s,i)=>`<option value="${i}"${Number(v||0)===i?' selected':''}>${s}</option>`).join('')}</select></label>`;
-  return `<label>${lab}<input data-f="${k}" id="f_${k}" type="${type==='tel'?'tel':type==='email'?'email':type==='date'?'date':'text'}" value="${esc(v)}"${['price','deposit','middle'].includes(k)?' inputmode="numeric"':''}${k==='model'?` list="${TAB==='ind'?'indModels':'djiModels'}"`:''}>${hint?`<span class="hint">${hint}</span>`:''}</label>`;
+  return `<label>${lab}<input data-f="${k}" id="f_${k}" type="${type==='tel'?'tel':type==='email'?'email':type==='date'?'date':'text'}" value="${esc(v)}"${type==='date'?' min="1900-01-01" max="2099-12-31"':''}${['price','deposit','middle'].includes(k)?' inputmode="numeric"':''}${k==='model'?` list="${TAB==='ind'?'indModels':'djiModels'}"`:''}>${hint?`<span class="hint">${hint}</span>`:''}</label>`;
 }
 function renderEditor(){
   const isNew=!openId;
