@@ -745,7 +745,12 @@ const QS = new URLSearchParams(location.search);
 const SET = Object.assign({ px: 2, retro: 0, line: 0, names: 1, dmg: 0, weather: 1, bars: 1, pot: 45, autopot: 1, loot: 1, lootMin: 0, lootEtc: 1, potpick: 0, arange: 22, aboss: 0, ui: 115, ascr: [], askill: 1 }, loadSet());
 if (SET.dmgv !== 2) { SET.dmg = 0; SET.dmgv = 2; try { saveSet(); } catch (e) {} }   // 피해 숫자는 기본으로 끔 (설정에서 다시 켤 수 있음)
 SET.px = 2; SET.retro = 0; SET.line = 0;   // 도트 크기는 2배로 고정, 옛날 색감·외곽선은 뺌
-document.documentElement.style.setProperty('--ui', (SET.ui || 115) / 100);
+// 창 크기에 맞춰 화면 글·창 크기를 줄임 (반응형): 1600×860보다 작으면 비율대로, 최소 55%
+function uiFit() { return Math.max(0.55, Math.min(1, innerWidth / 1600, innerHeight / 860)); }
+function applyUiScale() { const f = uiFit(), R = document.documentElement.style; R.setProperty('--fit', f); R.setProperty('--ui', (SET.ui || 115) / 100 * f); }
+applyUiScale();
+addEventListener('resize', () => { clearTimeout(applyUiScale.t); applyUiScale.t = setTimeout(() => { applyUiScale(); try { document.querySelectorAll('.win:not([hidden])').forEach(w => placeWin(w)); } catch (e) {} }, 60); });
+const zOf = el => parseFloat(getComputedStyle(el).zoom) || 1;
 let PIX = Math.max(1, Math.min(4, SET.px));
 let deferUI = false; const uiQ = [];
 const pxC = document.createElement('canvas'), pxG = pxC.getContext('2d', { willReadFrequently: true });
@@ -2226,7 +2231,7 @@ $('miniCv').onclick = () => toggleWin('map', true);
 // 창 끌어 옮기기: 제목 줄이나 창의 빈 곳·테두리를 잡고 끌면 옮겨짐. 옮긴 자리는 이 브라우저에 기억
 const WINPOS = (() => { try { return JSON.parse(localStorage.getItem('bk_winpos') || '{}'); } catch (e) { return {}; } })();
 const NODRAG = 'button,input,select,textarea,a,canvas,label,table,.slot,.sk,.skc,.grid,.seg,.seg4,.seg2,.seg7,[draggable="true"],[data-a],[data-close],[data-q],[data-cell],[data-eqs],.x,.opt span';
-function placeWin(w) { const P = WINPOS[w.id]; if (!P) return; w.style.transform = 'none'; w.style.right = 'auto'; w.style.left = Math.max(0, Math.min(innerWidth - 80, P.x)) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 60, P.y)) + 'px'; }
+function placeWin(w) { const P = WINPOS[w.id]; if (!P) return; w.style.transform = 'none'; w.style.right = 'auto'; const Z = zOf(w); w.style.left = Math.max(0, Math.min(innerWidth / Z - 80, P.x)) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight / Z - 60, P.y)) + 'px'; }
 document.querySelectorAll('.win').forEach(w => {
   placeWin(w);
   w.addEventListener('mousedown', e => {
@@ -2267,7 +2272,7 @@ function renderSettings() {
 }
 function applySet() {
   PIX = SET.px; RETRO = !!SET.retro; OUTLINE = !!SET.line;
-  document.documentElement.style.setProperty('--ui', (SET.ui || 115) / 100);
+  applyUiScale();
   if (RETRO && !PAL_LUT) loadPalette();
 }
 
@@ -2415,7 +2420,7 @@ function itemTip(it, worn) {
 let tipFor = null;
 document.addEventListener('mousemove', e => {
   const tip = $('tip');
-  const place = () => { tip.hidden = false; const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 16) + 'px'; tip.style.top = Math.min(innerHeight - r.height - 8, e.clientY + 12) + 'px'; };
+  const place = () => { tip.hidden = false; const r = tip.getBoundingClientRect(), Z = zOf(tip); tip.style.left = Math.max(0, Math.min(innerWidth - r.width - 8, e.clientX + 16)) / Z + 'px'; tip.style.top = Math.max(0, Math.min(innerHeight - r.height - 8, e.clientY + 12)) / Z + 'px'; };
   // 직업 기술 설명
   const skb = e.target.closest && e.target.closest('#skillbar .sk');
   if (skb && state) {
@@ -2467,7 +2472,7 @@ document.addEventListener('mousedown', e => { if (!e.target.closest('#ctx')) hid
 function showCtx(x, y, items) {
   $('tip').hidden = true;
   const c = $('ctx'); c.innerHTML = items.map((m, i) => `<div data-i="${i}">${m[0]}</div>`).join(''); c.hidden = false;
-  c.style.left = Math.min(innerWidth - 150, x) + 'px'; c.style.top = Math.min(innerHeight - items.length * 30 - 10, y) + 'px';
+  const Z = zOf(c), r = c.getBoundingClientRect(); c.style.left = Math.max(0, Math.min(innerWidth - r.width - 4, x)) / Z + 'px'; c.style.top = Math.max(0, Math.min(innerHeight - r.height - 4, y)) / Z + 'px';
   c.querySelectorAll('div').forEach(d => d.onclick = () => { hideCtx(); items[+d.dataset.i][1](); });
 }
 
