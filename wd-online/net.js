@@ -376,6 +376,7 @@ const Net = (() => {
         if (lobby) { try { await sb.removeChannel(lobby); } catch (e) {} lobby = null; clearInterval(roomsTimer); }
         me.id = c.name; me.char = c.char || null; me.dirty = false;
         joinLobby();
+        emit({ t: 'uiPrefs', id: me.id, ui: me.char && me.char.ui || null });   // 저장된 단축칸·설정 불러오기
         emit({ t: 'welcome', id: me.id, admin: me.admin, char: summary(me.char) });
         await lobbyReady; return sendRooms();
       }

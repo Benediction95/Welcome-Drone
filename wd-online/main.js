@@ -373,6 +373,7 @@ function onMsg(m) {
   else if (m.t === 'mkFair') onMkFair(m);
   else if (m.t === 'mkPing') { if (!$('lobby').hidden && !$('lt_market').hidden) { send({ t: 'market', op: 'list' }); if (MITEM) send({ t: 'market', op: 'item', kind: MITEM.kind, type: MITEM.type }); send({ t: 'market', op: 'hot' }); if (MSTAT) askStats(MSTAT); } }
   else if (m.t === 'cerror') $('cmsg').textContent = m.text;
+  else if (m.t === 'uiPrefs') { pullPrefs(m.id, m.ui); }
   else if (m.t === 'welcome') {
     $('charsel').hidden = true;
     myId = m.id; isAdmin = m.admin; $('login').hidden = true; showLobby(m.char);
@@ -1850,7 +1851,7 @@ let SKSLOT = null;
 const myCls = () => (state && state.self && state.self.stats && state.self.stats.cls) || (LCHAR && LCHAR.cls) || 'knight';
 const clsSkills = () => (DATA && DATA.skills && DATA.skills[myCls()]) || [];
 function loadSkSlot() { if (SKSLOT && SKSLOT.cls === myCls()) return SKSLOT; try { SKSLOT = JSON.parse(localStorage.getItem('bk_sk_' + myId) || 'null'); } catch (e) {} if (!SKSLOT || SKSLOT.cls !== myCls()) SKSLOT = { cls: myCls(), s: [null, null, null, null, null, null] }; return SKSLOT; }
-function saveSkSlot() { try { localStorage.setItem('bk_sk_' + myId, JSON.stringify(SKSLOT)); } catch (e) {} }
+function saveSkSlot() { try { localStorage.setItem('bk_sk_' + myId, JSON.stringify(SKSLOT)); } catch (e) {} pushPrefs(); }
 const learnedSet = () => new Set((state && state.self && state.self.learned) || (LCHAR && LCHAR.learned) || []);
 function skillDef(slot) { const id = loadSkSlot().s[slot]; return id ? clsSkills().find(k => k.id === id) : null; }
 function useSkill(slot, quiet) {
@@ -2246,7 +2247,7 @@ document.querySelectorAll('.win').forEach(w => {
     const Z = parseFloat(getComputedStyle(w).zoom) || 1;   // 커진 UI에서도 창이 마우스를 따라오게
     let x = 0, y = 0;
     const mv = ev => { x = Math.max(0, Math.min(innerWidth - 60, ev.clientX - ox)) / Z; y = Math.max(0, Math.min(innerHeight - 40, ev.clientY - oy)) / Z; w.style.transform = 'none'; w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.right = 'auto'; };
-    const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); if (x || y) { WINPOS[w.id] = { x, y }; try { localStorage.setItem('bk_winpos', JSON.stringify(WINPOS)); } catch (e2) {} } };
+    const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); if (x || y) { WINPOS[w.id] = { x, y }; try { localStorage.setItem('bk_winpos', JSON.stringify(WINPOS)); pushPrefs(); } catch (e2) {} } };
     addEventListener('mousemove', mv); addEventListener('mouseup', up);
   });
 });
@@ -2254,7 +2255,27 @@ document.querySelectorAll('.win').forEach(w => w.addEventListener('mousedown', (
 
 // ---------- 설정 (이 브라우저에만 저장) ----------
 function loadSet() { try { return JSON.parse(localStorage.getItem('bk_set') || '{}'); } catch (e) { return {}; } }
-function saveSet() { try { localStorage.setItem('bk_set', JSON.stringify(SET)); } catch (e) {} }
+function saveSet() { try { localStorage.setItem('bk_set', JSON.stringify(SET)); } catch (e) {} pushPrefs(); }
+// 단축칸·기술칸·설정·창 위치를 캐릭터와 함께 저장 → 다른 컴퓨터에서 로그인해도 그대로
+let prefT = 0, prefPulled = false, prefNeed = false;
+function prefsNow() {
+  const g = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  return { v: 1, set: g('bk_set'), quick: g('bk_quick_' + myId), sk: g('bk_sk_' + myId), win: g('bk_winpos') };
+}
+function pushPrefs() {
+  if (!myId || !prefPulled) return;
+  clearTimeout(prefT); prefT = setTimeout(() => { if (state) cmd({ t: 'uiPrefs', ui: prefsNow() }); }, 1200);
+}
+function pullPrefs(id, ui) {
+  prefPulled = true;
+  if (!ui || ui.v !== 1) { prefNeed = true; return; }   // 처음이면 이 컴퓨터의 것을 그대로 올림 (방에 들어가면)
+  const put = (k, v) => { try { if (v != null) localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  put('bk_set', ui.set); put('bk_quick_' + id, ui.quick); put('bk_sk_' + id, ui.sk); put('bk_winpos', ui.win);
+  if (ui.quick) try { localStorage.setItem('bk_quick_v2_' + id, '1'); } catch (e) {}
+  if (ui.set) { Object.assign(SET, ui.set); SET.px = 2; SET.retro = 0; SET.line = 0; applySet(); }
+  if (ui.win) { for (const k in WINPOS) delete WINPOS[k]; Object.assign(WINPOS, ui.win); }
+  QUICK = null; SKSLOT = null;
+}
 const SETDEF = [
   ['ui', 'UI 크기', [[100, '보통'], [115, '크게'], [130, '아주 크게']]],
   ['names', '이름 표시', [[0, '끄기'], [1, '켜기']]],
@@ -2480,7 +2501,7 @@ function showCtx(x, y, items) {
 let QUICK = null;
 const quickKey = it => (it.kind === 'weapon' || it.kind === 'armor') ? 'id:' + it.id : `${it.kind}:${it.type}:${it.tier || 0}`;
 function loadQuick() { try { QUICK = JSON.parse(localStorage.getItem('bk_quick_' + myId) || 'null'); } catch (e) {} if (!QUICK || QUICK.length !== 8 || !localStorage.getItem('bk_quick_v2_' + myId)) { const old = QUICK || []; QUICK = [old[1] || null, old[2] || null, old[3] || null, old[4] || null, old[0] || 'potion:red:0', old[5] || null, old[6] || null, old[7] || null]; try { localStorage.setItem('bk_quick_v2_' + myId, '1'); } catch (e) {} saveQuick(); } }
-function saveQuick() { try { localStorage.setItem('bk_quick_' + myId, JSON.stringify(QUICK)); } catch (e) {} }
+function saveQuick() { try { localStorage.setItem('bk_quick_' + myId, JSON.stringify(QUICK)); } catch (e) {} pushPrefs(); }
 function quickItem(q) {
   if (!q || !state) return null; const s = state.self;
   if (q.startsWith('id:')) { const id = q.slice(3); return s.bag.find(i => i.id === id) || Object.values(s.equip).find(i => i && i.id === id) || null; }
@@ -2552,6 +2573,7 @@ function ui(force) {
   const meV = myEnt(), aboard = !!meV && inVoyC(meV.x, meV.y);
   $('where').textContent = aboard ? '먼 바다 · 모험 배 위' : s.castle || (s.site ? `${s.terrain} · ${s.site}` : s.terrain);
   voyUi(s); stallUi(s);
+  if (prefNeed) { prefNeed = false; pushPrefs(); }
   // 레벨업·죽음 알림
   if (lastLevel && s.level > lastLevel) toast(`레벨 ${s.level}!`, '');
   if (lastLevel && s.level < lastLevel) toast(`레벨이 ${s.level}(으)로 내려갔습니다`, 'bad');
