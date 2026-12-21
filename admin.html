@@ -455,7 +455,16 @@ async function fileUrl(id){
   const env=JSON.parse(TD.decode(raw)),u8=await unseal(S.dek,env),u=URL.createObjectURL(new Blob([u8],{type:env.type||'application/octet-stream'}));fcache.set(id,u);return u;
 }
 function hydrate(){document.querySelectorAll('img[data-fid]:not([src])').forEach(async im=>{try{im.src=await fileUrl(im.dataset.fid)}catch{im.alt='불러오지 못했어요'}})}
-document.addEventListener('click',async e=>{const a=e.target.closest('[data-open]');if(!a)return;e.preventDefault();const w=window.open('','_blank');try{const u=await fileUrl(a.dataset.open);if(w)w.location.href=u;else location.href=u}catch(err){if(w)w.close();toast(err.message)}});
+/* 첨부 보기: 새 창 제목과 '내려받기' 파일 이름을 고객 이름으로 (예: 홍길동_계약서 서명본.pdf) */
+const fileNm=l=>`${safe(draft?.name)}_${l}`;
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-open]');if(!a)return;e.preventDefault();const w=window.open('','_blank');
+  try{const u=await fileUrl(a.dataset.open);let nm=a.dataset.name||'첨부 파일';
+    let type='';try{type=(await (await fetch(u)).blob()).type}catch(_){}
+    if(!/\.[a-z0-9]{2,5}$/i.test(nm))nm+=/pdf/.test(type)?'.pdf':/png/.test(type)?'.png':/jpe?g/.test(type)?'.jpg':/webp/.test(type)?'.webp':'.pdf';
+    if(!w){const x=document.createElement('a');x.href=u;x.download=nm;document.body.appendChild(x);x.click();x.remove();return}
+    const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    w.document.open();w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${h(nm)}</title><style>html,body{margin:0;height:100%;background:#111;color:#eee;font-family:"맑은 고딕",sans-serif}header{display:flex;gap:12px;align-items:center;padding:8px 14px;background:#0a0a0c;border-bottom:1px solid #2a2a30;height:44px;box-sizing:border-box}b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}a{background:#d4af37;color:#111;padding:6px 14px;border-radius:8px;text-decoration:none;font-weight:700}iframe,img{display:block;border:0;width:100%;height:calc(100% - 44px);object-fit:contain;background:#222}</style></head><body><header><b>${h(nm)}</b><a href="${u}" download="${h(nm)}">이 이름으로 내려받기</a></header>${/^image\//.test(type)?`<img src="${u}" alt="${h(nm)}">`:`<iframe src="${u}" title="${h(nm)}"></iframe>`}</body></html>`);w.document.close()}
+  catch(err){if(w)w.close();toast(err.message)}});
 function dl(name,data,type){const u=URL.createObjectURL(new Blob([data],{type:type||'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 const downloads={save:async({filename,data})=>{dl(filename,data);return {status:'saved'}}};
 /* 로그인 */
@@ -608,7 +617,7 @@ function renderEditor(){
   h+=`<fieldset><legend>옵션 (계약서 구입 품목)</legend>${P&&Object.keys(P.bat).length>1?`<label style="max-width:320px;margin-bottom:10px">배터리 종류<select data-f="batType" id="f_batType">${Object.entries(P.bat).map(([n,u])=>`<option value="${esc(n)}"${(draft.batType||Object.keys(P.bat)[0])===n?' selected':''}>${esc(n)} · ${won(u)}원</option>`).join('')}</select></label>`:''}${P?'':'<p class="hint" style="margin:0 0 8px">위에서 기체를 고르면 품목마다 단가와 금액이 나와요.</p>'}${ocrAll?`<label class="drop ocr" data-ocr="all">명판 사진 여러 장을 여기에 끌어다 놓으면 시리얼을 읽어서 맞는 칸에 넣어요<br><span class="hint">줄마다 있는 ‘사진’ 버튼에 한 장씩 놓아도 돼요 · 눌러서 고르기</span><input type="file" accept="image/*" multiple data-ocrpick="all" hidden></label><p class="hint" id="ocrMsg" style="margin:6px 0 0"></p>`:''}<div class="scroll"><table class="opt"><thead><tr><th>품목</th><th>수량</th><th>제품 시리얼 / 내용</th><th class="amt">금액</th>${cam?'<th></th>':''}</tr></thead><tbody>${OPTS.map(([k,l])=>{const o=draft.opts[k]||{},n=pc(k);const nm=P?(/^bat/.test(k)?l:(OPTNAME[k]||l)):l;return `<tr><td>${esc(nm)}<span class="sub" id="unit_${k}"></span></td><td><input data-o="${k}" data-p="q" id="o_${k}_q" inputmode="numeric" value="${esc(o.q??'')}" aria-label="${l} 수량"></td><td><input data-o="${k}" data-p="v" id="o_${k}_v" value="${esc(o.v??'')}" aria-label="${l} 시리얼"${ocrChk.has(k)?' class="ocrchk" title="사진에서 읽은 값이에요 — 명판과 맞는지 확인해 주세요"':''}></td><td class="amt" id="amt_${k}"></td>${cam?`<td class="cam"><label class="camb${n?' has':''}" data-camdrop="${k}" title="${l} 사진을 끌어다 놓거나 눌러서 고르기${ocr?' — 시리얼을 읽어서 넣어요':''}">사진${n?' '+n:''}<input type="file" accept="image/*" data-ocrpick="${k}" hidden></label></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="3" style="text-align:right;font-weight:700">옵션 합계</td><td class="amt" id="amt_sum" style="font-weight:800"></td>${cam?'<td></td>':''}</tr></tfoot></table></div></fieldset>`;
   h+=`<fieldset><legend>특이사항</legend><textarea data-f="note" id="f_note" rows="4">${esc(draft.note||'')}</textarea></fieldset>`;
   h+=`<fieldset><legend>사진 · 자료</legend><div class="photos" id="phs">${(draft.photos||[]).map((p,i)=>photoHtml(p,i)).join('')}${assets?'<label class="addph" for="phIn">+ 사진·PDF 추가</label>':''}</div><input type="file" id="phIn" accept="image/*,application/pdf" multiple hidden></fieldset>`;
-  h+=`${osBox()}${certBox()}${signBox()}<div class="docs"><h3>서류 만들기</h3><div class="hint" id="docHint"></div><p class="miss" id="miss"></p><div class="row"><button class="pri" type="button" id="mkContract">계약서 (한글)</button><button class="pri" type="button" id="mkPledge">서약서 (워드)</button><button class="pri" type="button" id="mkProxy">위임장 (한글)</button><button type="button" id="mkBundle">둘 다 날짜 폴더로 압축</button><button type="button" id="mkPrint" title="계약서·서약서·위임장을 파일로 열지 않고 바로 인쇄해요">세 서류 바로 인쇄</button></div>${draft.driveUrl&&/^https:\/\//.test(draft.driveUrl)?`<p class="hint" style="margin:8px 0 0">드라이브에 넣은 적 있어요${draft.driveAt?' ('+esc(draft.driveAt.slice(0,10))+')':''} · <a href="${esc(draft.driveUrl)}" target="_blank" rel="noopener">날짜 폴더 열기</a></p>`:''}</div>`;
+  h+=`${osBox()}${certBox()}<div class="docs"><h3>서류 만들기</h3><div class="hint" id="docHint"></div><p class="miss" id="miss"></p><div class="row"><button class="pri" type="button" id="mkContract">계약서 (한글)</button><button class="pri" type="button" id="mkPledge">서약서 (워드)</button><button class="pri" type="button" id="mkProxy">위임장 (한글)</button><button type="button" id="mkBundle">둘 다 날짜 폴더로 압축</button><button type="button" id="mkPrint" title="계약서·서약서·위임장을 파일로 열지 않고 바로 인쇄해요">세 서류 바로 인쇄</button></div>${draft.driveUrl&&/^https:\/\//.test(draft.driveUrl)?`<p class="hint" style="margin:8px 0 0">드라이브에 넣은 적 있어요${draft.driveAt?' ('+esc(draft.driveAt.slice(0,10))+')':''} · <a href="${esc(draft.driveUrl)}" target="_blank" rel="noopener">날짜 폴더 열기</a></p>`:''}</div>${signBox()}`;
   $('edBody').innerHTML=h;updDocHint();setDirty(dirty);updCalc();hydrate();
 }
 function updCalc(){
@@ -641,7 +650,7 @@ function osBox(){
 }
 function certBox(){
   const c=draft.cert;
-  return `<fieldset><legend>초경량비행장치 신고증명서</legend>${c?.id?`<p style="margin:0 0 8px"><span class="sg y">✓ 보관 중</span> ${esc(c.name||'')} · <a href="#" data-open="${esc(c.id)}">보기</a> · <a href="#" data-certdl="1">내려받기</a></p>`:'<p class="hint" style="margin:0 0 8px">아직 신고증명서가 없어요.</p>'}${openId?`<label class="drop${c?.id?' ok':''}" data-certdrop="1">신고증명서 PDF를 여기에 끌어다 놓기${c?.id?' (바꾸기)':''}<br><span class="hint">또는 눌러서 고르기</span><input type="file" accept="application/pdf,image/*" data-certpick="1" hidden></label>`:''}</fieldset>`;
+  return `<fieldset><legend>초경량비행장치 신고증명서</legend>${c?.id?`<p style="margin:0 0 8px"><span class="sg y">✓ 보관 중</span> ${esc(c.name||'')} · <a href="#" data-open="${esc(c.id)}" data-name="${esc(fileNm('신고증명서'))}">보기</a> · <a href="#" data-certdl="1">내려받기</a></p>`:'<p class="hint" style="margin:0 0 8px">아직 신고증명서가 없어요.</p>'}${openId?`<label class="drop${c?.id?' ok':''}" data-certdrop="1">신고증명서 PDF를 여기에 끌어다 놓기${c?.id?' (바꾸기)':''}<br><span class="hint">또는 눌러서 고르기</span><input type="file" accept="application/pdf,image/*" data-certpick="1" hidden></label>`:''}</fieldset>`;
 }
 async function certUpload(id,files){
   const f=[...files][0];if(!f)return;
@@ -660,7 +669,7 @@ $('edBody').addEventListener('click',async e=>{if(!e.target.closest('[data-certd
   try{const u=await fileUrl(c.id);const a=document.createElement('a');a.href=u;a.download=c.name||'초경량비행장치 신고증명서.pdf';document.body.appendChild(a);a.click();a.remove()}catch(err){toast(err.message)}});
 function photoHtml(p,i){
   const isPdf=/pdf/i.test(p.type||'')||/\.pdf$/i.test(p.name||'');
-  return `<div class="ph">${isPdf?`<a class="pdf" href="#" data-open="${esc(p.id)}">PDF<br>${esc(p.name||'')}</a>`:`<img alt="${esc(p.name||'첨부 사진')}" data-fid="${esc(p.id)}" data-big="1">`}<button type="button" data-rm="${i}">빼기</button><span>${esc(p.name||'')}</span></div>`;
+  return `<div class="ph">${isPdf?`<a class="pdf" href="#" data-open="${esc(p.id)}" data-name="${esc(p.name||fileNm('첨부'))}">PDF<br>${esc(p.name||'')}</a>`:`<img alt="${esc(p.name||'첨부 사진')}" data-fid="${esc(p.id)}" data-big="1">`}<button type="button" data-rm="${i}">빼기</button><span>${esc(p.name||'')}</span></div>`;
 }
 function updDocHint(){
   if(!$('docHint'))return;
@@ -935,7 +944,7 @@ function signCell(r){
 }
 function signBox(){
   const g=draft.sign||{};
-  const one=(k,l)=>{const ok=!!g[k],f=g[k+'File'],u=okUrl(g[k+'Url']);return `<label class="tog" style="display:inline-flex;margin-right:14px"><input type="checkbox" data-signck="${k}"${ok?' checked':''}> ${l} 서명본 받음</label>${f?`<a href="#" data-open="${esc(f)}">보기</a>`:u?`<a href="${esc(u)}" target="_blank" rel="noopener">드라이브에서 보기</a>`:''}`};
+  const one=(k,l)=>{const ok=!!g[k],f=g[k+'File'],u=okUrl(g[k+'Url']);return `<label class="tog" style="display:inline-flex;margin-right:14px"><input type="checkbox" data-signck="${k}"${ok?' checked':''}> ${l} 서명본 받음</label>${f?`<a href="#" data-open="${esc(f)}" data-name="${esc(fileNm(l+' 서명본'))}">보기</a>`:u?`<a href="${esc(u)}" target="_blank" rel="noopener">드라이브에서 보기</a>`:''}`};
   const zones=openId?`<div class="drops"><label class="drop${g.c?' ok':''}" data-drop="c">계약서 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="c" hidden></label><label class="drop${g.p?' ok':''}" data-drop="p">서약서 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="p" hidden></label><label class="drop${g.w?' ok':''}" data-drop="w">위임장 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="w" hidden></label></div>`:'';
   return `<fieldset><legend>서명본</legend><p style="margin:0">${one('c','계약서')}<br>${one('p','서약서')}<br>${one('w','위임장')}</p>${g.note?`<p class="hint">${esc(g.note)}</p>`:''}${zones}</fieldset>`;
 }
