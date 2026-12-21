@@ -44,7 +44,7 @@ header button.pri{background:#fff;color:#1240e0;border-color:#fff}
     <button class="pri" id="btnNew" type="button">+ 신규 작성</button>
     <button id="btnImport" class="agri-only" type="button">엑셀 불러오기</button>
     <input id="fileXlsx" type="file" accept=".xlsx,.xls" hidden>
-    <button id="btnXls" class="agri-only" type="button" title="기체 판매(KPI 양식)와 전체 고객 목록을 엑셀로 내려받아요">엑셀 내려받기</button>
+    <button id="btnXls" class="agri-only" type="button" title="기간을 골라 기체 판매(KPI 양식)와 고객 목록을 엑셀로 내려받아요">엑셀 내려받기</button>
     <button id="btnSet" type="button">설정</button>
     <button id="btnOut" type="button">로그아웃</button>
   </div>
@@ -211,6 +211,14 @@ label input,label select,label textarea{margin-top:3px;color:var(--ink);font-wei
 </div>
 <div id="big"><img id="bigImg" alt="첨부 사진 크게 보기"></div>
 <div id="ask"><div class="box"><p id="askMsg"></p><div class="row" id="askRow"><button id="askNo" type="button">취소</button><button class="pri" id="askYes" type="button">확인</button></div></div></div>
+<div id="xlsD" role="dialog" aria-modal="true" aria-labelledby="xlsT"><div class="box">
+  <h3 id="xlsT">엑셀 내려받기 — 기간 고르기</h3>
+  <p class="hint" style="margin:0">납품일자가 이 기간 안에 있는 건만 엑셀에 담아요. 두 칸을 모두 비우면 전체를 받아요.</p>
+  <div class="two"><label>시작일<input id="xlsFrom" type="date"></label><label>종료일<input id="xlsTo" type="date"></label></div>
+  <div class="row"><button type="button" class="mini" data-xp="year">올해</button><button type="button" class="mini" data-xp="h1">상반기</button><button type="button" class="mini" data-xp="h2">하반기</button><button type="button" class="mini" data-xp="month">이번 달</button><button type="button" class="mini" data-xp="all">전체 기간</button></div>
+  <p class="hint" id="xlsN" style="margin:12px 0 0"></p>
+  <div class="row" style="justify-content:flex-end"><button class="ghost" id="xlsNo" type="button">취소</button><button class="pri" id="xlsGo" type="button">내려받기</button></div>
+</div></div>
 <div id="toast" role="status"></div>
 <div id="dropHint">고객 줄 위에 놓으면 그 고객의 서명본으로 올라가요</div>
 <style>
@@ -991,29 +999,52 @@ $('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-camdrop]
 /* ---------- 엑셀 불러오기 ---------- */
 const KPI={from:'2026-07-01',to:'2026-12-11',dealer:'T3S',first:8,last:507};
 /* ---------- 엑셀 내려받기: ① 기체 판매 (T3S KPI 양식 칸 그대로, 수집 기간분) ② 전체 고객 ---------- */
-$('btnXls').addEventListener('click',()=>{
-  if(TAB!=='agri')return;
+function exportXls(from,to){
   try{
-    const all=[...DB.agri.values()].filter(r=>!r.hidden).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||snOf(a).localeCompare(snOf(b)));
+    const inRange=r=>!from&&!to?true:!!r.date&&(!from||r.date.slice(0,10)>=from)&&(!to||r.date.slice(0,10)<=to);
+    const per=!from&&!to?'전체 기간':`${from||'처음'} ~ ${to||'끝'}`;
+    const all=[...DB.agri.values()].filter(r=>!r.hidden&&inRange(r)).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||snOf(a).localeCompare(snOf(b)));
     const dt=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):''};
     const mdl=r=>String(r.model||'').replace(/^DJI\s*/i,'');
     const ST=['작성 중','서류 출력함','서명본 보관 완료'];
-    const kpiDer=all.filter(r=>r.date&&r.date>=KPI.from&&r.date<=KPI.to&&isDereg(r)).length;
-    const kpi=all.filter(r=>r.date&&r.date>=KPI.from&&r.date<=KPI.to&&!isDereg(r)).map(r=>[dt(r.date),KPI.dealer,mdl(r),'',snOf(r),1,'',r.act?'O':'X',snOf(r)?'':'시리얼 미기재']);
+    const kpiDer=all.filter(isDereg).length;
+    const kpi=all.filter(r=>!isDereg(r)).map(r=>[dt(r.date),KPI.dealer,mdl(r),'',snOf(r),1,'',r.act?'O':'X',snOf(r)?'':'시리얼 미기재']);
     const kh=['판매일','구매 딜러명(ex. T3S)','기체 종류(ex. T70P)','기체 박스 SN','기체 SN(ex. B25WN9xxxxx)','판매대수(ex. 1)','PSI 등록 여부','활성화 여부','비고'];
-    const ws1=XLSX.utils.aoa_to_sheet([[`기체 판매 실적 (수집 기간 ${KPI.from} ~ ${KPI.to})`],[],kh,...kpi,[],['합계','','','','',kpi.length]],{cellDates:true,dateNF:'yyyy-mm-dd'});
+    const ws1=XLSX.utils.aoa_to_sheet([[`기체 판매 실적 (기간 ${per})`],[],kh,...kpi,[],['합계','','','','',kpi.length]],{cellDates:true,dateNF:'yyyy-mm-dd'});
     ws1['!cols']=[14,18,18,14,26,14,12,12,14].map(w=>({wch:w}));ws1['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
     const ch=['납품일자','이름','연락처','주소','지역','이메일','기체','기체 시리얼','기체 신고번호','활성화일','납품가','진행 상태','말소 여부'];
     const rows=all.map(r=>[dt(r.date),r.name||'',r.phone||'',r.address||'',r.region||'',r.email||'',mdl(r),snOf(r),r.regno||'',dt(r.act),String(r.price||'').replace(/[^\d]/g,'')?+String(r.price).replace(/[^\d]/g,''):'',ST[r.status]||'',isDereg(r)?'말소':'']);
     const ws2=XLSX.utils.aoa_to_sheet([ch,...rows],{cellDates:true,dateNF:'yyyy-mm-dd'});
     ws2['!cols']=[12,12,15,34,10,24,10,22,16,12,14,14,10].map(w=>({wch:w}));
     for(const ws of [ws1,ws2])for(const k in ws){if(k[0]!=='!'&&ws[k].t==='d')ws[k].z='yyyy-mm-dd';if(ws===ws2&&/^K\d+$/.test(k)&&ws[k].t==='n')ws[k].z='#,##0'}
-    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws1,'기체 판매');XLSX.utils.book_append_sheet(wb,ws2,'전체 고객');
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws1,'기체 판매');XLSX.utils.book_append_sheet(wb,ws2,'고객 목록');
     const t=new Date(),ymd=`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
-    XLSX.writeFile(wb,`웰컴드론_농업용_기체판매_${ymd}.xlsx`,{cellDates:true});
-    toast(`엑셀을 내려받았어요 — 기체 판매 ${kpi.length}대${kpiDer?` (말소 ${kpiDer}건 뺌)`:''} · 전체 고객 ${rows.length}건`)
+    const tag=!from&&!to?'전체_'+ymd:`${(from||'처음').replace(/-/g,'')}-${(to||ymd).replace(/-/g,'')}`;
+    XLSX.writeFile(wb,`웰컴드론_농업용_기체판매_${tag}.xlsx`,{cellDates:true});
+    toast(`엑셀을 내려받았어요 (${per}) — 기체 판매 ${kpi.length}대${kpiDer?` (말소 ${kpiDer}건 뺌)`:''} · 고객 목록 ${rows.length}건`)
   }catch(err){toast(err.message||'엑셀을 만들지 못했어요')}
-});
+}
+/* 기간 고르는 창 */
+const ymdOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function xlsCount(){const f=$('xlsFrom').value,t=$('xlsTo').value;
+  if(f&&t&&f>t){$('xlsN').textContent='시작일이 종료일보다 늦어요.';$('xlsGo').disabled=true;return}
+  const n=[...DB.agri.values()].filter(r=>!r.hidden&&(!f&&!t?true:!!r.date&&(!f||r.date.slice(0,10)>=f)&&(!t||r.date.slice(0,10)<=t)));
+  const d=n.filter(isDereg).length;$('xlsGo').disabled=!n.length;
+  $('xlsN').textContent=n.length?`이 기간에 ${n.length}건이 있어요`+(d?` (그중 말소 ${d}건)`:'')+'.':'이 기간에는 납품 기록이 없어요.'}
+$('btnXls').addEventListener('click',()=>{
+  if(TAB!=='agri')return;
+  let f='',t='';try{const v=JSON.parse(localStorage.getItem('wd_xls_range')||'null');if(v){f=v.f||'';t=v.t||''}}catch{}
+  if(!f&&!t){const n=new Date();f=n.getFullYear()+'-01-01';t=ymdOf(n)}
+  $('xlsFrom').value=f;$('xlsTo').value=t;xlsCount();$('xlsD').classList.add('on');$('xlsFrom').focus()});
+$('xlsFrom').addEventListener('input',xlsCount);$('xlsTo').addEventListener('input',xlsCount);
+$('xlsD').addEventListener('click',e=>{const p=e.target.dataset?.xp;if(!p){if(e.target===$('xlsD'))$('xlsD').classList.remove('on');return}
+  const n=new Date(),y=n.getFullYear(),m=n.getMonth();
+  const R={year:[y+'-01-01',y+'-12-31'],h1:[y+'-01-01',y+'-06-30'],h2:[y+'-07-01',y+'-12-31'],month:[ymdOf(new Date(y,m,1)),ymdOf(new Date(y,m+1,0))],all:['','']}[p];
+  $('xlsFrom').value=R[0];$('xlsTo').value=R[1];xlsCount()});
+$('xlsNo').addEventListener('click',()=>$('xlsD').classList.remove('on'));
+$('xlsGo').addEventListener('click',()=>{const f=$('xlsFrom').value,t=$('xlsTo').value;if(f&&t&&f>t)return;
+  try{localStorage.setItem('wd_xls_range',JSON.stringify({f,t}))}catch{}
+  $('xlsD').classList.remove('on');exportXls(f,t)});
 $('btnImport').addEventListener('click',()=>{if(TAB!=='agri')return;$('fileXlsx').click()});
 $('fileXlsx').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1121,6 +1152,7 @@ label{color:#8d8d96}
 /* 알림·대화 상자 */
 #ask,#setD{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
 #ask .box,#setD .box{background:#121216;border:1px solid var(--line);color:var(--ink)}
+#xlsD{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;place-items:center;z-index:35;padding:16px}#xlsD.on{display:grid}#xlsD .box{background:#121216;border:1px solid var(--line);color:var(--ink);border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}#xlsD h3{margin:0 0 6px;font-size:18px}#xlsD .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#xlsD .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#xlsD .two input{width:100%}
 #toast{background:#16161b;color:#f4f1e8;border:1px solid rgba(212,175,55,.4)}
 #dropHint{background:#d4af37;color:#141006}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#26262c;border-radius:10px;border:2px solid #0a0a0c}::-webkit-scrollbar-track{background:transparent}
