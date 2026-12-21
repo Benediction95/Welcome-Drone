@@ -494,7 +494,7 @@ const yearOf=r=>(r.date||'').slice(0,4);
 function list(){
   const q=$('q').value.trim().toLowerCase(),y=$('fYear').value,st=$('fStatus').value;
   return [...items.entries()].map(([id,r])=>({id,...r})).filter(r=>{
-    if(r.hidden&&!$('fHidden').checked)return false;
+    if(isHid(r)&&!$('fHidden').checked)return false;
     if(y&&yearOf(r)!==y)return false;
     if(st==='nosign'){if(!r.sign||(r.sign.c&&r.sign.p))return false}
     else if(st!==''&&String(r.status??0)!==st)return false;
@@ -504,6 +504,8 @@ function list(){
 }
 /* 말소 여부: 손으로 고른 값이 먼저, 없으면 드론원스톱 신고 이력에서 가장 최근 신고 종류로 판단 */
 function lastKind(r){const h=(r.os?.hist||[]).filter(x=>x&&x.kind&&!/반려|취하|취소/.test(x.st||''));if(!h.length)return '';return h.slice().sort((a,b)=>String(a.ymd||'').localeCompare(String(b.ymd||''))||String(a.no||'').localeCompare(String(b.no||''))).pop().kind}
+/* 숨김: 손으로 숨긴 것 + 말소 건 (말소는 '숨긴 고객 보기'를 켜야 보여요) */
+const isHid=r=>!!r.hidden||isDereg(r);
 function isDereg(r){if(r.dereg==='y')return true;if(r.dereg==='n'||r.dereg==='c')return false;return /말소/.test(lastKind(r))}
 /* 신고 구분: 손으로 고른 값이 먼저, 없으면 드론원스톱 최근 신고 종류 — '말소' / '변경' / '이전' / '변경·이전' / '신규' / '' (이력 없음) */
 function kindLabel(r){if(r.dereg==='y')return '말소';if(r.dereg==='n')return '신규';const k=lastKind(r);if(r.dereg==='c')return /이전/.test(k)&&!/변경/.test(k)?'이전':/변경/.test(k)&&!/이전/.test(k)?'변경':'변경·이전';
@@ -517,9 +519,9 @@ function appCell(r){const a=appNos(r);return a.length?`<td title="${esc(a.join('
 function osSt(r){const st=r.os?.st;return st?`<span class="chip ${st==='처리완료'?'c2':st==='신청'||st==='처리중'?'c1':'c0'}">${esc(st)}</span>`:'<span class="chip c0">기록 없음</span>'}
 function render(){
   const IND=TAB==='ind',every=[...items.values()],all=every.filter(r=>!r.hidden),ty=String(new Date().getFullYear());
-  $('tnA').textContent=[...DB.agri.values()].filter(r=>!r.hidden).length;$('tnI').textContent=[...DB.ind.values()].filter(r=>!r.hidden).length;
+  $('tnA').textContent=[...DB.agri.values()].filter(r=>!isHid(r)).length;$('tnI').textContent=[...DB.ind.values()].filter(r=>!isHid(r)).length;
   const der=all.filter(isDereg),live=IND?all:all.filter(r=>!isDereg(r));$('sDer').textContent=der.length+(IND?'대':'건');$('sDerL').textContent=IND?'말소 기체':'말소 건 (납품 · 납품가에서 뺌)';
-  $('sCount').textContent=live.length+(IND?'대':'건');$('sCountL').textContent=IND?'등록 산업용 기체':'등록 고객 (납품 건)';const hn=every.length-all.length;$('hidN').textContent=hn?'('+hn+')':'';
+  $('sCount').textContent=live.length+(IND?'대':'건');$('sCountL').textContent=IND?'등록 산업용 기체':'등록 고객 (납품 건)';const hn=every.filter(isHid).length;$('hidN').textContent=hn?'('+hn+')':'';
   $('sYear').textContent=live.filter(r=>yearOf(r)===ty).length+(IND?'대':'건');$('sYearL').textContent=ty+(IND?'년 신고·납품':'년 납품');
   if(IND){$('sTodo').textContent=all.filter(r=>!r.cert?.id).length+'대';$('sTodoL').textContent='신고증명서 없는 기체'}
   else{$('sTodo').textContent=live.filter(r=>r.sign?!(r.sign.c&&r.sign.p):(r.status??0)<2).length+'건';
@@ -535,12 +537,12 @@ function render(){
    const who=`<td><div class="who"><span class="av">${esc((r.name||'?').replace(/^\(주\)|^주식회사\s*|^농업회사법인\s*/,'').trim().charAt(0))}</span><div><span class="nm">${esc(r.name||'(이름 없음)')}</span><span class="sub">${esc(r.phone||'')}</span></div></div></td>`;
    const mdl=`<td><span class="mdl">${esc(r.model||'-')}</span>${deregChip(r)}<span class="sub">${esc(r.regno||r.serial||'')}</span></td>`;
    const ph=`<td>${(r.photos||[]).length?esc((r.photos||[]).length)+'장':''}</td>`;
-   return head+`<tr data-id="${esc(r.id)}" tabindex="0"${r.hidden?' class="hid"':''}>
+   return head+`<tr data-id="${esc(r.id)}" tabindex="0"${isHid(r)?' class="hid"':''}>
    <td class="ck"><input type="checkbox" data-ck="${esc(r.id)}"${sel.has(r.id)?' checked':''} aria-label="선택"></td>
    <td>${esc(r.seq??'')}</td><td>${esc(r.date||'-')}</td>${who}${mdl}${appCell(r)}
-   <td>${esc(r.region||regionOf(r.address))}</td>`+(IND?`<td>${osSt(r)}${r.hidden?'<span class="chip h">숨김</span>':''}</td><td>${certCell(r)}</td>`:
+   <td>${esc(r.region||regionOf(r.address))}</td>`+(IND?`<td>${osSt(r)}${isHid(r)?'<span class="chip h">숨김</span>':''}</td><td>${certCell(r)}</td>`:
    `<td class="num">${r.price?esc(won(num(r.price)))+'원':''}</td>
-   <td><span class="chip c${r.status??0}">${STATUS[r.status??0]}</span>${r.hidden?'<span class="chip h">숨김</span>':''}</td>
+   <td><span class="chip c${r.status??0}">${STATUS[r.status??0]}</span>${isHid(r)?'<span class="chip h">숨김</span>':''}</td>
    <td>${signCell(r)}</td><td>${certCell(r)}</td>`)+ph+`</tr>`}).join('');
   $('empty').hidden=items.size>0;
   for(const id of [...sel])if(!items.has(id))sel.delete(id);
