@@ -608,7 +608,7 @@ function renderEditor(){
   h+=`<fieldset><legend>옵션 (계약서 구입 품목)</legend>${P&&Object.keys(P.bat).length>1?`<label style="max-width:320px;margin-bottom:10px">배터리 종류<select data-f="batType" id="f_batType">${Object.entries(P.bat).map(([n,u])=>`<option value="${esc(n)}"${(draft.batType||Object.keys(P.bat)[0])===n?' selected':''}>${esc(n)} · ${won(u)}원</option>`).join('')}</select></label>`:''}${P?'':'<p class="hint" style="margin:0 0 8px">위에서 기체를 고르면 품목마다 단가와 금액이 나와요.</p>'}${ocrAll?`<label class="drop ocr" data-ocr="all">명판 사진 여러 장을 여기에 끌어다 놓으면 시리얼을 읽어서 맞는 칸에 넣어요<br><span class="hint">줄마다 있는 ‘사진’ 버튼에 한 장씩 놓아도 돼요 · 눌러서 고르기</span><input type="file" accept="image/*" multiple data-ocrpick="all" hidden></label><p class="hint" id="ocrMsg" style="margin:6px 0 0"></p>`:''}<div class="scroll"><table class="opt"><thead><tr><th>품목</th><th>수량</th><th>제품 시리얼 / 내용</th><th class="amt">금액</th>${cam?'<th></th>':''}</tr></thead><tbody>${OPTS.map(([k,l])=>{const o=draft.opts[k]||{},n=pc(k);const nm=P?(/^bat/.test(k)?l:(OPTNAME[k]||l)):l;return `<tr><td>${esc(nm)}<span class="sub" id="unit_${k}"></span></td><td><input data-o="${k}" data-p="q" id="o_${k}_q" inputmode="numeric" value="${esc(o.q??'')}" aria-label="${l} 수량"></td><td><input data-o="${k}" data-p="v" id="o_${k}_v" value="${esc(o.v??'')}" aria-label="${l} 시리얼"${ocrChk.has(k)?' class="ocrchk" title="사진에서 읽은 값이에요 — 명판과 맞는지 확인해 주세요"':''}></td><td class="amt" id="amt_${k}"></td>${cam?`<td class="cam"><label class="camb${n?' has':''}" data-camdrop="${k}" title="${l} 사진을 끌어다 놓거나 눌러서 고르기${ocr?' — 시리얼을 읽어서 넣어요':''}">사진${n?' '+n:''}<input type="file" accept="image/*" data-ocrpick="${k}" hidden></label></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="3" style="text-align:right;font-weight:700">옵션 합계</td><td class="amt" id="amt_sum" style="font-weight:800"></td>${cam?'<td></td>':''}</tr></tfoot></table></div></fieldset>`;
   h+=`<fieldset><legend>특이사항</legend><textarea data-f="note" id="f_note" rows="4">${esc(draft.note||'')}</textarea></fieldset>`;
   h+=`<fieldset><legend>사진 · 자료</legend><div class="photos" id="phs">${(draft.photos||[]).map((p,i)=>photoHtml(p,i)).join('')}${assets?'<label class="addph" for="phIn">+ 사진·PDF 추가</label>':''}</div><input type="file" id="phIn" accept="image/*,application/pdf" multiple hidden></fieldset>`;
-  h+=`${osBox()}${certBox()}${signBox()}<div class="docs"><h3>서류 만들기</h3><div class="hint" id="docHint"></div><p class="miss" id="miss"></p><div class="row"><button class="pri" type="button" id="mkContract">계약서 (한글)</button><button class="pri" type="button" id="mkPledge">서약서 (워드)</button><button type="button" id="mkBundle">둘 다 날짜 폴더로 압축</button><button class="pri" type="button" id="mkProxy">위임장 (한글)</button></div>${draft.driveUrl&&/^https:\/\//.test(draft.driveUrl)?`<p class="hint" style="margin:8px 0 0">드라이브에 넣은 적 있어요${draft.driveAt?' ('+esc(draft.driveAt.slice(0,10))+')':''} · <a href="${esc(draft.driveUrl)}" target="_blank" rel="noopener">날짜 폴더 열기</a></p>`:''}</div>`;
+  h+=`${osBox()}${certBox()}${signBox()}<div class="docs"><h3>서류 만들기</h3><div class="hint" id="docHint"></div><p class="miss" id="miss"></p><div class="row"><button class="pri" type="button" id="mkContract">계약서 (한글)</button><button class="pri" type="button" id="mkPledge">서약서 (워드)</button><button class="pri" type="button" id="mkProxy">위임장 (한글)</button><button type="button" id="mkBundle">둘 다 날짜 폴더로 압축</button><button type="button" id="mkPrint" title="계약서·서약서·위임장을 파일로 열지 않고 바로 인쇄해요">세 서류 바로 인쇄</button></div>${draft.driveUrl&&/^https:\/\//.test(draft.driveUrl)?`<p class="hint" style="margin:8px 0 0">드라이브에 넣은 적 있어요${draft.driveAt?' ('+esc(draft.driveAt.slice(0,10))+')':''} · <a href="${esc(draft.driveUrl)}" target="_blank" rel="noopener">날짜 폴더 열기</a></p>`:''}</div>`;
   $('edBody').innerHTML=h;updDocHint();setDirty(dirty);updCalc();hydrate();
 }
 function updCalc(){
@@ -687,6 +687,7 @@ $('edBody').addEventListener('click',async e=>{
   const b=e.target.closest('img[data-big]');if(b){if(b.src){$('bigImg').src=b.src;$('big').classList.add('on')}return}
   const rm=e.target.closest('[data-rm]');
   if(rm){const i=Number(rm.dataset.rm);if(await ask('이 사진을 고객 자료에서 뺄까요? (저장을 눌러야 반영돼요)')){draft.photos.splice(i,1);setDirty(true);renderEditor()}return}
+  if(e.target.id==='mkPrint'){printDocs(withDefaults(draft));return}
   if(e.target.id==='mkProxy'){try{dl(`${safe(draft.name)}_대리인 위임장.hwpx`,await buildProxy(draft),'application/hwp+zip');toast(draft.birth?'위임장을 만들었어요':'위임장을 만들었어요 — 생년월일이 비어 있어서 그 칸은 직접 적어 주세요')}catch(err){toast(err.message||'위임장을 만들지 못했어요')}return}
   if(e.target.id==='mkContract'){try{dl(`${safe(draft.name)}_한빛드론 상품매매계약서.hwpx`,await buildContract(withDefaults(draft)),'application/hwp+zip');bump()}catch(err){toast('계약서를 만들지 못했어요')}return}
   if(e.target.id==='mkBundle'){await makeDocs([withDefaults(draft)],true);return}
@@ -820,6 +821,79 @@ async function buildProxy(r){
   z.file(p,x);z.file('mimetype',await z.file('mimetype').async('uint8array'),{compression:'STORE'});
   return z.generateAsync({type:'uint8array',compression:'DEFLATE'});
 }
+/* ---------- 세 서류 바로 인쇄 (계약서·서약서·위임장을 양식 모양 그대로 인쇄용 화면으로 그려서 인쇄 창 열기) ---------- */
+function proxyVals(r){const nm=String(r.name||'').trim(),sp=/^[가-힣]{2,4}$/.test(nm)?[...nm].join('   '):nm;
+  const b=String(r.birth||'').match(/^(\d{4})-(\d{2})-(\d{2})/),k=kindLabel(r)||'신규',t=new Date();
+  return {name:sp,birth:b?`${b[1]}년 ${b[2]}월 ${b[3]}일`:'년 월 일',addr:r.address||'',phone:fmtPhone(r.phone||'').replace(/-/g,' - ')||'010 - 0000 - 0000',
+    n:k==='신규',c:/변경|이전/.test(k),d:k==='말소',y:t.getFullYear(),m:String(t.getMonth()+1).padStart(2,'0'),dd:String(t.getDate()).padStart(2,'0')}}
+function printHtml(r){
+  const e=xesc,m=contractMap(r),t=ymd(r.date),pv=proxyVals(r),V=k=>e(m[k]??'');
+  const item=(lab,k)=>`<tr><td colspan="2" class="c">${lab}</td><td class="c">${V('q_'+k)}</td><td colspan="5">${V('v_'+k)}</td></tr>`;
+  const bat=[1,2,3,4].map(i=>`<tr>${i===1?'<td colspan="2" rowspan="4" class="c">배터리</td>':''}<td class="c">${V('q_bat'+i)}</td><td colspan="5">${V('v_bat'+i)}</td></tr>`).join('');
+  const money=(lab,k)=>`<tr><td colspan="2" class="c sp">${lab}</td><td colspan="6">￦　${V(k)}　원</td></tr>`;
+  const contract=`<section class="pg"><h1>상품 매매 계약서</h1><table class="t">
+   <colgroup><col style="width:13%"><col style="width:14%"><col style="width:10%"><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:13%"><col style="width:13%"></colgroup>
+   <tr><td class="c">No</td><td colspan="3">:  ${V('no')}</td><td class="c">계약일자</td><td class="c">${e(t.y)}년</td><td class="c">${e(t.m)}월</td><td class="c">${e(t.d)}일</td></tr>
+   <tr><td class="c">지역</td><td>:  ${V('region')}</td><td class="c">대리점명</td><td class="c">웰컴드론</td><td class="c">담당자명</td><td colspan="3">:  ${V('manager')}</td></tr>
+   <tr><td colspan="8" class="c b">&lt;매수인&gt;</td></tr>
+   <tr><td colspan="2" class="c">개인/법인명</td><td colspan="2">${V('name')}</td><td class="c">이메일</td><td colspan="3">${V('email')}</td></tr>
+   <tr><td colspan="2" class="c">DJI ID</td><td colspan="6">${V('djiid')}</td></tr>
+   <tr class="hd"><td colspan="2" class="c">구 입 품 목</td><td class="c">수   량</td><td colspan="5" class="c">제품 시리얼 (수기금지_워런티불가)</td></tr>
+   ${item('기체종류','model')}${item('기체 시리얼 (검은색 DJI 명판)','serial')}${item('기체 신고번호 (C4N***)','regno')}${item('옵션노즐','nozzle')}${item('충전기','charger')}${item('입제살포기','spreader')}${item('충전 어답터','adapter')}${bat}
+   ${money('계 약 금','deposit')}${money('중 도 금','middle')}${money('총 금 액','total')}
+   <tr><td class="c" rowspan="3">매도인</td><td colspan="2" rowspan="3" class="c">${V('seller')}   (인)</td><td class="c" rowspan="3">매수인</td><td colspan="4" class="c">계약 내용을 확인하여 체결하고, 계약서 1부를 영수합니다.</td></tr>
+   <tr><td colspan="4" class="c">${e(t.y)} 년  ${e(t.m)} 월  ${e(t.d)} 일</td></tr>
+   <tr><td colspan="4" class="c">${V('name')}   (인)</td></tr>
+   <tr><td colspan="2" class="c">입 금 계 좌</td><td colspan="3">은행명: 기업은행</td><td colspan="3">계 좌 번 호 : 928 034126 01 015</td></tr>
+   <tr><td colspan="2"></td><td colspan="3">예금주: 웰컴드론</td><td colspan="3" class="sm">*입금자명(매수인)으로 입금된 금액에 한하여 유효합니다.</td></tr>
+  </table><p class="sm" style="margin-top:8px">상기 제품을 제외한 제품(타사 제품, 직구제품)을 워런티 신청 시 처리를 받을 수 없으며, 불이익 및 패널티를 부여 받을 수 있습니다.</p></section>`;
+  const tb=(h,rows)=>`<table class="t sm"><tr class="hd">${h.map(x=>`<td class="c">${x}</td>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td class="c">${x}</td>`).join('')}</tr>`).join('')}</table>`;
+  const consent=`<section class="pg"><h2>[개인정보 취급방침 및 통합 동의서]</h2><p>㈜티쓰리솔루션은 드론 계약 및 서비스 제공을 위하여 아래와 같이 개인정보를 수집·이용하며, 필요한 경우 위탁 및 제3자 제공을 진행합니다.</p>
+   <h3>1. 개인정보 수집·이용 동의</h3>${tb(['구분','수집 항목','이용 목적','보유 기간','동의 여부 (√)'],[['필수','성명, 이메일','드론 매매계약 이행 및 유지관리 서비스 제공, 고객 상담, 고지사항 전달, 민원 처리','서비스 제공 기간 및 관련 법령에서 정한 기간은 예외 적용','동의함 (   )'],['선택','성명, 이메일','신제품·이벤트 안내 등 마케팅 활용','동의 철회 시 안내 후 1개월 내 파기','동의함 (   ) / 동의하지 않음 (   )']])}
+   <h3>2. 개인정보 처리 위탁 동의</h3><p>원활한 서비스 이행을 위해 아래와 같이 개인정보 처리를 위탁합니다.</p>${tb(['위탁 업체','위탁 목적','제공 항목','보유 기간'],[['웰컴드론','워런티 보증 및 기술 지원','성명, 이메일','보증 완료 시까지']])}
+   <h3>3. 개인정보 제3자 제공 동의</h3><p>서비스 제공을 위하여 아래 업체에 개인정보를 제공합니다.</p>${tb(['제공받는 자','제공 목적','제공 항목','보유 기간'],[['㈜티쓰리솔루션','관련 서비스 업체 유지관리, 고객관리, 마케팅','성명, 이메일','관련 계약 종료 시까지']])}
+   <h3>[계약 체결 및 동의 서명]</h3><p>본인(매수인)은 위 계약 내용을 확인하여 체결하고, 계약서 1부를 영수합니다. 또한, 위에 명시된 개인정보의 수집·이용·위탁·제3자 제공 내용을 충분히 확인하였으며, 각 항목에 명시한 바에 따라 동의합니다 / 동의하지 않습니다.</p>
+   <div class="rt"><p>동의함 □  동의하지 않음 □</p><p>${e(t.y)}년  ${e(t.m)}월  ${e(t.d)}일</p><p>서명:  ${V('name')}   (인)</p></div></section>`;
+  const pledge=`<section class="pg pl"><h1>최종 사용자 및 최종 사용 서약서</h1>
+   <p>( <u>${e(r.name)}</u> ), 기본 거주지(개인의 경우)/주 사업장(법인의 경우)이 ( <u>${e(r.address)}</u> )(“최종 사용자”)이므로 DJI 제품을 다음 조건 하에서만 사용함을 증명합니다:</p>
+   <ol type="a"><li>대한민국 내에서 DJI 제품을 사용하는 데 동의합니다. 국가 관할 당국의 사전 승인 없이 최종 사용자는 DJI 제품을 이 서약서에 명시된 지역 이외의 다른 국가 또는 지역으로 직간접적으로 수출, 재수출, 양도, 운송 또는 재판매할 수 없습니다.</li>
+   <li>최종 사용자는 DJI 제품을 농업 목적으로만 사용해야 하며 직접 또는 간접적으로 대량 살상 무기, 전투 또는 테러 목적으로 DJI 제품을 사용하지 않습니다.</li>
+   <li>최종 사용자는 제재 목록에 있는 개인이나 법인에게 DJI 제품을 직간접적으로 수출, 재수출, 양도, 운송 또는 재판매할 수 없습니다.</li>
+   <li>최종 사용자는 해당하는 모든 수출 통제 법률 및 규정을 준수해야 합니다.</li></ol>
+   <div class="sg"><p>최종 사용자: ${e(r.name)}</p><p>서명 또는 날인 :</p><p>날짜 : ${t.y?`${e(t.y)}년 ${e(t.m)}월 ${e(t.d)}일`:''}</p></div></section>`;
+  const ck=b=>b?'V':'&nbsp;&nbsp;';
+  const proxy=`<section class="pg px"><p class="sm">■ 초경량비행장치 신고를 위한 민원 업무 대리 권한 위임 서류</p><h1 class="sp2">대 리 인 &nbsp; 위 임 장</h1>
+   <table class="t px"><colgroup><col style="width:11%"><col style="width:52%"><col style="width:37%"></colgroup>
+   <tr><td rowspan="2" class="c">위임하는<br>사람<br><span class="bl">(소유자)</span></td><td>이름<br><span class="in">${e(pv.name)}</span></td><td>생년월일<br><span class="in">${e(pv.birth)}</span></td></tr>
+   <tr><td>주소<br><span class="in">${e(pv.addr)}</span></td><td>전화번호<br><span class="in">${e(pv.phone)}</span></td></tr></table>
+   <table class="t px" style="margin-top:3px"><colgroup><col style="width:11%"><col style="width:52%"><col style="width:37%"></colgroup>
+   <tr><td rowspan="3" class="c">위임받는<br>사람<br><span class="bl">(신고인)</span></td><td>이름<br><span class="in">최   용   진</span></td><td>생년월일<br><span class="in">1987년 01월 08일</span></td></tr>
+   <tr><td>위임하는 사람과의 관계<br><span class="in">드론 판매점</span></td><td>전화번호<br><span class="in">010 - 9420 - 9946</span></td></tr>
+   <tr><td colspan="2">주소<br><span class="in">충남 보령시 보령북로 81</span></td></tr></table>
+   <table class="t px" style="margin-top:3px"><colgroup><col style="width:11%"><col style="width:50%"><col style="width:10%"><col style="width:29%"></colgroup>
+   <tr><td rowspan="2" class="c">민원사항</td><td class="c">민 &nbsp; 원 &nbsp; 명</td><td class="c">발급통수</td><td class="c">비고</td></tr>
+   <tr><td>초경량비행장치 신규 신고 [ ${ck(pv.n)} ]<br>초경량비행장치 변경·이전 신고 [ ${ck(pv.c)} ]<br>초경량비행장치 말소 신고 [ ${ck(pv.d)} ]<br>초경량비행장치 재교부 [ &nbsp;&nbsp; ]<br><br>※ 위의 예시 중 해당 민원에 V 표시</td><td class="c">1</td><td class="c">초경량비행장치 신고를 위한<br>민원 업무 대리 권한 위임</td></tr></table>
+   <p class="c" style="margin:14px 0 26px">위 위임하는 사람은 위 위임받는 사람에게 위 민원사항에 대한 신청 및 교부에 관한 모든 권한을 위임합니다.</p>
+   <p class="rt">${pv.y} 년 &nbsp; ${pv.m} 월 &nbsp;&nbsp; ${pv.dd} 일</p>
+   <p class="rt" style="margin:14px 0 20px">위임하는 사람<span class="bl">(소유자)</span> &nbsp;&nbsp; ${e(pv.name)} &nbsp;&nbsp;&nbsp; <span class="gr">(서명 또는 인)</span></p>
+   <div class="note"><div class="c nh">유의사항</div><p>1. 팩스 혹은 이메일 민원 신청의 경우, 위임받는 사람의 신분증(주민등록증, 여권, 운전면허증 등) 사본을 함께 제출해야 합니다. (신분증에 표기된 주민등록번호는 생년월일 이후의 숫자를 지우고 제출하여 주세요.)<br>&nbsp;&nbsp;&nbsp;단, 드론원스톱민원서비스 및 APS원스탑 사이트를 통해 신청하시는 경우에는 신분증 사본 제출이 필요하지 않습니다.</p><p>2. 다른 사람의 인장 도용 등 허위로 위임장을 작성하여 신청할 경우에는 「형법」 제231조와 제232조에 따라 사문서 위조ㆍ변조죄로 5년 이하의 징역 또는 1천만원 이하의 벌금에 처하게 됩니다.</p></div>
+   <p class="rt sm" style="margin-top:6px">210mm×297mm[백상지 80g/㎡]</p></section>`;
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${e(r.name||'')} 납품 서류</title><style>
+  @page{size:A4;margin:13mm 14mm}*{box-sizing:border-box}html,body{margin:0;color:#000;background:#fff}
+  body{font-family:"맑은 고딕","Malgun Gothic","함초롬돋움","Noto Sans KR",sans-serif;font-size:10.5pt;line-height:1.45}
+  .pg{page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}
+  h1{font-size:19pt;text-align:center;margin:4px 0 14px;letter-spacing:.06em}h2{font-size:12.5pt;margin:0 0 6px}h3{font-size:11pt;margin:12px 0 5px}
+  .t{width:100%;border-collapse:collapse;table-layout:fixed}.t td{border:1px solid #000;padding:5px 6px;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere;height:24px}
+  .t .hd td,.hd td{background:#eee;font-weight:600}.c{text-align:center}.b{font-weight:700}.sm{font-size:9pt}.rt{text-align:right}.sp{letter-spacing:.3em}
+  .pl{font-size:11.5pt;line-height:2}.pl ol{padding-left:22px}.pl .sg{margin-top:28px;line-height:2.4}
+  .px .t td{vertical-align:top;height:auto}.px .t td.c{vertical-align:middle}.px .in{display:inline-block;margin:4px 0 2px 14px}.bl{color:#1d4ed8}.gr{color:#999;font-size:9pt}
+  .sp2{letter-spacing:.25em;margin:18px 0 20px}.note{border-top:1px solid #000;border-bottom:1px solid #000;margin-top:8px;font-size:9pt}.note .nh{background:#ddd;padding:6px;font-size:10.5pt}.note p{margin:6px 8px}
+  </style></head><body>${contract}${consent}${pledge}${proxy}</body></html>`}
+function printDocs(r){
+  let f=document.getElementById('printFrame');if(f)f.remove();
+  f=document.createElement('iframe');f.id='printFrame';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(printHtml(r));d.close();
+  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(err){toast('인쇄 창을 열지 못했어요')}},350)}
 async function buildContract(r){
   const z=await JSZip.loadAsync(b64(TPL_CONTRACT));
   const p='Contents/section0.xml';z.file(p,fill(await z.file(p).async('string'),contractMap(r)));
