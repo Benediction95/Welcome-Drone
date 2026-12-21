@@ -162,13 +162,13 @@ label input,label select,label textarea{margin-top:3px;color:var(--ink);font-wei
 .opt td.cam{width:4.5em}
 .opt .amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:7.5em;font-size:14px}
 .opt .sub{font-weight:400}
- #areaPick{position:fixed;inset:0;z-index:75;background:rgba(5,5,8,.82);display:grid;place-items:center;padding:14px}
-#areaPick .apBox{background:#121216;border:1px solid #2a2a30;border-radius:16px;padding:16px;max-width:min(960px,96vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-#areaPick h4{margin:0 0 4px;font-size:16px}
+ #osDlg,#areaPick{position:fixed;inset:0;z-index:75;background:rgba(5,5,8,.82);display:grid;place-items:center;padding:14px}
+#osDlg .apBox,#areaPick .apBox{background:#121216;border:1px solid #2a2a30;border-radius:16px;padding:16px;max-width:min(960px,96vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#osDlg h4,#areaPick h4{margin:0 0 4px;font-size:16px}
 #areaPick .apStage{position:relative;margin:10px auto;width:fit-content;max-width:100%;touch-action:none;cursor:crosshair;user-select:none}
 #areaPick .apStage img{display:block;max-width:100%;max-height:62vh;border-radius:8px;pointer-events:none}
 #areaPick .apSel{position:absolute;border:2px solid #d4af37;background:rgba(212,175,55,.14);box-shadow:0 0 0 9999px rgba(0,0,0,.45);border-radius:4px}
-#areaPick .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#osDlg .row,#areaPick .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .opt input.ocrchk{border-color:#e0b43a;box-shadow:0 0 0 2px rgba(224,180,58,.25)}
 .camb.busy{opacity:.6;pointer-events:none}
 .camb.has{background:light-dark(#e3f6ec,#0f2c1d);border-color:var(--ok);color:var(--ok)}
@@ -206,7 +206,7 @@ label input,label select,label textarea{margin-top:3px;color:var(--ink);font-wei
   <div class="pane">
     <div class="top"><h2 id="edTitle">고객</h2><button id="edClose" type="button">닫기</button></div>
     <div class="body" id="edBody"></div>
-    <div class="foot"><button class="ghost" id="edDel" type="button" style="color:var(--warn)">삭제</button><button id="edHide" type="button">목록에서 숨기기</button><button id="edForm" type="button" title="한빛드론 고객정보 구글폼을 이 고객 내용으로 채워서 열어요">구글폼 입력</button><span class="sp"></span><span id="dirty"></span><button class="pri" id="edSave" type="button">저장</button></div>
+    <div class="foot"><button class="ghost" id="edDel" type="button" style="color:var(--warn)">삭제</button><button id="edHide" type="button">목록에서 숨기기</button><button id="edForm" type="button" title="한빛드론 고객정보 구글폼을 이 고객 내용으로 채워서 열어요">구글폼 입력</button><button id="edOs" type="button" title="이 기체 정보를 복사해서 드론원스톱 비행장치 신고서에 붙여 넣어요">원스톱 복사</button><span class="sp"></span><span id="dirty"></span><button class="pri" id="edSave" type="button">저장</button></div>
   </div>
 </div>
 <div id="big"><img id="bigImg" alt="첨부 사진 크게 보기"></div>
@@ -752,6 +752,38 @@ function hbFormUrl(r){
   const d=String(r.date||'').match(/^\d{4}-\d{2}-\d{2}/);if(d)set('date',d[0]);
   set('email',r.email);set('purpose',r.purpose||'농업용 방제');
   return HB_FORM+'?usp=pp_url&'+q.toString()}
+/* ---------- 드론원스톱 비행장치 신고서로 복사 → 원스톱 화면에서 즐겨찾기 '원스톱 붙여넣기' 한 번으로 채우기 ---------- */
+const OS_NM={T25:'3WWDZ-20B',T70P:'U70A',T20P:'3WWDZ-20A',T40:'3WWDZ-40A'};
+const OS_BM=JSON.parse("\"javascript:(async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!/^WDOS1:/.test(t))t=prompt('\\uc6f0\\ucef4\\ub4dc\\ub860 \\uad00\\ub9ac\\uc790 \\ud398\\uc774\\uc9c0\\uc5d0\\uc11c \\uc6d0\\uc2a4\\ud1b1 \\ubcf5\\uc0ac\\ub97c \\ub204\\ub978 \\ub4a4, \\uc5ec\\uae30\\uc5d0 \\ubd99\\uc5ec \\ub123\\uc5b4 \\uc8fc\\uc138\\uc694 (Ctrl+V)')||'';if(!/^WDOS1:/.test(t)){alert('\\uc6f0\\ucef4\\ub4dc\\ub860 \\uae30\\uccb4 \\uc815\\ubcf4\\uac00 \\uc544\\ub2c8\\uc5d0\\uc694');return}const d=JSON.parse(t.slice(6));let n=0;for(const[k,v]of Object.entries(d)){const L=document.getElementsByName(k);if(!L.length)continue;const e=L[0];if(e.type==='radio'){const r=[...L].find(x=>x.value==String(v));if(r){r.click();n++}}else{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));n++}}alert(n+'\\uce78\\uc744 \\ucc44\\uc6e0\\uc5b4\\uc694. \\ub0b4\\uc6a9\\uc744 \\uaf2d \\ud655\\uc778\\ud558\\uace0, \\uc8fc\\uc18c\\ub294 \\uc8fc\\uc18c\\uac80\\uc0c9\\uc73c\\ub85c \\ud55c \\ubc88 \\uace8\\ub77c \\uc8fc\\uc138\\uc694.')})()\"");
+function osPayload(r){
+  const mdl=String(r.model||'').replace(/^DJI\s*/i,'').replace(/^Agras\s*/i,'').trim().toUpperCase();
+  const o={AC_PRODUCER_NM:'DJI',AC_KIND:'13'};
+  if(OS_NM[mdl]){o.AC_NM=OS_NM[mdl];o.AC_WEIGHT_TYPE='11'}else if(mdl)o.AC_NM=String(r.model).replace(/^DJI\s*/i,'');
+  const sn=String(r.mfg||r.serial||'').trim();if(sn){o.AC_PRODUCT_NO=sn;o.AC_PRODUCT_NO_CHECK=sn}
+  const pd=String(r.prod||'').match(/^\d{4}-\d{2}-\d{2}/);if(pd)o.AC_PRODUCT_YMD=pd[0];
+  if(r.regno)o.AC_REG_NO=r.regno;
+  if(r.name)o.AC_OWN_NM=r.name;
+  const ph=String(r.phone||'').replace(/[^\d]/g,'');if(ph)o.AC_OWN_PHONE_NO=ph.length===11?ph.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):ph.length===10?ph.replace(/(\d{2,3})(\d{3,4})(\d{4})/,'$1-$2-$3'):ph;
+  if(r.address)o.AC_OWN_ADDR_DETAIL=String(r.address).slice(0,100);
+  return o}
+$('edOs').addEventListener('click',async()=>{
+  const r=draft||{},o=osPayload(r),txt='WDOS1:'+JSON.stringify(o);
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  const m=document.createElement('div');m.id='osDlg';
+  m.innerHTML=`<div class="apBox"><h4>${ok?'드론원스톱 신고서용으로 복사했어요':'복사가 막혀서 아래 글을 직접 복사해 주세요'}</h4>
+  <ol class="hint" style="line-height:1.7;margin:8px 0 10px 18px;padding:0">
+   <li>처음 한 번만: 아래 금색 단추 <b>원스톱 붙여넣기</b>를 크롬 위쪽 <b>즐겨찾기 막대</b>로 끌어다 놓아요. (막대가 안 보이면 Ctrl+Shift+B)</li>
+   <li><b>원스톱 신고서 열기</b>를 눌러 드론원스톱에 로그인하고 비행장치 신고서 화면을 열어요.</li>
+   <li>즐겨찾기 막대의 <b>원스톱 붙여넣기</b>를 누르면 칸이 채워져요. (붙여넣기 허용을 물으면 '허용')</li>
+  </ol>
+  <p class="hint">채우는 칸: 제작자(DJI), 종류(멀티콥터), 모델명${o.AC_WEIGHT_TYPE?', 중량구분(25kg 초과)':''}, 제작번호${o.AC_PRODUCT_YMD?', 제작연월일':''}${o.AC_REG_NO?', 신고번호':''}, 소유자 이름·연락처, 상세주소에 주소 — <b>우편번호·주소는 원스톱의 주소검색으로 한 번 골라 주세요.</b> 자체중량·최대이륙중량·용도·사진·서류는 직접 넣어요.</p>
+  ${ok?'':`<textarea readonly style="width:100%;height:70px;margin:6px 0">${esc(txt)}</textarea>`}
+  <div class="row"><a class="pri" id="osBm" draggable="true" style="padding:8px 14px;border-radius:10px;text-decoration:none;cursor:grab">원스톱 붙여넣기</a><span class="sp" style="flex:1"></span><a href="https://drone.onestop.go.kr/civilappeal/aircraft/register" target="_blank" rel="noopener"><button type="button">원스톱 신고서 열기</button></a><button type="button" data-x>닫기</button></div></div>`;
+  document.body.appendChild(m);m.querySelector('#osBm').setAttribute('href',OS_BM);
+  m.querySelector('#osBm').addEventListener('click',e=>{e.preventDefault();toast('이 단추는 누르는 게 아니라 즐겨찾기 막대로 끌어다 놓는 거예요')});
+  const close=()=>{m.remove();removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')close()};addEventListener('keydown',kd);
+  m.querySelector('[data-x]').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
+});
 $('edForm').addEventListener('click',()=>{
   const r=draft||{},miss=[];if(!r.serial)miss.push('기체 시리얼');if(!r.email)miss.push('이메일');if(!r.date)miss.push('납품일자');if(!provOf(r.address))miss.push('주소의 도(예: 충청남도)');
   window.open(hbFormUrl(r),'_blank','noopener');
