@@ -118,7 +118,7 @@ body[data-tab=ind] .agri-only{display:none!important}
 <main>
   <p class="note" id="storeNote">로그인하면 고객 목록이 보여요.</p>
   <div class="tools">
-    <input id="q" class="srch" type="search" placeholder="이름, 연락처, 모델, 시리얼, 신고번호, 주소로 찾기" aria-label="검색">
+    <input id="q" class="srch" type="search" placeholder="이름, 연락처, 모델, 시리얼, 신고번호, 주소, 말소로 찾기" aria-label="검색">
     <select id="fYear" aria-label="연도"><option value="">전체 연도</option></select>
     <select id="fStatus" class="agri-only" aria-label="진행 상태"><option value="">모든 상태</option><option value="0">작성 중</option><option value="1">서류 출력함</option><option value="2">서명본 보관 완료</option><option value="nosign">서명본 빠진 것만</option></select>
     <label class="tog"><input type="checkbox" id="fHidden"> 숨긴 고객 보기 <span id="hidN"></span></label>
@@ -302,7 +302,7 @@ tbody tr[data-id]:last-child td{border-bottom:0}
 .mdl{font-weight:600}
 .chip{border:0;padding:0;font-size:13px;display:inline-flex;align-items:center;gap:6px}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.chip.h{border:1px solid currentColor;padding:1px 8px;border-radius:99px}.chip.h::before{display:none}
+.chip.h{border:1px solid currentColor;padding:1px 8px;border-radius:99px}.mdl+.chip.h{margin-left:6px}.chip.h::before{display:none}
 .sg{border-radius:99px;padding:2px 8px;font-size:12px}
 tr.mh td{padding:20px 12px 8px;border-bottom:0;background:var(--card)}
 .mhd{display:flex;align-items:center;gap:10px}
@@ -345,13 +345,13 @@ const STATUS=['작성 중','서류 출력함','서명본 보관 완료'];
 const OPTS=[['nozzle','옵션노즐'],['charger','충전기'],['spreader','입제살포기'],['adapter','충전 어댑터'],['bat1','배터리 1'],['bat2','배터리 2'],['bat3','배터리 3'],['bat4','배터리 4']];
 const SECTIONS=[
  ['고객 정보',[['name','이름 (개인/법인명)','text'],['phone','연락처','tel'],['address','납품 주소 (서약서 거주지)','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email'],['djiid','DJI ID','text','비우면 이메일을 넣어요'],['onestop','드론원스톱 아이디','text']]],
- ['기체',[['date','납품일자 (계약일자)','date'],['model','모델명 (기체종류)','text'],['serial','기체 시리얼 (검은색 DJI 명판)','text'],['regno','기체 신고번호','text','드론원스톱 민원 처리 내역과 맞춰 보세요'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['mfg','제조번호','text'],['act','활성화일','date'],['ean','DJI EAN','text']]],
+ ['기체',[['date','납품일자 (계약일자)','date'],['model','모델명 (기체종류)','text'],['serial','기체 시리얼 (검은색 DJI 명판)','text'],['regno','기체 신고번호','text','드론원스톱 민원 처리 내역과 맞춰 보세요'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['mfg','제조번호','text'],['act','활성화일','date'],['ean','DJI EAN','text'],['dereg','말소 여부','dereg']]],
  ['금액 · 계약',[['price','총금액 (납품가)','text'],['deposit','계약금','text'],['middle','중도금','text'],['no','계약 번호','text'],['manager','담당자','text'],['seller','매도인','text'],['status','진행 상태','status']]]
 ];
 const DEF={manager:'최 용 진',seller:'이 미 진',status:0,priceAuto:true};
 const IND_SECTIONS=[
  ['소유자 · 업체',[['name','소유자 · 업체명','text'],['contact','담당자','text'],['phone','연락처','tel'],['address','주소','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email']]],
- ['기체',[['date','납품 · 신고일','date'],['model','기체 모델','text'],['serial','제작번호 (시리얼)','text'],['regno','기체 신고번호','text'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['prod','제작일','date'],['use','용도','text'],['keep','보관처','text']]],
+ ['기체',[['date','납품 · 신고일','date'],['model','기체 모델','text'],['serial','제작번호 (시리얼)','text'],['regno','기체 신고번호','text'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['prod','제작일','date'],['use','용도','text'],['keep','보관처','text'],['dereg','말소 여부','dereg']]],
  ['금액',[['price','납품가','text']]]
 ];
 /* 단가표 (부가세 포함 판매가, 2026-12 기준 · 사용자 제공) */
@@ -492,9 +492,15 @@ function list(){
     if(st==='nosign'){if(!r.sign||(r.sign.c&&r.sign.p))return false}
     else if(st!==''&&String(r.status??0)!==st)return false;
     if(!q)return true;
-    return [r.name,r.phone,r.model,r.serial,r.regno,r.mfg,r.address,r.region,r.email,r.contact,r.os?.owner,r.os?.sn,...appNos(r)].join(' ').toLowerCase().includes(q);
+    return [r.name,r.phone,r.model,r.serial,r.regno,r.mfg,r.address,r.region,r.email,r.contact,r.os?.owner,r.os?.sn,isDereg(r)?'말소':'',...appNos(r)].join(' ').toLowerCase().includes(q);
   }).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.seq||0)-(a.seq||0));
 }
+/* 말소 여부: 손으로 고른 값이 먼저, 없으면 드론원스톱 신고 이력에서 가장 최근 신고 종류로 판단 */
+function lastKind(r){const h=(r.os?.hist||[]).filter(x=>x&&x.kind&&!/반려|취하|취소/.test(x.st||''));if(!h.length)return '';return h.slice().sort((a,b)=>String(a.ymd||'').localeCompare(String(b.ymd||''))||String(a.no||'').localeCompare(String(b.no||''))).pop().kind}
+function isDereg(r){if(r.dereg==='y')return true;if(r.dereg==='n')return false;return /말소/.test(lastKind(r))}
+const deregChip=r=>isDereg(r)?'<span class="chip h" title="드론원스톱에서 말소 신고된 기체예요">말소</span>':'';
+/* 엑셀에 쓰는 시리얼: 기체 시리얼 칸이 비어 있으면 드론원스톱 신고 내용의 제작번호, 그다음 제조번호 칸을 써요 */
+const snOf=r=>String(r.serial||r.os?.sn||r.mfg||'').trim();
 function certCell(r){return r.cert?.id?'<span class="sg y">✓ 증명서</span>':r.os?'<span class="sg n">✕ 없음</span>':'<span class="sg q">–</span>'}
 function appNos(r){const h=(r.os?.hist||[]).map(x=>x.no).filter(Boolean),m=String(r.appNo||'').trim();return m?[m,...h.filter(x=>x!==m)]:h}
 function appCell(r){const a=appNos(r);return a.length?`<td title="${esc(a.join(', '))}"><span class="mdl" style="white-space:nowrap">${esc(a[0])}</span>${a.length>1?`<span class="sub">외 ${a.length-1}건</span>`:''}</td>`:'<td><span class="sub">-</span></td>'}
@@ -516,7 +522,7 @@ function render(){
   const mk=r=>(r.date||'').slice(0,7),cnt={};L.forEach(r=>cnt[mk(r)]=(cnt[mk(r)]||0)+1);let prev=null;
   $('rows').innerHTML=L.map(r=>{const k=mk(r),head=k!==prev?`<tr class="mh"><td colspan="12" data-l=""><div class="mhd"><b>${k?esc(k.slice(0,4))+'년 '+esc(String(+k.slice(5,7)))+'월':'날짜 없음'}</b><span>${cnt[k]}${IND?'대':'건'}</span><i></i></div></td></tr>`:'';prev=k;
    const who=`<td><div class="who"><span class="av">${esc((r.name||'?').replace(/^\(주\)|^주식회사\s*|^농업회사법인\s*/,'').trim().charAt(0))}</span><div><span class="nm">${esc(r.name||'(이름 없음)')}</span><span class="sub">${esc(r.phone||'')}</span></div></div></td>`;
-   const mdl=`<td><span class="mdl">${esc(r.model||'-')}</span><span class="sub">${esc(r.regno||r.serial||'')}</span></td>`;
+   const mdl=`<td><span class="mdl">${esc(r.model||'-')}</span>${deregChip(r)}<span class="sub">${esc(r.regno||r.serial||'')}</span></td>`;
    const ph=`<td>${(r.photos||[]).length?esc((r.photos||[]).length)+'장':''}</td>`;
    return head+`<tr data-id="${esc(r.id)}" tabindex="0"${r.hidden?' class="hid"':''}>
    <td class="ck"><input type="checkbox" data-ck="${esc(r.id)}"${sel.has(r.id)?' checked':''} aria-label="선택"></td>
@@ -569,6 +575,7 @@ function fieldHtml([k,lab,type,hint]){
   if(k==='model'&&TAB==='agri'){const known=Object.keys(PRICE),other=draft._other||(v&&!known.includes(v));
     return `<label>기체 (계약서 기체종류)<select data-f="modelSel" id="f_modelSel"><option value="">기체 고르기</option>${known.map(m=>`<option value="${m}"${m===v?' selected':''}>${m}</option>`).join('')}<option value="__other"${other?' selected':''}>기타 (직접 입력)</option></select>${other?`<input data-f="model" id="f_model" value="${esc(v)}" list="djiModels" placeholder="모델명 입력" style="margin-top:6px">`:''}${PRICE[v]?`<span class="hint">${esc(PRICE[v].label)} · 기체 ${won(PRICE[v].body)}원${PRICE[v].code?' · 융자코드 '+PRICE[v].code:''}</span>`:''}</label>`}
   if(k==='price')return `<label>${lab}<input data-f="price" id="f_price" inputmode="numeric" value="${esc(v===''||v==null?'':won(num(v)))}"><span class="hint" id="priceHint"></span></label>`;
+  if(type==='dereg'){const k0=lastKind(draft),auto=/말소/.test(k0);return `<label>${lab}<select data-f="dereg" id="f_dereg"><option value=""${!v?' selected':''}>자동 — 드론원스톱 신고 이력대로 (${auto?'말소':'말소 아님'})</option><option value="y"${v==='y'?' selected':''}>말소</option><option value="n"${v==='n'?' selected':''}>말소 아님</option></select><span class="hint">${k0?'최근 신고 종류: '+esc(k0):'드론원스톱 신고 이력이 없어요. 말소된 기체면 직접 골라 주세요.'}</span></label>`}
   if(type==='status')return `<label>${lab}<select data-f="status">${STATUS.map((s,i)=>`<option value="${i}"${Number(v||0)===i?' selected':''}>${s}</option>`).join('')}</select></label>`;
   return `<label>${lab}<input data-f="${k}" id="f_${k}" type="${type==='tel'?'tel':type==='email'?'email':type==='date'?'date':'text'}" value="${esc(v)}"${['price','deposit','middle'].includes(k)?' inputmode="numeric"':''}${k==='model'?` list="${TAB==='ind'?'indModels':'djiModels'}"`:''}>${hint?`<span class="hint">${hint}</span>`:''}</label>`;
 }
@@ -988,18 +995,18 @@ const KPI={from:'2026-07-01',to:'2026-12-11',dealer:'T3S',first:8,last:507};
 $('btnXls').addEventListener('click',()=>{
   if(TAB!=='agri')return;
   try{
-    const all=[...DB.agri.values()].filter(r=>!r.hidden).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.serial||'').localeCompare(String(b.serial||'')));
+    const all=[...DB.agri.values()].filter(r=>!r.hidden).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||snOf(a).localeCompare(snOf(b)));
     const dt=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):''};
     const mdl=r=>String(r.model||'').replace(/^DJI\s*/i,'');
     const ST=['작성 중','서류 출력함','서명본 보관 완료'];
-    const kpi=all.filter(r=>r.date&&r.date>=KPI.from&&r.date<=KPI.to).map(r=>[dt(r.date),KPI.dealer,mdl(r),'',r.serial||'',1,'',r.act?'O':'X',r.serial?'':'시리얼 미기재']);
+    const kpi=all.filter(r=>r.date&&r.date>=KPI.from&&r.date<=KPI.to).map(r=>[dt(r.date),KPI.dealer,mdl(r),'',snOf(r),1,'',r.act?'O':'X',snOf(r)?'':'시리얼 미기재']);
     const kh=['판매일','구매 딜러명(ex. T3S)','기체 종류(ex. T70P)','기체 박스 SN','기체 SN(ex. B25WN9xxxxx)','판매대수(ex. 1)','PSI 등록 여부','활성화 여부','비고'];
     const ws1=XLSX.utils.aoa_to_sheet([[`기체 판매 실적 (수집 기간 ${KPI.from} ~ ${KPI.to})`],[],kh,...kpi,[],['합계','','','','',kpi.length]],{cellDates:true,dateNF:'yyyy-mm-dd'});
     ws1['!cols']=[14,18,18,14,26,14,12,12,14].map(w=>({wch:w}));ws1['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
-    const ch=['납품일자','이름','연락처','주소','지역','이메일','기체','기체 시리얼','기체 신고번호','활성화일','납품가','진행 상태'];
-    const rows=all.map(r=>[dt(r.date),r.name||'',r.phone||'',r.address||'',r.region||'',r.email||'',mdl(r),r.serial||'',r.regno||'',dt(r.act),String(r.price||'').replace(/[^\d]/g,'')?+String(r.price).replace(/[^\d]/g,''):'',ST[r.status]||'']);
+    const ch=['납품일자','이름','연락처','주소','지역','이메일','기체','기체 시리얼','기체 신고번호','활성화일','납품가','진행 상태','말소 여부'];
+    const rows=all.map(r=>[dt(r.date),r.name||'',r.phone||'',r.address||'',r.region||'',r.email||'',mdl(r),snOf(r),r.regno||'',dt(r.act),String(r.price||'').replace(/[^\d]/g,'')?+String(r.price).replace(/[^\d]/g,''):'',ST[r.status]||'',isDereg(r)?'말소':'']);
     const ws2=XLSX.utils.aoa_to_sheet([ch,...rows],{cellDates:true,dateNF:'yyyy-mm-dd'});
-    ws2['!cols']=[12,12,15,34,10,24,10,22,16,12,14,14].map(w=>({wch:w}));
+    ws2['!cols']=[12,12,15,34,10,24,10,22,16,12,14,14,10].map(w=>({wch:w}));
     for(const ws of [ws1,ws2])for(const k in ws){if(k[0]!=='!'&&ws[k].t==='d')ws[k].z='yyyy-mm-dd';if(ws===ws2&&/^K\d+$/.test(k)&&ws[k].t==='n')ws[k].z='#,##0'}
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws1,'기체 판매');XLSX.utils.book_append_sheet(wb,ws2,'전체 고객');
     const t=new Date(),ymd=`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
@@ -1015,7 +1022,7 @@ $('fileKpi').addEventListener('change',async e=>{
     const sheetPath=name=>{const m=wbx.match(new RegExp('<sheet[^>]*name="'+name+'"[^>]*r:id="([^"]+)"'));if(!m)return null;const t=rels.match(new RegExp('Id="'+m[1]+'"[^>]*Target="([^"]+)"'))||rels.match(new RegExp('Target="([^"]+)"[^>]*Id="'+m[1]+'"'));return t?'xl/'+t[1].replace(/^\/?xl\//,''):null};
     const sp=sheetPath('기체 판매');if(!sp)throw new Error("이 엑셀에 '기체 판매' 시트가 없어요");
     const per=(wbx.match(/수집 기간[^<]*/)||[])[0];
-    const list=[...DB.agri.values()].filter(r=>!r.hidden&&r.date&&r.date>=KPI.from&&r.date<=KPI.to).sort((a,b)=>String(a.date).localeCompare(b.date)||String(a.serial||'').localeCompare(b.serial||''));
+    const list=[...DB.agri.values()].filter(r=>!r.hidden&&r.date&&r.date>=KPI.from&&r.date<=KPI.to).sort((a,b)=>String(a.date).localeCompare(b.date)||snOf(a).localeCompare(snOf(b)));
     if(!list.length){toast('2026-07-01 ~ 2026-12-11 납품 기록이 없어요');return}
     if(list.length>KPI.last-KPI.first+1)throw new Error('줄이 모자라요');
     let x=await zip.file(sp).async('string');
@@ -1025,17 +1032,17 @@ $('fileKpi').addEventListener('change',async e=>{
       if(m)x=x.replace(re,cell);else throw new Error(ref+' 칸을 찾지 못했어요')};
     const serial=d=>{const [y,mo,da]=d.split('-').map(Number);return Math.round((Date.UTC(y,mo-1,da)-Date.UTC(1899,11,30))/864e5)};
     /* 이미 적힌 줄은 지우고 새로 채워요 */
-    for(let r=KPI.first;r<=KPI.last;r++)for(const c of 'ABCDEFGHI'){const re=new RegExp('<c r="'+c+r+'"([^>]*?)>[\\s\\S]*?</c>');x=x.replace(re,(_,a)=>'<c r="'+c+r+'"'+a.replace(/\st="[^"]*"/,'')+'/>')}
+    for(let r=KPI.first;r<=KPI.last;r++)for(const c of 'ABCDEFGHI'){const re=new RegExp('<c r="'+c+r+'"((?:[^>/]|/(?!>))*)>[\\s\\S]*?</c>');x=x.replace(re,(_,a)=>'<c r="'+c+r+'"'+a.replace(/\st="[^"]*"/,'')+'/>')}
     list.forEach((r,i)=>{const n=KPI.first+i;
       put('A'+n,'n',serial(r.date.slice(0,10)));put('B'+n,'s',KPI.dealer);put('C'+n,'s',String(r.model||'').replace(/^DJI\s*/i,''));
-      put('E'+n,'s',r.serial||'');put('F'+n,'n',1);put('H'+n,'s',r.act?'O':'X');if(!r.serial)put('I'+n,'s','시리얼 미기재')});
+      put('E'+n,'s',snOf(r));put('F'+n,'n',1);put('H'+n,'s',r.act?'O':'X');if(!snOf(r))put('I'+n,'s','시리얼 미기재')});
     zip.file(sp,x);
     /* 요약 시트 숫자는 엑셀을 열 때 다시 계산 */
     zip.file('xl/workbook.xml',wbx.replace(/<calcPr([^>]*?)\/>/,(m,a)=>/fullCalcOnLoad/.test(a)?m:`<calcPr${a} fullCalcOnLoad="1"/>`));
     if(zip.file('xl/calcChain.xml')){zip.remove('xl/calcChain.xml');zip.file('xl/_rels/workbook.xml.rels',rels.replace(/<Relationship[^>]*calcChain[^>]*\/>/,''));const ct=await zip.file('[Content_Types].xml').async('string');zip.file('[Content_Types].xml',ct.replace(/<Override[^>]*calcChain[^>]*\/>/,''))}
     const out=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
     dl(f.name.replace(/\.xlsx$/i,'')+'_기체판매채움.xlsx',out,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    const noAct=list.filter(r=>!r.act).length,noSn=list.filter(r=>!r.serial).length;
+    const noAct=list.filter(r=>!r.act).length,noSn=list.filter(r=>!snOf(r)).length;
     toast(`기체 판매 ${list.length}대를 채웠어요`+(noAct?` · 활성화일 없는 ${noAct}대는 X`:'')+(noSn?` · 시리얼 없는 ${noSn}대는 비고에 표시`:''))
   }catch(err){toast(err.message||'KPI 엑셀을 채우지 못했어요')}
 });
