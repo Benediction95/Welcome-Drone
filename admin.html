@@ -204,7 +204,7 @@ label input,label select,label textarea{margin-top:3px;color:var(--ink);font-wei
   <div class="pane">
     <div class="top"><h2 id="edTitle">고객</h2><button id="edClose" type="button">닫기</button></div>
     <div class="body" id="edBody"></div>
-    <div class="foot"><button class="ghost" id="edDel" type="button" style="color:var(--warn)">삭제</button><button id="edHide" type="button">목록에서 숨기기</button><span class="sp"></span><span id="dirty"></span><button class="pri" id="edSave" type="button">저장</button></div>
+    <div class="foot"><button class="ghost" id="edDel" type="button" style="color:var(--warn)">삭제</button><button id="edHide" type="button">목록에서 숨기기</button><button id="edForm" type="button" title="한빛드론 고객정보 구글폼을 이 고객 내용으로 채워서 열어요">구글폼 입력</button><span class="sp"></span><span id="dirty"></span><button class="pri" id="edSave" type="button">저장</button></div>
   </div>
 </div>
 <div id="big"><img id="bigImg" alt="첨부 사진 크게 보기"></div>
@@ -572,7 +572,7 @@ function fieldHtml([k,lab,type,hint]){
 function renderEditor(){
   const isNew=!openId;
   $('edTitle').textContent=isNew?'신규 작성':(draft.name||'(이름 없음)')+(draft.model?' · '+draft.model:'');
-  $('edDel').hidden=isNew;$('edHide').hidden=isNew;$('edHide').textContent=draft.hidden?'숨김 풀기':'목록에서 숨기기';
+  $('edDel').hidden=isNew;$('edHide').hidden=isNew;$('edForm').hidden=TAB==='ind';$('edHide').textContent=draft.hidden?'숨김 풀기':'목록에서 숨기기';
   if(TAB==='ind'){$('edTitle').textContent=isNew?'산업용 신규 작성':(draft.name||'(이름 없음)')+(draft.model?' · '+draft.model:'');$('edBody').innerHTML=indHtml();setDirty(dirty);hydrate();return}
   let h=SECTIONS.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="grid">${fs.map(fieldHtml).join('')}</div></fieldset>`).join('');
   const ocr=true,ocrAll=false,cam=true,P=PRICE[draft.model];
@@ -710,6 +710,29 @@ function setTab(t){
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 document.body.dataset.tab='agri';
+/* ---------- 한빛드론 고객정보 구글폼 바로 채우기 (첨부 파일 2칸은 구글폼이 미리 채우기를 막아서 직접 올려야 해요) ---------- */
+const HB_FORM='https://docs.google.com/forms/d/e/1FAIpQLScmxEvbJwTzms_IjIc6O0Gfa6ORR3pM4DMZnwWt30u1enWqqg/viewform';
+const HB={model:'1045781291',serial:'688497159',name:'1065046570',dealer:'1166974658',prov:'1518616116',city:'609700836',date:'1655203574',email:'890055757',purpose:'1279969272'};
+const HB_MODELS=['T10','T20P','T25','T40','T50','T70P'];
+const PROV={'서울':'서울특별시','부산':'부산광역시','대구':'대구광역시','인천':'인천광역시','광주':'광주광역시','대전':'대전광역시','울산':'울산광역시','세종':'세종특별자치시','경기':'경기도','강원':'강원특별자치도','충북':'충청북도','충남':'충청남도','전북':'전북특별자치도','전남':'전라남도','경북':'경상북도','경남':'경상남도','제주':'제주특별자치도'};
+function provOf(a){a=String(a||'').trim();const w=a.split(/\s+/)[0]||'';
+  for(const [k,v] of Object.entries(PROV)){if(w===v||w===k||w.startsWith(k+(k.length===2?'':''))&&/(도|시)$/.test(w))return v}
+  if(/^충청남/.test(w))return '충청남도';if(/^충청북/.test(w))return '충청북도';if(/^전라남/.test(w))return '전라남도';if(/^(전라북|전북)/.test(w))return '전북특별자치도';
+  if(/^경상남/.test(w))return '경상남도';if(/^경상북/.test(w))return '경상북도';if(/^강원/.test(w))return '강원특별자치도';if(/^제주/.test(w))return '제주특별자치도';return ''}
+function cityOf(r){const a=String(r.address||'');const m=a.match(/([가-힣]{1,5}(?:시|군|구))(?=\s|$)/g)||[];
+  const first=m.find(x=>!/(특별시|광역시|특별자치시)$/.test(x));return r.region||first||(/^세종/.test(a)?'세종시':'')}
+function hbFormUrl(r){
+  const q=new URLSearchParams(),set=(k,v)=>{v=String(v??'').trim();if(v)q.append('entry.'+HB[k],v)};
+  const mdl=String(r.model||'').replace(/^DJI\s*/i,'').trim().toUpperCase();
+  if(HB_MODELS.includes(mdl))q.append('entry.'+HB.model,mdl);else if(mdl){q.append('entry.'+HB.model,'__other_option__');q.append('entry.'+HB.model+'.other_option_response',String(r.model).replace(/^DJI\s*/i,''))}
+  set('serial',r.serial);set('name',r.name);set('dealer','웰컴드론');set('prov',provOf(r.address));set('city',cityOf(r));
+  const d=String(r.date||'').match(/^\d{4}-\d{2}-\d{2}/);if(d)set('date',d[0]);
+  set('email',r.email);set('purpose',r.purpose||'농업용 방제');
+  return HB_FORM+'?usp=pp_url&'+q.toString()}
+$('edForm').addEventListener('click',()=>{
+  const r=draft||{},miss=[];if(!r.serial)miss.push('기체 시리얼');if(!r.email)miss.push('이메일');if(!r.date)miss.push('납품일자');if(!provOf(r.address))miss.push('주소의 도(예: 충청남도)');
+  window.open(hbFormUrl(r),'_blank','noopener');
+  toast(miss.length?`구글폼을 열었어요 — ${miss.join(', ')}이(가) 비어 있어서 그 칸은 직접 채워 주세요. 서약서·계약서 스캔본은 폼에서 직접 첨부해야 해요`:'구글폼을 열었어요 — 내용 확인 후 서약서·계약서 스캔본만 첨부하고 제출하면 돼요')});
 $('edHide').addEventListener('click',async()=>{
   if(!openId)return;const h=!draft.hidden;
   try{const base=items.get(openId)||{};await put(openId,{...base,hidden:h,updatedAt:new Date().toISOString()});draft.hidden=h;renderEditor();toast(h?'목록에서 숨겼어요. ‘숨긴 고객 보기’로 다시 볼 수 있어요.':'숨김을 풀었어요')}
