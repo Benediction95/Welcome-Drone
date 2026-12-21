@@ -44,6 +44,8 @@ header button.pri{background:#fff;color:#1240e0;border-color:#fff}
     <button class="pri" id="btnNew" type="button">+ 신규 작성</button>
     <button id="btnImport" class="agri-only" type="button">엑셀 불러오기</button>
     <input id="fileXlsx" type="file" accept=".xlsx,.xls" hidden>
+    <button id="btnKpi" class="agri-only" type="button" title="T3S 하반기 KPI 엑셀을 고르면 기체 판매 시트를 채워서 내려받아요">KPI 엑셀 채우기</button>
+    <input id="fileKpi" type="file" accept=".xlsx" hidden>
     <button id="btnSet" type="button">설정</button>
     <button id="btnOut" type="button">로그아웃</button>
   </div>
@@ -979,6 +981,40 @@ $('edBody').addEventListener('dragleave',e=>{const z=e.target.closest('[data-cam
 $('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-camdrop]');if(!z||!hasFiles(e))return;e.preventDefault();e.stopPropagation();z.classList.remove('over');optPhoto(z.dataset.camdrop,e.dataTransfer.files)});
 
 /* ---------- 엑셀 불러오기 ---------- */
+/* ---------- T3S 하반기 KPI 엑셀 '기체 판매' 시트 채우기 (고른 엑셀 파일 그대로, 서식 유지) ---------- */
+const KPI={from:'2026-07-01',to:'2026-12-11',dealer:'T3S',first:8,last:507};
+$('btnKpi').addEventListener('click',()=>{if(TAB!=='agri')return;$('fileKpi').click()});
+$('fileKpi').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const zip=await JSZip.loadAsync(f),wbx=await zip.file('xl/workbook.xml').async('string'),rels=await zip.file('xl/_rels/workbook.xml.rels').async('string');
+    const sheetPath=name=>{const m=wbx.match(new RegExp('<sheet[^>]*name="'+name+'"[^>]*r:id="([^"]+)"'));if(!m)return null;const t=rels.match(new RegExp('Id="'+m[1]+'"[^>]*Target="([^"]+)"'))||rels.match(new RegExp('Target="([^"]+)"[^>]*Id="'+m[1]+'"'));return t?'xl/'+t[1].replace(/^\/?xl\//,''):null};
+    const sp=sheetPath('기체 판매');if(!sp)throw new Error("이 엑셀에 '기체 판매' 시트가 없어요");
+    const per=(wbx.match(/수집 기간[^<]*/)||[])[0];
+    const list=[...DB.agri.values()].filter(r=>!r.hidden&&r.date&&r.date>=KPI.from&&r.date<=KPI.to).sort((a,b)=>String(a.date).localeCompare(b.date)||String(a.serial||'').localeCompare(b.serial||''));
+    if(!list.length){toast('2026-07-01 ~ 2026-12-11 납품 기록이 없어요');return}
+    if(list.length>KPI.last-KPI.first+1)throw new Error('줄이 모자라요');
+    let x=await zip.file(sp).async('string');
+    const xe=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const put=(ref,kind,v)=>{if(v===''||v==null)return;const re=new RegExp('<c r="'+ref+'"([^>]*?)(?:/>|>[\\s\\S]*?</c>)');const m=x.match(re);
+      const st=m?(m[1].match(/\ss="\d+"/)||[''])[0]:'';const cell=kind==='n'?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+      if(m)x=x.replace(re,cell);else throw new Error(ref+' 칸을 찾지 못했어요')};
+    const serial=d=>{const [y,mo,da]=d.split('-').map(Number);return Math.round((Date.UTC(y,mo-1,da)-Date.UTC(1899,11,30))/864e5)};
+    /* 이미 적힌 줄은 지우고 새로 채워요 */
+    for(let r=KPI.first;r<=KPI.last;r++)for(const c of 'ABCDEFGHI'){const re=new RegExp('<c r="'+c+r+'"([^>]*?)>[\\s\\S]*?</c>');x=x.replace(re,(_,a)=>'<c r="'+c+r+'"'+a.replace(/\st="[^"]*"/,'')+'/>')}
+    list.forEach((r,i)=>{const n=KPI.first+i;
+      put('A'+n,'n',serial(r.date.slice(0,10)));put('B'+n,'s',KPI.dealer);put('C'+n,'s',String(r.model||'').replace(/^DJI\s*/i,''));
+      put('E'+n,'s',r.serial||'');put('F'+n,'n',1);put('H'+n,'s',r.act?'O':'X');if(!r.serial)put('I'+n,'s','시리얼 미기재')});
+    zip.file(sp,x);
+    /* 요약 시트 숫자는 엑셀을 열 때 다시 계산 */
+    zip.file('xl/workbook.xml',wbx.replace(/<calcPr([^>]*?)\/>/,(m,a)=>/fullCalcOnLoad/.test(a)?m:`<calcPr${a} fullCalcOnLoad="1"/>`));
+    if(zip.file('xl/calcChain.xml')){zip.remove('xl/calcChain.xml');zip.file('xl/_rels/workbook.xml.rels',rels.replace(/<Relationship[^>]*calcChain[^>]*\/>/,''));const ct=await zip.file('[Content_Types].xml').async('string');zip.file('[Content_Types].xml',ct.replace(/<Override[^>]*calcChain[^>]*\/>/,''))}
+    const out=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+    dl(f.name.replace(/\.xlsx$/i,'')+'_기체판매채움.xlsx',out,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    const noAct=list.filter(r=>!r.act).length,noSn=list.filter(r=>!r.serial).length;
+    toast(`기체 판매 ${list.length}대를 채웠어요`+(noAct?` · 활성화일 없는 ${noAct}대는 X`:'')+(noSn?` · 시리얼 없는 ${noSn}대는 비고에 표시`:''))
+  }catch(err){toast(err.message||'KPI 엑셀을 채우지 못했어요')}
+});
 $('btnImport').addEventListener('click',()=>{if(TAB!=='agri')return;$('fileXlsx').click()});
 $('fileXlsx').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
