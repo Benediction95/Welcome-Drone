@@ -499,7 +499,7 @@ function list(){
     if(st==='nosign'){if(!r.sign||(r.sign.c&&r.sign.p))return false}
     else if(st!==''&&String(r.status??0)!==st)return false;
     if(!q)return true;
-    return [r.name,r.phone,r.model,r.serial,r.regno,r.mfg,r.address,r.region,r.email,r.contact,r.os?.owner,r.os?.sn,kindLabel(r),...appNos(r)].join(' ').toLowerCase().includes(q);
+    return [r.name,r.phone,String(r.phone||'').replace(/[^\d]/g,''),r.model,r.serial,r.regno,r.mfg,r.address,r.region,r.email,r.contact,r.os?.owner,r.os?.sn,kindLabel(r),...appNos(r)].join(' ').toLowerCase().includes(q);
   }).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.seq||0)-(a.seq||0));
 }
 /* 말소 여부: 손으로 고른 값이 먼저, 없으면 드론원스톱 신고 이력에서 가장 최근 신고 종류로 판단 */
@@ -534,7 +534,7 @@ function render(){
   const L=list();
   const mk=r=>(r.date||'').slice(0,7),cnt={};L.forEach(r=>cnt[mk(r)]=(cnt[mk(r)]||0)+1);let prev=null;
   $('rows').innerHTML=L.map(r=>{const k=mk(r),head=k!==prev?`<tr class="mh"><td colspan="12" data-l=""><div class="mhd"><b>${k?esc(k.slice(0,4))+'년 '+esc(String(+k.slice(5,7)))+'월':'날짜 없음'}</b><span>${cnt[k]}${IND?'대':'건'}</span><i></i></div></td></tr>`:'';prev=k;
-   const who=`<td><div class="who"><span class="av">${esc((r.name||'?').replace(/^\(주\)|^주식회사\s*|^농업회사법인\s*/,'').trim().charAt(0))}</span><div><span class="nm">${esc(r.name||'(이름 없음)')}</span><span class="sub">${esc(r.phone||'')}</span></div></div></td>`;
+   const who=`<td><div class="who"><span class="av">${esc((r.name||'?').replace(/^\(주\)|^주식회사\s*|^농업회사법인\s*/,'').trim().charAt(0))}</span><div><span class="nm">${esc(r.name||'(이름 없음)')}</span><span class="sub">${esc(fmtPhone(r.phone||''))}</span></div></div></td>`;
    const mdl=`<td><span class="mdl">${esc(r.model||'-')}</span>${deregChip(r)}<span class="sub">${esc(r.regno||r.serial||'')}</span></td>`;
    const ph=`<td>${(r.photos||[]).length?esc((r.photos||[]).length)+'장':''}</td>`;
    return head+`<tr data-id="${esc(r.id)}" tabindex="0"${isHid(r)?' class="hid"':''}>
@@ -583,8 +583,13 @@ function openEditor(id){
   setTimeout(()=>$('edBody').querySelector('input')?.focus(),50);
 }
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+/* 전화번호 000-0000-0000 꼴로 (02 지역번호·10자리도 맞춰서) */
+function fmtPhone(v){const d=String(v??'').replace(/[^\d]/g,'');if(!d)return String(v??'');
+  if(/^02/.test(d))return d.length<=2?d:d.length<=5?d.slice(0,2)+'-'+d.slice(2):d.length<=9?d.slice(0,2)+'-'+d.slice(2,5)+'-'+d.slice(5):d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6,10);
+  if(/^1[5-9]\d{6}$/.test(d))return d.slice(0,4)+'-'+d.slice(4);
+  if(d.length<=3)return d;if(d.length<=7)return d.slice(0,3)+'-'+d.slice(3);if(d.length<=10)return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11)}
 function fieldHtml([k,lab,type,hint]){
-  const v=draft[k]??'';
+  const v=k==='phone'?fmtPhone(draft[k]??''):(draft[k]??'');
   if(k==='model'&&TAB==='agri'){const known=Object.keys(PRICE),other=draft._other||(v&&!known.includes(v));
     return `<label>기체 (계약서 기체종류)<select data-f="modelSel" id="f_modelSel"><option value="">기체 고르기</option>${known.map(m=>`<option value="${m}"${m===v?' selected':''}>${m}</option>`).join('')}<option value="__other"${other?' selected':''}>기타 (직접 입력)</option></select>${other?`<input data-f="model" id="f_model" value="${esc(v)}" list="djiModels" placeholder="모델명 입력" style="margin-top:6px">`:''}${PRICE[v]?`<span class="hint">${esc(PRICE[v].label)} · 기체 ${won(PRICE[v].body)}원${PRICE[v].code?' · 융자코드 '+PRICE[v].code:''}</span>`:''}</label>`}
   if(k==='price')return `<label>${lab}<input data-f="price" id="f_price" inputmode="numeric" value="${esc(v===''||v==null?'':won(num(v)))}"><span class="hint" id="priceHint"></span></label>`;
@@ -670,6 +675,7 @@ $('edBody').addEventListener('input',e=>{
   if(t.dataset.f==='modelSel'){if(t.value==='__other'){draft._other=true;if(PRICE[draft.model])draft.model=''}else{draft._other=false;draft.model=t.value}setDirty(true);renderEditor();$('f_modelSel')?.focus();return}
   if(t.dataset.f==='batType'){draft.batType=t.value;setDirty(true);updCalc();return}
   if(t.dataset.f==='price')draft.priceAuto=false;
+  if(t.dataset.f==='phone'){const f=fmtPhone(t.value);if(f!==t.value){const tail=t.value.length-(t.selectionEnd??t.value.length);t.value=f;const p=Math.max(0,f.length-tail);try{t.setSelectionRange(p,p)}catch(_){}}}
   if(t.dataset.f){draft[t.dataset.f]=t.dataset.f==='status'?Number(t.value):t.value}
   else if(t.dataset.o){(draft.opts[t.dataset.o]=draft.opts[t.dataset.o]||{})[t.dataset.p]=t.value;if(t.dataset.p==='v'&&ocrChk.delete(t.dataset.o)){t.classList.remove('ocrchk');t.removeAttribute('title')}}
   else return;
@@ -1020,7 +1026,7 @@ function exportXls(from,to){
     const ws1=XLSX.utils.aoa_to_sheet([[`기체 판매 실적 (기간 ${per})`],[],kh,...kpi,[],['합계','','','','',kpi.length]],{cellDates:true,dateNF:'yyyy-mm-dd'});
     ws1['!cols']=[14,18,18,14,26,14,12,12,14].map(w=>({wch:w}));ws1['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
     const ch=['납품일자','이름','연락처','주소','지역','이메일','기체','기체 신고번호','기체 시리얼 (검은색 DJI 명판)','제조번호','활성화일','납품가','진행 상태','신고 구분'];
-    const rows=all.map(r=>[dt(r.date),r.name||'',r.phone||'',r.address||'',r.region||'',r.email||'',mdl(r),r.regno||'',String(r.serial||r.os?.sn||'').trim(),r.mfg||'',dt(r.act),String(r.price||'').replace(/[^\d]/g,'')?+String(r.price).replace(/[^\d]/g,''):'',ST[r.status]||'',kindLabel(r)]);
+    const rows=all.map(r=>[dt(r.date),r.name||'',fmtPhone(r.phone||''),r.address||'',r.region||'',r.email||'',mdl(r),r.regno||'',String(r.serial||r.os?.sn||'').trim(),r.mfg||'',dt(r.act),String(r.price||'').replace(/[^\d]/g,'')?+String(r.price).replace(/[^\d]/g,''):'',ST[r.status]||'',kindLabel(r)]);
     const ws2=XLSX.utils.aoa_to_sheet([ch,...rows],{cellDates:true,dateNF:'yyyy-mm-dd'});
     ws2['!cols']=[12,12,15,34,10,24,10,16,28,22,12,14,14,10].map(w=>({wch:w}));
     for(const ws of [ws1,ws2])for(const k in ws){if(k[0]!=='!'&&ws[k].t==='d')ws[k].z='yyyy-mm-dd';if(ws===ws2&&/^L\d+$/.test(k)&&ws[k].t==='n')ws[k].z='#,##0'}
