@@ -75,6 +75,7 @@ tbody tr.mh:first-child td{padding-top:8px}
 .sg{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;margin:1px 2px 1px 0;white-space:nowrap}
 .sg.y{background:light-dark(#e3f6ec,#0f2c1d);color:var(--ok)}.sg.n{background:light-dark(#fde8e9,#3a1215);color:var(--warn)}
 .sg.q{background:var(--zone);color:var(--mute)}
+.sgline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}.sgline .mini{padding:4px 10px;font-size:12.5px}
 .drops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-top:10px}
 .drop{border:2px dashed var(--line);border-radius:8px;padding:14px;text-align:center;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;min-height:72px;display:grid;place-items:center}
 .drop.ok{border-style:solid;border-color:var(--ok);color:var(--ok)}
@@ -455,6 +456,9 @@ async function fileUrl(id){
   const env=JSON.parse(TD.decode(raw)),u8=await unseal(S.dek,env),u=URL.createObjectURL(new Blob([u8],{type:env.type||'application/octet-stream'}));fcache.set(id,u);return u;
 }
 function hydrate(){document.querySelectorAll('img[data-fid]:not([src])').forEach(async im=>{try{im.src=await fileUrl(im.dataset.fid)}catch{im.alt='불러오지 못했어요'}})}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dlfile]');if(!b)return;e.preventDefault();
+  try{const u=await fileUrl(b.dataset.dlfile),bl=await (await fetch(u)).blob();let nm=b.dataset.name||'서명본';
+    if(!/\.[a-z0-9]{2,5}$/i.test(nm))nm+=/pdf/.test(bl.type)?'.pdf':/png/.test(bl.type)?'.png':/jpe?g/.test(bl.type)?'.jpg':'.pdf';dl(nm,bl,bl.type)}catch(err){toast(err.message||'내려받지 못했어요')}});
 /* 첨부 보기: 새 창 제목과 '내려받기' 파일 이름을 고객 이름으로 (예: 홍길동_계약서 서명본.pdf) */
 const fileNm=l=>`${safe(draft?.name)}_${l}`;
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-open]');if(!a)return;e.preventDefault();const w=window.open('','_blank');
@@ -944,9 +948,10 @@ function signCell(r){
 }
 function signBox(){
   const g=draft.sign||{};
-  const one=(k,l)=>{const ok=!!g[k],f=g[k+'File'],u=okUrl(g[k+'Url']);return `<label class="tog" style="display:inline-flex;margin-right:14px"><input type="checkbox" data-signck="${k}"${ok?' checked':''}> ${l} 서명본 받음</label>${f?`<a href="#" data-open="${esc(f)}" data-name="${esc(fileNm(l+' 서명본'))}">보기</a>`:u?`<a href="${esc(u)}" target="_blank" rel="noopener">드라이브에서 보기</a>`:''}`};
-  const zones=openId?`<div class="drops"><label class="drop${g.c?' ok':''}" data-drop="c">계약서 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="c" hidden></label><label class="drop${g.p?' ok':''}" data-drop="p">서약서 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="p" hidden></label><label class="drop${g.w?' ok':''}" data-drop="w">위임장 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="w" hidden></label></div>`:'';
-  return `<fieldset><legend>서명본</legend><p style="margin:0">${one('c','계약서')}<br>${one('p','서약서')}<br>${one('w','위임장')}</p>${g.note?`<p class="hint">${esc(g.note)}</p>`:''}${zones}</fieldset>`;
+  const one=(k,l)=>{const ok=!!g[k],f=g[k+'File'],u=okUrl(g[k+'Url']),nm=fileNm(l+' 서명본');return `<div class="sgline"><label class="tog" style="display:inline-flex;margin-right:12px"><input type="checkbox" data-signck="${k}"${ok?' checked':''}> ${l} 서명본 받음</label>${f?`<a href="#" data-open="${esc(f)}" data-name="${esc(nm)}">보기</a><button type="button" class="mini" data-dlfile="${esc(f)}" data-name="${esc(nm)}">PDF 내려받기</button>`:u?`<a href="${esc(u)}" target="_blank" rel="noopener">드라이브에서 보기</a>`:''}</div>`};
+  const n=['c','p','w'].filter(k=>g[k]).length;
+  const zone=openId?`<label class="drop${g.c&&g.p&&g.w?' ok':''}" data-drop="all" style="margin:0 0 12px">계약서 · 서약서 · 위임장 서명본 제출<br><span class="hint">스캔한 PDF·사진을 여기에 끌어다 놓거나 눌러서 고르기 — 한 파일에 세 장이 묶여 있어도 서류별로 나눠서 붙여요 (${n}/3 받음)</span><input type="file" accept="application/pdf,image/*" data-pick="all" multiple hidden></label>`:'';
+  return `<fieldset><legend>서명본</legend>${zone}${one('c','계약서')}${one('p','서약서')}${one('w','위임장')}${g.note?`<p class="hint">${esc(g.note)}</p>`:''}</fieldset>`;
 }
 $('edBody').addEventListener('change',e=>{const k=e.target.dataset?.signck;if(!k)return;const g=draft.sign={...(draft.sign||{}),at:new Date().toISOString()};g[k]=e.target.checked;if(g.c&&g.p)draft.status=2;setDirty(true);renderEditor()});
 /* ---------- 서명본 끌어다 놓아 올리기 ---------- */
@@ -1032,8 +1037,8 @@ $('rows').addEventListener('dragover',e=>{const tr=e.target.closest('tr[data-id]
 $('rows').addEventListener('drop',e=>{const tr=e.target.closest('tr[data-id]');if(!tr||!hasFiles(e))return;e.preventDefault();e.stopPropagation();tr.classList.remove('over');$('dropHint').classList.remove('on');if(TAB==='ind')certUpload(tr.dataset.id,e.dataTransfer.files);else uploadSigned(tr.dataset.id,e.dataTransfer.files)});
 $('edBody').addEventListener('dragover',e=>{const z=e.target.closest('[data-drop]');if(!z||!hasFiles(e))return;e.preventDefault();z.classList.add('over')});
 $('edBody').addEventListener('dragleave',e=>{const z=e.target.closest('[data-drop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
-$('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(!z||!hasFiles(e))return;e.preventDefault();e.stopPropagation();z.classList.remove('over');if(dirty){toast('먼저 저장을 눌러 주세요');return}uploadSigned(openId,e.dataTransfer.files,e.dataTransfer.files.length===1?z.dataset.drop:null)});
-$('edBody').addEventListener('change',e=>{const p=e.target.dataset?.pick;if(!p)return;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(dirty){toast('먼저 저장을 눌러 주세요');return}uploadSigned(openId,fs.slice(0,1),p)});
+$('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(!z||!hasFiles(e))return;e.preventDefault();e.stopPropagation();z.classList.remove('over');if(dirty){toast('먼저 저장을 눌러 주세요');return}uploadSigned(openId,e.dataTransfer.files,z.dataset.drop!=='all'&&e.dataTransfer.files.length===1?z.dataset.drop:null)});
+$('edBody').addEventListener('change',e=>{const p=e.target.dataset?.pick;if(!p)return;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(dirty){toast('먼저 저장을 눌러 주세요');return}uploadSigned(openId,p==='all'?fs:fs.slice(0,1),p==='all'?null:p)});
 
 /* ---------- 옵션 사진 + 시리얼 자동 읽기 (사진은 이 브라우저 안에서만 읽어요) ---------- */
 let ocrWorker=null;
