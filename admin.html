@@ -1015,11 +1015,11 @@ function exportXls(from,to){
     const kh=['판매일','구매 딜러명(ex. T3S)','기체 종류(ex. T70P)','기체 박스 SN','기체 SN(ex. B25WN9xxxxx)','판매대수(ex. 1)','PSI 등록 여부','활성화 여부','비고'];
     const ws1=XLSX.utils.aoa_to_sheet([[`기체 판매 실적 (기간 ${per})`],[],kh,...kpi,[],['합계','','','','',kpi.length]],{cellDates:true,dateNF:'yyyy-mm-dd'});
     ws1['!cols']=[14,18,18,14,26,14,12,12,14].map(w=>({wch:w}));ws1['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
-    const ch=['납품일자','이름','연락처','주소','지역','이메일','기체','기체 시리얼','기체 신고번호','활성화일','납품가','진행 상태','신고 구분'];
-    const rows=all.map(r=>[dt(r.date),r.name||'',r.phone||'',r.address||'',r.region||'',r.email||'',mdl(r),snOf(r),r.regno||'',dt(r.act),String(r.price||'').replace(/[^\d]/g,'')?+String(r.price).replace(/[^\d]/g,''):'',ST[r.status]||'',kindLabel(r)]);
+    const ch=['납품일자','이름','연락처','주소','지역','이메일','기체','기체 신고번호','기체 시리얼 (검은색 DJI 명판)','제조번호','활성화일','납품가','진행 상태','신고 구분'];
+    const rows=all.map(r=>[dt(r.date),r.name||'',r.phone||'',r.address||'',r.region||'',r.email||'',mdl(r),r.regno||'',String(r.serial||r.os?.sn||'').trim(),r.mfg||'',dt(r.act),String(r.price||'').replace(/[^\d]/g,'')?+String(r.price).replace(/[^\d]/g,''):'',ST[r.status]||'',kindLabel(r)]);
     const ws2=XLSX.utils.aoa_to_sheet([ch,...rows],{cellDates:true,dateNF:'yyyy-mm-dd'});
-    ws2['!cols']=[12,12,15,34,10,24,10,22,16,12,14,14,10].map(w=>({wch:w}));
-    for(const ws of [ws1,ws2])for(const k in ws){if(k[0]!=='!'&&ws[k].t==='d')ws[k].z='yyyy-mm-dd';if(ws===ws2&&/^K\d+$/.test(k)&&ws[k].t==='n')ws[k].z='#,##0'}
+    ws2['!cols']=[12,12,15,34,10,24,10,16,28,22,12,14,14,10].map(w=>({wch:w}));
+    for(const ws of [ws1,ws2])for(const k in ws){if(k[0]!=='!'&&ws[k].t==='d')ws[k].z='yyyy-mm-dd';if(ws===ws2&&/^L\d+$/.test(k)&&ws[k].t==='n')ws[k].z='#,##0'}
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws1,'기체 판매');XLSX.utils.book_append_sheet(wb,ws2,'고객 목록');
     const t=new Date(),ymd=`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
     const tag=!from&&!to?'전체_'+ymd:`${(from||'처음').replace(/-/g,'')}-${(to||ymd).replace(/-/g,'')}`;
