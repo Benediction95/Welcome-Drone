@@ -785,7 +785,8 @@ function contractMap(r){
   const rows={model:r.model,serial:r.serial,regno:r.regno};
   for(const [k,v] of Object.entries(rows)){m['v_'+k]=v||'';m['q_'+k]=v?'1':''}
   for(const [k] of OPTS){const o=r.opts[k]||{};m['v_'+k]=o.v||'';m['q_'+k]=o.q||(o.v?'1':'')}
-  /* 계약서 양식은 배터리 4줄 — 계약서에는 배터리 1~4번만 들어가요 (5·6번은 홈페이지에만 기록) */
+  /* 계약서 양식은 배터리 4줄 — 5·6번은 4번 줄에 이어 적기 (시리얼은 ' / '로, 수량은 합쳐서) */
+  {const ex=['bat5','bat6'].map(k=>r.opts[k]||{}).filter(o=>o.v||o.q);if(ex.length){const vs=[m.v_bat4,...ex.map(o=>o.v||'')].filter(Boolean);const qs=[m.q_bat4,...ex.map(o=>o.q||(o.v?'1':''))].map(Number).filter(n=>n>0);m.v_bat4=vs.join(' / ');m.q_bat4=qs.length?String(qs.reduce((a,b)=>a+b,0)):''}}
   return m;
 }
 async function buildContract(r){
