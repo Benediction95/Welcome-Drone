@@ -931,21 +931,21 @@ $('btnBundle').addEventListener('click',()=>{const rs=[...sel].filter(id=>items.
 const okUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
 function signCell(r){
   if(!r.sign)return '<span class="sg q">확인 전</span>';
-  return `<span class="sg ${r.sign.c?'y':'n'}" title="계약서 서명본 ${r.sign.c?'있음':'없음'}">${r.sign.c?'✓':'✕'} 계약서</span><span class="sg ${r.sign.p?'y':'n'}" title="서약서 서명본 ${r.sign.p?'있음':'없음'}">${r.sign.p?'✓':'✕'} 서약서</span>`;
+  return `<span class="sg ${r.sign.c?'y':'n'}" title="계약서 서명본 ${r.sign.c?'있음':'없음'}">${r.sign.c?'✓':'✕'} 계약서</span><span class="sg ${r.sign.p?'y':'n'}" title="서약서 서명본 ${r.sign.p?'있음':'없음'}">${r.sign.p?'✓':'✕'} 서약서</span>${r.sign.w?'<span class="sg y" title="위임장 서명본 있음">✓ 위임장</span>':''}`;
 }
 function signBox(){
   const g=draft.sign||{};
   const one=(k,l)=>{const ok=!!g[k],f=g[k+'File'],u=okUrl(g[k+'Url']);return `<label class="tog" style="display:inline-flex;margin-right:14px"><input type="checkbox" data-signck="${k}"${ok?' checked':''}> ${l} 서명본 받음</label>${f?`<a href="#" data-open="${esc(f)}">보기</a>`:u?`<a href="${esc(u)}" target="_blank" rel="noopener">드라이브에서 보기</a>`:''}`};
-  const zones=openId?`<div class="drops"><label class="drop${g.c?' ok':''}" data-drop="c">계약서 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="c" hidden></label><label class="drop${g.p?' ok':''}" data-drop="p">서약서 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="p" hidden></label></div>`:'';
-  return `<fieldset><legend>서명본</legend><p style="margin:0">${one('c','계약서')}<br>${one('p','서약서')}</p>${g.note?`<p class="hint">${esc(g.note)}</p>`:''}${zones}</fieldset>`;
+  const zones=openId?`<div class="drops"><label class="drop${g.c?' ok':''}" data-drop="c">계약서 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="c" hidden></label><label class="drop${g.p?' ok':''}" data-drop="p">서약서 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="p" hidden></label><label class="drop${g.w?' ok':''}" data-drop="w">위임장 서명본 스캔을 여기에 끌어다 놓기<br><span class="hint">또는 눌러서 고르기 (PDF·사진)</span><input type="file" accept="application/pdf,image/*" data-pick="w" hidden></label></div>`:'';
+  return `<fieldset><legend>서명본</legend><p style="margin:0">${one('c','계약서')}<br>${one('p','서약서')}<br>${one('w','위임장')}</p>${g.note?`<p class="hint">${esc(g.note)}</p>`:''}${zones}</fieldset>`;
 }
 $('edBody').addEventListener('change',e=>{const k=e.target.dataset?.signck;if(!k)return;const g=draft.sign={...(draft.sign||{}),at:new Date().toISOString()};g[k]=e.target.checked;if(g.c&&g.p)draft.status=2;setDirty(true);renderEditor()});
 /* ---------- 서명본 끌어다 놓아 올리기 ---------- */
-const KIND={c:'한빛드론 상품매매계약서',p:'최종 사용자 및 최종 사용 서약서'};
+const KIND={c:'한빛드론 상품매매계약서',p:'최종 사용자 및 최종 사용 서약서',w:'대리인 위임장'};
 const extOf=f=>(f.name.match(/\.([a-z0-9]{2,5})$/i)||[])[1]?.toLowerCase()||(/pdf/.test(f.type)?'pdf':/png/.test(f.type)?'png':'jpg');
 const typeOf=f=>f.type||({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',heic:'image/heic'}[extOf(f)]||'application/octet-stream');
 const scanOk=f=>/pdf|image\//.test(typeOf(f));
-function guessKind(f){const n=f.name;if(/서약|최종\s*사용|end.?user/i.test(n))return 'p';if(/계약|매매|contract/i.test(n))return 'c';return null}
+function guessKind(f){const n=f.name;if(/위임|대리인/.test(n))return 'w';if(/서약|최종\s*사용|end.?user/i.test(n))return 'p';if(/계약|매매|contract/i.test(n))return 'c';return null}
 /* ---------- 스캔 한 파일에 서류 두 장 이상 → 서류별로 나눠서 붙이기 ---------- */
 const libs={};
 function loadJs(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete libs[src];no(new Error('나누기 도구를 불러오지 못했어요'))};document.head.appendChild(sc)}))}
@@ -958,7 +958,7 @@ async function pageKind(pdf,n){ /* 쪽 맨 위 제목만 잘라 읽어서 계약
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
     await pg.render({canvasContext:x,viewport:v2}).promise;
     const {data}=await w.recognize(c),t=(data.text||'').replace(/\s/g,'');
-    if(/서약|사용자|최종/.test(t))return 'p';if(/[계게]약|매매/.test(t))return 'c'}
+    if(/위임|대리인|대리권한|민원업무/.test(t))return 'w';if(/서약|사용자|최종/.test(t))return 'p';if(/[계게]약|매매/.test(t))return 'c'}
   return null}
 async function splitScan(f,forced){
   if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return null;
@@ -975,16 +975,16 @@ async function splitScan(f,forced){
   /* 제목이 있는 쪽에서 새 서류가 시작되고, 제목 없는 쪽은 앞 서류에 붙어요 */
   let groups=[];
   if(kinds[0]){for(let i=0;i<N;i++){if(kinds[i]&&(!groups.length||groups.at(-1).k!==kinds[i]))groups.push({k:kinds[i],pages:[i]});else groups.at(-1).pages.push(i)}}
-  const ok=groups.length===2&&groups[0].k!==groups[1].k;
+  const ok=groups.length>=2&&new Set(groups.map(g=>g.k)).size===groups.length;
   if(!ok){
     if(forced)return null; /* 한 서류 칸에 놓았으면 통째로 그 서류로 */
-    if(N===2){const k=await choose(`‘${f.name}’ 안에 두 장이 있어요. 1쪽은 어떤 서류인가요? (2쪽은 나머지 서류로 붙여요)`,[['서약서','p'],['계약서','c']]);if(!k)return [];groups=[{k,pages:[0]},{k:k==='c'?'p':'c',pages:[1]}]}
-    else{const k=await choose(`‘${f.name}’가 ${N}쪽인데 서류 제목을 못 읽었어요. 한 서류로 통째로 붙일까요?`,[['서약서로','p'],['계약서로','c']]);if(!k)return [];return [{f,k}]}
+    if(N===2){const k=await choose(`‘${f.name}’ 안에 두 장이 있어요. 1쪽은 어떤 서류인가요? (2쪽은 나머지 서류로 붙여요)`,[['서약서','p'],['계약서','c'],['위임장','w']]);if(!k)return [];const k2=k==='c'?'p':k==='p'?'c':await choose(`2쪽은 어떤 서류인가요?`,[['계약서','c'],['서약서','p']]);if(!k2)return [];groups=[{k,pages:[0]},{k:k2,pages:[1]}]}
+    else{const k=await choose(`‘${f.name}’가 ${N}쪽인데 서류 제목을 못 읽었어요. 한 서류로 통째로 붙일까요?`,[['서약서로','p'],['계약서로','c'],['위임장으로','w']]);if(!k)return [];return [{f,k}]}
   }
   const base=f.name.replace(/\.pdf$/i,''),out=[];
   for(const g of groups){const d=await PDFLib.PDFDocument.create(),ps=await d.copyPages(src,g.pages);ps.forEach(x=>d.addPage(x));
-    const nm=`${base}_${g.k==='c'?'계약서':'서약서'}.pdf`;out.push({f:new File([await d.save()],nm,{type:'application/pdf'}),k:g.k,pages:g.pages.map(i=>i+1)})}
-  toast(out.map(o=>`${o.k==='c'?'계약서':'서약서'} ${o.pages.join('·')}쪽`).join(', ')+' 로 나눴어요');
+    const nm=`${base}_${({c:'계약서',p:'서약서',w:'위임장'})[g.k]}.pdf`;out.push({f:new File([await d.save()],nm,{type:'application/pdf'}),k:g.k,pages:g.pages.map(i=>i+1)})}
+  toast(out.map(o=>`${({c:'계약서',p:'서약서',w:'위임장'})[o.k]} ${o.pages.join('·')}쪽`).join(', ')+' 로 나눴어요');
   return out}
 let uploading=false;
 async function uploadSigned(id,files,forced){
@@ -1001,7 +1001,7 @@ async function uploadSigned(id,files,forced){
   for(const f of files){
     let k=forced||guessKind(f);
     if(!k&&files.length===2&&plan.length===1)k=plan[0].k==='c'?'p':'c';
-    if(!k)k=await choose(`‘${f.name}’은 어떤 서류의 서명본인가요? (${r.name})`,[['서약서','p'],['계약서','c']]);
+    if(!k)k=await choose(`‘${f.name}’은 어떤 서류의 서명본인가요? (${r.name})`,[['서약서','p'],['계약서','c'],['위임장','w']]);
     if(!k)return;plan.push({f,k});
   }
   uploading=true;
@@ -1011,7 +1011,7 @@ async function uploadSigned(id,files,forced){
     g.at=new Date().toISOString();
     const cur=items.get(id),st=g.c&&g.p?2:Math.max(1,cur.status??0);
     await put(id,{...cur,sign:g,status:st});
-    toast(g.c&&g.p?`${r.name} 고객 서명본이 모두 보관됐어요`:`올렸어요. ${g.c?'서약서':'계약서'} 서명본이 아직 없어요.`);
+    toast(g.c&&g.p?`${r.name} 고객 계약서·서약서 서명본이 모두 보관됐어요`+(g.w?' (위임장 포함)':''):`올렸어요. ${[!g.c&&'계약서',!g.p&&'서약서'].filter(Boolean).join('·')} 서명본이 아직 없어요.`);
     if(openId===id&&draft){if(!dirty){const c2=items.get(id);draft={...JSON.parse(JSON.stringify(c2)),opts:c2.opts||{},photos:c2.photos||[]}}else{draft.sign=g;draft.status=st}renderEditor()}
   }catch(e){toast(e.message||'올리지 못했어요')}finally{uploading=false}
 }
