@@ -351,13 +351,13 @@ const num=v=>{const n=Number(String(v??'').replace(/[^\d.-]/g,''));return isFini
 const STATUS=['작성 중','서류 출력함','서명본 보관 완료'];
 const OPTS=[['nozzle','옵션노즐'],['charger','충전기'],['spreader','입제살포기'],['adapter','충전 어댑터'],['bat1','배터리 1'],['bat2','배터리 2'],['bat3','배터리 3'],['bat4','배터리 4'],['bat5','배터리 5'],['bat6','배터리 6']];
 const SECTIONS=[
- ['고객 정보',[['name','이름 (개인/법인명)','text'],['phone','연락처','tel'],['address','납품 주소 (서약서 거주지)','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email'],['djiid','DJI ID','text','비우면 이메일을 넣어요'],['onestop','드론원스톱 아이디','text']]],
+ ['고객 정보',[['name','이름 (개인/법인명)','text'],['birth','생년월일','date','위임장·원스톱 신고에 써요'],['phone','연락처','tel'],['address','납품 주소 (서약서 거주지)','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email'],['djiid','DJI ID','text','비우면 이메일을 넣어요'],['onestop','드론원스톱 아이디','text']]],
  ['기체',[['date','납품일자 (계약일자)','date'],['model','모델명 (기체종류)','text'],['serial','기체 시리얼 (검은색 DJI 명판)','text'],['regno','기체 신고번호','text','드론원스톱 민원 처리 내역과 맞춰 보세요'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['mfg','제조번호','text'],['act','활성화일','date'],['ean','DJI EAN','text'],['dereg','신고 구분 (신규 · 말소 · 변경 · 이전)','dereg']]],
  ['금액 · 계약',[['price','총금액 (납품가)','text'],['deposit','계약금','text'],['middle','중도금','text'],['no','계약 번호','text'],['manager','담당자','text'],['seller','매도인','text'],['status','진행 상태','status']]]
 ];
 const DEF={manager:'최 용 진',seller:'이 미 진',status:0,priceAuto:true};
 const IND_SECTIONS=[
- ['소유자 · 업체',[['name','소유자 · 업체명','text'],['contact','담당자','text'],['phone','연락처','tel'],['address','주소','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email']]],
+ ['소유자 · 업체',[['name','소유자 · 업체명','text'],['birth','생년월일 · 법인설립일','date','위임장·원스톱 신고에 써요'],['contact','담당자','text'],['phone','연락처','tel'],['address','주소','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email']]],
  ['기체',[['date','납품 · 신고일','date'],['model','기체 모델','text'],['serial','제작번호 (시리얼)','text'],['regno','기체 신고번호','text'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['prod','제작일','date'],['use','용도','text'],['keep','보관처','text'],['dereg','신고 구분 (신규 · 말소 · 변경 · 이전)','dereg']]],
  ['금액',[['price','납품가','text']]]
 ];
