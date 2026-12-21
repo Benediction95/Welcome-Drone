@@ -44,6 +44,7 @@ header button.pri{background:#fff;color:#1240e0;border-color:#fff}
     <button class="pri" id="btnNew" type="button">+ 신규 작성</button>
     <button id="btnImport" class="agri-only" type="button">엑셀 불러오기</button>
     <input id="fileXlsx" type="file" accept=".xlsx,.xls" hidden>
+    <button id="btnXls" class="agri-only" type="button" title="기체 판매(KPI 양식)와 전체 고객 목록을 엑셀로 내려받아요">엑셀 내려받기</button>
     <button id="btnKpi" class="agri-only" type="button" title="T3S 하반기 KPI 엑셀을 고르면 기체 판매 시트를 채워서 내려받아요">KPI 엑셀 채우기</button>
     <input id="fileKpi" type="file" accept=".xlsx" hidden>
     <button id="btnSet" type="button">설정</button>
@@ -983,6 +984,29 @@ $('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-camdrop]
 /* ---------- 엑셀 불러오기 ---------- */
 /* ---------- T3S 하반기 KPI 엑셀 '기체 판매' 시트 채우기 (고른 엑셀 파일 그대로, 서식 유지) ---------- */
 const KPI={from:'2026-07-01',to:'2026-12-11',dealer:'T3S',first:8,last:507};
+/* ---------- 엑셀 내려받기: ① 기체 판매 (T3S KPI 양식 칸 그대로, 수집 기간분) ② 전체 고객 ---------- */
+$('btnXls').addEventListener('click',()=>{
+  if(TAB!=='agri')return;
+  try{
+    const all=[...DB.agri.values()].filter(r=>!r.hidden).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.serial||'').localeCompare(String(b.serial||'')));
+    const dt=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):''};
+    const mdl=r=>String(r.model||'').replace(/^DJI\s*/i,'');
+    const ST=['작성 중','서류 출력함','서명본 보관 완료'];
+    const kpi=all.filter(r=>r.date&&r.date>=KPI.from&&r.date<=KPI.to).map(r=>[dt(r.date),KPI.dealer,mdl(r),'',r.serial||'',1,'',r.act?'O':'X',r.serial?'':'시리얼 미기재']);
+    const kh=['판매일','구매 딜러명(ex. T3S)','기체 종류(ex. T70P)','기체 박스 SN','기체 SN(ex. B25WN9xxxxx)','판매대수(ex. 1)','PSI 등록 여부','활성화 여부','비고'];
+    const ws1=XLSX.utils.aoa_to_sheet([[`기체 판매 실적 (수집 기간 ${KPI.from} ~ ${KPI.to})`],[],kh,...kpi,[],['합계','','','','',kpi.length]],{cellDates:true,dateNF:'yyyy-mm-dd'});
+    ws1['!cols']=[14,18,18,14,26,14,12,12,14].map(w=>({wch:w}));ws1['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
+    const ch=['납품일자','이름','연락처','주소','지역','이메일','기체','기체 시리얼','기체 신고번호','활성화일','납품가','진행 상태'];
+    const rows=all.map(r=>[dt(r.date),r.name||'',r.phone||'',r.address||'',r.region||'',r.email||'',mdl(r),r.serial||'',r.regno||'',dt(r.act),String(r.price||'').replace(/[^\d]/g,'')?+String(r.price).replace(/[^\d]/g,''):'',ST[r.status]||'']);
+    const ws2=XLSX.utils.aoa_to_sheet([ch,...rows],{cellDates:true,dateNF:'yyyy-mm-dd'});
+    ws2['!cols']=[12,12,15,34,10,24,10,22,16,12,14,14].map(w=>({wch:w}));
+    for(const ws of [ws1,ws2])for(const k in ws){if(k[0]!=='!'&&ws[k].t==='d')ws[k].z='yyyy-mm-dd';if(ws===ws2&&/^K\d+$/.test(k)&&ws[k].t==='n')ws[k].z='#,##0'}
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws1,'기체 판매');XLSX.utils.book_append_sheet(wb,ws2,'전체 고객');
+    const t=new Date(),ymd=`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
+    XLSX.writeFile(wb,`웰컴드론_농업용_기체판매_${ymd}.xlsx`,{cellDates:true});
+    toast(`엑셀을 내려받았어요 — 기체 판매 ${kpi.length}대 · 전체 고객 ${rows.length}건`)
+  }catch(err){toast(err.message||'엑셀을 만들지 못했어요')}
+});
 $('btnKpi').addEventListener('click',()=>{if(TAB!=='agri')return;$('fileKpi').click()});
 $('fileKpi').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
