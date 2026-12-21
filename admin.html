@@ -56,6 +56,7 @@ header button.pri{background:#fff;color:#1240e0;border-color:#fff}
   <div class="stat"><b id="sYear">–</b><span id="sYearL">올해 납품</span></div>
   <div class="stat"><b id="sTodo" style="color:var(--warn)">–</b><span id="sTodoL">서명본 빠진 고객</span></div>
   <div class="stat"><b id="sSum">–</b><span id="sSumL">납품가 합계</span></div>
+  <div class="stat"><b id="sDer">–</b><span id="sDerL">말소 건</span></div>
 </div></div>
 
 <style>
@@ -508,12 +509,13 @@ function osSt(r){const st=r.os?.st;return st?`<span class="chip ${st==='처리�
 function render(){
   const IND=TAB==='ind',every=[...items.values()],all=every.filter(r=>!r.hidden),ty=String(new Date().getFullYear());
   $('tnA').textContent=[...DB.agri.values()].filter(r=>!r.hidden).length;$('tnI').textContent=[...DB.ind.values()].filter(r=>!r.hidden).length;
-  $('sCount').textContent=all.length+(IND?'대':'건');$('sCountL').textContent=IND?'등록 산업용 기체':'등록 고객 (납품 건)';const hn=every.length-all.length;$('hidN').textContent=hn?'('+hn+')':'';
-  $('sYear').textContent=all.filter(r=>yearOf(r)===ty).length+(IND?'대':'건');$('sYearL').textContent=ty+(IND?'년 신고·납품':'년 납품');
+  const der=all.filter(isDereg),live=IND?all:all.filter(r=>!isDereg(r));$('sDer').textContent=der.length+(IND?'대':'건');$('sDerL').textContent=IND?'말소 기체':'말소 건 (납품 · 납품가에서 뺌)';
+  $('sCount').textContent=live.length+(IND?'대':'건');$('sCountL').textContent=IND?'등록 산업용 기체':'등록 고객 (납품 건)';const hn=every.length-all.length;$('hidN').textContent=hn?'('+hn+')':'';
+  $('sYear').textContent=live.filter(r=>yearOf(r)===ty).length+(IND?'대':'건');$('sYearL').textContent=ty+(IND?'년 신고·납품':'년 납품');
   if(IND){$('sTodo').textContent=all.filter(r=>!r.cert?.id).length+'대';$('sTodoL').textContent='신고증명서 없는 기체'}
-  else{$('sTodo').textContent=all.filter(r=>r.sign?!(r.sign.c&&r.sign.p):(r.status??0)<2).length+'건';
+  else{$('sTodo').textContent=live.filter(r=>r.sign?!(r.sign.c&&r.sign.p):(r.status??0)<2).length+'건';
     const at=all.map(r=>r.sign?.at||'').sort().pop();$('sTodoL').textContent='서명본 빠진 고객'+(at?' (확인 '+at.slice(5,10).replace('-','/')+')':'')}
-  $('sSum').textContent=IND?all.filter(r=>r.os?.st==='처리완료').length+'대':won(all.reduce((s,r)=>s+(num(r.price)||0),0))+'원';$('sSumL').textContent=IND?'드론원스톱 신고 처리완료':'납품가 합계';
+  $('sSum').textContent=IND?all.filter(r=>r.os?.st==='처리완료').length+'대':won(live.reduce((s,r)=>s+(num(r.price)||0),0))+'원';$('sSumL').textContent=IND?'드론원스톱 신고 처리완료':'납품가 합계';
   const ys=[...new Set(every.map(yearOf).filter(Boolean))].sort().reverse(),cur=$('fYear').value;
   $('fYear').innerHTML='<option value="">전체 연도</option>'+ys.map(y=>`<option${y===cur?' selected':''}>${esc(y)}</option>`).join('');
   const H=IND?['순번','날짜','소유자 · 업체','기체','신청번호','지역','신고 상태','신고증명서','사진']:['순번','납품일자','고객','기체','신청번호','지역','납품가','상태','서명본','신고증명서','사진'];
@@ -999,7 +1001,8 @@ $('btnXls').addEventListener('click',()=>{
     const dt=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):''};
     const mdl=r=>String(r.model||'').replace(/^DJI\s*/i,'');
     const ST=['작성 중','서류 출력함','서명본 보관 완료'];
-    const kpi=all.filter(r=>r.date&&r.date>=KPI.from&&r.date<=KPI.to).map(r=>[dt(r.date),KPI.dealer,mdl(r),'',snOf(r),1,'',r.act?'O':'X',snOf(r)?'':'시리얼 미기재']);
+    const kpiDer=all.filter(r=>r.date&&r.date>=KPI.from&&r.date<=KPI.to&&isDereg(r)).length;
+    const kpi=all.filter(r=>r.date&&r.date>=KPI.from&&r.date<=KPI.to&&!isDereg(r)).map(r=>[dt(r.date),KPI.dealer,mdl(r),'',snOf(r),1,'',r.act?'O':'X',snOf(r)?'':'시리얼 미기재']);
     const kh=['판매일','구매 딜러명(ex. T3S)','기체 종류(ex. T70P)','기체 박스 SN','기체 SN(ex. B25WN9xxxxx)','판매대수(ex. 1)','PSI 등록 여부','활성화 여부','비고'];
     const ws1=XLSX.utils.aoa_to_sheet([[`기체 판매 실적 (수집 기간 ${KPI.from} ~ ${KPI.to})`],[],kh,...kpi,[],['합계','','','','',kpi.length]],{cellDates:true,dateNF:'yyyy-mm-dd'});
     ws1['!cols']=[14,18,18,14,26,14,12,12,14].map(w=>({wch:w}));ws1['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
@@ -1011,7 +1014,7 @@ $('btnXls').addEventListener('click',()=>{
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws1,'기체 판매');XLSX.utils.book_append_sheet(wb,ws2,'전체 고객');
     const t=new Date(),ymd=`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
     XLSX.writeFile(wb,`웰컴드론_농업용_기체판매_${ymd}.xlsx`,{cellDates:true});
-    toast(`엑셀을 내려받았어요 — 기체 판매 ${kpi.length}대 · 전체 고객 ${rows.length}건`)
+    toast(`엑셀을 내려받았어요 — 기체 판매 ${kpi.length}대${kpiDer?` (말소 ${kpiDer}건 뺌)`:''} · 전체 고객 ${rows.length}건`)
   }catch(err){toast(err.message||'엑셀을 만들지 못했어요')}
 });
 $('btnKpi').addEventListener('click',()=>{if(TAB!=='agri')return;$('fileKpi').click()});
@@ -1022,7 +1025,8 @@ $('fileKpi').addEventListener('change',async e=>{
     const sheetPath=name=>{const m=wbx.match(new RegExp('<sheet[^>]*name="'+name+'"[^>]*r:id="([^"]+)"'));if(!m)return null;const t=rels.match(new RegExp('Id="'+m[1]+'"[^>]*Target="([^"]+)"'))||rels.match(new RegExp('Target="([^"]+)"[^>]*Id="'+m[1]+'"'));return t?'xl/'+t[1].replace(/^\/?xl\//,''):null};
     const sp=sheetPath('기체 판매');if(!sp)throw new Error("이 엑셀에 '기체 판매' 시트가 없어요");
     const per=(wbx.match(/수집 기간[^<]*/)||[])[0];
-    const list=[...DB.agri.values()].filter(r=>!r.hidden&&r.date&&r.date>=KPI.from&&r.date<=KPI.to).sort((a,b)=>String(a.date).localeCompare(b.date)||snOf(a).localeCompare(snOf(b)));
+    const inKpi=[...DB.agri.values()].filter(r=>!r.hidden&&r.date&&r.date>=KPI.from&&r.date<=KPI.to),nDer=inKpi.filter(isDereg).length;
+    const list=inKpi.filter(r=>!isDereg(r)).sort((a,b)=>String(a.date).localeCompare(b.date)||snOf(a).localeCompare(snOf(b)));
     if(!list.length){toast('2026-07-01 ~ 2026-12-11 납품 기록이 없어요');return}
     if(list.length>KPI.last-KPI.first+1)throw new Error('줄이 모자라요');
     let x=await zip.file(sp).async('string');
@@ -1043,7 +1047,7 @@ $('fileKpi').addEventListener('change',async e=>{
     const out=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
     dl(f.name.replace(/\.xlsx$/i,'')+'_기체판매채움.xlsx',out,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     const noAct=list.filter(r=>!r.act).length,noSn=list.filter(r=>!snOf(r)).length;
-    toast(`기체 판매 ${list.length}대를 채웠어요`+(noAct?` · 활성화일 없는 ${noAct}대는 X`:'')+(noSn?` · 시리얼 없는 ${noSn}대는 비고에 표시`:''))
+    toast(`기체 판매 ${list.length}대를 채웠어요`+(nDer?` · 말소 ${nDer}건은 뺌`:'')+(noAct?` · 활성화일 없는 ${noAct}대는 X`:'')+(noSn?` · 시리얼 없는 ${noSn}대는 비고에 표시`:''))
   }catch(err){toast(err.message||'KPI 엑셀을 채우지 못했어요')}
 });
 $('btnImport').addEventListener('click',()=>{if(TAB!=='agri')return;$('fileXlsx').click()});
