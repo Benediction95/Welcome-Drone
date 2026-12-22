@@ -48,6 +48,14 @@ function kimg(w, f, d, cls, gen) {
 const tintOf = (cls, gen) => setOf(cls, gen) ? null : CLS_TINT[cls] || null;
 const ok = i => i && i.complete && i.naturalWidth > 0;
 for (let v = 0; v < 6; v++) for (const k of ['tree', 'rock', 'snowtree', 'deadtree', 'tomb']) loadSoft(`${k}_${v}`, `assets/props/${k}_${v}.png`);
+let NPCPX = {}; fetch('assets/npc/px.json').then(r => r.ok ? r.json() : {}).then(a => { NPCPX = a || {}; }).catch(() => {});
+// 마을 사람: 손그림 도트 그림은 정확히 k배로 또렷하게
+function drawNpcImg(im, a, k, fx, fy) {
+  const w = im.width * (k || 1), h = im.height * (k || 1);
+  let x = fx - a[0], y = fy - a[1];
+  if (k) { x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2; g.imageSmoothingEnabled = false; }
+  castShadow(im, 0, 0, im.width, im.height, x, y, w, h, fx, fy); g.drawImage(im, x, y, w, h); g.imageSmoothingEnabled = true;
+}
 let NPCANCH = {}; fetch('assets/npc/anchors.json').then(r => r.ok ? r.json() : {}).then(a => { NPCANCH = a; for (const k of Object.keys(a)) for (let d = 0; d < 8; d++) load(`npc:${k}_${d}`, `assets/npc/${k}_idle_${d}.png`); }).catch(() => {});
 let STANCH = {}; fetch('assets/props/struct_anchors.json').then(r => r.ok ? r.json() : {}).then(a => { STANCH = a; for (const k of Object.keys(a)) (k.startsWith('vship_') || k === 'ship_0' ? load : loadSoft)('st:' + k, `assets/props/${k}.${a[k][2] || 'png'}`); }).catch(() => {});
 let BG = null, WALLS = [], ANCH = { tree: [112, 344], rock: [64, 80] }, WM = null;
@@ -707,7 +715,7 @@ function draw() {
       else if (it.k === 'npc') {
       const n = it.n, sr = NPC_SPRITE[n.role] || n.role, im = img[`npc:${sr}_${n.dir}`], a = NPCANCH[sr], s2 = toScreen(n.x, n.y);
       shadow(s2.x, s2.y + TH / 2, 10);
-      if (ok(im) && a) { castShadow(im, 0, 0, im.width, im.height, s2.x - a[0], s2.y + TH / 2 - a[1], im.width, im.height, s2.x, s2.y + TH / 2); g.drawImage(im, s2.x - a[0], s2.y + TH / 2 - a[1]); }
+      if (ok(im) && a) drawNpcImg(im, a, NPCPX[sr], s2.x, s2.y + TH / 2);
       else { g.fillStyle = '#665'; g.fillRect(s2.x - 7, s2.y - 30, 14, 46); }
       tag(n.name, s2.x, s2.y + TH / 2 - 84, '#9fe0a0', 12, true);
     }
@@ -721,7 +729,7 @@ function draw() {
     else if (it.k === 'npc') {
       const n = it.n, sr = NPC_SPRITE[n.role] || n.role, im = img[`npc:${sr}_${n.dir}`], a = NPCANCH[sr], s2 = toScreen(n.x, n.y);
       shadow(s2.x, s2.y + TH / 2, 10);
-      if (ok(im) && a) { castShadow(im, 0, 0, im.width, im.height, s2.x - a[0], s2.y + TH / 2 - a[1], im.width, im.height, s2.x, s2.y + TH / 2); g.drawImage(im, s2.x - a[0], s2.y + TH / 2 - a[1]); }
+      if (ok(im) && a) drawNpcImg(im, a, NPCPX[sr], s2.x, s2.y + TH / 2);
       else { g.fillStyle = '#665'; g.fillRect(s2.x - 7, s2.y - 30, 14, 46); }
       tag(n.name, s2.x, s2.y + TH / 2 - 84, '#9fe0a0', 12, true);
     }
