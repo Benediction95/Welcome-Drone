@@ -533,5 +533,80 @@
 "s": 108,
 "cx": 54,
 "foot": 82.5
+},
+"tf_stars/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_ember/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_drum/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_lion/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_giant/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_warcry/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_hawk/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_radiance/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_angel/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_shadowblade/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_viper/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_storm/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_dragoon/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_frenzy/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_bear/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
 }
 }
