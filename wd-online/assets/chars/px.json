@@ -373,5 +373,165 @@
 "s": 108,
 "cx": 54,
 "foot": 82.5
+},
+"lancer_m/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_m/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_f/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_f/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_f/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_f/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_f/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_f/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_f/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_m/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_m/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_m/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_m/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_m/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_m/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_m/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_f/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_f/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_f/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_f/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_f/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_f/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"berserker_f/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_wolf/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_edge/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_crescent/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_rock/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_isle/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_ice/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_gale/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_kingfisher/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"tf_shade/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
 }
 }
