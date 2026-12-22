@@ -33,7 +33,7 @@ const KLOADED = {};
 let CHARSETS = []; fetch('assets/chars/index.json').then(r => r.ok ? r.json() : []).then(a => { CHARSETS = a; setTimeout(() => typeof preloadPv === 'function' && preloadPv(), 0); }).catch(() => {});
 const CLS_TINT = { rogue: 'brightness(0.55) saturate(0.4)', lancer: 'sepia(0.3) hue-rotate(180deg) saturate(0.6)', berserker: 'sepia(0.6) saturate(1.5) hue-rotate(-25deg) brightness(0.85)', warrior: 'sepia(0.45) saturate(1.25) hue-rotate(-12deg) brightness(0.92)', archer: 'sepia(0.4) hue-rotate(45deg) saturate(0.75) brightness(0.88)', paladin: 'brightness(1.15) saturate(0.6) contrast(1.05)' };
 // 손그림 도트로 새로 그린 묶음: 작은 그림을 정확히 2배(점 하나 = 화면 점 2×2)로 또렷하게 그림
-let PXCHAR = {}; fetch('assets/chars/px.json').then(r => r.ok ? r.json() : {}).then(a => { PXCHAR = a || {}; }).catch(() => {});
+let PXCHAR = {}; fetch('assets/chars/px.json').then(r => r.ok ? r.json() : {}).then(a => { PXCHAR = a || {}; setTimeout(() => typeof preloadPv === 'function' && CHARSETS.length && preloadPv(), 0); }).catch(() => {});
 const setOf = (cls, gen) => { const k = `${cls || 'knight'}_${gen || 'm'}`; return CHARSETS.includes(k) ? k : null; };
 function kset(w, set) {
   const key = (set || 'k') + ':' + w; if (KLOADED[key]) return; KLOADED[key] = 1;
@@ -273,7 +273,9 @@ function charSum(c) { c = c || {}; return { level: c.level || 1, cls: c.cls || '
 function wBase(t) { if (!t) return 'longsword'; const d = DATA && DATA.weapons && DATA.weapons[t]; return (d && d.base) || t.replace(/_t\d+$/, ''); }
 // 캐릭터 고르는 화면용 미리보기: 직업·성별마다 한 장(서 있는 모습 8방향 × 무기 7종)을 미리 받아 둠 → 직업을 바꿔도 바로 뜸
 const PV_W = ['shortsword', 'longsword', 'greatsword', 'axe', 'spear', 'bow', 'crossbow'], PV = {};
-function preloadPv() { for (const s of CHARSETS) if (!PV[s] && !s.startsWith('tf_')) { PV[s] = new Image(); PV[s].onload = () => { if (!$('charmake').hidden) mkRender(); }; PV[s].src = `assets/chars/pv/${s}.webp`; } }
+const PVX = {};   // 손그림 도트 미리보기 묶음 (칸 108, 가로 8방향 × 세로 무기 7종)
+function preloadPv() { for (const s of CHARSETS) if (!PVX[s] && !s.startsWith('tf_') && Object.keys(PXCHAR).some(k => k.startsWith(s + '/'))) { PVX[s] = new Image(); PVX[s].onload = () => { if (!$('charmake').hidden) mkRender(); }; PVX[s].src = `assets/chars/pv/${s}_px.png?v=${window.WDV || ''}`; }
+  for (const s of CHARSETS) if (!PV[s] && !s.startsWith('tf_')) { PV[s] = new Image(); PV[s].onload = () => { if (!$('charmake').hidden) mkRender(); }; PV[s].src = `assets/chars/pv/${s}.webp`; } }
 function drawFig(cv, sum, dir, scale = 1) {
   const x = cv.getContext('2d');
   const set = setOf(sum.cls, sum.gender), sh = set && PV[set], row = PV_W.indexOf(sum.weapon);
@@ -281,6 +283,14 @@ function drawFig(cv, sum, dir, scale = 1) {
   if (!(ok(sh) && row >= 0) && !ok(im)) { if (set) preloadPv(); return; }   // 아직 안 받았으면 앞 그림을 그대로 둠
   x.clearRect(0, 0, cv.width, cv.height);
   const S = 215 * scale, tint = tintOf(sum.cls, sum.gender);
+  const px = set && PXCHAR[`${set}/${sum.weapon}`], pvx = set && PVX[set];
+  if (px && ok(pvx) && row >= 0) {   // 손그림 도트: 점이 또렷하게 정수 배로
+    const k = Math.max(1, Math.round(2 * scale)), Sx = px.s * k;
+    x.fillStyle = 'rgba(0,0,0,0.45)'; x.beginPath(); x.ellipse(cv.width / 2, cv.height - 28 * scale, 34 * scale, 11 * scale, 0, 0, 7); x.fill();
+    x.imageSmoothingEnabled = false;
+    x.drawImage(pvx, dir * px.s, row * px.s, px.s, px.s, Math.round(cv.width / 2 - px.cx * k), Math.round(cv.height - 28 * scale - px.foot * k), Sx, Sx);
+    x.imageSmoothingEnabled = true; return;
+  }
   x.fillStyle = 'rgba(0,0,0,0.45)'; x.beginPath(); x.ellipse(cv.width / 2, cv.height - 28 * scale, 34 * scale, 11 * scale, 0, 0, 7); x.fill();
   if (tint) x.filter = tint;
   if (im) x.drawImage(im, cv.width / 2 - S / 2, cv.height - 28 * scale - 157 * scale, S, S);
@@ -1414,7 +1424,7 @@ function drawPlayer(e, p) {
   if (ok(im)) {
     const hs = hitState(e.id, performance.now()); if (hs) { s.x += hs.ox; }
     // 그림 속 발바닥(160칸 그림의 117번째 줄 = 215 크기로 157)이 바닥 점(base)에 닿게
-    const px = !tfSet && PXCHAR[`${setOf(e.cls, e.gender)}/${w}`];
+    const px = PXCHAR[`${tfSet || setOf(e.cls, e.gender)}/${w}`];
     let L = s.x - 107.5, top = base - 157, SZ = 215;
     if (px) { SZ = px.s * 2; L = Math.round((s.x - px.cx * 2) / 2) * 2; top = Math.round((base - px.foot * 2) / 2) * 2; g.imageSmoothingEnabled = false; }
     castShadow(im, 0, 0, im.width, im.height, L, top, SZ, SZ, s.x, base); if (tint) g.filter = tint; g.drawImage(im, L, top, SZ, SZ); g.filter = 'none';

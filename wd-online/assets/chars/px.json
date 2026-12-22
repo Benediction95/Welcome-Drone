@@ -1,1 +1,27 @@
-{"knight_m/longsword": {"s": 108, "cx": 54, "foot": 82.5}}
+{
+"knight_m/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"knight_m/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"knight_m/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"knight_m/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"knight_m/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+}
+}
