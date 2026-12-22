@@ -258,5 +258,120 @@
 "s": 108,
 "cx": 54,
 "foot": 82.5
+},
+"warrior_f/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"warrior_f/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"warrior_f/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"warrior_f/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_m/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_m/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_m/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_m/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_m/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_m/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_m/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_f/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_f/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_f/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_f/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_f/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_f/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"paladin_f/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_m/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_m/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_m/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_m/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"lancer_m/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
 }
 }
