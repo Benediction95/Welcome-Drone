@@ -32,6 +32,8 @@ const KLOADED = {};
 // 직업·성별마다 그림 묶음(assets/chars/<직업>_<성별>/<무기>/). 아직 없는 묶음은 기사 그림을 씀
 let CHARSETS = []; fetch('assets/chars/index.json').then(r => r.ok ? r.json() : []).then(a => { CHARSETS = a; setTimeout(() => typeof preloadPv === 'function' && preloadPv(), 0); }).catch(() => {});
 const CLS_TINT = { rogue: 'brightness(0.55) saturate(0.4)', lancer: 'sepia(0.3) hue-rotate(180deg) saturate(0.6)', berserker: 'sepia(0.6) saturate(1.5) hue-rotate(-25deg) brightness(0.85)', warrior: 'sepia(0.45) saturate(1.25) hue-rotate(-12deg) brightness(0.92)', archer: 'sepia(0.4) hue-rotate(45deg) saturate(0.75) brightness(0.88)', paladin: 'brightness(1.15) saturate(0.6) contrast(1.05)' };
+// 손그림 도트로 새로 그린 묶음: 작은 그림을 정확히 2배(점 하나 = 화면 점 2×2)로 또렷하게 그림
+let PXCHAR = {}; fetch('assets/chars/px.json').then(r => r.ok ? r.json() : {}).then(a => { PXCHAR = a || {}; }).catch(() => {});
 const setOf = (cls, gen) => { const k = `${cls || 'knight'}_${gen || 'm'}`; return CHARSETS.includes(k) ? k : null; };
 function kset(w, set) {
   const key = (set || 'k') + ':' + w; if (KLOADED[key]) return; KLOADED[key] = 1;
@@ -1412,9 +1414,12 @@ function drawPlayer(e, p) {
   if (ok(im)) {
     const hs = hitState(e.id, performance.now()); if (hs) { s.x += hs.ox; }
     // 그림 속 발바닥(160칸 그림의 117번째 줄 = 215 크기로 157)이 바닥 점(base)에 닿게
-    const top = base - 157;
-    castShadow(im, 0, 0, im.width, im.height, s.x - 107.5, top, 215, 215, s.x, base); if (tint) g.filter = tint; g.drawImage(im, s.x - 107.5, top, 215, 215); g.filter = 'none';
-    if (hs && hs.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = hs.flash * 0.6; g.drawImage(im, s.x - 107.5, top, 215, 215); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+    const px = !tfSet && PXCHAR[`${setOf(e.cls, e.gender)}/${w}`];
+    let L = s.x - 107.5, top = base - 157, SZ = 215;
+    if (px) { SZ = px.s * 2; L = Math.round((s.x - px.cx * 2) / 2) * 2; top = Math.round((base - px.foot * 2) / 2) * 2; g.imageSmoothingEnabled = false; }
+    castShadow(im, 0, 0, im.width, im.height, L, top, SZ, SZ, s.x, base); if (tint) g.filter = tint; g.drawImage(im, L, top, SZ, SZ); g.filter = 'none';
+    if (hs && hs.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = hs.flash * 0.6; g.drawImage(im, L, top, SZ, SZ); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+    g.imageSmoothingEnabled = true;
     // 칼 궤적(검상)은 그리지 않음 — 동작만 보이게
   } else { g.fillStyle = '#888'; g.fillRect(s.x - 8, base - 50, 16, 50); }
   if (tf && !e.dead) { tfAura(e.tf, s.x, base, true); tfSwing(e, s.x, base); }
@@ -1453,14 +1458,16 @@ function drawMonster(e, p) {
     if (ok(im)) {
       const now = performance.now(), hs = hitState(e.id, now);
       if (hs) { c.x += hs.ox; c.y += hs.oy; }
-      const k2 = e.scale || 1, sx = e.dir * a.w, sy = POSE_ROW[pose] * a.h, dx0 = c.x - a.ax * k2, dy0 = c.y + TH / 2 - a.ay * k2;
+      const k2 = (e.scale || 1) * (a.px || 1), sx = e.dir * a.w, sy = POSE_ROW[pose] * a.h;
+      let dx0 = c.x - a.ax * k2, dy0 = c.y + TH / 2 - a.ay * k2;
+      if (a.px) { dx0 = Math.round(dx0 / 2) * 2; dy0 = Math.round(dy0 / 2) * 2; g.imageSmoothingEnabled = false; }   // 손그림 도트: 또렷하게
       if (e.dead) {   // 쓰러짐: 옆으로 넘어지며 어두워지다 사라짐
         if (!DEADAT[e.id]) { DEADAT[e.id] = now; if (now - lastStateAt < 400) SFX.at('mon_die', e.x, e.y, myEnt(), { rate: e.boss ? 0.7 : 0.9 + Math.random() * 0.5, vol: 0.7, gap: 80 }); } const da = Math.min(1, (now - DEADAT[e.id]) / 450), fade = Math.max(0, 1 - (now - DEADAT[e.id] - 500) / 700);
         if (fade <= 0) return;
         const fx_ = c.x, fy_ = c.y + TH / 2, side = e.dir < 4 ? 1 : -1;
         g.save(); g.translate(fx_, fy_); g.rotate(side * da * da * 1.35); g.scale(1, 1 - 0.25 * da); g.translate(-fx_, -fy_);
         g.globalAlpha = fade; g.filter = `brightness(${1 - 0.5 * da})`;
-        g.drawImage(im, sx, sy, a.w, a.h, dx0, dy0, a.w * k2, a.h * k2); g.filter = 'none'; g.restore(); g.globalAlpha = 1;
+        g.drawImage(im, sx, sy, a.w, a.h, dx0, dy0, a.w * k2, a.h * k2); g.filter = 'none'; g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = true;
         return;
       }
       delete DEADAT[e.id];
@@ -1471,6 +1478,7 @@ function drawMonster(e, p) {
         g.drawImage(im, sx, sy, a.w, a.h, dx0, dy0, a.w * k2, a.h * k2);
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       }
+      g.imageSmoothingEnabled = true;
       const top = c.y + TH / 2 - (a.ay - a.top) * k2;
       if (!e.dead) {
         if (!SET.names && !SET.bars) {}
