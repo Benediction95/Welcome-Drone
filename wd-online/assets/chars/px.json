@@ -98,5 +98,85 @@
 "s": 108,
 "cx": 54,
 "foot": 82.5
+},
+"archer_m/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"archer_f/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"archer_f/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"archer_f/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"archer_f/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"archer_f/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"archer_f/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"archer_f/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"rogue_m/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"rogue_m/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"rogue_m/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"rogue_m/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"rogue_m/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"rogue_m/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"rogue_m/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"rogue_f/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
 }
 }
