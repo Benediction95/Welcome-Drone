@@ -1031,7 +1031,7 @@ function drawWorldMap() {
       const t = performance.now() / 300; g.strokeStyle = 'rgba(180,20,10,0.9)'; g.lineWidth = 2;
       g.beginPath(); g.arc(p.x, p.y, 9 + Math.sin(t) * 3, 0, Math.PI * 2); g.stroke();
     }
-    g.fillStyle = mine ? '#b0140a' : pl.party ? '#2a7a2a' : pl.rec ? '#b07a10' : '#1e4a8c'; g.beginPath(); g.arc(p.x, p.y, mine ? 5 : 4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = mine ? '#b0140a' : pl.war ? '#e01818' : pl.party ? '#2a7a2a' : pl.rec ? '#b07a10' : '#1e4a8c'; g.beginPath(); g.arc(p.x, p.y, mine ? 5 : 4, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#f4e4c0'; g.lineWidth = 1.5; g.stroke();
     if (!mine) text(pl.name, p.x, p.y - 9, pl.party ? '#1e5a1e' : '#1e3a6c', 12, true);
   }
@@ -1444,7 +1444,7 @@ function drawPlayer(e, p) {
   if (tf && !e.dead) { tfAura(e.tf, s.x, base, true); tfSwing(e, s.x, base); }
   g.globalAlpha = 1;
   const self = e.id === state.me;
-  if (SET.names) { tag(`${e.name}`, s.x, base - 104, self ? '#ffffff' : (e.party || e.rec) ? '#7fb8ff' : '#ffd84a', 12, true); /* 파티원·영입한 사람은 파란 이름, 그 밖의 사람은 노란 이름 */ if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
+  if (SET.names || e.war) { tag(`${e.name}`, s.x, base - 104, self ? '#ffffff' : e.war ? '#ff4030' : (e.party || e.rec) ? '#7fb8ff' : '#ffd84a', 12, true);   /* 전쟁 중인 무리는 빨간 이름 */ /* 파티원·영입한 사람은 파란 이름, 그 밖의 사람은 노란 이름 */ if (e.clan) text(`[${e.clan}]`, s.x, base - 118, e.myClan || self ? '#7fd8ff' : '#e0a070', 11, true); }
   if (!self && !e.dead && SET.bars) hpBar(s.x, base - 100, e.hp, e.maxHp, '#3f8f3a');
   if (e.id === targetId && !e.dead) selRing(s.x, base, 0.85);
 }
@@ -2103,6 +2103,7 @@ cv.addEventListener('contextmenu', ev => {
     else items.push([`${esc(e.name)}님에게 영입 제안`, () => cmd({ t: 'recruit', name: e.name })]);
   } else if (!e.party && lead) items.push([`${esc(e.name)}님에게 파티 신청`, () => cmd({ t: 'partyInvite', name: e.name })]);
   if (e.party && pt && pt.leader === state.self.name) items.push([`${esc(e.name)}님 파티에서 내보내기`, () => cmd({ t: 'partyKick', name: e.name })]);
+  if (!e.party && !e.rec) items.push(e.war ? ['⚔ 전쟁 중인 무리예요', () => {}] : [`⚔ ${esc(e.name)}님 무리에 전쟁 선포`, () => cmd({ t: 'war', name: e.name })]);   // 상대 무리 전체와 전쟁
   items.push([`${esc(e.name)}님에게 귓속말`, () => { const c = $('chat'); c.value = `/귓 ${e.name} `; c.focus(); }]);
   showCtx(ev.clientX, ev.clientY, items);
 });
