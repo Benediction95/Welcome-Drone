@@ -2122,7 +2122,7 @@ function partyUi() {
   const s = state.self, pt = s.party, el = $('party');
   el.hidden = !pt;
   if (pt) {
-    const html = pt.members.filter(m => m.name !== s.name).map(m => `<div class="pm${m.dead ? ' dead' : ''}" data-n="${esc(m.name)}"><div class="nm"><span>${m.name === pt.leader ? '<i>♛</i>' : ''}${esc(m.name)}</span><span class="hint">Lv ${m.level} ${CLS[m.cls] ? CLS[m.cls][0] : ''}</span>${m.dead ? '' : `<button class="go" data-go="${esc(m.name)}" title="이 파티원 곁으로 순간이동 (금화 50 · 30초마다)">곁으로</button>`}</div><div class="bar"><b style="width:${Math.round(100 * Math.max(0, m.hp) / m.maxHp)}%"></b></div></div>`).join('')
+    const html = pt.members.filter(m => m.name !== s.name).map(m => `<div class="pm${m.dead ? ' dead' : ''}" data-n="${esc(m.name)}"><div class="nm"><span>${m.name === pt.leader ? '<i>♛</i>' : ''}${esc(m.name)}</span><span class="hint">Lv ${m.level} ${CLS[m.cls] ? CLS[m.cls][0] : ''}</span>${m.dead ? '' : `<button class="go" data-go="${esc(m.name)}" title="이 파티원 곁으로 순간이동 (금화 1,000 · 30초마다)">곁으로</button>`}</div><div class="bar"><b style="width:${Math.round(100 * Math.max(0, m.hp) / m.maxHp)}%"></b></div></div>`).join('')
       + (pt.leader === s.name ? '<div class="hint" style="margin-top:4px">사람을 오른쪽 단추로 눌러 더 부를 수 있어요</div>' : '');
     const L = $('partyList'); if (L.dataset.h !== html) { L.dataset.h = html; L.innerHTML = html; L.querySelectorAll('.pm').forEach(d => d.onclick = () => { const e = state.players.find(p => p.name === d.dataset.n); if (e) targetId = e.id; }); L.querySelectorAll('[data-go]').forEach(b => b.onclick = ev => { ev.stopPropagation(); cmd({ t: 'partyGoto', name: b.dataset.go }); }); }
   }
@@ -2869,8 +2869,8 @@ const ROLE_SAY = {
   merchant: '물약, 화살, 주문서, 스크롤 다 있소. 쓸모없는 물건은 내가 사 주지.',
   smith: '쇠는 불을 견뎌야 단단해지는 법이지. 주문서를 고르고 강화할 장비를 골라 보게. (+6 넘으면 사라질 수 있네)',
   keeper: '맡긴 물건은 어느 성 창고에서든 찾을 수 있소. 최대 40칸.',
-  priest: '같은 스크롤 세 장을 바치면, 한 단계 높은 스크롤로 축복해 드리지요(금화 100). 죽으면 이곳에서 깨어납니다.',
-  mage: '어디로 보내 드릴까요? 차원의 문은 성과 성 사이에만 열립니다. (금화 50)',
+  priest: '같은 스크롤 세 장을 바치면, 한 단계 높은 스크롤로 축복해 드리지요(금화 2,000). 죽으면 이곳에서 깨어납니다.',
+  mage: '어디로 보내 드릴까요? 차원의 문은 성과 성 사이에만 열립니다. (금화 1,000)',
   bounty: '사람을 쓰러뜨릴 때마다 현상금이 1씩 붙지. 현상금 붙은 놈을 잡으면 보상을 주겠네.',
   guard: '성 안에서는 칼을 뽑을 수 없소. 밖은… 몸조심하시오.',
   captain: '먼 바다로 모험을 떠나 보겠소? 금화 10,000개면 배를 내어 주지. 배를 빌리면 1분 동안 일행을 태우고 떠나오. 파티원과 영입한 동료까지 스무 명까지 탈 수 있소. 바다 괴물이 배로 기어오를 테니 배를 잘 지키시오!',
@@ -2917,7 +2917,7 @@ function renderNpc(force) {
       body += v.mine ? '<div class="btns"><button disabled>탔어요 · 출항을 기다리는 중</button></div>' : v.can ? '<div class="btns"><button data-a="voyboard" class="lit">탑승 요청</button></div>' : `<div class="hint">${esc(v.payer)}님의 파티원만 탈 수 있어요</div>`;
     } else if (v.st === 'sea') body += `<div class="hint">${esc(v.payer || '')}님 일행의 배가 바다에 나가 있어요. 돌아오면 다시 빌릴 수 있어요.</div>`;
     else body += `<div class="hint">순서: 모험 시작 → 모험지역 도착(바다 괴물) → 복귀 · 약 10분</div><div class="hint">보상: 많은 경험치·금화, 해적의 보물 상자, 가끔 휘장, 높은 단계에선 심해 군주 세트</div>
-      <div class="btns"><button data-a="voystart" class="lit">배 빌리기 (금화 ${(DATA && DATA.voyage ? DATA.voyage.fee : 10000).toLocaleString()})</button></div>`;
+      <div class="btns"><button data-a="voystart" class="lit">배 빌리기 (금화 ${(DATA && DATA.voyage ? DATA.voyage.fee : 30000).toLocaleString()})</button></div>`;
   }
   if (n.role === 'mage') body += `<div class="btns">${map.castles.filter(c => c.key !== n.castle).map(c => `<button data-a="tp" data-k="${c.key}">${c.name}</button>`).join('')}</div>`;
   if (n.role === 'bounty') {
