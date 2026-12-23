@@ -76,6 +76,7 @@ tbody tr.mh:first-child td{padding-top:8px}
 .sg.y{background:light-dark(#e3f6ec,#0f2c1d);color:var(--ok)}.sg.n{background:light-dark(#fde8e9,#3a1215);color:var(--warn)}
 .sg.q{background:var(--zone);color:var(--mute)}
 .chip.pf{border:1px solid currentColor;padding:1px 8px;border-radius:99px;margin-left:6px;color:#a8b0c0;vertical-align:middle}.chip.pf::before{display:none}.chip.pf.y{color:#e3c35c}
+.pkrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:4px 0 12px}.pkl{font-weight:700;margin-right:4px}.pk{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid var(--line,#2a2a30);border-radius:99px;cursor:pointer;font-size:13.5px}.pk input{margin:0}.pk.on{border-color:var(--blue,#d4af37);background:rgba(212,175,55,.12)}
 .sgline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}.sgline .mini{padding:4px 10px;font-size:12.5px}
 .drops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-top:10px}
 .drop{border:2px dashed var(--line);border-radius:8px;padding:14px;text-align:center;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;min-height:72px;display:grid;place-items:center}
@@ -627,7 +628,7 @@ function renderEditor(){
   h+=`<fieldset><legend>옵션 (계약서 구입 품목)</legend>${P&&Object.keys(P.bat).length>1?`<label style="max-width:320px;margin-bottom:10px">배터리 종류<select data-f="batType" id="f_batType">${Object.entries(P.bat).map(([n,u])=>`<option value="${esc(n)}"${(draft.batType||Object.keys(P.bat)[0])===n?' selected':''}>${esc(n)} · ${won(u)}원</option>`).join('')}</select></label>`:''}${P?'':'<p class="hint" style="margin:0 0 8px">위에서 기체를 고르면 품목마다 단가와 금액이 나와요.</p>'}${ocrAll?`<label class="drop ocr" data-ocr="all">명판 사진 여러 장을 여기에 끌어다 놓으면 시리얼을 읽어서 맞는 칸에 넣어요<br><span class="hint">줄마다 있는 ‘사진’ 버튼에 한 장씩 놓아도 돼요 · 눌러서 고르기</span><input type="file" accept="image/*" multiple data-ocrpick="all" hidden></label><p class="hint" id="ocrMsg" style="margin:6px 0 0"></p>`:''}<div class="scroll"><table class="opt"><thead><tr><th>품목</th><th>수량</th><th>제품 시리얼 / 내용</th><th class="amt">금액</th>${cam?'<th></th>':''}</tr></thead><tbody>${OPTS.map(([k,l])=>{const o=draft.opts[k]||{},n=pc(k);const nm=P?(/^bat/.test(k)?l:(OPTNAME[k]||l)):l;return `<tr><td>${esc(nm)}<span class="sub" id="unit_${k}"></span></td><td><input data-o="${k}" data-p="q" id="o_${k}_q" inputmode="numeric" value="${esc(o.q??'')}" aria-label="${l} 수량"></td><td><input data-o="${k}" data-p="v" id="o_${k}_v" value="${esc(o.v??'')}" aria-label="${l} 시리얼"${ocrChk.has(k)?' class="ocrchk" title="사진에서 읽은 값이에요 — 명판과 맞는지 확인해 주세요"':''}></td><td class="amt" id="amt_${k}"></td>${cam?`<td class="cam"><label class="camb${n?' has':''}" data-camdrop="${k}" title="${l} 사진을 끌어다 놓거나 눌러서 고르기${ocr?' — 시리얼을 읽어서 넣어요':''}">사진${n?' '+n:''}<input type="file" accept="image/*" data-ocrpick="${k}" hidden></label></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="3" style="text-align:right;font-weight:700">옵션 합계</td><td class="amt" id="amt_sum" style="font-weight:800"></td>${cam?'<td></td>':''}</tr></tfoot></table></div></fieldset>`;
   h+=`<fieldset><legend>특이사항</legend><textarea data-f="note" id="f_note" rows="4">${esc(draft.note||'')}</textarea></fieldset>`;
   h+=`<fieldset><legend>사진 · 자료</legend><div class="photos" id="phs">${(draft.photos||[]).map((p,i)=>photoHtml(p,i)).join('')}${assets?'<label class="addph" for="phIn">+ 사진·PDF 추가</label>':''}</div><input type="file" id="phIn" accept="image/*,application/pdf" multiple hidden></fieldset>`;
-  h+=`${osBox()}${certBox()}<div class="docs"><h3>서류 만들기</h3><div class="hint" id="docHint"></div><p class="miss" id="miss"></p><div class="row"><button class="pri" type="button" id="mkContract">계약서 (한글)</button><button class="pri" type="button" id="mkPledge">서약서 (워드)</button><button class="pri" type="button" id="mkProxy">위임장 (한글)</button><button type="button" id="mkBundle">둘 다 날짜 폴더로 압축</button><button type="button" id="mkPrint" title="계약서·서약서·위임장을 파일로 열지 않고 바로 인쇄해요">세 서류 바로 인쇄</button></div>${draft.driveUrl&&/^https:\/\//.test(draft.driveUrl)?`<p class="hint" style="margin:8px 0 0">드라이브에 넣은 적 있어요${draft.driveAt?' ('+esc(draft.driveAt.slice(0,10))+')':''} · <a href="${esc(draft.driveUrl)}" target="_blank" rel="noopener">날짜 폴더 열기</a></p>`:''}</div>${signBox()}`;
+  h+=`${osBox()}${certBox()}<div class="docs"><h3>서류 만들기</h3><div class="hint" id="docHint"></div><p class="miss" id="miss"></p>${proxyPick()}<div class="row"><button class="pri" type="button" id="mkContract">계약서 (한글)</button><button class="pri" type="button" id="mkPledge">서약서 (워드)</button><button class="pri" type="button" id="mkProxy">위임장 (한글)</button><button type="button" id="mkBundle">둘 다 날짜 폴더로 압축</button><button type="button" id="mkPrint" title="계약서·서약서·위임장을 파일로 열지 않고 바로 인쇄해요">세 서류 바로 인쇄</button></div>${draft.driveUrl&&/^https:\/\//.test(draft.driveUrl)?`<p class="hint" style="margin:8px 0 0">드라이브에 넣은 적 있어요${draft.driveAt?' ('+esc(draft.driveAt.slice(0,10))+')':''} · <a href="${esc(draft.driveUrl)}" target="_blank" rel="noopener">날짜 폴더 열기</a></p>`:''}</div>${signBox()}`;
   $('edBody').innerHTML=h;updDocHint();setDirty(dirty);updCalc();hydrate();
 }
 function updCalc(){
@@ -652,7 +653,7 @@ function indHtml(){
   let h=IND_SECTIONS.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="grid">${fs.map(fieldHtml).join('')}</div></fieldset>`).join('');
   h+=`<fieldset><legend>특이사항</legend><textarea data-f="note" id="f_note" rows="4">${esc(draft.note||'')}</textarea></fieldset>`;
   h+=`<fieldset><legend>사진 · 자료</legend><div class="photos" id="phs">${(draft.photos||[]).map((p,i)=>photoHtml(p,i)).join('')}<label class="addph" for="phIn">+ 사진·PDF 추가</label></div><input type="file" id="phIn" accept="image/*,application/pdf" multiple hidden></fieldset>`;
-  return h+certBox()+osBox()+'<div class="docs"><h3>서류 만들기</h3><div class="row"><button class="pri" type="button" id="mkProxy">위임장 (한글)</button></div></div>';
+  return h+certBox()+osBox()+'<div class="docs"><h3>서류 만들기</h3>'+proxyPick()+'<div class="row"><button class="pri" type="button" id="mkProxy">위임장 (한글)</button></div></div>';
 }
 const f8=v=>/^\d{8}$/.test(String(v||''))?String(v).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'):(v||'');
 function osBox(){
@@ -696,6 +697,7 @@ function setDirty(v){dirty=v;$('dirty').textContent=v?'저장 안 됨':'';hotSna
 $('edBody').addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.f==='modelSel'){if(t.value==='__other'){draft._other=true;if(PRICE[draft.model])draft.model=''}else{draft._other=false;draft.model=t.value}setDirty(true);renderEditor();$('f_modelSel')?.focus();return}
+  if(t.dataset.pk!==undefined){draft.proxyKind=t.dataset.pk;setDirty(true);document.querySelectorAll('.pk').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));return}
   if(t.dataset.f==='batType'){draft.batType=t.value;setDirty(true);updCalc();return}
   if(t.dataset.f==='price')draft.priceAuto=false;
   if(t.dataset.f==='deposit'||t.dataset.f==='middle')draft.depAuto=false;
@@ -829,7 +831,7 @@ async function buildProxy(r){
   const nm=String(r.name||'').trim(),sp=/^[가-힣]{2,4}$/.test(nm)?[...nm].join('   '):nm;
   const b=String(r.birth||'').match(/^(\d{4})-(\d{2})-(\d{2})/),birth=b?`${b[1]}년 ${b[2]}월 ${b[3]}일`:'  년 월 일';
   const ph=fmtPhone(r.phone||'').replace(/-/g,' - ');
-  const k=kindLabel(r)||'신규',ck=w=>w?'V':' ';
+  const pk=proxyKind(r),ck=w=>w?'V':' ';
   const t=new Date();
   put('<hp:t>     ㅇ   ㅇ   ㅇ</hp:t>',`<hp:t>     ${xesc(sp)}</hp:t>`);
   put('<hp:t>  년 월 일</hp:t>',`<hp:t>  ${xesc(birth)}</hp:t>`);
@@ -837,19 +839,25 @@ async function buildProxy(r){
    if(i<0||j<0||j-i>800)throw new Error('위임장 주소 자리를 못 찾았어요');
    if(r.address)x=x.slice(0,j)+`<hp:run charPrIDRef="12"><hp:t>  ${xesc(r.address)}</hp:t></hp:run>`+x.slice(j+e.length)}
   put('<hp:t>  010 – 0000 - 0000</hp:t>',`<hp:t>  ${xesc(ph||'010 - 0000 - 0000')}</hp:t>`);
-  put('<hp:t>초경량비행장치 신규 신고 [   ]</hp:t>',`<hp:t>초경량비행장치 신규 신고 [ ${ck(k==='신규')} ]</hp:t>`);
-  put('<hp:t>초경량비행장치 변경·이전 신고 [ V ]</hp:t>',`<hp:t>초경량비행장치 변경·이전 신고 [ ${ck(/변경|이전/.test(k))} ]</hp:t>`);
-  put('<hp:t>초경량비행장치 말소 신고 [   ]</hp:t>',`<hp:t>초경량비행장치 말소 신고 [ ${ck(k==='말소')} ]</hp:t>`);
+  put('<hp:t>초경량비행장치 신규 신고 [   ]</hp:t>',`<hp:t>초경량비행장치 신규 신고 [ ${ck(pk==='n')} ]</hp:t>`);
+  put('<hp:t>초경량비행장치 변경·이전 신고 [ V ]</hp:t>',`<hp:t>초경량비행장치 변경·이전 신고 [ ${ck(pk==='c')} ]</hp:t>`);
+  put('<hp:t>초경량비행장치 말소 신고 [   ]</hp:t>',`<hp:t>초경량비행장치 말소 신고 [ ${ck(pk==='d')} ]</hp:t>`);
+  put('<hp:t>초경량비행장치 재교부 [   ]</hp:t>',`<hp:t>초경량비행장치 재교부 [ ${ck(pk==='r')} ]</hp:t>`);
   put('<hp:t>                                            2026 년  00 월    00 일</hp:t>',`<hp:t>                                            ${t.getFullYear()} 년  ${String(t.getMonth()+1).padStart(2,'0')} 월    ${String(t.getDate()).padStart(2,'0')} 일</hp:t>`);
   put('<hp:t>    ㅇ   ㅇ   ㅇ      </hp:t>',`<hp:t>    ${xesc(sp)}      </hp:t>`);
   z.file(p,x);z.file('mimetype',await z.file('mimetype').async('uint8array'),{compression:'STORE'});
   return z.generateAsync({type:'uint8array',compression:'DEFLATE'});
 }
 /* ---------- 세 서류 바로 인쇄 (계약서·서약서·위임장을 양식 모양 그대로 인쇄용 화면으로 그려서 인쇄 창 열기) ---------- */
+/* 위임장 민원 체크: 직접 고른 값이 먼저, '자동'이면 신고 구분대로 (기록 없으면 신규) */
+const PK=[['','자동 (신고 구분대로)'],['n','신규 신고'],['c','변경·이전 신고'],['d','말소 신고'],['r','재교부']];
+function proxyKind(r){if(r.proxyKind)return r.proxyKind;const k=kindLabel(r)||'신규';return k==='말소'?'d':/변경|이전/.test(k)?'c':'n'}
+function proxyPick(){const v=draft.proxyKind||'',auto=PK.find(x=>x[0]===proxyKind({...draft,proxyKind:''}))[1];
+  return `<div class="pkrow"><span class="pkl">위임장 민원 체크</span>${PK.map(([k,l])=>`<label class="pk${v===k?' on':''}"><input type="radio" name="pk" data-pk="${k}"${v===k?' checked':''}> ${k?l:`자동 — ${auto}`}</label>`).join('')}</div>`}
 function proxyVals(r){const nm=String(r.name||'').trim(),sp=/^[가-힣]{2,4}$/.test(nm)?[...nm].join('   '):nm;
-  const b=String(r.birth||'').match(/^(\d{4})-(\d{2})-(\d{2})/),k=kindLabel(r)||'신규',t=new Date();
+  const b=String(r.birth||'').match(/^(\d{4})-(\d{2})-(\d{2})/),pk=proxyKind(r),t=new Date();
   return {name:sp,birth:b?`${b[1]}년 ${b[2]}월 ${b[3]}일`:'년 월 일',addr:r.address||'',phone:fmtPhone(r.phone||'').replace(/-/g,' - ')||'010 - 0000 - 0000',
-    n:k==='신규',c:/변경|이전/.test(k),d:k==='말소',y:t.getFullYear(),m:String(t.getMonth()+1).padStart(2,'0'),dd:String(t.getDate()).padStart(2,'0')}}
+    n:pk==='n',c:pk==='c',d:pk==='d',rr:pk==='r',y:t.getFullYear(),m:String(t.getMonth()+1).padStart(2,'0'),dd:String(t.getDate()).padStart(2,'0')}}
 function printHtml(r){
   const e=xesc,m=contractMap(r),t=ymd(r.date),pv=proxyVals(r),V=k=>e(m[k]??'');
   const item=(lab,k)=>`<tr><td colspan="2" class="c">${lab}</td><td class="c">${V('q_'+k)}</td><td colspan="5">${V('v_'+k)}</td></tr>`;
@@ -896,7 +904,7 @@ function printHtml(r){
    <tr><td colspan="2">주소<br><span class="in">충남 보령시 보령북로 81</span></td></tr></table>
    <table class="t px" style="margin-top:3px"><colgroup><col style="width:11%"><col style="width:50%"><col style="width:10%"><col style="width:29%"></colgroup>
    <tr><td rowspan="2" class="c">민원사항</td><td class="c">민 &nbsp; 원 &nbsp; 명</td><td class="c">발급통수</td><td class="c">비고</td></tr>
-   <tr><td>초경량비행장치 신규 신고 [ ${ck(pv.n)} ]<br>초경량비행장치 변경·이전 신고 [ ${ck(pv.c)} ]<br>초경량비행장치 말소 신고 [ ${ck(pv.d)} ]<br>초경량비행장치 재교부 [ &nbsp;&nbsp; ]<br><br>※ 위의 예시 중 해당 민원에 V 표시</td><td class="c">1</td><td class="c">초경량비행장치 신고를 위한<br>민원 업무 대리 권한 위임</td></tr></table>
+   <tr><td>초경량비행장치 신규 신고 [ ${ck(pv.n)} ]<br>초경량비행장치 변경·이전 신고 [ ${ck(pv.c)} ]<br>초경량비행장치 말소 신고 [ ${ck(pv.d)} ]<br>초경량비행장치 재교부 [ ${ck(pv.rr)} ]<br><br>※ 위의 예시 중 해당 민원에 V 표시</td><td class="c">1</td><td class="c">초경량비행장치 신고를 위한<br>민원 업무 대리 권한 위임</td></tr></table>
    <p class="c" style="margin:14px 0 26px">위 위임하는 사람은 위 위임받는 사람에게 위 민원사항에 대한 신청 및 교부에 관한 모든 권한을 위임합니다.</p>
    <p class="rt">${pv.y} 년 &nbsp; ${pv.m} 월 &nbsp;&nbsp; ${pv.dd} 일</p>
    <p class="rt" style="margin:14px 0 20px">위임하는 사람<span class="bl">(소유자)</span> &nbsp;&nbsp; ${e(pv.name)} &nbsp;&nbsp;&nbsp; <span class="gr">(서명 또는 인)</span></p>
