@@ -849,9 +849,9 @@ async function buildProxy(r){
   return z.generateAsync({type:'uint8array',compression:'DEFLATE'});
 }
 /* ---------- 세 서류 바로 인쇄 (계약서·서약서·위임장을 양식 모양 그대로 인쇄용 화면으로 그려서 인쇄 창 열기) ---------- */
-/* 위임장 민원 체크: 직접 고른 값이 먼저, '자동'이면 신고 구분대로 (기록 없으면 신규) */
-const PK=[['','자동 (신고 구분대로)'],['n','신규 신고'],['c','변경·이전 신고'],['d','말소 신고'],['r','재교부']];
-function proxyKind(r){if(r.proxyKind)return r.proxyKind;const k=kindLabel(r)||'신규';return k==='말소'?'d':/변경|이전/.test(k)?'c':'n'}
+/* 위임장 민원 체크: 직접 고른 값이 먼저, '자동'이면 변경·이전 */
+const PK=[['','자동'],['n','신규 신고'],['c','변경·이전 신고'],['d','말소 신고'],['r','재교부']];
+function proxyKind(r){return r.proxyKind||'c'} /* 자동 = 변경·이전 (사용자 요청 2026-12-23) */
 function proxyPick(){const v=draft.proxyKind||'',auto=PK.find(x=>x[0]===proxyKind({...draft,proxyKind:''}))[1];
   return `<div class="pkrow"><span class="pkl">위임장 민원 체크</span>${PK.map(([k,l])=>`<label class="pk${v===k?' on':''}"><input type="radio" name="pk" data-pk="${k}"${v===k?' checked':''}> ${k?l:`자동 — ${auto}`}</label>`).join('')}</div>`}
 function proxyVals(r){const nm=String(r.name||'').trim(),sp=/^[가-힣]{2,4}$/.test(nm)?[...nm].join('   '):nm;
