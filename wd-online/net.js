@@ -8,10 +8,12 @@
 const Net = (() => {
   const URL = 'https://riofikbgbshumjdkbbmu.supabase.co';
   const KEY = 'sb_publishable_EH1mqLV6-T1gvEDYdYxOTQ_MpBv03C6';
-  const ROOM_MAX = 30;
-  const MARKET = '노점방';
-  const MARKET_MAX = 200;   // 노점방만 최대 200명
-  const maxOf = name => name === MARKET ? MARKET_MAX : ROOM_MAX;   // 늘 맨 위에 있는 방: 모두 시작의 성에서 노점을 염   // 한 방 최대 30명 (사람 + AI)
+  // 방 만들기 대신 정해진 채널: 일반 채널 5개(각 200명) + 노점 채널 3개(각 100명, 시작의 성 노점 거리)
+  const CHANNELS = ['1 채널', '2 채널', '3 채널', '4 채널', '5 채널'], ROOM_MAX = 200;
+  const MARKETS = ['노점 1채널', '노점 2채널', '노점 3채널'], MARKET_MAX = 100;
+  const isMarket = name => MARKETS.includes(name);
+  const isChannel = name => CHANNELS.includes(name) || isMarket(name);
+  const maxOf = name => isMarket(name) ? MARKET_MAX : ROOM_MAX;
   const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
   const sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 30 } } });
   let emit = () => {};
@@ -96,32 +98,16 @@ const Net = (() => {
   function hostsOf() { const m = new Map(); for (const p of presenceList()) if (p.host && p.room) { const o = m.get(p.room); if (!o || p.ts > o.ts) m.set(p.room, p); } return m; }
   // ---------- AI 유저: 지금 접속 중인 AI 목록과 AI가 연 방 ----------
   let AI = { online: 0, bots: [] }, aiTimer = null;
-  const AI_ROOM_NAMES = { low: ['초보 사냥 같이해요', '말하는섬 향수', '물약 나눔방', '아무나 오세요', '초원 오크 사냥', '숲 파티 구함', '느긋하게 사냥'], mid: ['사막 중간보스 잡으러', '혈맹원 모집', '설원 원정대', '강화 구경 오세요', '고룡 토벌대 모집', '밤샘 사냥', '아무나 오세요'], high: ['+5 이상만', '해안 파티', '묘지 정예 사냥', '화산 고렙방', '고룡 토벌대 모집', '밤샘 사냥', '혈맹원 모집'] };
   async function refreshAI() { try { AI = await rpc('wd_bots_lobby', {}) || AI; rpc('wd_bots_tick', {}).catch(() => {}); } catch (e) {} if (!room) sendRooms(); }
-  function aiRooms() {   // 접속 중 AI를 차례대로 묶어 방을 만듦 (10분마다 바뀌고 모두에게 같게 보임)
-    const out = [], B = AI.bots || []; let i = 0, k = 0;
-    const bucket = Math.floor(Date.now() / 600000);
-    while (i < B.length && out.length < 7) {
-      const tick = Math.floor(Date.now() / 60000);   // 1분마다 몇 명씩 들어오고 나감
-      const n = 15 + ((tick * 3 + k * 7) % 11), members = B.slice(i, i + n); i += 25;
-      if (!members.length) break;
-      const avg = members.reduce((a, b) => a + b.level, 0) / members.length;
-      const L = AI_ROOM_NAMES[avg < 15 ? 'low' : avg < 32 ? 'mid' : 'high'], nm = L[(bucket * 3 + k * 5) % L.length]; k++;
-      if (out.some(o => o.name === nm)) continue;
-      out.push({ name: nm, count: members.length, max: ROOM_MAX, locked: false, people: members.map(b => b.name), ai: true, avg: Math.round(avg) });
-    }
-    return out;
+  function sendRooms() {   // 정해진 채널 8개. 아무도 안 열었으면(방장 없음) AI만 있는 채널로 보여 주고, 누르면 내가 열어 방장이 됨
+    const hosts = hostsOf(), mins = new Date().getMinutes();
+    const one = (name, i, mk) => {
+      const h = hosts.get(name);
+      if (h) return { name, count: Math.min(maxOf(name), (h.people || [h.id]).length + (h.ai || 0)), max: maxOf(name), locked: false, people: h.people || [h.id], market: mk };
+      return { name, count: (mk ? 60 : 70) + ((mins * 7 + i * 13) % (mk ? 21 : 31)), max: maxOf(name), locked: false, people: [], market: mk };
+    };
+    emit({ t: 'rooms', rooms: [...CHANNELS.map((n, i) => one(n, i, false)), ...MARKETS.map((n, i) => one(n, i + 5, true))], online: (AI.online || 0) + presenceList().length });
   }
-  function sendRooms() {
-    const real = [...hostsOf().values()].map(h => ({ name: h.room, count: Math.min(maxOf(h.room), (h.people || [h.id]).length + (h.ai || 0)), max: maxOf(h.room), locked: !!h.locked, people: h.people || [h.id] }));
-    const ai = aiRooms().filter(a => !real.some(r => r.name === a.name) && a.name !== MARKET);
-    let mk = real.find(r => r.name === MARKET);
-    if (mk) real.splice(real.indexOf(mk), 1);
-    else mk = { name: MARKET, count: 110 + (new Date().getMinutes() * 7) % 21, max: MARKET_MAX, locked: false, people: [] };
-    mk.market = true;
-    emit({ t: 'rooms', rooms: [mk, ...real, ...ai], online: (AI.online || 0) + presenceList().length });
-  }
-
   // ---------- 방 채널: 신호 주고받기 ----------
   function openRoomChannel(name) {
     const ch = sb.channel('wd-room:' + name, { config: { broadcast: { self: false } } });
@@ -136,14 +122,14 @@ const Net = (() => {
     r.isHost = true; r.hostId = me.id; r.peers = new Map();
     r.worker = new Worker('hostw.js?v=' + (window.WDV || Date.now()));   // 새로 올린 세상 코드가 바로 쓰이게
     r.worker.onmessage = e => hostFromWorker(r, e.data);
-    if (r.name === MARKET) r.worker.postMessage({ t: 'mode', market: true });   // 노점방: 시작의 성 노점 거리
+    if (isMarket(r.name)) r.worker.postMessage({ t: 'mode', market: true });   // 노점 채널: 시작의 성 노점 거리
     r.worker.postMessage({ t: 'join', id: me.id, char: myChar, local: true });
     // 이 방에 올 AI: AI 방이면 그 사람들 먼저, 나머지는 내 레벨과 비슷한 AI 위주로
     { const lv = (myChar && myChar.level) || 1, B = (AI.bots || []).filter(b => !(r.aiPeople || []).includes(b.name));
       const near = B.filter(b => Math.abs(b.level - lv) <= 8), far = B.filter(b => Math.abs(b.level - lv) > 8);
       const pickN = (a, n) => a.slice().sort(() => Math.random() - 0.5).slice(0, n);
       const first = (AI.bots || []).filter(b => (r.aiPeople || []).includes(b.name));
-      r.worker.postMessage({ t: 'bots', first, list: [...pickN(near, 30), ...pickN(far, 20)] }); }
+      r.worker.postMessage({ t: 'bots', first, list: [...pickN(near, 90), ...pickN(far, 60)] }); }   // 채널이 넓어져 AI도 넉넉히
     if (!r.members.includes(me.id)) r.members.unshift(me.id); else { r.members = [me.id, ...r.members.filter(x => x !== me.id)]; }
     r.rankTimer = setInterval(() => rpc('wd_ranking', {}).then(list => r.worker && r.worker.postMessage({ t: 'ranking', list })).catch(() => {}), 30000);
     rpc('wd_ranking', {}).then(list => r.worker && r.worker.postMessage({ t: 'ranking', list })).catch(() => {});
@@ -182,7 +168,7 @@ const Net = (() => {
   function hostHello(r, m) {
     const id = m.from;
     if (r.pw && r.pw !== m.pw) return sig({ k: 'deny', to: id, text: '방 비밀번호가 틀렸어요' });
-    if (!r.members.includes(id) && r.members.length + (r.name === MARKET ? 0 : Math.max(0, (r.botCount || 0) - 5)) >= maxOf(r.name)) return sig({ k: 'deny', to: id, text: `방이 꽉 찼어요 (최대 ${maxOf(r.name)}명)` });
+    if (!r.members.includes(id) && r.members.length + (isMarket(r.name) ? 0 : Math.max(0, (r.botCount || 0) - 20)) >= maxOf(r.name)) return sig({ k: 'deny', to: id, text: `방이 꽉 찼어요 (최대 ${maxOf(r.name)}명)` });
     const old = r.peers.get(id); if (old) closePeer(old);
     const p = { id, char: m.char, admin: !!m.admin, ready: false, relay: false };
     r.peers.set(id, p);
@@ -308,8 +294,8 @@ const Net = (() => {
 
   // ---------- 방 만들기 / 들어가기 / 나가기 ----------
   async function createRoom(name, pw, aiPeople) {
-    name = String(name || '').trim().slice(0, 16); pw = String(pw || '').slice(0, 16);
-    if (!name) return emit({ t: 'error', text: '방 이름을 적어 주세요' });
+    name = String(name || '').trim(); pw = '';
+    if (!isChannel(name)) return emit({ t: 'error', text: '이제 방은 만들 수 없어요. 목록에서 채널을 골라 주세요' });
     await lobbyReady;
     if (hostsOf().has(name)) return emit({ t: 'error', text: '같은 이름의 방이 이미 있어요' });
     const { ch, ready } = openRoomChannel(name);
@@ -320,7 +306,7 @@ const Net = (() => {
   }
   async function joinRoom(name, pw) {
     await lobbyReady;
-    if (!hostsOf().has(name)) { if (name === MARKET) return createRoom(name, '', []); const a = aiRooms().find(x => x.name === name); if (a) return createRoom(name, '', a.people); return emit({ t: 'error', text: '없어진 방이에요' }); }
+    if (!hostsOf().has(name)) { if (isChannel(name)) return createRoom(name, '', []); return emit({ t: 'error', text: '없는 채널이에요' }); }
     const { ch, ready } = openRoomChannel(name);
     const r = room = { name, pw: String(pw || ''), ch, members: [], announced: false };
     await ready;

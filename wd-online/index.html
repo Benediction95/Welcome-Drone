@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <title>WD Online</title>
-<link rel="stylesheet" href="style.css?v=1798007692">
+<link rel="stylesheet" href="style.css?v=1798008798">
 </head>
 <body>
 <div id="login" class="frame">
@@ -43,7 +43,7 @@
 
 <div id="lobby" class="frame" hidden>
   <div class="lhead"><h2>대기실</h2><div id="mychar"></div><button id="btnCharSel" class="ghost small">캐릭터 선택으로</button></div>
-  <div class="ltabs"><span data-lt="rooms" class="on">방 목록</span><span data-lt="market">거래시장</span></div>
+  <div class="ltabs"><span data-lt="rooms" class="on">채널</span><span data-lt="market">거래시장</span></div>
   <div id="lt_market" hidden>
     <div class="mtop"><span id="mGold"></span><span id="mProc"></span><button id="mClaim" class="small">대금 받기</button><span id="mLive"><i></i>실시간</span><span id="mTotal" class="hint"></span><input id="mFind" placeholder="물건 이름 찾기"></div>
     <div class="mwrap3">
@@ -79,17 +79,12 @@
   </div>
   <div class="cols" id="lt_rooms">
     <div class="list">
-      <div class="title">열린 방 <span class="hint">(최대 8명)</span> <span id="online" class="hint" style="float:right;color:#9be3a0"></span></div>
+      <div class="title">채널 <span id="online" class="hint" style="float:right;color:#9be3a0"></span></div>
       <div id="roomlist"></div>
     </div>
     <div class="make">
-      <div class="title">방 만들기</div>
-      <input id="rname" placeholder="방 이름" maxlength="16">
-      <input id="rpw" placeholder="비밀번호 (없으면 비워 두기)" maxlength="16">
-      <button id="btnMake">방 만들기</button>
-      <div class="title" style="margin-top:16px">방 참가</div>
-      <input id="jpw" placeholder="잠긴 방 비밀번호" maxlength="16">
-      <div class="hint">목록에서 방을 클릭하면 들어가요</div>
+      <div class="title">채널 안내</div>
+      <div class="hint" style="line-height:1.7">일반 채널 5개 · 한 채널에 200명까지<br>노점 채널 3개 · 한 채널에 100명까지 (시작의 성 노점 거리)<br><br>목록에서 채널을 누르면 들어가요.<br>친구와 같은 채널에 들어가면 함께 놀 수 있어요.</div>
       <div id="rmsg"></div>
     </div>
   </div>
@@ -174,13 +169,13 @@
     <div class="menu"><button class="lit" data-w="charWin" title="캐릭터 (C)"><svg viewBox="0 0 24 24"><path d="M12 3c-4.4 0-7 3.2-7 7.5V15l2 2v3h3v-4h4v4h3v-3l2-2v-4.5C19 6.2 16.4 3 12 3zm-4.5 9.5h9v1.6h-9z"/></svg></button><button class="lit" data-w="inv" title="소지품 (I)"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1.2 3.2C17.6 7.6 20 11 20 14.5 20 18.6 16.6 21 12 21s-8-2.4-8-6.5C4 11 6.4 7.6 10.2 6.2zm1 6v2h4V9z"/></svg></button><button class="lit" data-w="map" title="대륙 지도 (M)"><svg viewBox="0 0 24 24"><path d="M3 5l5.5-2 7 2.5L21 3.5v15.5l-5.5 2-7-2.5L3 20.5zm6 .6v11.3l6 2.1V7.7z"/></svg></button><button class="lit" data-w="roster" title="이 방 사람들 (P)"><svg viewBox="0 0 24 24"><path d="M8 11a3.2 3.2 0 110-6.4A3.2 3.2 0 018 11zm8 0a3.2 3.2 0 110-6.4A3.2 3.2 0 0116 11zM2 19c0-3.3 2.7-6 6-6s6 2.7 6 6zm11.3 0c-.2-2.3-1.3-4.3-3-5.5.9-.3 1.8-.5 2.7-.5 3.3 0 6 2.7 6 6z"/></svg></button><button class="lit" data-w="settings" title="설정 (Esc)"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.7 1.8.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.8 2.7.5v3.4l-2.7.5-.8 1.8 1.6 2.3-2.4 2.4-2.3-1.6-1.8.8-.5 2.7h-3.4l-.5-2.7-1.8-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.8L2 13.7v-3.4l2.7-.5.8-1.8-1.6-2.3 2.4-2.4 2.3 1.6 1.8-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button></div>
   </div>
 </div>
-<script>window.WDV = "1798007692";</script>
-<script src="uifx.js?v=1798007692"></script>
-<script src="sound.js?v=1798007692"></script>
+<script>window.WDV = "1798008798";</script>
+<script src="uifx.js?v=1798008798"></script>
+<script src="sound.js?v=1798008798"></script>
 <script src="vendor/supabase.js"></script>
-<script src="net.js?v=1798007692"></script>
-<script src="main.js?v=1798007692"></script>
+<script src="net.js?v=1798008798"></script>
+<script src="main.js?v=1798008798"></script>
 <div id="dlg" hidden><div id="dlgWin" class="win"><div id="dlgTitle"></div><div id="dlgText"></div><input id="dlgInput" maxlength="40" autocomplete="off" hidden><div class="dlgBtns"><button id="dlgNo">취소</button><button id="dlgOk" class="lit">확인</button></div></div></div>
-<script src="scene.js?v=1798007692"></script>
+<script src="scene.js?v=1798008798"></script>
 </body>
 </html>

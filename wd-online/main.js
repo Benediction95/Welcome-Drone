@@ -121,16 +121,14 @@ function showLobby(c) {
   if (c) $('mychar').textContent = `${myId} · Lv.${c.level} · ${(CLS[c.cls] || CLS.knight)[0]} · ${c.weapon ? WNAME[c.weapon] : '맨손'}`;
 }
 function renderRooms(list) {
-  const html = list.length ? list.map(r => `<div class="room ${r.count >= r.max ? 'full' : ''} ${r.market ? 'mkroom' : ''}" data-n="${esc(r.name)}" data-l="${r.locked ? 1 : 0}"><span>${r.locked ? '🔒 ' : ''}${r.market ? '🏮 ' : ''}${esc(r.name)}${r.market ? ' <span class="hint">시작의 성 노점 거리</span>' : ''}${r.avg ? ` <span class="hint">평균 Lv${r.avg}</span>` : ''}</span><span class="ppl">${r.people.slice(0, 4).map(esc).join(', ')}${r.people.length > 4 ? ' 외' : ''}</span></div>`).join('')
-    : '<div class="hint" style="padding:12px">열린 방이 없어요. 오른쪽에서 방을 만들어 보세요.</div>';
+  const html = list.length ? list.map(r => `<div class="room ${r.count >= r.max ? 'full' : ''} ${r.market ? 'mkroom' : ''}" data-n="${esc(r.name)}" data-l="${r.locked ? 1 : 0}"><span>${r.locked ? '🔒 ' : ''}${r.market ? '🏮 ' : ''}${esc(r.name)}${r.market ? ' <span class="hint">시작의 성 노점 거리</span>' : ''}</span><span class="ppl">${r.people.length ? r.people.slice(0, 3).map(esc).join(', ') + (r.people.length > 3 ? ' 외' : '') + ' · ' : ''}${r.count}/${r.max}명</span></div>`).join('')
+    : '<div class="hint" style="padding:12px">채널을 불러오는 중…</div>';
   const el = $('roomlist'); if (el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html;
   el.querySelectorAll('.room').forEach(d => d.onclick = () => {
     if (d.classList.contains('full')) return;
-    if (d.dataset.l === '1' && !$('jpw').value) { $('rmsg').textContent = '잠긴 방이에요. 비밀번호를 적고 다시 눌러 주세요.'; $('jpw').focus(); return; }
-    send({ t: 'joinRoom', name: d.dataset.n, pw: $('jpw').value });
+    send({ t: 'joinRoom', name: d.dataset.n });
   });
 }
-$('btnMake').onclick = () => send({ t: 'createRoom', name: $('rname').value, pw: $('rpw').value });
 $('btnLeave').onclick = () => { document.querySelectorAll('#game .win').forEach(w => { w.hidden = true; }); send({ t: 'leaveRoom' }); };   // 나갈 때 설정 창 등 열린 창을 모두 닫음 (다음 방에 들어가도 안 떠 있게)
 $('btnCharSel').onclick = () => { $('lobby').hidden = true; send({ t: 'charSelect' }); };
 
