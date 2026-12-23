@@ -355,7 +355,7 @@ const OPTS=[['nozzle','옵션노즐'],['charger','충전기'],['spreader','입�
 const SECTIONS=[
  ['고객 정보',[['name','이름 (개인/법인명)','text'],['birth','생년월일','date','위임장·원스톱 신고에 써요'],['phone','연락처','tel'],['address','납품 주소 (서약서 거주지)','text'],['region','지역','text','비우면 주소에서 시·군을 넣어요'],['email','이메일','email'],['djiid','DJI ID','text','비우면 이메일을 넣어요'],['onestop','드론원스톱 아이디','text']]],
  ['기체',[['date','납품일자 (계약일자)','date'],['model','모델명 (기체종류)','text'],['serial','기체 시리얼 (검은색 DJI 명판)','text'],['regno','기체 신고번호','text','드론원스톱 민원 처리 내역과 맞춰 보세요'],['appNo','드론원스톱 신청번호','text','비우면 드론원스톱 신고 이력의 최근 번호를 써요'],['mfg','제조번호','text'],['act','활성화일','date'],['ean','DJI EAN','text'],['dereg','신고 구분 (신규 · 말소 · 변경 · 이전)','dereg'],['profit','용도 (영리 · 비영리)','profit']]],
- ['금액 · 계약',[['price','총금액 (납품가)','text'],['deposit','계약금','text'],['middle','중도금','text'],['no','계약 번호','text'],['manager','담당자','text'],['seller','매도인','text'],['status','진행 상태','status']]]
+ ['금액 · 계약',[['price','총금액 (납품가)','text'],['deposit','계약금','text','기체를 고르면 총금액과 같게 자동으로 들어가요 (직접 고치면 자동이 멈춰요)'],['middle','중도금','text','자동일 때는 0원'],['no','계약 번호','text'],['manager','담당자','text'],['seller','매도인','text'],['status','진행 상태','status']]]
 ];
 const DEF={manager:'최 용 진',seller:'이 미 진',status:0,priceAuto:true};
 const IND_SECTIONS=[
@@ -631,11 +631,15 @@ function renderEditor(){
 }
 function updCalc(){
   if(!draft)return;const c=calc(draft);
+  /* 계약금 = 총금액, 중도금 = 0 (자동). 예전 기록은 계약금이 비었거나 총금액과 같을 때만 자동 */
+  const dAuto=draft.depAuto??(!num(draft.deposit)||num(draft.deposit)===num(draft.price));
   for(const [k] of OPTS){const a=$('amt_'+k),u=$('unit_'+k);if(!a)continue;const r=c?.rows[k];
     a.textContent=!c?'':r.u==null?'단가 없음':r.a?won(r.a):'–';if(u)u.textContent=c&&r.u!=null?'단가 '+won(r.u):''}
   const sm=$('amt_sum');if(sm)sm.textContent=c?won(c.opt)+'원':'';
   const pi=$('f_price'),ph=$('priceHint');
   if(c&&draft.priceAuto){draft.price=c.total;if(pi&&document.activeElement!==pi)pi.value=won(c.total)}
+  if(dAuto&&num(draft.price)!==null){const dv=won(num(draft.price));if(draft.deposit!==dv||draft.middle!=='0'||draft.depAuto!==true){draft.deposit=dv;draft.middle='0';draft.depAuto=true}
+    const di=$('f_deposit'),mi=$('f_middle');if(di&&document.activeElement!==di)di.value=dv;if(mi&&document.activeElement!==mi)mi.value='0'}
   if(ph){
     if(!c)ph.textContent='';
     else if(draft.priceAuto)ph.textContent=`단가표로 자동 계산 중 — 기체 ${won(c.body)} + 옵션 ${won(c.opt)}${c.P.note?' · '+c.P.note:''}`;
@@ -693,6 +697,7 @@ $('edBody').addEventListener('input',e=>{
   if(t.dataset.f==='modelSel'){if(t.value==='__other'){draft._other=true;if(PRICE[draft.model])draft.model=''}else{draft._other=false;draft.model=t.value}setDirty(true);renderEditor();$('f_modelSel')?.focus();return}
   if(t.dataset.f==='batType'){draft.batType=t.value;setDirty(true);updCalc();return}
   if(t.dataset.f==='price')draft.priceAuto=false;
+  if(t.dataset.f==='deposit'||t.dataset.f==='middle')draft.depAuto=false;
   if(t.dataset.f==='phone'){const f=fmtPhone(t.value);if(f!==t.value){const tail=t.value.length-(t.selectionEnd??t.value.length);t.value=f;const p=Math.max(0,f.length-tail);try{t.setSelectionRange(p,p)}catch(_){}}}
   if(t.dataset.f){draft[t.dataset.f]=t.dataset.f==='status'?Number(t.value):t.value}
   else if(t.dataset.o){(draft.opts[t.dataset.o]=draft.opts[t.dataset.o]||{})[t.dataset.p]=t.value;if(t.dataset.p==='v'&&ocrChk.delete(t.dataset.o)){t.classList.remove('ocrchk');t.removeAttribute('title')}}
