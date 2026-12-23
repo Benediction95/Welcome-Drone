@@ -47,7 +47,7 @@ function kimg(w, f, d, cls, gen) {
 }
 const tintOf = (cls, gen) => setOf(cls, gen) ? null : CLS_TINT[cls] || null;
 const ok = i => i && i.complete && i.naturalWidth > 0;
-for (let v = 0; v < 6; v++) for (const k of ['tree', 'rock', 'snowtree', 'deadtree', 'tomb']) loadSoft(`${k}_${v}`, `assets/props/${k}_${v}.png`);
+for (let v = 0; v < 6; v++) for (const k of ['tree', 'rock', 'snowtree', 'deadtree', 'tomb']) load(`${k}_${v}`, `assets/props/${k}_${v}.png`);
 let NPCPX = {}; fetch('assets/npc/px.json').then(r => r.ok ? r.json() : {}).then(a => { NPCPX = a || {}; }).catch(() => {});
 // 마을 사람: 손그림 도트 그림은 정확히 k배로 또렷하게
 function drawNpcImg(im, a, k, fx, fy) {
@@ -57,7 +57,7 @@ function drawNpcImg(im, a, k, fx, fy) {
   castShadow(im, 0, 0, im.width, im.height, x, y, w, h, fx, fy); g.drawImage(im, x, y, w, h); g.imageSmoothingEnabled = true;
 }
 let NPCANCH = {}; fetch('assets/npc/anchors.json').then(r => r.ok ? r.json() : {}).then(a => { NPCANCH = a; for (const k of Object.keys(a)) for (let d = 0; d < 8; d++) load(`npc:${k}_${d}`, `assets/npc/${k}_idle_${d}.png`); }).catch(() => {});
-let STANCH = {}; fetch('assets/props/struct_anchors.json').then(r => r.ok ? r.json() : {}).then(a => { STANCH = a; for (const k of Object.keys(a)) (k.startsWith('vship_') || k === 'ship_0' ? load : loadSoft)('st:' + k, `assets/props/${k}.${a[k][2] || 'png'}`); }).catch(() => {});
+let STANCH = {}; fetch('assets/props/struct_anchors.json').then(r => r.ok ? r.json() : {}).then(a => { STANCH = a; for (const k of Object.keys(a)) load('st:' + k, `assets/props/${k}.${a[k][2] || 'png'}`); }).catch(() => {});
 let BG = null, WALLS = [], ANCH = { tree: [112, 344], rock: [64, 80] }, WM = null;
 fetch('assets/props/anchors.json').then(r => r.ok ? r.json() : null).then(a => { if (a) ANCH = a; }).catch(() => {});
 fetch('assets/bg/worldmap_illust.json').then(r => r.ok ? r.json() : null).then(a => { if (a) { WM = a; load('worldmap', 'assets/bg/worldmap_illust.jpg'); } }).catch(() => {});
@@ -68,7 +68,8 @@ fetch('assets/props/walls.json').then(r => r.ok ? r.json() : []).then(w => { WAL
 const wallImg = x => img['w:' + x.img] || (load('w:' + x.img, 'assets/props/' + x.img), img['w:' + x.img]);
 function bgChunk(i, j) {
   const k = i + ',' + j; let im = bgCache.get(k);
-  if (!im) { im = new Image(); im.onload = () => { bgCache.set(k, softCanvas(im)); }; im.src = `assets/bg/c_${i}_${j}.jpg`; im.onerror = () => { im.bad = true; }; bgCache.set(k, im); }
+  // 손그림 도트 땅: 반 크기 그림을 2배 점으로 (흐리게 하지 않음)
+  if (!im) { im = new Image(); im.src = `assets/bgpx/c_${i}_${j}.webp`; im.onerror = () => { im.bad = true; }; bgCache.set(k, im); }
   return im;
 }
 
@@ -646,7 +647,7 @@ function draw() {
       const im = bgChunk(i, j); // 화면 밖 한 줄까지 미리 불러 둠
       if (i < i0 || i > i1 || j < j0 || j > j1) continue;
       const x = i * BG.cw - gx0, y = j * BG.ch - gy0;
-      if (ok(im)) g.drawImage(im, x, y);
+      if (ok(im)) { g.imageSmoothingEnabled = false; g.drawImage(im, x, y, BG.cw, BG.ch); g.imageSmoothingEnabled = true; }
       else {
         // 아직 안 받은 조각: 칸 그림을 덮어 그리면 격자처럼 보이고 깜빡이므로, 그 자리만 땅 색으로 채움
         const w = toWorld(x + BG.cw / 2, y + BG.ch / 2), t = tileAt(Math.floor(w.x), Math.floor(w.y));
