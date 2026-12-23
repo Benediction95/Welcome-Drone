@@ -663,9 +663,11 @@ function osBox(){
   <div class="scroll"><table class="oshist"><thead><tr><th>신청번호</th><th>신청일</th><th>신고 종류</th><th>처리 상태</th></tr></thead><tbody>${(o.hist||[]).map(x=>`<tr><td>${esc(x.no)}</td><td>${esc(x.ymd)}</td><td>${esc(x.kind)}</td><td>${esc(x.st)}</td></tr>`).join('')}</tbody></table></div>
   <p class="hint" style="margin:8px 0 0">드론원스톱 민원 신청 이력에서 ${esc((o.at||'').slice(0,10))}에 가져온 내용이에요.</p></fieldset>`;
 }
+/* 신고증명서 파일 이름: 이름_원래 파일 이름 (예: 홍길동_신고증명서(C4N2862043).pdf) */
+function certName(c){const nm=safe(draft?.name);let b=String(c?.name||'').trim()||`신고증명서${draft?.regno?`(${draft.regno})`:''}.pdf`;if(!/\.[a-z0-9]{2,5}$/i.test(b))b+='.pdf';return nm&&!b.startsWith(nm+'_')?`${nm}_${b}`:b}
 function certBox(){
   const c=draft.cert;
-  return `<fieldset><legend>초경량비행장치 신고증명서</legend>${c?.id?`<p style="margin:0 0 8px"><span class="sg y">✓ 보관 중</span> ${esc(c.name||'')} · <a href="#" data-open="${esc(c.id)}" data-name="${esc(fileNm('신고증명서'))}">보기</a> · <a href="#" data-certdl="1">내려받기</a></p>`:'<p class="hint" style="margin:0 0 8px">아직 신고증명서가 없어요.</p>'}${openId?`<label class="drop${c?.id?' ok':''}" data-certdrop="1">신고증명서 PDF를 여기에 끌어다 놓기${c?.id?' (바꾸기)':''}<br><span class="hint">또는 눌러서 고르기</span><input type="file" accept="application/pdf,image/*" data-certpick="1" hidden></label>`:''}</fieldset>`;
+  return `<fieldset><legend>초경량비행장치 신고증명서</legend>${c?.id?`<p style="margin:0 0 8px"><span class="sg y">✓ 보관 중</span> ${esc(c.name||'')} · <a href="#" data-open="${esc(c.id)}" data-name="${esc(certName(c))}">보기</a> · <a href="#" data-certdl="1">내려받기</a></p>`:'<p class="hint" style="margin:0 0 8px">아직 신고증명서가 없어요.</p>'}${openId?`<label class="drop${c?.id?' ok':''}" data-certdrop="1">신고증명서 PDF를 여기에 끌어다 놓기${c?.id?' (바꾸기)':''}<br><span class="hint">또는 눌러서 고르기</span><input type="file" accept="application/pdf,image/*" data-certpick="1" hidden></label>`:''}</fieldset>`;
 }
 async function certUpload(id,files){
   const f=[...files][0];if(!f)return;
@@ -681,7 +683,7 @@ $('edBody').addEventListener('dragover',e=>{const z=e.target.closest('[data-cert
 $('edBody').addEventListener('dragleave',e=>{const z=e.target.closest('[data-certdrop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
 $('edBody').addEventListener('drop',e=>{const z=e.target.closest('[data-certdrop]');if(!z||!hasFiles(e))return;e.preventDefault();e.stopPropagation();z.classList.remove('over');certUpload(openId,e.dataTransfer.files)});
 $('edBody').addEventListener('click',async e=>{if(!e.target.closest('[data-certdl]'))return;e.preventDefault();const c=draft?.cert;if(!c?.id)return;
-  try{const u=await fileUrl(c.id);const a=document.createElement('a');a.href=u;a.download=c.name||'초경량비행장치 신고증명서.pdf';document.body.appendChild(a);a.click();a.remove()}catch(err){toast(err.message)}});
+  try{const u=await fileUrl(c.id);const a=document.createElement('a');a.href=u;a.download=certName(c);document.body.appendChild(a);a.click();a.remove()}catch(err){toast(err.message)}});
 function photoHtml(p,i){
   const isPdf=/pdf/i.test(p.type||'')||/\.pdf$/i.test(p.name||'');
   return `<div class="ph">${isPdf?`<a class="pdf" href="#" data-open="${esc(p.id)}" data-name="${esc(p.name||fileNm('첨부'))}">PDF<br>${esc(p.name||'')}</a>`:`<img alt="${esc(p.name||'첨부 사진')}" data-fid="${esc(p.id)}" data-big="1">`}<button type="button" data-rm="${i}">빼기</button><span>${esc(p.name||'')}</span></div>`;
