@@ -2,61 +2,236 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03080B">
 <title>전문 항공 촬영 - 웰컴드론</title>
 <meta name="description" content="웰컴드론 전문 항공 촬영 서비스. 시네마틱 홍보 영상, FPV, 3D 맵핑·측량.">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
-<style>#nav .links a.cur{opacity:1} #nav .links a.cur::after{transform:scaleX(1)}</style>
+<style>
+/* 모션사이트 'Riverine' 디자인을 웰컴드론 항공촬영에 맞춤 — 첫 화면 영상: 블렌더로 만든 야경 도시 위 드론 */
+@font-face{font-family:"RV Display";font-weight:300;font-display:block;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLDz8Z1xlFd2JQEk.woff2) format("woff2")}
+@font-face{font-family:"RV Brand";font-weight:600;font-display:block;src:url(https://fonts.gstatic.com/s/urbanist/v18/L0xjDF02iFML4hGCyOCpRdycFsGxSrqDFRkvEZmqacG1Koy1.woff2) format("woff2")}
+@font-face{font-family:"RV Text";font-weight:400;font-display:block;src:url(https://fonts.gstatic.com/s/arimo/v36/P5sfzZCDf9_T_3cV7NCUECyoxNk37cxcABrBdwcoaaQw.woff2) format("woff2")}
+:root{--u:max(.62px,min(100vw/1280,100dvh/960));--sh:3,8,11;--ink:#F5FAF6;--ink2:#ECF1EF;--teal:#88DECC;--iteal:#7EC4B5;--chev:#7CCBBA;--cream:#EEF1EA;--pine:#122B2A;--g:calc(64*var(--u));
+  --kr:"Wanted Sans Variable","Wanted Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --disp:"RV Display","Poppins",var(--kr);--brand:"RV Brand","Urbanist",var(--kr);--txt:"RV Text",var(--kr)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#03080B;color:var(--ink);scroll-behavior:smooth}
+body{font-family:var(--txt);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:6px}
+/* ---------- 첫 화면 ---------- */
+.stage{position:relative;height:100dvh;min-height:520px;overflow:hidden;background:#03080B}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;pointer-events:none}
+@media (min-aspect-ratio:16/9){.stage video{object-position:50% 30%}}
+.shade{position:absolute;inset:0;pointer-events:none}
+.s1{background:linear-gradient(90deg,rgba(var(--sh),.683) 0%,rgba(var(--sh),.595) 20%,rgba(var(--sh),.458) 40%,rgba(var(--sh),.221) 60%,rgba(var(--sh),.039) 80%,rgba(var(--sh),.054) 100%)}
+.s2{background:linear-gradient(180deg,rgba(var(--sh),.06) 0%,rgba(var(--sh),.023) 20%,rgba(var(--sh),.152) 40%,rgba(var(--sh),.3) 60%,rgba(var(--sh),.394) 80%,rgba(var(--sh),.632) 100%)}
+.s3{background:radial-gradient(93.8% 41.3% at 0% 100%,rgba(var(--sh),1),rgba(var(--sh),0))}
+/* 위 머리줄 */
+#nav{position:absolute;z-index:5;left:var(--g);right:var(--g);top:calc(40*var(--u));display:flex;align-items:center;gap:calc(12*var(--u))}
+.logo{display:flex;align-items:center;gap:calc(10*var(--u));height:calc(46*var(--u));padding:0 calc(16*var(--u)) 0 0;border-radius:99px;background:rgba(150,220,130,.035);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.logo i{width:calc(46*var(--u));height:calc(46*var(--u));border-radius:50%;background:#030909;display:grid;place-items:center;overflow:hidden}
+.logo i img{width:72%;height:72%;object-fit:contain}
+.logo b{font-family:var(--brand);font-weight:600;font-size:calc(16*var(--u));letter-spacing:.02em;color:var(--teal);white-space:nowrap}
+.navp{margin-left:auto;display:flex;align-items:center;gap:calc(26*var(--u));height:calc(47*var(--u));padding:0 calc(6*var(--u)) 0 calc(26*var(--u));background:#000;border-radius:99px}
+.navp a.l{font-size:calc(14.5*var(--u));color:var(--ink2);white-space:nowrap;transition:color .25s}
+.navp a.l:hover{color:var(--teal)}
+.navp a.cur{color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.navp a.cur svg{width:calc(11*var(--u));height:calc(7*var(--u));stroke:var(--chev);fill:none;stroke-width:1.5}
+.pill{display:inline-flex;align-items:center;gap:calc(10*var(--u));height:calc(37*var(--u));padding:0 calc(5*var(--u)) 0 calc(16*var(--u));border-radius:99px;background:var(--cream);color:#0b1413;font-size:calc(14*var(--u));font-weight:600;white-space:nowrap}
+.pill i{width:calc(28*var(--u));height:calc(28*var(--u));border-radius:50%;background:var(--pine);display:grid;place-items:center;transition:background .25s}
+.pill i svg{width:calc(8*var(--u));height:calc(8*var(--u));stroke:#fff;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.pill:hover i{background:#26504d}
+#menuBtn{display:none}
+/* 아래 왼쪽 문구 */
+.hero{position:absolute;z-index:4;left:var(--g);bottom:calc(76*var(--u))}
+.brand{font-family:var(--brand);font-weight:600;font-size:calc(18*var(--u));color:var(--teal);letter-spacing:.02em;display:block;margin-bottom:calc(18*var(--u))}
+.ttl{font-family:var(--disp);font-weight:300;font-size:calc(74*var(--u));line-height:1.08;letter-spacing:-.02em;color:var(--ink)}
+.ttl .ln{display:block;overflow:hidden;white-space:nowrap;padding-bottom:.06em}
+.ttl .ln>span{display:inline-block;font-weight:300}
+.ttl em{font-style:normal;color:var(--teal)}
+.lede{margin-top:calc(26*var(--u));font-size:calc(17*var(--u));line-height:1.65;color:var(--ink2);opacity:.88}
+.lede span{display:block;word-break:keep-all}
+@media (max-width:819px){.stage video{object-position:80% 40%}}
+.acts{margin-top:calc(34*var(--u));display:flex;align-items:center;gap:calc(26*var(--u))}
+.cta{height:calc(46*var(--u));font-size:calc(15.5*var(--u));padding-left:calc(22*var(--u))}
+.cta i{width:calc(36*var(--u));height:calc(36*var(--u))}
+.tl{font-size:calc(15.5*var(--u));color:var(--ink);border-bottom:1px solid rgba(245,250,246,.35);padding-bottom:3px;transition:color .25s,border-color .25s}
+.tl:hover{color:var(--teal);border-color:var(--teal)}
+.cue{position:absolute;z-index:4;right:var(--g);bottom:calc(76*var(--u));display:flex;align-items:center;gap:10px;font-size:calc(14*var(--u));color:var(--ink2);transition:color .25s}
+.cue:hover{color:var(--teal)}
+.cue svg{width:calc(11*var(--u));height:calc(7*var(--u));stroke:var(--chev);fill:none;stroke-width:1.5;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+/* 들어올 때 움직임 (스크립트가 채움) */
+.pre .logo,.pre .navp,.pre #menuBtn,.pre .brand,.pre .lede span,.pre .acts>*,.pre .cue{opacity:0}
+.pre .ttl .ln>span{transform:translateY(115%)}
+/* ---------- 아래 구역 ---------- */
+.sec{max-width:1200px;margin:0 auto;padding:120px 28px 20px}
+.eb{font-family:var(--brand);font-weight:600;color:var(--teal);font-size:14px;letter-spacing:.16em;text-transform:uppercase}
+.sec h2{font-family:var(--kr);font-weight:300;font-size:clamp(30px,4vw,48px);line-height:1.2;letter-spacing:-.02em;margin:14px 0 14px}
+.sec>p.d{color:#aab6b3;font-size:17px;line-height:1.7;max-width:640px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.card{position:relative;border-radius:22px;background:linear-gradient(180deg,rgba(18,43,42,.55),rgba(6,14,16,.9));border:1px solid rgba(136,222,204,.14);overflow:hidden;transition:transform .5s cubic-bezier(.16,1,.3,1),border-color .4s}
+.card:hover{transform:translateY(-6px);border-color:rgba(136,222,204,.4)}
+.card .b{padding:30px 28px 32px}
+.card .no{font-family:var(--disp);font-size:54px;font-weight:300;color:var(--teal);line-height:1}
+.card h3{font-family:var(--kr);font-size:20px;font-weight:600;margin:20px 0 12px;color:var(--ink)}
+.card p{color:#a9b5b2;font-size:15.5px;line-height:1.75}
+.card .m{aspect-ratio:16/10;overflow:hidden;background:#071012}
+.card .m img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+.card:hover .m img{transform:scale(1.05)}
+.tag{display:inline-block;font-family:var(--brand);font-weight:600;font-size:12px;letter-spacing:.14em;color:#0b1413;background:var(--teal);border-radius:99px;padding:4px 11px}
+.card .sub{color:var(--teal);font-size:14.5px;margin:-4px 0 12px}
+.band{max-width:1200px;margin:110px auto 0;padding:64px 28px;border-radius:28px;text-align:center;background:radial-gradient(80% 120% at 50% 0%,rgba(136,222,204,.14),rgba(3,8,11,0) 70%),#06100f;border:1px solid rgba(136,222,204,.14)}
+.band h2{font-family:var(--kr);font-weight:300;font-size:clamp(28px,3.6vw,42px);margin:14px 0 26px}
+.band .row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.band .tel{display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:99px;border:1px solid rgba(245,250,246,.3);font-size:15.5px}
+.band .tel:hover{border-color:var(--teal);color:var(--teal)}
+.rise{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.rise.in{opacity:1;transform:none}
+footer{max-width:1200px;margin:110px auto 0;padding:40px 28px 48px;border-top:1px solid rgba(136,222,204,.14);display:grid;grid-template-columns:auto 1fr;gap:18px 40px;color:#8e9a97;font-size:14px;line-height:1.8}
+footer .lg{display:flex;align-items:center;gap:12px;color:var(--ink2)}footer .lg img{height:36px}
+footer .links{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:18px}footer .links a:hover{color:var(--teal)}
+footer .copy{grid-column:1/-1;font-size:12.5px;color:#5f6b68}
+/* ---------- 휴대폰 ---------- */
+#mpanel{display:none}
+@media (max-width:649.98px),(max-height:500px){
+  :root{--u:clamp(.94px,100vw/390,1.2px);--g:clamp(18px,5.6vw,32px)}
+  .stage video{object-position:82% 46%}
+  .s1{background:linear-gradient(90deg,rgba(var(--sh),.5),rgba(var(--sh),.15))}
+  .s2{background:linear-gradient(180deg,rgba(var(--sh),.25),rgba(var(--sh),.05) 35%,rgba(var(--sh),.55) 65%,rgba(var(--sh),.9))}
+  .s3{display:none}
+  .acts{flex-wrap:wrap;row-gap:16px}
+  .tl,.cue{padding:10px 0}
+}
+@media (max-width:649.98px){
+  .navp{display:none}
+  #nav{top:calc(18px + env(safe-area-inset-top))}
+  #menuBtn{display:grid;place-items:center;margin-left:auto;width:48px;height:48px;border-radius:50%;background:#000;border:0;cursor:pointer}
+  #menuBtn svg{width:18px;height:12px;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;fill:none}
+  #menuBtn[aria-expanded="true"] .b2{opacity:0}#menuBtn[aria-expanded="true"] .b1{transform:translateY(5px) rotate(45deg);transform-origin:9px 1px}#menuBtn[aria-expanded="true"] .b3{transform:translateY(-5px) rotate(-45deg);transform-origin:9px 11px}
+  #mpanel{position:absolute;z-index:6;left:var(--g);right:var(--g);top:calc(78px + env(safe-area-inset-top));background:#000;border-radius:22px;padding:12px 18px 18px;display:none}
+  #mpanel.is-open{display:block}
+  #mpanel a.l{display:flex;align-items:center;height:48px;font-size:17px;color:var(--ink2);border-bottom:1px solid rgba(255,255,255,.07)}
+  #mpanel a.l.cur{color:var(--teal)}
+  #mpanel .pill{margin-top:14px;height:44px;font-size:15px}
+  .hero{left:var(--g);right:var(--g);bottom:calc(96px + env(safe-area-inset-bottom))}
+  .ttl{font-size:min(clamp(32px,10.4vw,60px),calc((100vw - 2*var(--g))/8.2))}
+  .cue{bottom:calc(30px + env(safe-area-inset-bottom))}
+  .g3{grid-template-columns:1fr}
+  .sec{padding-top:84px}
+  footer{grid-template-columns:1fr}
+}
+@media (min-width:650px) and (max-width:1100px) and (min-height:501px){:root{--u:.94px}.navp{gap:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rise{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-<nav id="nav">
-  <a class="logo" href="index.html"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><span>WELCOME DRONE</span></a>
-  <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html" class="cur">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a></div>
-  <span class="tel">대표자 최용진 · <b>010-9420-9946</b></span>
-  <button id="menuBtn" aria-label="메뉴 열기"><span></span></button>
-</nav>
-<div id="mnav">
-  <button class="x" id="mClose" aria-label="메뉴 닫기"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
-  <a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="photo.html">항공 촬영</a><a href="contact.html">오시는 길 / 문의</a>
-  <a href="tel:01094209946" class="gold" style="font-size:18px;margin-top:16px">010-9420-9946</a>
-</div>
-<header class="hero sub">
-  <video id="heroV" src="https://cdn.pixabay.com/video/2026/10/12/382194_large.mp4" data-fb="vid/sol/photo.mp4" autoplay muted loop playsinline preload="auto"></video>
-  <div class="shade"></div>
-  <div class="hin">
-    <div class="rv"><span class="eyebrow">Aerial Photography</span></div>
-    <h1><span class="rv"><span>전문 항공 촬영 서비스</span></span></h1>
-    <div class="rv"><p class="lead">풍부한 비행 경험과 전문 촬영 노하우를 갖춘 전문가가 최상급 기체를 활용하여 차원이 다른 고품질의 결과물을 제공합니다.</p></div>
-    <div class="ctas fade"><a class="btnA" href="contact.html">촬영 단가 및 견적 문의하기<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></a></div>
+<section class="stage pre" id="stage">
+  <video id="heroV" poster="img/photo/hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
+  <script>(function(){var v=document.getElementById('heroV');v.src=innerWidth<820?'vid/photo-hero-m.mp4':'vid/photo-hero.mp4';})();</script>
+  <div class="shade s1"></div><div class="shade s2"></div><div class="shade s3"></div>
+  <header id="nav">
+    <a class="logo" href="index.html" aria-label="웰컴드론 홈으로"><i><img src="Welcome Drone WD 로고.png" alt="" onerror="this.style.display='none'"></i><b>welcomedrone</b></a>
+    <nav class="navp" aria-label="주 메뉴">
+      <a class="l" href="about.html">회사 소개</a><a class="l" href="agri.html">농업용 드론</a><a class="l" href="industrial.html">산업용 드론</a><a class="l" href="solution.html">무인화 솔루션</a>
+      <a class="l cur" href="photo.html" aria-current="page">항공 촬영<svg viewBox="0 0 11 6"><path d="M.7.7 5.5 5.3 10.3.7"/></svg></a>
+      <a class="pill" href="contact.html">견적 문의<i><svg viewBox="0 0 4 7"><path d="M.5.5 3.5 3.5.5 6.5"/></svg></i></a>
+    </nav>
+    <button id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mpanel"><svg viewBox="0 0 18 12"><path class="b1" d="M1 1h16"/><path class="b2" d="M1 6h16"/><path class="b3" d="M1 11h16"/></svg></button>
+  </header>
+  <div id="mpanel">
+    <a class="l" href="about.html">회사 소개</a><a class="l" href="agri.html">농업용 드론</a><a class="l" href="industrial.html">산업용 드론</a><a class="l" href="solution.html">무인화 솔루션</a><a class="l cur" href="photo.html">항공 촬영</a><a class="l" href="contact.html">오시는 길 / 문의</a>
+    <a class="pill" href="contact.html">견적 문의<i><svg viewBox="0 0 4 7"><path d="M.5.5 3.5 3.5.5 6.5"/></svg></i></a>
   </div>
-  <div class="scrollHint"></div>
-</header>
-<section class="sec wrap">
-  <div class="shead"><div><div class="rv"><span class="eyebrow">Why Aerial</span></div><h2><span class="rv"><span>드론 항공 촬영,</span></span><span class="rv"><span>왜 필요할까요?</span></span></h2></div></div>
-  <div class="g3"><article class="gcard fade" style="transition-delay:0.0s"><div class="b" style="padding:32px 30px 34px"><span class="big" style="font-size:56px">01</span><h3 style="margin-top:22px">압도적인 스케일과 시각적 효과</h3><p>지상에서는 결코 담을 수 없는 넓은 화각과 다이내믹한 앵글을 제공하여 기업 홍보, 부동산, 관광지 영상의 퀄리티와 몰입감을 극대화합니다.</p></div></article><article class="gcard fade" style="transition-delay:0.08s"><div class="b" style="padding:32px 30px 34px"><span class="big" style="font-size:56px">02</span><h3 style="margin-top:22px">안전하고 신속한 시설 점검</h3><p>사람이 접근하기 위험하거나 불가능한 고층 빌딩, 교량, 산업 설비 등을 안전하고 신속하게 근접 촬영하여 구조적 결함과 위험 요소를 파악합니다.</p></div></article><article class="gcard fade" style="transition-delay:0.16s"><div class="b" style="padding:32px 30px 34px"><span class="big" style="font-size:56px">03</span><h3 style="margin-top:22px">고정밀 3D 맵핑 데이터 구축</h3><p>단순한 영상 촬영을 넘어 넓은 지형과 구조물의 정확한 수치 데이터를 수집함으로써 지적 측량, 건설 현장 시공 진척도 관리에 필수적으로 활용됩니다.</p></div></article>
+  <div class="hero">
+    <span class="brand">Aerial Photography</span>
+    <h1 class="ttl" aria-label="하늘에서, 새로운 시선으로 담아내는 순간"><span class="ln"><span>하늘에서,</span></span><span class="ln"><span><em>새로운 시선</em>으로</span></span><span class="ln"><span>담아내는 순간</span></span></h1>
+    <p class="lede"><span>풍부한 비행 경험과 전문 촬영 노하우를 갖춘 전문가가</span><span>최상급 기체로 차원이 다른 결과물을 만듭니다</span></p>
+    <div class="acts">
+      <a class="pill cta" href="contact.html">촬영 견적 문의<i><svg viewBox="0 0 5 8"><path d="M.6.6 4 4 .6 7.4"/></svg></i></a>
+      <a class="tl" href="#lineup">촬영 기체 보기</a>
+    </div>
+  </div>
+  <a class="cue" href="#details">아래로 더 보기<svg viewBox="0 0 11 6"><path d="M.7.7 5.5 5.3 10.3.7"/></svg></a>
+</section>
+
+<section class="sec" id="details">
+  <span class="eb rise">Why Aerial</span>
+  <h2 class="rise">드론 항공 촬영, 왜 필요할까요?</h2>
+  <div class="g3">
+    <article class="card rise"><div class="b"><span class="no">01</span><h3>압도적인 스케일과 시각적 효과</h3><p>지상에서는 결코 담을 수 없는 넓은 화각과 다이내믹한 앵글을 제공하여 기업 홍보, 부동산, 관광지 영상의 퀄리티와 몰입감을 극대화합니다.</p></div></article>
+    <article class="card rise" style="transition-delay:.08s"><div class="b"><span class="no">02</span><h3>안전하고 신속한 시설 점검</h3><p>사람이 접근하기 위험하거나 불가능한 고층 빌딩, 교량, 산업 설비 등을 안전하고 신속하게 근접 촬영하여 구조적 결함과 위험 요소를 파악합니다.</p></div></article>
+    <article class="card rise" style="transition-delay:.16s"><div class="b"><span class="no">03</span><h3>고정밀 3D 맵핑 데이터 구축</h3><p>단순한 영상 촬영을 넘어 넓은 지형과 구조물의 정확한 수치 데이터를 수집함으로써 지적 측량, 건설 현장 시공 진척도 관리에 필수적으로 활용됩니다.</p></div></article>
   </div>
 </section>
-<section class="sec wrap">
-  <div class="shead"><div><div class="rv"><span class="eyebrow">Lineup</span></div><h2><span class="rv"><span>촬영 전문 기체 라인업</span></span></h2></div><p class="fade">웰컴드론은 현장 상황과 목적에 맞춰 최고의 결과물을 낼 수 있는 최상급 드론을 운용합니다.</p></div>
-  <div class="g3"><article class="gcard pcard fade" style="transition-delay:0.0s"><div class="m"><img class="" src="img/photo/mavic3.webp" data-fb="img/site/a0d259af725d4cf9e53140f5be73274d.jpg" alt="DJI Mavic 3 Pro" loading="lazy"></div><div class="b"><span class="tag">CINEMA</span><h3>DJI Mavic 3</h3><div class="sub">고해상도 시네마틱 영상 및 홍보물 특화</div><p>세계 최초로 3구경 카메라(핫셀블라드 광각, 미디엄 망원, 망원)를 탑재한 플래그십 기체입니다. 압도적인 색감과 화질로 5.1K 고해상도 촬영이 가능하며, 기업 홍보 영상, TV 프로그램, 고품질 유튜브 콘텐츠 등 최고의 영상미가 필요한 작업에 투입됩니다.</p></div></article><article class="gcard pcard fade" style="transition-delay:0.08s"><div class="m"><img class="" src="img/photo/avata360.webp" data-fb="img/site/ab39f35441018fc5c77345bd440c2da7.jpg" alt="DJI Avata 360" loading="lazy"></div><div class="b"><span class="tag">FPV / 360</span><h3>DJI Avata 360</h3><div class="sub">실내외 다이내믹 1인칭(FPV) 비행 특화</div><p>협소한 공간을 넘나드는 빠르고 역동적인 1인칭 시점(FPV) 비행에 최적화되었습니다. 프로펠러 가드가 기본 장착되어 공장 내부나 실내 장애물이 많은 곳에서도 안전하게 비행하며, 마치 새가 되어 나는 듯한 몰입감 넘치는 360도 다이내믹 앵글을 연출합니다.</p></div></article><article class="gcard pcard fade" style="transition-delay:0.16s"><div class="m"><img class="" src="img/photo/m4e.webp" data-fb="img/site/776ef5b624a742c7cef78117a24039c5.jpg" alt="DJI Matrice 4E" loading="lazy"></div><div class="b"><span class="tag">MAPPING</span><h3>DJI Matrice 4E</h3><div class="sub">고정밀 측량 및 인프라 정밀 점검 특화</div><p>기계식 셔터와 고해상도 센서, 실시간 RTK 네트워크를 탑재하여 오차 없는 센티미터(cm)급 정밀도를 자랑합니다. 넓은 건설 현장의 2D/3D 맵핑, 지형 측량, 그리고 전문적인 인프라 데이터 수집에 필수적인 산업용 특화 장비입니다.</p></div></article>
+
+<section class="sec" id="lineup">
+  <span class="eb rise">Lineup</span>
+  <h2 class="rise">촬영 전문 기체 라인업</h2>
+  <p class="d rise">웰컴드론은 현장 상황과 목적에 맞춰 최고의 결과물을 낼 수 있는 최상급 드론을 운용합니다.</p>
+  <div class="g3">
+    <article class="card rise"><div class="m"><img src="img/photo/mavic3.webp" alt="DJI Mavic 3" loading="lazy"></div><div class="b"><span class="tag">CINEMA</span><h3>DJI Mavic 3</h3><div class="sub">고해상도 시네마틱 영상 및 홍보물 특화</div><p>세계 최초로 3구경 카메라(핫셀블라드 광각, 미디엄 망원, 망원)를 탑재한 플래그십 기체입니다. 압도적인 색감과 화질로 5.1K 고해상도 촬영이 가능하며, 기업 홍보 영상, TV 프로그램, 고품질 유튜브 콘텐츠 등 최고의 영상미가 필요한 작업에 투입됩니다.</p></div></article>
+    <article class="card rise" style="transition-delay:.08s"><div class="m"><img src="img/photo/avata360.webp" alt="DJI Avata 360" loading="lazy"></div><div class="b"><span class="tag">FPV / 360</span><h3>DJI Avata 360</h3><div class="sub">실내외 다이내믹 1인칭(FPV) 비행 특화</div><p>협소한 공간을 넘나드는 빠르고 역동적인 1인칭 시점(FPV) 비행에 최적화되었습니다. 프로펠러 가드가 기본 장착되어 공장 내부나 실내 장애물이 많은 곳에서도 안전하게 비행하며, 마치 새가 되어 나는 듯한 몰입감 넘치는 360도 다이내믹 앵글을 연출합니다.</p></div></article>
+    <article class="card rise" style="transition-delay:.16s"><div class="m"><img src="img/photo/m4e.webp" alt="DJI Matrice 4E" loading="lazy"></div><div class="b"><span class="tag">MAPPING</span><h3>DJI Matrice 4E</h3><div class="sub">고정밀 측량 및 인프라 정밀 점검 특화</div><p>기계식 셔터와 고해상도 센서, 실시간 RTK 네트워크를 탑재하여 오차 없는 센티미터(cm)급 정밀도를 자랑합니다. 넓은 건설 현장의 2D/3D 맵핑, 지형 측량, 그리고 전문적인 인프라 데이터 수집에 필수적인 산업용 특화 장비입니다.</p></div></article>
   </div>
 </section>
-<section class="ctaband wrap">
-  <div class="rv"><span class="eyebrow">Quote</span></div>
-  <h2><span class="rv"><span>촬영 단가 및 견적 문의</span></span></h2>
-  <div class="row fade"><a class="btnA" href="contact.html">촬영 단가 및 견적 문의하기<i class="c"><svg class="ic" viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></i></a><a class="btnG" href="tel:01094209946">010-9420-9946</a></div>
+
+<section class="band rise">
+  <span class="eb">Quote</span>
+  <h2>촬영 단가 및 견적 문의</h2>
+  <div class="row"><a class="pill cta" href="contact.html">촬영 단가 및 견적 문의하기<i><svg viewBox="0 0 5 8"><path d="M.6.6 4 4 .6 7.4"/></svg></i></a><a class="tel" href="tel:01094209946">010-9420-9946</a></div>
 </section>
+
 <footer>
   <div class="lg"><img src="Welcome Drone WD 로고.png" alt="웰컴드론 로고" onerror="this.style.display='none'"><b>DJI Enterprise &amp; Agriculture<br>Authorized Dealer</b></div>
   <div>상호: 웰컴드론 | 대표: 최용진 | 사업자등록번호: 317-06-01971<br>주소: 충청남도 보령시 보령북로 81<br>연락처: 010 - 9420 - 9946 | 이메일: oogoo1818@naver.com</div>
   <div class="links"><a href="about.html">회사 소개</a><a href="agri.html">농업용 드론</a><a href="industrial.html">산업용 드론</a><a href="solution.html">무인화 솔루션</a><a href="contact.html">오시는 길 / 문의</a></div>
   <div class="copy">Copyright © 2026 WelcomeDrone. All rights reserved.</div>
 </footer>
-<script src="site.js"></script>
 
+<script>
+(()=>{
+  const st=document.getElementById('stage'),v=document.getElementById('heroV');
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 휴대폰 메뉴 */
+  const mb=document.getElementById('menuBtn'),mp=document.getElementById('mpanel');
+  const setM=o=>{mb.setAttribute('aria-expanded',o);mp.classList.toggle('is-open',o);if(o)mp.querySelector('a')?.focus()};
+  mb.addEventListener('click',e=>{e.stopPropagation();setM(mb.getAttribute('aria-expanded')!=='true')});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&mp.classList.contains('is-open')){setM(false);mb.focus()}});
+  addEventListener('click',e=>{if(mp.classList.contains('is-open')&&!mp.contains(e.target))setM(false)});
+  mp.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setM(false)));
+  /* 들어오는 움직임 (Riverine 순서) */
+  let done=false;
+  const run=()=>{if(done)return;done=true;
+    if(rm||!st.animate){st.classList.remove('pre');return}
+    const ex='cubic-bezier(0.16,1,0.3,1)',qu='cubic-bezier(0.25,1,0.5,1)',sm=innerWidth<650?.8:1;
+    const A=(el,from,delay,dur,ease=ex)=>el&&el.animate([from,{opacity:1,transform:'none'}],{duration:dur,delay,easing:ease,fill:'backwards'});
+    const anims=[];
+    anims.push(A(st.querySelector('.logo'),{opacity:0},0,500,qu));
+    anims.push(A(st.querySelector('.navp'),{opacity:0,transform:`translateY(${-8*sm}px)`},120,700));
+    st.querySelectorAll('.navp>a').forEach((a,i)=>anims.push(A(a,{opacity:0,transform:`translateY(${-4*sm}px)`},260+45*i,700)));
+    anims.push(A(mb,{opacity:0,transform:`translateY(${-8*sm}px)`},120,700));
+    anims.push(A(st.querySelector('.brand'),{opacity:0,transform:`translateY(${10*sm}px)`},300,650));
+    st.querySelectorAll('.ttl .ln>span').forEach((s,i)=>anims.push(s.animate([{transform:'translateY(115%)'},{transform:'none'}],{duration:1050,delay:380+90*i,easing:ex,fill:'backwards'})));
+    st.querySelectorAll('.lede span').forEach((s,i)=>anims.push(A(s,{opacity:0,transform:`translateY(${14*sm}px)`},800+60*i,800)));
+    const ac=st.querySelectorAll('.acts>*');anims.push(A(ac[0],{opacity:0,transform:`translateY(${12*sm}px)`},1000,800));anims.push(A(ac[1],{opacity:0,transform:`translateY(${8*sm}px)`},1100,600,qu));
+    anims.push(A(st.querySelector('.cue'),{opacity:0,transform:`translateY(${-6*sm}px)`},1250,700));
+    st.classList.remove('pre');
+  };
+  const fontsP=document.fonts?document.fonts.ready:Promise.resolve();
+  const vidP=new Promise(r=>{if(v.readyState>=2)r();else{v.addEventListener('loadeddata',r,{once:true});v.addEventListener('error',r,{once:true})}});
+  Promise.all([fontsP,vidP]).then(run);setTimeout(run,3500);
+  /* 아래 구역이 화면에 들어오면 떠오르기 */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.rise').forEach(el=>io.observe(el));
+  /* 화면 밖이면 영상 멈춤 (가볍게) */
+  new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause())).observe(st);
+})();
+</script>
 <script src="ver.js"></script>
 </body>
 </html>
