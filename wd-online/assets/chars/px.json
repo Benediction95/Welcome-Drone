@@ -608,5 +608,40 @@
 "s": 108,
 "cx": 54,
 "foot": 82.5
+},
+"none/longsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"none/shortsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"none/greatsword": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"none/axe": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"none/spear": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"none/bow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
+},
+"none/crossbow": {
+"s": 108,
+"cx": 54,
+"foot": 82.5
 }
 }
