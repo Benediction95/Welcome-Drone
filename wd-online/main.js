@@ -685,7 +685,7 @@ function draw() {
     g.restore();
   }
   for (const st of map.structures || []) {
-    const big = st.kind === 'ship' ? 60 : 4;
+    const big = st.kind === 'ship' ? 60 : 9;   // 큰 볼거리(성당·등대)는 그림이 커서 넉넉히
     if (Math.abs(st.x - cx) > R + big || Math.abs(st.y - cy) > R + big) continue;
     if (st.voyage && state.voy && state.voy.st === 'sea') continue;   // 모험 배가 바다에 나가 있으면 부두가 빔
     const nm = st.kind === 'ruinwall' ? `${st.kind}_${st.w}x${st.h}_${st.v}` : `${st.kind}_${st.v}`;
@@ -1035,12 +1035,12 @@ function drawWorldMap() {
     g.strokeStyle = '#f4e4c0'; g.lineWidth = 1.5; g.stroke();
     if (!mine) text(pl.name, p.x, p.y - 9, pl.party ? '#1e5a1e' : '#1e3a6c', 12, true);
   }
-  if (state.raid) {   // 고룡 둥지
+  if (state.raid && state.raid.alive) {   // 고룡 (월드보스를 모두 쓰러뜨려야 아무 지역에서 깨어남)
     const p = P(state.raid.x, state.raid.y), t = performance.now() / 250, on = state.raid.alive;
     g.fillStyle = on ? '#7a10c0' : '#4a3a5a'; g.beginPath(); g.moveTo(p.x, p.y - 9); g.lineTo(p.x + 8, p.y); g.lineTo(p.x, p.y + 9); g.lineTo(p.x - 8, p.y); g.closePath(); g.fill();
     g.strokeStyle = '#f4e4c0'; g.lineWidth = 1.5; g.stroke();
     if (on) { g.strokeStyle = `rgba(170,60,255,${0.5 + 0.4 * Math.sin(t)})`; g.beginPath(); g.arc(p.x, p.y, 13 + Math.sin(t) * 2, 0, 7); g.stroke(); }
-    text(`${state.raid.lair}${on ? ' — 고룡이 깨어 있음!' : ` — ${Math.ceil(state.raid.in / 60000)}분 뒤 깨어남`}`, p.x, p.y - 14, on ? '#5a0a90' : '#3a2a4a', 12, true);
+    text(`${state.raid.lair} — 고룡이 깨어 있음!`, p.x, p.y - 14, '#5a0a90', 12, true);
   }
   for (const b of state.wbs || []) {   // 월드보스
     const p = P(b.x, b.y), t = performance.now() / 200;
@@ -1048,7 +1048,7 @@ function drawWorldMap() {
     g.strokeStyle = `rgba(255,60,40,${0.5 + 0.4 * Math.sin(t)})`; g.beginPath(); g.arc(p.x, p.y, 12 + Math.sin(t) * 2, 0, 7); g.stroke();
     text(`월드보스 ${b.name}`, p.x, p.y - 15, '#7a0a0a', 12, true);
   }
-  text('M 또는 Esc: 닫기   ·   붉은 점: 나   ·   초록: 파티   ·   주황: 영입한 사람   ·   붉은 원: 월드보스   ·   보라 마름모: 고룡 둥지', W / 2, my + mh + 22, '#c9b48a', 13);
+  text('M 또는 Esc: 닫기   ·   붉은 점: 나   ·   초록: 파티   ·   주황: 영입한 사람   ·   붉은 원: 월드보스   ·   보라 마름모: 깨어난 고룡', W / 2, my + mh + 22, '#c9b48a', 13);
 }
 function diamond(x, y) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + TW / 2, y + TH / 2); g.lineTo(x, y + TH); g.lineTo(x - TW / 2, y + TH / 2); g.closePath(); g.fill(); }
 // 이름표: 한 화면에 모아 두었다가 서로 겹치면 위로 조금씩 비켜 그림 (몬스터가 몰려도 읽히게)
@@ -2825,7 +2825,7 @@ function drawMini() {
   for (const mo of state.monsters) if (!mo.dead) dot(mo.x, mo.y, mo.boss ? '#c070ff' : '#e04030', mo.boss ? 2.5 : 1.5);
   for (const p of state.roster || []) if (!p.me && p.x != null && !p.dead) dot(p.x, p.y, p.party ? '#70e070' : p.rec ? '#f0b040' : '#60a8ff', 2);   // 파티원 초록 · 영입 주황 · 혈맹 파랑
   for (const b of state.wbs || []) dot(b.x, b.y, '#ff3030', 3.5);   // 월드보스
-  if (state.raid) dot(state.raid.x, state.raid.y, state.raid.alive ? '#c040ff' : '#6a5a7a', 3.5);
+  if (state.raid && state.raid.alive) dot(state.raid.x, state.raid.y, '#c040ff', 3.5);
   if (targetId) { const t = [...state.monsters, ...state.players].find(e => e.id === targetId); if (t) { const [px, py] = P(t.x, t.y); m.strokeStyle = '#ffd36a'; m.strokeRect((px - cx) * Z + W / 2 - 4, (py - cy) * Z + H / 2 - 4, 8, 8); } }
   m.fillStyle = '#fff'; m.beginPath(); m.arc(W / 2, H / 2, 3, 0, 7); m.fill(); m.strokeStyle = '#000'; m.stroke();
   // 시계
