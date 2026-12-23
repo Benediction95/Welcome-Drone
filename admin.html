@@ -366,6 +366,7 @@ const IND_SECTIONS=[
 /* 단가표 (부가세 포함 판매가, 2026-12 기준 · 사용자 제공) */
 const PRICE={
  'DJI T25':{body:13640000,label:'T25 (3WWDZ-20B)',code:'2100053104033',note:'기체 단가에 항공안전기술원 안전성 검사비용 550,000원 포함',nozzle:1430000,charger:2266000,spreader:2090000,adapter:null,bat:{'T25 배터리 (DB800)':1870000,'T30 배터리':2695000}},
+ 'DJI T25P':{body:13640000,label:'T25P',note:'T25와 같은 금액 · 기체 단가에 항공안전기술원 안전성 검사비용 550,000원 포함',nozzle:1430000,charger:2266000,spreader:2090000,adapter:null,bat:{'T25 배터리 (DB800)':1870000,'T30 배터리':2695000}},
  'DJI T70P':{body:16500000,label:'T70P (3WWDZ-U70A)',nozzle:2090000,charger:2266000,spreader:2200000,adapter:275000,bat:{'배터리':3190000}}
 };
 const OPTNAME={nozzle:'확장노즐',charger:'C8000 충전기',spreader:'입제기',adapter:'케이블 어댑터'};
@@ -1199,7 +1200,7 @@ $('fileXlsx').addEventListener('change',async e=>{
       const g=k=>C[k]>=0?r[C[k]]:'';const name=String(g('name')).trim();if(!name)continue;
       const o={...DEF,seq:num(g('seq')),name,model:String(g('model')).trim(),phone:String(g('phone')).trim(),price:num(g('price'))??'',date:dstr(g('date')),mfg:String(g('mfg')).trim(),serial:String(g('serial')).trim(),regno:String(g('regno')).trim(),act:dstr(g('act')),
         note:String(g('note')).replace(/\s{3,}/g,'  ').trim().replace(/(\d{6})-(\d)\d{6}/g,'$1-$2******'),address:String(g('address')).trim(),email:String(g('email')).trim(),ean:String(g('ean')).trim(),onestop:String(g('onestop')).trim(),opts:{},photos:[],status:2,priceAuto:false};
-      const mm=o.model.match(/^(?:DJI\s*|한빛\s*)?(T(?:10|20P|25|30|40|50|60|70P))\b/i);
+      const mm=o.model.match(/^(?:DJI\s*|한빛\s*)?(T(?:10|20P|25P|25|30|40|50|60|70P))\b/i);
       if(!(/DJI/i.test(o.model)||mm))continue;
       if(mm)o.model='DJI '+mm[1].toUpperCase()+o.model.slice(mm[0].length);
       if(!o.date||o.date<'2026-01-01')continue;
