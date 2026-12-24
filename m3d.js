@@ -14,28 +14,28 @@ const SCAN_EVERY = 8;                       // 초
 const SET = {
   t25p: {
     glb: 'model/t25p.glb', word: 'T25P', span: 1.97, mid: .43, fly: .54, spinR: .633,
-    spots: { t25p_bat: [0,.735,-.02], t25p_spread: [0,.36,.27], t25p_nozzle: [.748,.44,.765] },
+    spots: { t25p_bat: [0,.735,-.02], t25p_spread: [0,.36,.27], t25p_nozzle: [.775,.45,.785] },
     place: { t25p_nozzle: {x:.95,y:.66,force:'right'}, t25p_spread: {x:.30,y:.52,force:'left'}, t25p_bat: {x:.77,y:.26,force:'right'}, t25p_c8000: {x:.02,y:.86,force:'left'} },
-    rear: [[.729,.304,-.506],[-.729,.304,-.506]], front: [[.743,.195,.762],[-.743,.195,.762]],
+    rear: [[.728,.247,-.504],[-.728,.247,-.504]], front: [[.741,.257,.760],[-.741,.257,.760]],
     lamps: [[.216,.310,.440],[-.216,.310,.440]],
-    dim: {x:.83, z0:.91, z1:-.67, h:.82}, dimF: {x:.36, z0:.70, z1:-.46, h:.85}
+    dim: {x:.83, z0:.91, z1:-.67, h:.82}, dimF: {x:.36, z0:.70, z1:-.46, h:.86}
   },
   t70p: {
     glb: 'model/t70p.glb', word: 'T70P', span: 2.65, mid: .41, fly: .64, spinR: .79,
-    spots: { t70_bat: [0,.675,.17], t70_spread: [.09,.27,.02], t70_nozzle: [.945,.40,.80] },
+    spots: { t70_bat: [0,.675,.17], t70_spread: [.09,.27,.02], t70_nozzle: [.915,.34,.785] },
     place: { t70_nozzle: {x:.86,y:.66,force:'right'}, t70_spread: {x:.36,y:.52,force:'left'}, t70_bat: {x:.66,y:.26,force:'right'}, t70_c12000: {x:.10,y:.86,force:'left'} },
-    rear: [[.906,.184,-.791],[-.906,.184,-.791]], front: [[.923,.289,.791],[-.923,.289,.791]],
+    rear: [[.920,.255,-.803],[-.920,.255,-.803]], front: [[.903,.229,.776],[-.903,.229,.776]],
     lamps: [[.022,.170,.405],[-.022,.170,.405]],
     dim: {x:1.05, z0:.96, z1:-.93, h:.82}, dimF: {x:.38, z0:.62, z1:-.58, h:.82}
   },
   t25: {
     glb: 'model/t25.glb', word: 'T25', span: 1.93, mid: .42, fly: .52, spinR: .633,
     // 옵션 표시가 붙는 자리 (x, y, z)
-    spots: { t25_bat: [0,.718,-.02], t25_spread: [0,.293,.166], t25_nozzle: [.754,.445,.765] },
+    spots: { t25_bat: [0,.718,-.02], t25_spread: [0,.293,.166], t25_nozzle: [.765,.45,.775] },
     // 옵션 표시를 놓을 쪽 (사진용 좌표 대신)
     place: { t25_nozzle: {x:.86,y:.66,force:'right'}, t25_spread: {x:.36,y:.52,force:'left'}, t25_bat: {x:.66,y:.26,force:'right'}, t25_c8000: {x:.10,y:.86,force:'left'} },
     // 분무 노즐 [x, y, z]
-    rear: [[.705,.306,-.489],[-.705,.306,-.489]], front: [[.735,.200,.752],[-.735,.200,.752]],
+    rear: [[.704,.238,-.486],[-.704,.238,-.486]], front: [[.733,.251,.750],[-.733,.251,.750]],
     lamps: [[.1275,.537,.606],[-.1275,.537,.606]],
     dim: {x:.83, z0:.91, z1:-.65, h:.78}, dimF: {x:.35, z0:.69, z1:-.47, h:.82}
   }
@@ -189,7 +189,7 @@ void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.
       await wait; const s=this.st, c=this.cur; if(this.scn==='studio'&&W) this.keep={...s};
       for(const q in this.worlds) this.worlds[q].g.visible=this.worlds[q]===W; this.stu.visible=!W; this.W=W; this.D.traverse(m=>{ if(m.isMesh&&/^(고무|검정 유광|나사|권선|반사판|조명알|노즐 호스|호스|카메라렌즈|배터리|모터띠)/.test(m.material.name||'')) m.castShadow=!W; });   // 바깥 배경에서는 잔 부품 그림자를 빼서 가볍게
       this.scn=k; this.fr=0;
-      if(W){ this.bgS=this.bgS||this.S.background; this.S.background=null; this.S.environment=W.env; this.S.environmentIntensity=W.K.env; s.fly=1; s.fold=0; c.fd=0; this.pose(0); if(!s.s2&&!s.s4) s.s2=1; c.up=1; c.vu=0; c.spin=1; c.open=1; if(!W.RT) W.U.uD.value=W.U.uD.value||20; }
+      if(W){ this.bgS=this.bgS||this.S.background; this.S.background=null; this.S.environment=W.env; this.S.environmentIntensity=W.K.env; s.fly=1; s.fold=0; c.fd=0; this.pose(0); if(this.dimG) this.dimSet(0); this.nz?.forEach(e=>e.style.visibility=''); if(!s.s2&&!s.s4) s.s2=1; c.up=1; c.vu=0; c.spin=1; c.open=1; if(!W.RT) W.U.uD.value=W.U.uD.value||20; }
       else { this.S.background=this.bgS; this.bgS=null; this.S.environment=this.envS; this.S.environmentIntensity=1; Object.assign(s,this.keep||{fly:0,s2:0,s4:0,fold:0}); if(!s.fly){ c.up=0; c.spin=0; c.open=0; } this.keep=null; this.D.rotation.x=0; }
       const z=this.zoom(); this.z=z; this.cam.near=W?.15:.05; this.cam.far=W?900:60; this.oc.maxPolarAngle=W?1.47:1.56; this.oc.maxDistance=this.dist*(W?2.1:1.5);
       this.oc.target.y=this.C.mid+c.up*this.C.fly*.62; this.aim(W?W.K.az:.58,W?W.K.pol:1.33,this.dist*z); this.oc.update(); this.cam.updateProjectionMatrix(); this.idle=0;
@@ -214,8 +214,8 @@ void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.
   }
   // 암대 접기 자세: k 0 = 펼침, 1 = 접힘. 공식 순서대로 앞 암 → 뒤 암
   pose(k) { const sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*x*(x*(x*6-15)+10); }, F=sm(k/.58), B=sm((k-.40)/.60), Y=this._Y||(this._Y=new T.Vector3(0,1,0)), q=this._q||(this._q=new T.Quaternion()), W=d=>Math.atan2(Math.sin(d),Math.cos(d));
-    for(const a of this.arms) a.o.rotation.y=a.a*(a.f?F:B);
-    for(const h of this.hubs){ const e=h.front?F:B; if(h.r0===undefined) h.r0=h.o.rotation.y; h.o.rotation.y=h.r0+W(h.f-h.r0)*e; for(const b of h.b){ b.o.quaternion.setFromAxisAngle(Y,W(b.f)*e).multiply(q.setFromAxisAngle(b.x,b.d*e)); b.o.position.y=b.y+b.up*e; } } }
+    for(const a of this.arms) a.o.quaternion.setFromAxisAngle(a.n,a.a*(a.f?F:B));
+    for(const h of this.hubs){ const e=h.front?F:B; if(h.r0===undefined) h.r0=h.g; h.g=h.r0+W(h.f-h.r0)*e; h.o.quaternion.copy(h.q0).multiply(q.setFromAxisAngle(Y,h.g)); for(const b of h.b){ b.o.quaternion.setFromAxisAngle(Y,W(b.f)*e).multiply(q.setFromAxisAngle(b.x,b.d*e)); b.o.position.y=b.y+b.up*e; } } }
   zoom() { return (1+.16*this.cur.fly)*(this.W?this.W.K.zoom/1.16:1); }
   set(k,v) { const s=this.st; s[k]=v?1:0;
     if(k==='s4'&&v) s.s2=0; if(k==='s2'&&v) s.s4=0; if((k==='s2'||k==='s4')&&v) s.fly=1; if(k==='fly'&&!v) s.s2=s.s4=0; if(k==='fold'&&v) s.fly=s.s2=s.s4=0; else if(v&&(k==='fly'||k==='s2'||k==='s4')) s.fold=0; this.sync(); }
@@ -260,8 +260,8 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
           if(n==='약제통 백색'){ m.emissive=new T.Color(0x2a2522); m.emissiveIntensity=.3; }
           this.detail(m); this.scanMat(m); } }
         if(/^[앞뒤].*프로펠러.회전축$/.test(o.name)){ const s=((o.name.includes('앞')===o.name.includes('왼쪽'))?-1:1)*(this.L.id==='t70p'?-1:1);   // 위에서 볼 때 +1 = 반시계. T25P·T25: 앞 오른쪽 반시계, 앞 왼쪽 시계, 뒤는 반대 / T70P 는 모두 반대
-          this.hubs.push({o,s,f:o.userData['접힘회전']||0,front:/^앞/.test(o.name),b:o.children.filter(c=>/^날개.펼침축/.test(c.name)).map(c=>({o:c,a:c.userData['펼침각']||0,f:c.userData['접힘각']||0,x:new T.Vector3(-Math.sin(c.userData['축각']||0),0,-Math.cos(c.userData['축각']||0)),d:c.userData['처짐']||0,up:c.userData['들림']||0,y:c.position.y}))}); }
-        if(/^확장.노즐/.test(o.name)&&!o.isMesh) this.exts.push(o); if(!o.isMesh&&/^[앞뒤].*팔.접이축$/.test(o.name)) this.arms.push({o,a:o.userData['접힘각'],f:/^앞/.test(o.name)});
+          this.hubs.push({o,s,q0:o.quaternion.clone(),g:0,f:o.userData['접힘회전']||0,front:/^앞/.test(o.name),b:o.children.filter(c=>/^날개.펼침축/.test(c.name)).map(c=>({o:c,a:c.userData['펼침각']||0,f:c.userData['접힘각']||0,x:new T.Vector3(-Math.sin(c.userData['축각']||0),0,-Math.cos(c.userData['축각']||0)),d:c.userData['처짐']||0,up:c.userData['들림']||0,y:c.position.y}))}); }
+        if(/^확장.노즐/.test(o.name)&&!o.isMesh) this.exts.push(o); if(!o.isMesh&&/^[앞뒤].*팔.접이축$/.test(o.name)) { const n=o.userData['접힘축']||[0,0,1]; this.arms.push({o,a:o.userData['접힘각'],n:new T.Vector3(n[0],n[2],-n[1]),f:/^앞/.test(o.name)}); }
       });
       this.bar.remove(); if(this.cur.fd){ this.pose(this.cur.fd); if(this.dimG) this.dimSet(1); } this.ready=true; this.frame(); this.box.classList.add('on'); this.ctl.classList.add('on'); this.pick.classList.add('on'); this.next=.6; this.t=0;
       if(TEST) (window.__m=window.__m||{})[this.L.id]=this; document.dispatchEvent(new Event('m3d:ready'));
@@ -311,7 +311,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     c.lamp=ease(c.lamp,s.lamp,5,dt); 
     // 이륙: 날개 펴기 → 회전이 충분히 붙음 → 천천히 떠오름 / 착륙: 돌면서 천천히 내려옴 → 회전 멈춤 → 날개 접기
     const go=W?1:s.fly, air=go||c.up>.001, spun=c.spin>.82; c.vu=ease(c.vu||0,go?(spun||c.up>0?1:0):-1,1.8,dt); c.up=Math.max(0,Math.min(1,(c.up||0)+c.vu*dt/(go?3.8:3.2))); if(c.up===0&&c.vu<0) c.vu=0;
-    c.fly=c.up*c.up*c.up*(c.up*(c.up*6-15)+10); c.spin=ease(c.spin,air&&(c.open>.7||c.spin>.3)?1:0,air?1.25:1.5,dt); c.fd=c.fd||0; { const can=s.fold&&c.up<.001&&c.spin<.03&&c.open<.03; if(can&&c.fd===0) for(const h of this.hubs) h.r0=h.o.rotation.y%(2*Math.PI); const f0=c.fd; c.fd=Math.max(0,Math.min(1,c.fd+(can||(s.fold&&c.fd>0)?dt/4.2:-dt/3.8))); if(c.fd!==f0){ this.pose(c.fd); if(this.dimG&&(c.fd>.5)!==(this.di===1)) this.dimSet(c.fd>.5?1:0); this.nz?.forEach(e=>e.style.visibility=c.fd>.02?'hidden':''); } }
+    c.fly=c.up*c.up*c.up*(c.up*(c.up*6-15)+10); c.spin=ease(c.spin,air&&(c.open>.7||c.spin>.3)?1:0,air?1.25:1.5,dt); c.fd=c.fd||0; { const can=s.fold&&c.up<.001&&c.spin<.03&&c.open<.03; if(can&&c.fd===0) for(const h of this.hubs) h.r0=h.g%(2*Math.PI); const f0=c.fd; c.fd=Math.max(0,Math.min(1,c.fd+(can||(s.fold&&c.fd>0)?dt/4.2:-dt/3.8))); if(c.fd!==f0){ this.pose(c.fd); if(this.dimG&&(c.fd>.5)!==(this.di===1)) this.dimSet(c.fd>.5?1:0); this.nz?.forEach(e=>e.style.visibility=c.fd>.02?'hidden':''); } }
     const op=(air||c.spin>.12)&&c.fd===0?1:0; c.open=ease(c.open,op,3,dt);
     const busy=!!(air||c.spin>.12||(c.fd>0&&c.fd<1)); if(busy!==this.busy){ this.busy=busy; this.L.el.classList.toggle('fly',busy); }
     const ev=!!s.s4||t<this.em.f[3]+.4&&this.em.f[3]>0; for(const q of this.exts) q.visible=ev;
@@ -323,7 +323,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
       this.smoke.vz.value.set(0,m*W.K.speed*.62); this.smoke.wy.value=P?P.wy:0; if(!LITE||this.fr%4===0) W.light.shadow.needsUpdate=true; } else { this.D.rotation.z=this.D.rotation.y=0; this.D.position.x=0; this.smoke.wy.value=0; }
     { const mv=c.spin>.002||c.fly>.002||Math.abs(c.open-op)>.001||this.xv!==ev||c.fd!==this.fd0; this.xv=ev; this.fd0=c.fd; this.fr=(this.fr||0)+1;   // 그림자는 기체가 움직일 때만 다시 그림
       if(this.fr<4||(mv&&(!LITE||this.fr%3===0))||(this.mv&&!mv)) this.key.shadow.needsUpdate=true; this.mv=mv; }
-    if(c.fd===0) for(const h of this.hubs){ h.o.rotation.y+=h.s*c.spin*34*dt; for(const b of h.b) b.o.rotation.y=b.a*c.open; }
+    if(c.fd===0) for(const h of this.hubs){ h.g+=h.s*c.spin*34*dt; h.o.quaternion.copy(h.q0).multiply(Q1.setFromAxisAngle(Y1,h.g)); for(const b of h.b) b.o.rotation.y=b.a*c.open; }
     for(const m of this.lampM) m.emissiveIntensity=m.userData.k*c.lamp+.05; for(const l of this.spots) l.intensity=c.lamp*8; for(const b of this.beams) b.uniforms.k.value=c.lamp*(W?.012:.05+.09*c.fly);
     this.smoke.t.value=t;
     for(const [k,want] of [['r',spray&&c.fly>.85&&(!W?.RT||!s.fly||W.P.run)],['f',s.s4&&c.fly>.85&&(!W?.RT||!s.fly||W.P.run)]]){ const e=this.em[k];
@@ -353,6 +353,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
 }
 function fallback(L){ const v=vs[L.id]; if(v){ v.dead=true; v.box.remove(); v.ctl.remove(); v.pick.remove(); v.mp?.remove(); v.bar.remove(); v.dl?.forEach(d=>d.e.remove()); } L.m3=null; L.el.classList.remove('is3d'); document.body.classList.toggle('m3cur',!!LOOKS[cur].m3); layout(); }   // 3D 를 못 여는 기기에서는 원래 사진
 
+const Y1=new T.Vector3(0,1,0), Q1=new T.Quaternion();
 const vs = {}; let last = 0, dtS = .0167, SCN = 'studio', AUTO = true;       // 자동 회전: 페이지를 열 때마다 켜진 상태로 시작, 버튼으로 끔 (세 기체 공통)
 function pick(n) {                            // 지금 보는 기체만 준비하고 그림
   const L=LOOKS[n]; document.body.classList.toggle('m3cur',!!L.m3); const hz=$('#hint .hz'); if(hz) hz.innerHTML=L.m3?'<b>DRAG</b> TO ROTATE':'<b>HOLD</b> TO ZOOM'; if(!L.m3){ return; }
