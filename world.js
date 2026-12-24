@@ -25,9 +25,9 @@ float hill(vec2 p){float z=p.y,b=z>0.?uSlope*z-.0034*z*z:uSlope*z/(1.-z*.006);fl
 // 기체 그림자 (날개 네 개 + 몸통)를 해 방향으로 떨어뜨림
 const SHADE = `
 uniform float uR; float blob(vec2 p,float r,float s){return 1.-smoothstep(r-s,r+s,length(p));}
-float shade(vec3 w){float up=uTop-w.y;vec2 p=w.xz+uSun.xz/uSun.y*up;float s=.10+up*.045,a=blob(p,.42,.22+s);
+float shade(vec3 w){float up=uTop-w.y;vec2 p=w.xz+uSun.xz/uSun.y*up;p=vec2(p.x*cos(uYaw)-p.y*sin(uYaw),p.x*sin(uYaw)+p.y*cos(uYaw));float s=.10+up*.045,a=blob(p,.42,.22+s);
  for(int i=0;i<4;i++){vec2 c=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*uR*.70;a=max(a,blob(p-c,uR*.66,.12+s)*.62);} vec2 q=abs(vec2(p.x+p.y,p.x-p.y))*.707;float arm=min(q.x,q.y);a=max(a,(1.-smoothstep(.03,.07+s*.6,arm))*(1.-smoothstep(uR*.9,uR,length(p)))*.7);return (1.-a*.80)*cs(w);}
-`.replace('uniform float uR;','uniform float uR,uTop;');
+`.replace('uniform float uR;','uniform float uR,uTop,uYaw;');
 const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 
 let ASSET=null;                            // 블렌더로 만든 나무·벼·바위·비닐하우스·농가
@@ -43,7 +43,7 @@ async function assets(ld,VER) {
 export async function makeWorld(R, kind, LITE, span, VER, ld) {
   const A=ASSET||(ASSET=await assets(ld,VER));
   const K=KIND[kind], g=new T.Group(), sun=v3(K.sun).normalize(), hover=.54, gy=hover-K.alt;     // gy = 기체 바로 아래 땅 높이
-  const U={ uSun:{value:sun}, uSunC:{value:v3(K.sunC)}, uZen:{value:v3(K.zen)}, uHor:{value:v3(K.hor)}, uAmb:{value:v3(K.amb)}, uD:{value:0}, uX:{value:0}, uMv:{value:new T.Vector2()}, uT:{value:0}, uFog:{value:K.fog}, uSlope:{value:K.slope}, uAlt:{value:gy}, uWash:{value:0}, uMove:{value:0}, uR:{value:span*.5}, uTop:{value:hover+.62}, uFar:{value:LITE?new T.Vector2(17,29):new T.Vector2(38,58)} };   // uFar 밖은 굴곡을 없앰 (성긴 땅에 굴곡이 흐르면 물결처럼 출렁임)
+  const U={ uSun:{value:sun}, uSunC:{value:v3(K.sunC)}, uZen:{value:v3(K.zen)}, uHor:{value:v3(K.hor)}, uAmb:{value:v3(K.amb)}, uD:{value:0}, uX:{value:0}, uMv:{value:new T.Vector2()}, uT:{value:0}, uFog:{value:K.fog}, uSlope:{value:K.slope}, uAlt:{value:gy}, uWash:{value:0}, uMove:{value:0}, uR:{value:span*.5}, uTop:{value:hover+.62}, uYaw:{value:0}, uFar:{value:LITE?new T.Vector2(17,29):new T.Vector2(38,58)} };   // uFar 밖은 굴곡을 없앰 (성긴 땅에 굴곡이 흐르면 물결처럼 출렁임)
   const cut=[];
   // ---------- 하늘 + 먼 산
   const sky=new T.Mesh(new T.SphereGeometry(500,48,32), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, uniforms:{...U,uCl:{value:v3(K.cloud)},uRi:{value:v3(K.ridge)},uM:{value:kind==='mount'?1:0}},
@@ -135,19 +135,21 @@ void main(){float z=mod(o.y-uD,uL)-uL*.5;vec2 c=vec2(o.x-uX,z);float rr=max(abs(
   // 기체에 비치는 하늘
   const es=new T.Scene(), s2=sky.clone(); es.add(s2); const pg=new T.PMREMGenerator(R), tm=R.toneMapping; R.toneMapping=T.NoToneMapping; const env=pg.fromScene(es,0,.1,600); R.toneMapping=tm; pg.dispose();
 
-  // 농지 = 자동 비행: 한 줄 곧게 → 끝에서 분무 멈추고 옆으로 한 줄 → 뒤로 곧게 … 다 끝나면 왔던 길을 되짚음 (기수 방향은 그대로)
-  const RT={ X:[-6.8,-3.4,0,3.4,6.8], Z:18 }, P={ x:RT.X[0], z:-RT.Z, i:0, k:1, d:1, side:false, vx:0, vz:0, run:true, trail:[] };
-  const slide=(from,to,v,max,ac,dt)=>{ const r=to-from, w=Math.sign(r)*Math.min(max,Math.sqrt(2*ac*.8*Math.abs(r))); return v+Math.max(-ac*dt,Math.min(ac*dt,w-v)); };
-  const route=(dt,go)=>{
-    if(!go){ P.vx*=Math.exp(-2.2*dt); P.vz*=Math.exp(-2.2*dt); }
-    else if(P.side){ P.vx=slide(P.x,RT.X[P.i],P.vx,2.2,2.6,dt); P.vz=slide(P.z,P.d>0?-RT.Z:RT.Z,P.vz,1,3,dt); if(Math.abs(P.x-RT.X[P.i])<.03&&Math.abs(P.vx)<.25){ P.side=false; P.vx=0; } }
-    else { const e=P.d>0?RT.Z:-RT.Z; P.vz=slide(P.z,e,P.vz,K.speed,2.4,dt); P.vx*=Math.exp(-4*dt); if(Math.abs(P.z-e)<.04&&Math.abs(P.vz)<.3){ P.vz=0; P.d=-P.d; if(P.i+P.k<0||P.i+P.k>=RT.X.length) P.k=-P.k; else { P.i+=P.k; P.side=true; } } }
-    P.x+=P.vx*dt; P.z+=P.vz*dt; P.run=!P.side&&Math.abs(P.vz)>.7&&Math.abs(P.z)<RT.Z-.25; };
+  // 농지 = 자동 비행: 한 줄 곧게 → 끝에서 둥글게 턴 → 다음 줄 … 다 끝나면 제자리에서 돌아 왔던 길로. 기수는 늘 나아가는 쪽
+  const RT={ X:[-6.8,-3.4,0,3.4,6.8], Z:18 }, rr=1.7, Zl=RT.Z-rr, Ll=2*Zl, La=Math.PI*rr, Lu=Ll+La, S=RT.X.length*Ll+(RT.X.length-1)*La;
+  const path=s=>{ s=Math.max(0,Math.min(S,s)); const i=Math.min(RT.X.length-1,Math.floor(s/Lu)), u=s-i*Lu, d=i%2?-1:1, x=RT.X[i]; if(u<=Ll) return [x,d*(u-Zl),d>0?0:Math.PI]; const a=(u-Ll)/rr; return [x+rr-rr*Math.cos(a),d*(Zl+rr*Math.sin(a)),d>0?a:Math.PI-a]; };
+  RT.S=S; RT.path=path; const P={ s:0, k:1, v:0, piv:0, yaw:0, wy:0, ac:0, vx:0, vz:0, x:RT.X[0], z:-Zl, run:false };
+  const route=(dt,go)=>{ if(!(dt>0)) return; const v0=P.v, y0=P.yaw, VT=2.5, A=2.2, si=P.k>0?P.s:S-P.s;            // si = 지금 방향으로 나아간 거리
+    if(P.piv>0){ P.v=0; if(go) P.piv+=dt/2.1; if(P.piv>=1){ P.piv=0; P.k=-P.k; } }
+    else { const u=si%Lu, turn=u>Ll&&si<S; let w=turn?VT:Math.min(K.speed,Math.sqrt(VT*VT+2*A*Math.max(0,Ll-u))); w=Math.min(w,Math.sqrt(2*A*.8*Math.max(0,S-si))+.05); if(!go) w=0;
+      P.v+=Math.max(-A*1.6*dt,Math.min(A*dt,w-P.v)); P.s+=P.k*P.v*dt; if(P.k>0?P.s>=S-.03:P.s<=.03){ P.s=P.k>0?S:0; P.v=0; P.piv=.0001; } }
+    const [x,z,h]=path(P.s), e=P.piv*P.piv*(3-2*P.piv); P.x=x; P.z=z; const y=h+(P.k>0?0:Math.PI)+(P.piv>0?e*Math.PI:0); let d=(y-y0)%(2*Math.PI); if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI;
+    P.yaw=y0+d; P.wy=d/dt; P.ac=(P.v-v0)/dt; P.vx=Math.sin(P.yaw)*P.v; P.vz=Math.cos(P.yaw)*P.v; P.run=!P.piv&&P.v>.7; };
   if(kind==='field'){ U.uX.value=P.x; U.uD.value=30+P.z; }
   let v=0;
   return { g, K, env:env.texture, light:L, gy, slope:K.slope, U, RT:kind==='field'?RT:null, P,
     get v(){ return v; },
-    step(dt,t,go,spin){ if(kind==='field'){ route(dt,go); U.uX.value=P.x; U.uD.value=30+P.z; v=P.vz; U.uMv.value.set(P.vx/K.speed,P.vz/K.speed); } else { v+=((go?K.speed:0)-v)*(1-Math.exp(-(go?.75:1.1)*dt)); U.uD.value+=v*dt; }
+    step(dt,t,go,spin){ if(kind==='field'){ route(dt,go); U.uX.value=P.x; U.uD.value=30+P.z; v=P.v; U.uYaw.value=P.yaw; U.uMv.value.set(P.vx/K.speed,P.vz/K.speed); } else { v+=((go?K.speed:0)-v)*(1-Math.exp(-(go?.75:1.1)*dt)); U.uD.value+=v*dt; }
       U.uT.value=t; U.uWash.value=spin; U.uMove.value=v/K.speed; return v/K.speed; },
     thin(){ for(const G of cut) G.instanceCount=Math.max(20,G.instanceCount*.7|0); } };
 }
