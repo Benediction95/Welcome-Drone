@@ -61,7 +61,7 @@ css.textContent = `
 .m3c button:hover{border-color:rgba(212,175,55,.7)}.m3c button[aria-pressed=true]{background:#D4AF37;border-color:#D4AF37;color:#141414}
 .m3c button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #screen .scr{transition:opacity .5s}body.m3cur #screen .scr{opacity:0;pointer-events:none;height:0!important;padding:0!important;aspect-ratio:auto!important;min-height:0!important;margin:0!important}
-@media (max-width:640px){.dl{font-size:11px}.m3c{gap:6px}.m3c button{height:40px;padding:0 12px}}
+@media (max-width:640px){.dl{font-size:11px}.m3c{gap:5px;flex-wrap:nowrap}.m3c button{height:40px;padding:0 clamp(7px,2.5vw,14px);font-size:clamp(11.5px,3.1vw,13.5px)}body.m3cur #screen{top:58px}}
 @media print{.m3d,.m3c{display:none!important}}`;
 document.head.appendChild(css);
 
@@ -166,8 +166,13 @@ class Viewer {
     const w=this.box.clientWidth||innerWidth, h=this.box.clientHeight||innerHeight, ph=innerWidth<640, cx=CX, L=this.L;
     if(w!==this.w||h!==this.h){ this.w=w; this.h=h; this.R.setSize(w,h,false); this.comp.setPixelRatio(this.pr); this.comp.setSize(w,h); this.bg(w,h,cx); }
     else if(cx!==this.cx) this.bg(w,h,cx);
-    this.cx=cx; const cy=ph?.53*h:.468*h; this.cam.aspect=w/h; this.cam.fov=28; this.cam.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);
-    const want=ph?cx*2*.66:Math.min(cx*2*.455,h*.59), k=2*Math.tan(14*Math.PI/180), dist=this.C.span/want*h/k; const old=this.dist; this.dist=Math.max(2.4,dist);
+    this.cx=cx; let cy=.468*h, room=0;
+    if(ph){                                   // 휴대폰: 위 = 이름·담기, 가운데 = 기체, 아래 = 효과 버튼 → 제원 → 설명
+      const sc=$('#screen'), top=sc.offsetTop+sc.offsetHeight, bot=$('#i1').closest('.info').offsetTop, sv=L.figIn.querySelector('svg.dim'), n=sv?.querySelector('.n'), k=sv?.querySelector('.k');
+      let y=bot-16; if(n&&k&&L.geo){ const ny=+n.getAttribute('y'), ky=+k.getAttribute('y'); sv.style.transform=`translateY(${Math.round(y-L.geo.top-ny)}px)`; y-=ny-ky+14; }
+      this.cty=Math.round(y-14-40); room=this.cty-top-18; cy=top+room/2+6;
+      ['#prev','#next'].forEach(q=>{ $(q).style.top=Math.round(cy-22)+'px'; $(q).style.marginTop='0px'; }); } this.cam.aspect=w/h; this.cam.fov=28; this.cam.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);
+    const want=ph?Math.min(cx*2*.68,room/.78):Math.min(cx*2*.455,h*.59), k=2*Math.tan(14*Math.PI/180), dist=this.C.span/want*h/k; const old=this.dist; this.dist=Math.max(2.4,dist);
     for(const a of [...this.sprays.r,...this.sprays.f]) a.material.uniforms.px.value=h/900*this.pr*3*(ph?.8:1);
     this.oc.maxDistance=this.dist*1.5; this.oc.minDistance=this.dist*.38;
     if(!this.placed){ this.placed=true; this.oc.target.set(0,this.C.mid,.05); this.aim(.58,1.33,this.dist); this.oc.update(); }
@@ -176,7 +181,8 @@ class Viewer {
     const c=this.ctl.style; c.left=cx+'px';
     const nar=cx*2<900; this.ctl.children[2].textContent=nar?'2방향 분무':'기본 2방향 분무'; this.ctl.children[3].textContent=nar?'확장 4방향':'확장노즐 4방향 분무';
     const inf=Math.max(...['#i1','#i2','#i3','#i4'].map(q=>{const e=$(q);return e?e.parentElement.getBoundingClientRect().left+e.offsetWidth:0})), up=ph||cx-this.ctl.offsetWidth/2<inf+18;
-    if(up){ const s=$('#screen'); c.top=(s.offsetTop+s.offsetHeight+10)+'px'; c.bottom=''; const ml=$('#mlist'); if(!ph&&ml){ const r=Math.max(0,...[...ml.children].map(q=>q.getBoundingClientRect().right))+16; c.left=Math.max(cx,r+this.ctl.offsetWidth/2)+'px'; } }
+    if(ph){ c.top=this.cty+'px'; c.bottom=''; }
+    else if(up){ const s=$('#screen'); c.top=(s.offsetTop+s.offsetHeight+10)+'px'; c.bottom=''; const ml=$('#mlist'); if(!ph&&ml){ const r=Math.max(0,...[...ml.children].map(q=>q.getBoundingClientRect().right))+16; c.left=Math.max(cx,r+this.ctl.offsetWidth/2)+'px'; } }
     else { const hn=$('#hint'); c.top=''; c.bottom=(h-hn.offsetTop+12)+'px'; }
     // the tags stay put; the dots follow the model
     this.sp=[...L.figIn.querySelectorAll('.spot')].map(s=>{ const it=L.items[s.dataset.i], p=this.C.spots[it.id], tag=s.querySelector('.tag');
