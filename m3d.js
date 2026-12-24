@@ -13,12 +13,12 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const SCAN_EVERY = 8;                       // 초
 const SET = {
   t25p: {
-    glb: 'model/t25p.glb', word: 'T25P', span: 1.97, mid: .43, fly: .54, spinR: .685,
-    spots: { t25p_bat: [0,.735,-.02], t25p_spread: [0,.36,.27], t25p_nozzle: [.700,.44,.72] },
+    glb: 'model/t25p.glb', word: 'T25P', span: 1.97, mid: .43, fly: .54, spinR: .633,
+    spots: { t25p_bat: [0,.735,-.02], t25p_spread: [0,.36,.27], t25p_nozzle: [.748,.44,.765] },
     place: { t25p_nozzle: {x:.95,y:.66,force:'right'}, t25p_spread: {x:.30,y:.52,force:'left'}, t25p_bat: {x:.77,y:.26,force:'right'}, t25p_c8000: {x:.02,y:.86,force:'left'} },
-    rear: [[.710,.304,-.488],[-.710,.304,-.488]], front: [[.695,.195,.717],[-.695,.195,.717]],
+    rear: [[.729,.304,-.506],[-.729,.304,-.506]], front: [[.743,.195,.762],[-.743,.195,.762]],
     lamps: [[.216,.310,.440],[-.216,.310,.440]],
-    dim: {x:.79, z0:.87, z1:-.65, h:.82}
+    dim: {x:.83, z0:.91, z1:-.67, h:.82}
   },
   t70p: {
     glb: 'model/t70p.glb', word: 'T70P', span: 2.65, mid: .41, fly: .64, spinR: .79,
@@ -29,15 +29,15 @@ const SET = {
     dim: {x:1.05, z0:.96, z1:-.93, h:.82}
   },
   t25: {
-    glb: 'model/t25.glb', word: 'T25', span: 1.93, mid: .42, fly: .52, spinR: .67,
+    glb: 'model/t25.glb', word: 'T25', span: 1.93, mid: .42, fly: .52, spinR: .633,
     // 옵션 표시가 붙는 자리 (x, y, z)
-    spots: { t25_bat: [0,.718,-.02], t25_spread: [0,.293,.166], t25_nozzle: [.684,.445,.70] },
+    spots: { t25_bat: [0,.718,-.02], t25_spread: [0,.293,.166], t25_nozzle: [.754,.445,.765] },
     // 옵션 표시를 놓을 쪽 (사진용 좌표 대신)
     place: { t25_nozzle: {x:.86,y:.66,force:'right'}, t25_spread: {x:.36,y:.52,force:'left'}, t25_bat: {x:.66,y:.26,force:'right'}, t25_c8000: {x:.10,y:.86,force:'left'} },
     // 분무 노즐 [x, y, z]
-    rear: [[.679,.306,-.465],[-.679,.306,-.465]], front: [[.665,.200,.687],[-.665,.200,.687]],
+    rear: [[.705,.306,-.489],[-.705,.306,-.489]], front: [[.735,.200,.752],[-.735,.200,.752]],
     lamps: [[.1275,.537,.606],[-.1275,.537,.606]],
-    dim: {x:.77, z0:.85, z1:-.625, h:.78}
+    dim: {x:.83, z0:.91, z1:-.65, h:.78}
   }
 };
 
@@ -179,7 +179,7 @@ void main(){float r=v.x,z=.55*N(vec2(v.y*46.,r*2.2-t*5.),46.)+.45*N(vec2(v.y*17.
     if(this.busyS) return; this.busyS=true; this.veil.classList.add('on'); const wait=new Promise(r=>setTimeout(r,470));
     try {
       this.worlds=this.worlds||{}; let W=null;
-      if(k!=='studio'){ if(!this.worlds[k]){ const m=await import('./world.js'+VER); await wait; this.worlds[k]=await m.makeWorld(this.R,k,LITE,this.C.spinR/.685*1.97,VER,this.ld); this.S.add(this.worlds[k].g); } W=this.worlds[k]; }
+      if(k!=='studio'){ if(!this.worlds[k]){ const m=await import('./world.js'+VER); await wait; this.worlds[k]=await m.makeWorld(this.R,k,LITE,this.C.spinR/.633*1.97,VER,this.ld); this.S.add(this.worlds[k].g); } W=this.worlds[k]; }
       await wait; const s=this.st, c=this.cur; if(this.scn==='studio'&&W) this.keep={...s};
       for(const q in this.worlds) this.worlds[q].g.visible=this.worlds[q]===W; this.stu.visible=!W; this.W=W; this.scn=k; this.fr=0;
       if(W){ this.bgS=this.bgS||this.S.background; this.S.background=null; this.S.environment=W.env; this.S.environmentIntensity=W.K.env; s.fly=1; if(!s.s2&&!s.s4) s.s2=1; c.up=1; c.vu=0; c.spin=1; c.open=1; W.U.uD.value=W.U.uD.value||20; }
