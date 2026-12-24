@@ -55,7 +55,7 @@ void main(){vec3 n=normalize(d);float e=n.y,s=max(dot(n,uSun),0.);vec3 h=haze(no
  vec2 a=normalize(n.xz);
  for(int i=0;i<4;i++){float fi=float(i);float hh=(.150-.030*fi)*(uM>.5?.60:.46)*(.42+1.05*fb(a*(1.7+fi*1.25)+fi*7.7))+(ns(a*(26.+fi*16.))-.5)*.006;
   float m=smoothstep(hh+.0016,hh-.0016,e);vec3 rc=mix(uRi*(.8+.5*ns(a*60.+e*90.)),h,.80-.17*fi);rc=mix(rc,h*1.02,smoothstep(hh*.95,-.01,e)*(.52-.08*fi));c=mix(c,rc,m);}
- gl_FragColor=vec4(c,1.);${OUT}}` })); sky.frustumCulled=false; sky.renderOrder=-10; g.add(sky);
+ gl_FragColor=vec4(c,1.);${OUT}}` })); sky.frustumCulled=false; sky.renderOrder=-5; g.add(sky);
 
   // ---------- 땅
   let GF; { const rings=kind==='mount'?(LITE?46:72):26, seg=kind==='mount'?(LITE?72:128):72, P=[0,0,0], I=[];
@@ -75,12 +75,12 @@ void main(){vec3 n=normalize(d);float e=n.y,s=max(dot(n,uSun),0.);vec3 h=haze(no
     GF=x=>COMMON+HILL+SHADE+`varying vec3 w;void main(){vec3 n;${col}
  float sh=${x}shade(w);vec3 c=alb*(uSunC*max(dot(n,uSun),0.)*sh+uAmb*(.65+.35*n.y));c=fogged(c,w);gl_FragColor=vec4(c,1.);${OUT}}`;
     const m=new T.Mesh(G,new T.ShaderMaterial({ uniforms:U, vertexShader:COMMON+HILL+`varying vec3 w;void main(){vec3 p=position;${kind==='field'?`float r=length(p.xz);p.y=.52*smoothstep(${LITE?'6.5,11.':'9.5,15.5'},r);`:'p.y=hill(p.xz);{float r=length(p.xz);p.y+=smoothstep(34.,54.,r)*(2.6+1.6*ns(vec2(p.x,p.z+uD)*.42));}'}p.y+=uAlt;w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader:GF('') })); m.frustumCulled=false; g.add(m); }
+      fragmentShader:GF('') })); m.renderOrder=-8; m.frustumCulled=false; g.add(m); }
 
   // ---------- 심기: 정해진 수를 되돌려 쓰는 심기 (o = x, z, 무작위 둘)
   let sd=11; const Rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const plant=(geo,o,mat)=>{ const n=o.length/4; for(let i=n-1;i>0;i--){ const j=Rn()*(i+1)|0; for(let q=0;q<4;q++){ const t=o[i*4+q]; o[i*4+q]=o[j*4+q]; o[j*4+q]=t; } }   // 섞어 두면 느릴 때 수를 줄여도 고르게 줄어듦
-    const G=new T.InstancedBufferGeometry(); for(const k in geo.attributes) G.setAttribute(k,geo.attributes[k]); G.setIndex(geo.index); G.setAttribute('o',new T.InstancedBufferAttribute(new Float32Array(o),4)); G.instanceCount=n; const m=new T.Mesh(G,mat); m.frustumCulled=false; g.add(m); return G; };
+    const G=new T.InstancedBufferGeometry(); for(const k in geo.attributes) G.setAttribute(k,geo.attributes[k]); G.setIndex(geo.index); G.setAttribute('o',new T.InstancedBufferAttribute(new Float32Array(o),4)); G.instanceCount=n; const m=new T.Mesh(G,mat); m.frustumCulled=false; m.renderOrder=-20+(g.userData.k=(g.userData.k||0)+.01); g.add(m); return G; };
   const HIDE='vec4(2.,2.,2.,1.)', PV='projectionMatrix*viewMatrix*vec4(p,1.)';
 
   if(kind==='field') {                     // 벼: 바람에 물결치고 프로펠러 바람에 눕는다
@@ -96,22 +96,22 @@ void main(){float L=2.*uRm;float z=mod(o.y-uD,L)-uRm;vec2 c=vec2(o.x,z);float s=
  vec3 c=cl*(uSunC*(max(dot(n,uSun),0.)*.85+.10+bk*1.1*tv)*sh+uAmb*(.30+.80*tv))*(.35+.65*smoothstep(0.,.75,tv));c+=uSunC*.030*pow(max(dot(reflect(v,n),uSun),0.),12.)*tv*sh;c=fogged(c,w);gl_FragColor=vec4(c,1.);${OUT}}` }))); }
 
   // 나무·덤불 셰이더: lod 0 = 가까운 나무, 1 = 먼 나무
-  const woods=(names,o,L,R0,R1,H,wide)=>{ for(const [i,nm] of names.entries()) cut.push(plant(A[nm],o[i],new T.ShaderMaterial({ side:2, uniforms:{...U,tx:{value:A.tx},uL:{value:L},uH:{value:new T.Vector3(H[i][0],H[i][1],wide[i])},uRg:{value:new T.Vector2(R0,R1)}}, vertexShader:COMMON+HILL+`attribute vec4 o;attribute vec3 color;uniform float uL;uniform vec3 uH;uniform vec2 uRg;varying vec3 w,nn,cl;varying vec2 u;varying float hh,sd;
+  const woods=(names,o,L,R0,R1,H,wide)=>{ for(const [i,nm] of names.entries()) cut.push(plant(A[nm],o[i],new T.ShaderMaterial({ side:2, uniforms:{...U,tx:{value:A.tx},uL:{value:L},uH:{value:new T.Vector3(H[i][0],H[i][1],wide[i])},uRg:{value:new T.Vector2(R0,R1)}}, vertexShader:COMMON+HILL+SHADE+`attribute vec4 o;attribute vec3 color;uniform float uL;uniform vec3 uH;uniform vec2 uRg;varying vec3 w,nn,cl;varying vec2 u;varying float hh,sd,vs;
 void main(){float z=mod(o.y-uD,uL)-uL*.5;vec2 c=vec2(o.x,z);float rr=max(abs(c.x),abs(z)),r=length(c);float on=step(uRg.x,rr)*step(rr,uRg.y);float H=(uH.x+uH.y*o.z)*on*smoothstep(0.,5.,uL*.5-abs(z));
  vec3 cv=cameraPosition-vec3(c.x,0.,c.y);H*=smoothstep(1.6,4.4,length(cv.xz)+max(0.,cv.y-1.5)*.0);
  float a=o.w*6.283;mat2 M=mat2(cos(a),-sin(a),sin(a),cos(a));vec3 p=position*vec3(uH.z,1.,uH.z)*H;p.xz=M*p.xz;sd=dot(p/max(H,.01)-vec3(0.,.50,0.),uSun);float t=clamp(position.y,0.,1.);
  vec2 dc=c+p.xz+vec2(0.,uMove*.8);float dr=length(dc);float ws=uWash*exp(-dr*dr*.055)*t;float leaf=step(0.,uv.x);
  p.xz+=(dc/max(dr,.1))*ws*(.30+.22*leaf*uv.y)*(.8+.4*sin(uT*15.-dr*4.+o.z*7.))+vec2(.6,-.3)*.028*H*t*t*(sin(uT*1.4+o.w*9.+c.x*.2)+.4*sin(uT*3.3+o.z*20.));
  p.y+=leaf*(ws*.07*sin(uT*23.+dot(position,vec3(31.,17.,23.)))+.006*sin(uT*4.+dot(position,vec3(41.,9.,33.))));
- p.xz+=c;p.y+=${kind==='field'?'0.':'hill(c)'}+uAlt;w=p;u=uv;hh=t;float g=ns(vec2(c.x,z+uD)*.12);cl=color*mix(vec3(.55,.66,.74),vec3(1.22,1.02,.78),clamp(o.z*.65+g*.5-.05,0.,1.))*(.62+.55*o.w);nn=normalize(vec3(M*normal.xz,normal.y).xzy);gl_Position=H<.05?${HIDE}:${PV};}`,
-      fragmentShader:COMMON+SHADE+`uniform sampler2D tx;varying vec3 w,nn,cl;varying vec2 u;varying float hh,sd;void main(){vec3 alb=cl;float lf=0.;if(u.x>-.5){vec4 t=texture2D(tx,u);vec2 fw=fwidth(u)*vec2(1024.,512.);float ld=log2(max(max(fw.x,fw.y),1.));if(t.a*(1.+ld*.20)<.42)discard;vec3 q=t.rgb*1.05;alb*=mix(vec3(dot(q,vec3(.3,.55,.15))),q,.80);lf=1.;}
- vec3 v=normalize(w-cameraPosition),n=normalize(nn);float dk=smoothstep(-.16,.26,sd),sh=shade(w)*mix(.10,1.12,dk),bk=pow(max(dot(v,uSun),0.),4.)*lf;float ao=.05+.95*smoothstep(.25,.95,hh);
+ p.xz+=c;p.y+=${kind==='field'?'0.':'hill(c)'}+uAlt;w=p;vs=shade(w);u=uv;hh=t;float g=ns(vec2(c.x,z+uD)*.12);cl=color*mix(vec3(.55,.66,.74),vec3(1.22,1.02,.78),clamp(o.z*.65+g*.5-.05,0.,1.))*(.62+.55*o.w);nn=normalize(vec3(M*normal.xz,normal.y).xzy);gl_Position=H<.05?${HIDE}:${PV};}`,
+      fragmentShader:COMMON+`uniform sampler2D tx;varying vec3 w,nn,cl;varying vec2 u;varying float hh,sd,vs;void main(){vec3 alb=cl;float lf=0.;if(u.x>-.5){vec4 t=texture2D(tx,u);vec2 fw=fwidth(u)*vec2(1024.,512.);float ld=log2(max(max(fw.x,fw.y),1.));if(t.a*(1.+ld*.20)<.42)discard;vec3 q=t.rgb*1.05;alb*=mix(vec3(dot(q,vec3(.3,.55,.15))),q,.80);lf=1.;}
+ vec3 v=normalize(w-cameraPosition),n=normalize(nn);float dk=smoothstep(-.16,.26,sd),sh=vs*mix(.10,1.12,dk),bk=pow(max(dot(v,uSun),0.),4.)*lf;float ao=.05+.95*smoothstep(.25,.95,hh);
  vec3 c=alb*(uSunC*(max(dot(n,uSun),0.)*.95+.07+bk*.5)*sh*ao+uAmb*(.55+.55*max(n.y,0.))*ao*(.62+.38*dk));c=fogged(c,w);gl_FragColor=vec4(c,1.);${OUT}}` }))); };
   if(kind==='mount') {                     // 빽빽한 숲: 촘촘한 바둑판 자리를 흔들어 심어 빈틈이 없게
     const fill=(rx,L,st)=>{ const o=[[],[],[]], nz=Math.round(L/st); for(let x=-rx;x<=rx;x+=st) for(let j=0;j<nz;j++){ const q=Rn(), k=q<.20?0:q<.42?1:2; o[k].push(x+(Rn()-.5)*st*.75,(j+.5+(Rn()-.5)*.75)*L/nz,Rn(),Rn()); } return o; };
     const N=['나무1','나무2','나무3'], F=['먼나무1','먼나무2','먼나무3'], Hh=[[3.9,1.3],[3.5,1.0],[3.2,1.0]], Wd=[1.45,1.55,1.45];
-    const rn=LITE?9:16; woods(N,fill(rn+1,rn*2+4,LITE?1.75:1.45),rn*2+4,-1,rn,Hh,Wd); woods(F,fill(LITE?30:60,LITE?64:124,LITE?2.1:1.75),LITE?64:124,rn,LITE?31:61,Hh,[1.75,1.9,1.75]);
-    const b=[]; for(let i=0;i<(LITE?160:620);i++) b.push((Rn()*2-1)*rn,Rn()*(rn*2+4),Rn(),Rn()); woods(['덤불'],[b],rn*2+4,-1,rn,[[1.5,.9]],[1.35]);
+    const rn=LITE?7:16; woods(N,fill(rn+1,rn*2+4,LITE?2.05:1.45),rn*2+4,-1,rn,Hh,LITE?[1.75,1.85,1.75]:Wd); woods(F,fill(LITE?30:60,LITE?64:124,LITE?2.75:1.75),LITE?64:124,rn,LITE?31:61,Hh,LITE?[2.3,2.45,2.3]:[1.75,1.9,1.75]);
+    const b=[]; for(let i=0;i<(LITE?50:620);i++) b.push((Rn()*2-1)*rn,Rn()*(rn*2+4),Rn(),Rn()); woods(['덤불'],[b],rn*2+4,-1,rn,[[1.5,.9]],[1.35]);
   } else { const o=[[],[],[]]; for(let i=0;i<(LITE?36:110);i++) o[i%3].push((Rn()<.5?-1:1)*(62+Rn()*34),Rn()*200,Rn(),Rn()); woods(['먼나무1','먼나무2','먼나무3'],o,200,-1,99,[[6,3],[6,3],[5.5,3]],[1.3,1.4,1.5]); }
 
   // ---------- 비닐하우스·농가·전봇대·볏짚 / 바위
