@@ -20,6 +20,14 @@ const SET = {
     lamps: [[.216,.310,.440],[-.216,.310,.440]],
     dim: {x:.79, z0:.87, z1:-.65, h:.82}
   },
+  t70p: {
+    glb: 'model/t70p.glb', word: 'T70P', span: 2.65, mid: .41, fly: .64, spinR: .79,
+    spots: { t70_bat: [0,.675,.17], t70_spread: [.09,.27,.02], t70_nozzle: [.945,.40,.80] },
+    place: { t70_nozzle: {x:.86,y:.66,force:'right'}, t70_spread: {x:.36,y:.52,force:'left'}, t70_bat: {x:.66,y:.26,force:'right'}, t70_c12000: {x:.10,y:.86,force:'left'} },
+    rear: [[.906,.184,-.791],[-.906,.184,-.791]], front: [[.923,.289,.791],[-.923,.289,.791]],
+    lamps: [[.022,.170,.405],[-.022,.170,.405]],
+    dim: {x:1.05, z0:.96, z1:-.93, h:.82}
+  },
   t25: {
     glb: 'model/t25.glb', word: 'T25', span: 1.93, mid: .42, fly: .52, spinR: .67,
     // 옵션 표시가 붙는 자리 (x, y, z)
@@ -160,8 +168,8 @@ class Viewer {
     this.cx=cx; const cy=ph?.53*h:.468*h; this.cam.aspect=w/h; this.cam.fov=28; this.cam.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);
     const want=ph?cx*2*.80:Math.min(cx*2*.585,h*.76), k=2*Math.tan(14*Math.PI/180), dist=this.C.span/want*h/k; this.dist=Math.max(2.4,dist);
     for(const a of [...this.sprays.r,...this.sprays.f]) a.material.uniforms.px.value=h/900*this.pr*3*(ph?.8:1);
-    if(!this.placed){ this.placed=true; this.oc.target.set(0,this.C.mid,.05); this.aim(.58,1.33,this.dist); this.oc.update(); }
     this.oc.maxDistance=this.dist*1.5; this.oc.minDistance=this.dist*.38;
+    if(!this.placed){ this.placed=true; this.oc.target.set(0,this.C.mid,.05); this.aim(.58,1.33,this.dist); this.oc.update(); }
     this.bar.style.left=cx+'px'; this.bar.style.top=cy+'px';
     const c=this.ctl.style; c.left=cx+'px';
     const nar=cx*2<900; this.ctl.children[2].textContent=nar?'2방향 분무':'기본 2방향 분무'; this.ctl.children[3].textContent=nar?'확장 4방향':'확장노즐 4방향 분무';
