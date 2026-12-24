@@ -166,10 +166,11 @@ class Viewer {
     if(w!==this.w||h!==this.h){ this.w=w; this.h=h; this.R.setSize(w,h,false); this.comp.setPixelRatio(this.pr); this.comp.setSize(w,h); this.bg(w,h,cx); }
     else if(cx!==this.cx) this.bg(w,h,cx);
     this.cx=cx; const cy=ph?.53*h:.468*h; this.cam.aspect=w/h; this.cam.fov=28; this.cam.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);
-    const want=ph?cx*2*.80:Math.min(cx*2*.585,h*.76), k=2*Math.tan(14*Math.PI/180), dist=this.C.span/want*h/k; this.dist=Math.max(2.4,dist);
+    const want=ph?cx*2*.66:Math.min(cx*2*.455,h*.59), k=2*Math.tan(14*Math.PI/180), dist=this.C.span/want*h/k; const old=this.dist; this.dist=Math.max(2.4,dist);
     for(const a of [...this.sprays.r,...this.sprays.f]) a.material.uniforms.px.value=h/900*this.pr*3*(ph?.8:1);
     this.oc.maxDistance=this.dist*1.5; this.oc.minDistance=this.dist*.38;
     if(!this.placed){ this.placed=true; this.oc.target.set(0,this.C.mid,.05); this.aim(.58,1.33,this.dist); this.oc.update(); }
+    else if(old&&Math.abs(old-this.dist)>.01){ const t=this.oc.target; this.cam.position.sub(t).multiplyScalar(this.dist/old).add(t); this.oc.update(); }   // 화면 크기가 바뀌면 거리도 같이 맞춤
     this.bar.style.left=cx+'px'; this.bar.style.top=cy+'px';
     const c=this.ctl.style; c.left=cx+'px';
     const nar=cx*2<900; this.ctl.children[2].textContent=nar?'2방향 분무':'기본 2방향 분무'; this.ctl.children[3].textContent=nar?'확장 4방향':'확장노즐 4방향 분무';
