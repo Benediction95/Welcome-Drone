@@ -3,24 +3,24 @@
 import * as T from 'three';
 
 const KIND = {
-  field: { sun:[-.30,.36,.88], sunC:[3.5,2.45,1.45], zen:[.085,.19,.42], hor:[.74,.57,.40], cloud:[1.25,1.0,.80], ridge:[.10,.13,.17], amb:[.17,.225,.30], fog:.0066, alt:2.55, speed:3.3, slope:0,  pitch:.085, az:.78, pol:1.475, zoom:1.30, env:.75 },
+  field: { sun:[-.30,.36,.88], sunC:[3.5,2.45,1.45], zen:[.085,.19,.42], hor:[.74,.57,.40], cloud:[1.25,1.0,.80], ridge:[.10,.13,.17], amb:[.17,.225,.30], fog:.0066, alt:2.55, speed:4.6, slope:0,  pitch:.085, az:.78, pol:1.475, zoom:1.30, env:.75 },
   mount: { sun:[-.10,.46,.88], sunC:[3.1,2.55,1.80], zen:[.06,.17,.44], hor:[.46,.62,.80], cloud:[1.15,1.18,1.22], ridge:[.045,.085,.10], amb:[.21,.28,.36], fog:.0062, alt:6.1, speed:2.4, slope:.42, pitch:.05, az:1.18, pol:1.475, zoom:1.45, env:.80 }
 };
 const v3 = a => new T.Vector3(...a);
 
 const COMMON = `
-uniform vec3 uSun,uSunC,uZen,uHor,uAmb; uniform float uD,uT,uFog,uSlope,uAlt,uWash,uMove;
+uniform vec3 uSun,uSunC,uZen,uHor,uAmb; uniform float uD,uX,uT,uFog,uSlope,uAlt,uWash,uMove;
 float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+17.3;a*=.5;}return s;}
-float cs(vec3 w){vec2 q=vec2(w.x,w.z+uD)+uT*vec2(1.1,.5);float n=ns(q*.050)*.62+ns(q*.13+7.)*.38;return mix(.16,1.,smoothstep(.36,.55,n));}   // 지나가는 구름 그림자
+float cs(vec3 w){vec2 q=vec2(w.x+uX,w.z+uD)+uT*vec2(1.1,.5);float n=ns(q*.050)*.62+ns(q*.13+7.)*.38;return mix(.16,1.,smoothstep(.36,.55,n));}   // 지나가는 구름 그림자
 vec3 haze(vec3 d){float s=max(dot(d,uSun),0.);return uHor*(.82+.18*s)+uSunC*pow(s,5.)*.10;}
 vec3 fogged(vec3 c,vec3 p){vec3 v=p-cameraPosition;float l=length(v);float f=1.-exp(-pow(l*uFog,1.5));vec3 d=v/l;d.y=0.;return mix(c,haze(normalize(d+vec3(0.,.001,0.))),f);}
 `;
 // 비탈의 높이: 앞(+z)은 오르막이고 멀리서 능선이 되어 넘어감
-const HILL = `
+const HILL = `uniform vec2 uFar;
 float bump(vec2 q){return (ns(q*.10)-.5)*2.2+(ns(q*.31+9.)-.5)*.75;}
-float hill(vec2 p){float z=p.y,b=z>0.?uSlope*z-.0034*z*z:uSlope*z/(1.-z*.006);float r=length(p);return (b-.0016*p.x*p.x)*step(.001,uSlope)+(uSlope>0.?bump(vec2(p.x,z+uD))*smoothstep(0.,7.,r)+bump(vec2(0.,uD))*0.:0.);}
+float hill(vec2 p){float z=p.y,b=z>0.?uSlope*z-.0034*z*z:uSlope*z/(1.-z*.006);float r=length(p);return (b-.0016*p.x*p.x)*step(.001,uSlope)+(uSlope>0.?bump(vec2(p.x,z+uD))*smoothstep(0.,7.,r)*(1.-smoothstep(uFar.x,uFar.y,r))+bump(vec2(0.,uD))*0.:0.);}
 `;
 // 기체 그림자 (날개 네 개 + 몸통)를 해 방향으로 떨어뜨림
 const SHADE = `
@@ -43,7 +43,7 @@ async function assets(ld,VER) {
 export async function makeWorld(R, kind, LITE, span, VER, ld) {
   const A=ASSET||(ASSET=await assets(ld,VER));
   const K=KIND[kind], g=new T.Group(), sun=v3(K.sun).normalize(), hover=.54, gy=hover-K.alt;     // gy = 기체 바로 아래 땅 높이
-  const U={ uSun:{value:sun}, uSunC:{value:v3(K.sunC)}, uZen:{value:v3(K.zen)}, uHor:{value:v3(K.hor)}, uAmb:{value:v3(K.amb)}, uD:{value:0}, uT:{value:0}, uFog:{value:K.fog}, uSlope:{value:K.slope}, uAlt:{value:gy}, uWash:{value:0}, uMove:{value:0}, uR:{value:span*.5}, uTop:{value:hover+.62} };
+  const U={ uSun:{value:sun}, uSunC:{value:v3(K.sunC)}, uZen:{value:v3(K.zen)}, uHor:{value:v3(K.hor)}, uAmb:{value:v3(K.amb)}, uD:{value:0}, uX:{value:0}, uMv:{value:new T.Vector2()}, uT:{value:0}, uFog:{value:K.fog}, uSlope:{value:K.slope}, uAlt:{value:gy}, uWash:{value:0}, uMove:{value:0}, uR:{value:span*.5}, uTop:{value:hover+.62}, uFar:{value:LITE?new T.Vector2(17,29):new T.Vector2(38,58)} };   // uFar 밖은 굴곡을 없앰 (성긴 땅에 굴곡이 흐르면 물결처럼 출렁임)
   const cut=[];
   // ---------- 하늘 + 먼 산
   const sky=new T.Mesh(new T.SphereGeometry(500,48,32), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, uniforms:{...U,uCl:{value:v3(K.cloud)},uRi:{value:v3(K.ridge)},uM:{value:kind==='mount'?1:0}},
@@ -63,7 +63,7 @@ void main(){vec3 n=normalize(d);float e=n.y,s=max(dot(n,uSun),0.);vec3 h=haze(no
     for(let s=0;s<seg;s++) I.push(0,1+s,1+(s+1)%seg); for(let r=0;r<rings-1;r++) for(let s=0;s<seg;s++){ const a=1+r*seg+s,b=1+r*seg+(s+1)%seg; I.push(a,a+seg,b, b,a+seg,b+seg); }
     const G=new T.BufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute(P,3)); G.setIndex(I);
     const col=kind==='field'?`
- vec2 q=vec2(w.x,w.z+uD);vec2 cell=vec2(floor((w.x+12.)/24.),floor(q.y/60.));vec2 f=vec2(mod(w.x+12.,24.),mod(q.y,60.));float lv=min(min(f.x,24.-f.x),min(f.y,60.-f.y));
+ vec2 q=vec2(w.x+uX,w.z+uD);vec2 cell=vec2(floor((w.x+uX+12.)/24.),floor(q.y/60.));vec2 f=vec2(mod(w.x+uX+12.,24.),mod(q.y,60.));float lv=min(min(f.x,24.-f.x),min(f.y,60.-f.y));
  float r=length(w.xz),near=1.-smoothstep(${LITE?'6.,11.':'9.,15.5'},r);float id=hs(cell+3.);
  vec3 rice=mix(vec3(.105,.185,.030),vec3(.215,.225,.045),id*id)*(.78+.45*ns(q*.35)+.22*(ns(q*2.6)-.5));float aa=clamp(1.5-fwidth(q.x)*3.2,0.,1.);
  rice*=1.-aa*.42*smoothstep(.18,.5,abs(fract(q.x/.42)-.5));vec3 mud=mix(vec3(.030,.026,.018),vec3(.055,.046,.030),ns(q*3.));mud=mix(mud,rice*.35,.35);
@@ -71,11 +71,14 @@ void main(){vec3 n=normalize(d);float e=n.y,s=max(dot(n,uSun),0.);vec3 h=haze(no
  vec3 alb=mix(rice,mud,near);float bk=1.-smoothstep(.42,.75,lv+(ns(q*2.2)-.5)*.3);alb=mix(alb,bank,bk);n=normalize(vec3((ns(q*2.)-.5)*.5,1.,(ns(q*2.+5.)-.5)*.5));`
     :`
  vec2 q=vec2(w.x,w.z+uD);float e=.35;float h0=hill(w.xz);n=normalize(vec3(h0-hill(w.xz+vec2(e,0.)),e,h0-hill(w.xz+vec2(0.,e))));n=normalize(n+vec3(ns(q*2.7)-.5,0.,ns(q*2.7+8.)-.5)*.55);
- float m=fb(q*.22),m2=fb(q*1.3);vec3 alb=mix(vec3(.020,.034,.010),vec3(.050,.072,.020),m2)*(.6+.8*ns(q*6.));float far=smoothstep(30.,52.,length(w.xz));float cr=ns(q*.75)*.6+ns(q*1.7+3.)*.4;alb=mix(alb,mix(vec3(.030,.060,.018),vec3(.105,.135,.040),cr)*(.55+.9*m),far);n=normalize(n+vec3(ns(q*.8+1.)-.5,0.,ns(q*.8+31.)-.5)*1.5*far);`;
+ float m=fb(q*.22),m2=fb(q*1.3);vec3 alb=mix(vec3(.020,.034,.010),vec3(.050,.072,.020),m2)*(.6+.8*ns(q*6.));float far=smoothstep(uFar.x*.8,uFar.y*.95,length(w.xz));
+ if(far>0.){vec2 g=q*.40,ic=floor(g);float d1=9.,id=0.;vec2 dv=vec2(0.);for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 c=ic+vec2(a,b);vec2 o=c+.5+.72*(vec2(hs(c),hs(c+31.7))-.5)-g;float d=dot(o,o);if(d<d1){d1=d;dv=o;id=hs(c+7.3);}}   // 나무 머리 하나하나
+  float fw=max(length(dFdx(g)),length(dFdy(g))),k=1.-smoothstep(.12,.55,fw),rg=ns(q*.045)*.6+ns(q*.013+5.)*.4;vec3 tc=mix(vec3(.012,.028,.012),vec3(.040,.066,.022),mix(.40,id,k)*.6+smoothstep(.35,.65,rg)*.5-.1);
+  float dm=clamp(1.-d1*1.7,0.,1.);tc*=mix(.62,.22+.95*dm,k);alb=mix(alb,tc,far);n=normalize(mix(n,normalize(vec3(-dv.x*1.7*k,1.,-dv.y*1.7*k)),far));}`;
     GF=x=>COMMON+HILL+SHADE+`varying vec3 w;void main(){vec3 n;${col}
- float sh=${x}shade(w);vec3 c=alb*(uSunC*max(dot(n,uSun),0.)*sh+uAmb*(.65+.35*n.y));c=fogged(c,w);gl_FragColor=vec4(c,1.);${OUT}}`;
-    const m=new T.Mesh(G,new T.ShaderMaterial({ uniforms:U, vertexShader:COMMON+HILL+`varying vec3 w;void main(){vec3 p=position;${kind==='field'?`float r=length(p.xz);p.y=.52*smoothstep(${LITE?'6.5,11.':'9.5,15.5'},r);`:'p.y=hill(p.xz);{float r=length(p.xz);p.y+=smoothstep(34.,54.,r)*(2.6+1.6*ns(vec2(p.x,p.z+uD)*.42));}'}p.y+=uAlt;w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader:GF('') })); m.renderOrder=-8; m.frustumCulled=false; g.add(m); }
+ float sh=${x}shade(w);vec3 c=alb*(uSunC*max(dot(n,uSun),0.)*sh+uAmb*(.65+.35*n.y));c=fogged(c,w);gl_FragColor=vec4(c,${kind==='mount'?'1.-smoothstep(uFar.y*.80,uFar.y*1.75,length(w-cameraPosition))':'1.'});${OUT}}`;
+    const m=new T.Mesh(G,new T.ShaderMaterial({ uniforms:U, vertexShader:COMMON+HILL+`varying vec3 w;void main(){vec3 p=position;${kind==='field'?`float r=length(p.xz);p.y=.52*smoothstep(${LITE?'6.5,11.':'9.5,15.5'},r);`:'p.y=hill(p.xz);{float r=length(p.xz);p.y+=smoothstep(uFar.x*.9,uFar.y,r)*3.1;}'}p.y+=uAlt;w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+      transparent:kind==='mount', fragmentShader:GF('') })); m.renderOrder=-8; m.frustumCulled=false; g.add(m); }
 
   // ---------- 심기: 정해진 수를 되돌려 쓰는 심기 (o = x, z, 무작위 둘)
   let sd=11; const Rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -84,12 +87,12 @@ void main(){vec3 n=normalize(d);float e=n.y,s=max(dot(n,uSun),0.);vec3 h=haze(no
   const HIDE='vec4(2.,2.,2.,1.)', PV='projectionMatrix*viewMatrix*vec4(p,1.)';
 
   if(kind==='field') {                     // 벼: 바람에 물결치고 프로펠러 바람에 눕는다
-    const Rm=LITE?11:15.5, sx=LITE?.46:.42, sz=LITE?.38:.31, o=[]; for(let x=-Rm;x<=Rm;x+=sx) for(let z=0;z<2*Rm;z+=sz) if(Math.abs(x)<11.35) o.push(x+(Rn()-.5)*.07,z+(Rn()-.5)*.10,Rn(),Rn());
-    cut.push(plant(A[LITE?'벼_가벼움':'벼'],o,new T.ShaderMaterial({ side:2, uniforms:{...U,uRm:{value:Rm}}, vertexShader:COMMON+`attribute vec4 o;attribute vec3 color;uniform float uRm;varying vec3 w,nn,cl;varying float tv;
-void main(){float L=2.*uRm;float z=mod(o.y-uD,L)-uRm;vec2 c=vec2(o.x,z);float s=z+uD;float r=length(c);float k=(.84+.34*o.z)*(1.-smoothstep(uRm*.80,uRm,r));float fy=mod(s,60.);k*=smoothstep(.55,.95,min(fy,60.-fy));
+    const Rm=LITE?11:15.5, sx=LITE?.46:.42, sz=LITE?.38:.31, o=[], Lx=Math.round(2*Rm/sx)*sx; for(let x=sx*.5;x<Lx;x+=sx) for(let z=0;z<2*Rm;z+=sz) o.push(x+(Rn()-.5)*.07,z+(Rn()-.5)*.10,Rn(),Rn());
+    cut.push(plant(A[LITE?'벼_가벼움':'벼'],o,new T.ShaderMaterial({ side:2, uniforms:{...U,uRm:{value:Rm},uLx:{value:Lx}}, vertexShader:COMMON+`attribute vec4 o;attribute vec3 color;uniform float uRm,uLx;uniform vec2 uMv;varying vec3 w,nn,cl;varying float tv;
+void main(){float L=2.*uRm;float z=mod(o.y-uD,L)-uRm;vec2 c=vec2(mod(o.x-uX,uLx)-uLx*.5,z);float s=z+uD,wx=c.x+uX;float r=length(c);float k=(.84+.34*o.z)*(1.-smoothstep(uRm*.80,uRm,r));float fy=mod(s,60.),fx=mod(wx+12.,24.);k*=smoothstep(.55,.95,min(min(fy,60.-fy),min(fx,24.-fx)));
  float a=o.w*6.283;mat2 M=mat2(cos(a),-sin(a),sin(a),cos(a));vec3 p=position*k;p.xz=M*p.xz;float t=clamp(position.y/.80,0.,1.);
- float gu=ns(vec2(c.x*.16-uT*.55,s*.16))-.35;vec2 wd=vec2(.8,-.35)*(gu*.24+.03*sin(uT*3.1+o.z*6.+c.x))*t*t;
- vec2 dc=c+vec2(0.,uMove*.9);float dr=length(dc);float ws=uWash*exp(-dr*dr*.070)*smoothstep(.0,.9,dr+.35);vec2 dir=dc/max(dr,.05);
+ float gu=ns(vec2(wx*.16-uT*.55,s*.16))-.35;vec2 wd=vec2(.8,-.35)*(gu*.24+.03*sin(uT*3.1+o.z*6.+wx))*t*t;
+ vec2 dc=c+uMv*.9;float dr=length(dc);float ws=uWash*exp(-dr*dr*.070)*smoothstep(.0,.9,dr+.35);vec2 dir=dc/max(dr,.05);
  float fl=.86+.26*sin(uT*17.-dr*5.+o.z*5.)+.13*sin(uT*31.+o.w*9.);vec2 bd=dir*ws*fl*.74*t*(.35+.65*t)+wd;
  p.xz+=bd;p.y-=dot(bd,bd)*.92;p.y=max(p.y,.02);p.xz+=c;p.y+=uAlt;w=p;tv=t;cl=color*(.86+.28*o.z);nn=normalize(vec3((M*normal.xz)*.7+bd*.9,1.).xzy);gl_Position=k<.03?${HIDE}:${PV};}`,
       fragmentShader:COMMON+SHADE+`varying vec3 w,nn,cl;varying float tv;void main(){vec3 v=normalize(w-cameraPosition),n=normalize(nn);float sh=shade(w),bk=pow(max(dot(v,uSun),0.),3.);
@@ -97,16 +100,17 @@ void main(){float L=2.*uRm;float z=mod(o.y-uD,L)-uRm;vec2 c=vec2(o.x,z);float s=
 
   // 나무·덤불 셰이더: lod 0 = 가까운 나무, 1 = 먼 나무
   const woods=(names,o,L,R0,R1,H,wide)=>{ for(const [i,nm] of names.entries()) cut.push(plant(A[nm],o[i],new T.ShaderMaterial({ side:2, uniforms:{...U,tx:{value:A.tx},uL:{value:L},uH:{value:new T.Vector3(H[i][0],H[i][1],wide[i])},uRg:{value:new T.Vector2(R0,R1)}}, vertexShader:COMMON+HILL+SHADE+`attribute vec4 o;attribute vec3 color;uniform float uL;uniform vec3 uH;uniform vec2 uRg;varying vec3 w,nn,cl;varying vec2 u;varying float hh,sd,vs;
-void main(){float z=mod(o.y-uD,uL)-uL*.5;vec2 c=vec2(o.x,z);float rr=max(abs(c.x),abs(z)),r=length(c);float on=step(uRg.x,rr)*step(rr,uRg.y);float H=(uH.x+uH.y*o.z)*on*smoothstep(0.,5.,uL*.5-abs(z));
+void main(){float z=mod(o.y-uD,uL)-uL*.5;vec2 c=vec2(o.x-uX,z);float rr=max(abs(c.x),abs(z)),r=length(c);float on=step(uRg.x,rr)*step(rr,uRg.y);float H=(uH.x+uH.y*o.z)*on*smoothstep(0.,5.,uL*.5-abs(z));
+ ${kind==='mount'?'{vec2 cq=cameraPosition.xz;float l2=dot(cq,cq),tt=clamp(dot(c,cq)/l2,0.,1.35);float ds=length(c-cq*tt),ln=mix(-.9,cameraPosition.y-1.1,tt)-hill(c)-uAlt;H=mix(clamp(ln/1.06,.75,H+.76),H,smoothstep(2.6,6.5,ds));H=min(H,uH.x+uH.y*o.z)*on;}':''}
  vec3 cv=cameraPosition-vec3(c.x,0.,c.y);H*=smoothstep(1.6,4.4,length(cv.xz)+max(0.,cv.y-1.5)*.0);
  float a=o.w*6.283;mat2 M=mat2(cos(a),-sin(a),sin(a),cos(a));vec3 p=position*vec3(uH.z,1.,uH.z)*H;p.xz=M*p.xz;sd=dot(p/max(H,.01)-vec3(0.,.50,0.),uSun);float t=clamp(position.y,0.,1.);
  vec2 dc=c+p.xz+vec2(0.,uMove*.8);float dr=length(dc);float ws=uWash*exp(-dr*dr*.055)*t;float leaf=step(0.,uv.x);
  p.xz+=(dc/max(dr,.1))*ws*(.30+.22*leaf*uv.y)*(.8+.4*sin(uT*15.-dr*4.+o.z*7.))+vec2(.6,-.3)*.028*H*t*t*(sin(uT*1.4+o.w*9.+c.x*.2)+.4*sin(uT*3.3+o.z*20.));
  p.y+=leaf*(ws*.07*sin(uT*23.+dot(position,vec3(31.,17.,23.)))+.006*sin(uT*4.+dot(position,vec3(41.,9.,33.))));
  p.xz+=c;p.y+=${kind==='field'?'0.':'hill(c)'}+uAlt;w=p;vs=shade(w);u=uv;hh=t;float g=ns(vec2(c.x,z+uD)*.12);cl=color*mix(vec3(.55,.66,.74),vec3(1.22,1.02,.78),clamp(o.z*.65+g*.5-.05,0.,1.))*(.62+.55*o.w);nn=normalize(vec3(M*normal.xz,normal.y).xzy);gl_Position=H<.05?${HIDE}:${PV};}`,
-      fragmentShader:COMMON+`uniform sampler2D tx;varying vec3 w,nn,cl;varying vec2 u;varying float hh,sd,vs;void main(){vec3 alb=cl;float lf=0.;if(u.x>-.5){vec4 t=texture2D(tx,u);vec2 fw=fwidth(u)*vec2(1024.,512.);float ld=log2(max(max(fw.x,fw.y),1.));if(t.a*(1.+ld*.20)<.42)discard;vec3 q=t.rgb*1.05;alb*=mix(vec3(dot(q,vec3(.3,.55,.15))),q,.80);lf=1.;}
+      fragmentShader:COMMON+`uniform vec2 uFar;uniform sampler2D tx;varying vec3 w,nn,cl;varying vec2 u;varying float hh,sd,vs;void main(){vec3 alb=cl;float lf=0.;if(u.x>-.5){vec4 t=texture2D(tx,u);vec2 fw=fwidth(u)*vec2(1024.,512.);float ld=log2(max(max(fw.x,fw.y),1.));if(t.a*(1.+ld*.20)<.42)discard;vec3 q=t.rgb*1.05;alb*=mix(vec3(dot(q,vec3(.3,.55,.15))),q,.80);lf=1.;}
  vec3 v=normalize(w-cameraPosition),n=normalize(nn);float dk=smoothstep(-.16,.26,sd),sh=vs*mix(.10,1.12,dk),bk=pow(max(dot(v,uSun),0.),4.)*lf;float ao=.05+.95*smoothstep(.25,.95,hh);
- vec3 c=alb*(uSunC*(max(dot(n,uSun),0.)*.95+.07+bk*.5)*sh*ao+uAmb*(.55+.55*max(n.y,0.))*ao*(.62+.38*dk));c=fogged(c,w);gl_FragColor=vec4(c,1.);${OUT}}` }))); };
+ vec3 c=alb*(uSunC*(max(dot(n,uSun),0.)*.95+.07+bk*.5)*sh*ao+uAmb*(.55+.55*max(n.y,0.))*ao*(.62+.38*dk));${kind==='mount'?'float fr=length(w-cameraPosition);c=mix(c,haze(normalize(vec3(w.x-cameraPosition.x,.001,w.z-cameraPosition.z)))*.80,.94*smoothstep(uFar.y*.80,uFar.y*1.9,fr));':''}c=fogged(c,w);gl_FragColor=vec4(c,1.);${OUT}}` }))); };
   if(kind==='mount') {                     // 빽빽한 숲: 촘촘한 바둑판 자리를 흔들어 심어 빈틈이 없게
     const fill=(rx,L,st)=>{ const o=[[],[],[]], nz=Math.round(L/st); for(let x=-rx;x<=rx;x+=st) for(let j=0;j<nz;j++){ const q=Rn(), k=q<.20?0:q<.42?1:2; o[k].push(x+(Rn()-.5)*st*.75,(j+.5+(Rn()-.5)*.75)*L/nz,Rn(),Rn()); } return o; };
     const N=['나무1','나무2','나무3'], F=['먼나무1','먼나무2','먼나무3'], Hh=[[3.9,1.3],[3.5,1.0],[3.2,1.0]], Wd=[1.45,1.55,1.45];
@@ -115,14 +119,14 @@ void main(){float z=mod(o.y-uD,uL)-uL*.5;vec2 c=vec2(o.x,z);float rr=max(abs(c.x
   } else { const o=[[],[],[]]; for(let i=0;i<(LITE?36:110);i++) o[i%3].push((Rn()<.5?-1:1)*(62+Rn()*34),Rn()*200,Rn(),Rn()); woods(['먼나무1','먼나무2','먼나무3'],o,200,-1,99,[[6,3],[6,3],[5.5,3]],[1.3,1.4,1.5]); }
 
   // ---------- 비닐하우스·농가·전봇대·볏짚 / 바위
-  const props=(nm,list,L,y)=>{ const o=[]; for(const [x,z,r,s] of list) o.push(x,z,r,s||1); plant(A[nm],o,new T.ShaderMaterial({ side:2, uniforms:{...U,uL:{value:L}}, vertexShader:COMMON+HILL+`attribute vec4 o;attribute vec3 color;uniform float uL;varying vec3 w,nn,cl;void main(){float z=mod(o.y-uD,uL)-uL*.5;vec2 c=vec2(o.x,z);float a=o.z;mat2 M=mat2(cos(a),-sin(a),sin(a),cos(a));vec3 p=position*o.w;p.xz=M*p.xz;p.xz+=c;p.y+=${kind==='field'?'0.':'hill(c)'}+uAlt+${y.toFixed(2)};w=p;cl=color;nn=normalize(vec3(M*normal.xz,normal.y).xzy);gl_Position=${PV};}`,
-      fragmentShader:COMMON+SHADE+`varying vec3 w,nn,cl;void main(){vec3 v=normalize(w-cameraPosition),n=normalize(nn);if(dot(n,v)>0.)n=-n;float sh=shade(w);vec3 c=cl*(uSunC*max(dot(n,uSun),0.)*sh+uAmb*(.75+.35*n.y));c+=uSunC*.10*pow(max(dot(reflect(v,n),uSun),0.),26.)*sh;c=fogged(c,w);gl_FragColor=vec4(c,1.);${OUT}}` }));
-    if(kind==='field') plant(A[nm],o,new T.ShaderMaterial({ side:2, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4, uniforms:{...U,uL:{value:L}}, vertexShader:COMMON+`attribute vec4 o;uniform float uL;varying vec3 w;void main(){float z=mod(o.y-uD,uL)-uL*.5,a=o.z;vec2 c=vec2(o.x,z);mat2 M=mat2(cos(a),-sin(a),sin(a),cos(a));vec3 p=position*o.w;p.xz=M*p.xz+c;float y=max(p.y+${y.toFixed(2)}-.52,0.);p.xz-=uSun.xz/uSun.y*y;p.y=.52*smoothstep(${LITE?'6.5,11.':'9.5,15.5'},length(p.xz))+uAlt+.03;w=p;gl_Position=${PV};}`, fragmentShader:GF('.06*') })); };
+  const props=(nm,list,L,y)=>{ const o=[]; for(const [x,z,r,s] of list) o.push(x,z,r,s||1); plant(A[nm],o,new T.ShaderMaterial({ side:2, uniforms:{...U,uL:{value:L}}, vertexShader:COMMON+HILL+`attribute vec4 o;attribute vec3 color;uniform float uL;varying vec3 w,nn,cl;void main(){float z=mod(o.y-uD,uL)-uL*.5;vec2 c=vec2(o.x-uX,z);float a=o.z;mat2 M=mat2(cos(a),-sin(a),sin(a),cos(a));vec3 p=position*o.w;p.xz=M*p.xz;p.xz+=c;p.y+=${kind==='field'?'0.':'hill(c)'}+uAlt+${y.toFixed(2)};w=p;cl=color;nn=normalize(vec3(M*normal.xz,normal.y).xzy);gl_Position=${PV};}`,
+      fragmentShader:COMMON+SHADE+`varying vec3 w,nn,cl;void main(){float cd=length(w.xz-cameraPosition.xz),dn=length(cameraPosition.xz)+1.6;if(cd<dn&&smoothstep(dn-1.8,dn,cd)<=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))))discard;vec3 v=normalize(w-cameraPosition),n=normalize(nn);if(dot(n,v)>0.)n=-n;float sh=shade(w);vec3 c=cl*(uSunC*max(dot(n,uSun),0.)*sh+uAmb*(.75+.35*n.y));c+=uSunC*.10*pow(max(dot(reflect(v,n),uSun),0.),26.)*sh;c=fogged(c,w);gl_FragColor=vec4(c,1.);${OUT}}` }));
+    if(kind==='field') plant(A[nm],o,new T.ShaderMaterial({ side:2, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4, uniforms:{...U,uL:{value:L}}, vertexShader:COMMON+`attribute vec4 o;uniform float uL;varying vec3 w;void main(){float z=mod(o.y-uD,uL)-uL*.5,a=o.z;vec2 c=vec2(o.x-uX,z);mat2 M=mat2(cos(a),-sin(a),sin(a),cos(a));vec3 p=position*o.w;p.xz=M*p.xz+c;float y=max(p.y+${y.toFixed(2)}-.52,0.);p.xz-=uSun.xz/uSun.y*y;p.y=.52*smoothstep(${LITE?'6.5,11.':'9.5,15.5'},length(p.xz))+uAlt+.03;w=p;gl_Position=${PV};}`, fragmentShader:GF('.06*') })); };
   if(kind==='field') {
     props('비닐하우스',[[-41,30,0],[-48.5,30,0],[-56,30,0],[-41,58,0],[-48.5,58,0],[44,150,0],[51.5,150,0],[-44,170,0],[-51.5,170,0]],240,.35);
     props('농가',[[46,40,1.5],[57,56,1.2,.9],[-50,112,-1.6],[52,206,1.75]],240,.35); props('전봇대',[0,1,2,3,4,5].map(i=>[13.1,20+i*40,0]),240,.1); props('볏짚뭉치',[[38.5,60,.4],[38.2,61.8,.5],[38.8,63.5,.2],[-37,96,.3],[-37.4,98,.5],[-36.8,99.8,.4],[-37.1,97,.2]],240,.45);
     const P=[]; for(const x of [-.9,0,.9]) for(let i=-3;i<3;i++) for(let j=0;j<10;j++) for(const t of [j/10,(j+1)/10]) P.push(13.1+x,8.3-4.2*t*(1-t)*.9,(i+t)*40);   // 전깃줄
-    const G=new T.BufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute(P,3)); const m=new T.LineSegments(G,new T.ShaderMaterial({ uniforms:U, vertexShader:COMMON+'varying vec3 w;void main(){vec3 p=position;p.z-=mod(uD-20.,40.)-0.;p.y+=uAlt;w=p;gl_Position='+PV+';}', fragmentShader:COMMON+'varying vec3 w;void main(){gl_FragColor=vec4(fogged(vec3(.02),w),1.);'+OUT+'}' })); m.frustumCulled=false; g.add(m);
+    const G=new T.BufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute(P,3)); const m=new T.LineSegments(G,new T.ShaderMaterial({ uniforms:U, vertexShader:COMMON+'varying vec3 w;void main(){vec3 p=position;p.x-=uX;p.z-=mod(uD-20.,40.)-0.;p.y+=uAlt;w=p;gl_Position='+PV+';}', fragmentShader:COMMON+'varying vec3 w;void main(){gl_FragColor=vec4(fogged(vec3(.02),w),1.);'+OUT+'}' })); m.frustumCulled=false; g.add(m);
   } else { const o=[]; for(let i=0;i<14;i++) o.push([(Rn()*2-1)*30,Rn()*110,Rn()*6,.7+Rn()*1.1]); props('바위1',o.slice(0,7),110,.2); props('바위2',o.slice(7),110,.2); }
 
   // ---------- 기체를 비추는 해 (기체끼리 지는 그림자만 계산)
@@ -131,9 +135,19 @@ void main(){float z=mod(o.y-uD,uL)-uL*.5;vec2 c=vec2(o.x,z);float rr=max(abs(c.x
   // 기체에 비치는 하늘
   const es=new T.Scene(), s2=sky.clone(); es.add(s2); const pg=new T.PMREMGenerator(R), tm=R.toneMapping; R.toneMapping=T.NoToneMapping; const env=pg.fromScene(es,0,.1,600); R.toneMapping=tm; pg.dispose();
 
+  // 농지 = 자동 비행: 한 줄 곧게 → 끝에서 분무 멈추고 옆으로 한 줄 → 뒤로 곧게 … 다 끝나면 왔던 길을 되짚음 (기수 방향은 그대로)
+  const RT={ X:[-6.8,-3.4,0,3.4,6.8], Z:18 }, P={ x:RT.X[0], z:-RT.Z, i:0, k:1, d:1, side:false, vx:0, vz:0, run:true, trail:[] };
+  const slide=(from,to,v,max,ac,dt)=>{ const r=to-from, w=Math.sign(r)*Math.min(max,Math.sqrt(2*ac*.8*Math.abs(r))); return v+Math.max(-ac*dt,Math.min(ac*dt,w-v)); };
+  const route=(dt,go)=>{
+    if(!go){ P.vx*=Math.exp(-2.2*dt); P.vz*=Math.exp(-2.2*dt); }
+    else if(P.side){ P.vx=slide(P.x,RT.X[P.i],P.vx,2.2,2.6,dt); P.vz=slide(P.z,P.d>0?-RT.Z:RT.Z,P.vz,1,3,dt); if(Math.abs(P.x-RT.X[P.i])<.03&&Math.abs(P.vx)<.25){ P.side=false; P.vx=0; } }
+    else { const e=P.d>0?RT.Z:-RT.Z; P.vz=slide(P.z,e,P.vz,K.speed,2.4,dt); P.vx*=Math.exp(-4*dt); if(Math.abs(P.z-e)<.04&&Math.abs(P.vz)<.3){ P.vz=0; P.d=-P.d; if(P.i+P.k<0||P.i+P.k>=RT.X.length) P.k=-P.k; else { P.i+=P.k; P.side=true; } } }
+    P.x+=P.vx*dt; P.z+=P.vz*dt; P.run=!P.side&&Math.abs(P.vz)>.7&&Math.abs(P.z)<RT.Z-.25; };
+  if(kind==='field'){ U.uX.value=P.x; U.uD.value=30+P.z; }
   let v=0;
-  return { g, K, env:env.texture, light:L, gy, slope:K.slope, U,
+  return { g, K, env:env.texture, light:L, gy, slope:K.slope, U, RT:kind==='field'?RT:null, P,
     get v(){ return v; },
-    step(dt,t,go,spin){ v+=((go?K.speed:0)-v)*(1-Math.exp(-(go?.75:1.1)*dt)); U.uD.value+=v*dt; U.uT.value=t; U.uWash.value=spin; U.uMove.value=v/K.speed; return v/K.speed; },
+    step(dt,t,go,spin){ if(kind==='field'){ route(dt,go); U.uX.value=P.x; U.uD.value=30+P.z; v=P.vz; U.uMv.value.set(P.vx/K.speed,P.vz/K.speed); } else { v+=((go?K.speed:0)-v)*(1-Math.exp(-(go?.75:1.1)*dt)); U.uD.value+=v*dt; }
+      U.uT.value=t; U.uWash.value=spin; U.uMove.value=v/K.speed; return v/K.speed; },
     thin(){ for(const G of cut) G.instanceCount=Math.max(20,G.instanceCount*.7|0); } };
 }
