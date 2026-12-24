@@ -12,6 +12,14 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const SCAN_EVERY = 8;                       // 초
 const SET = {
+  t25p: {
+    glb: 'model/t25p.glb', word: 'T25P', span: 1.97, mid: .43, fly: .54, spinR: .685,
+    spots: { t25p_bat: [0,.735,-.02], t25p_spread: [0,.36,.27], t25p_nozzle: [.700,.44,.72] },
+    place: { t25p_nozzle: {x:.95,y:.66,force:'right'}, t25p_spread: {x:.30,y:.52,force:'left'}, t25p_bat: {x:.77,y:.26,force:'right'}, t25p_c8000: {x:.02,y:.86,force:'left'} },
+    rear: [[.710,.304,-.488],[-.710,.304,-.488]], front: [[.695,.195,.717],[-.695,.195,.717]],
+    lamps: [[.216,.310,.440],[-.216,.310,.440]],
+    dim: {x:.79, z0:.87, z1:-.65, h:.82}
+  },
   t25: {
     glb: 'model/t25.glb', word: 'T25', span: 1.93, mid: .42, fly: .52, spinR: .67,
     // 옵션 표시가 붙는 자리 (x, y, z)
