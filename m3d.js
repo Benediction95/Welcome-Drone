@@ -55,7 +55,7 @@ css.textContent = `
 .layer.is3d .spot.free .dot,.layer.is3d .spot.free .legs{display:none}
 .dl{position:absolute;left:0;top:0;z-index:2;font-size:12.5px;font-weight:600;color:#efe9d6;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #0c0c0d,0 0 4px #0c0c0d,0 0 8px #0c0c0d;transition:opacity .5s}.dl i{font-style:normal;font-weight:400;color:#a4a4a9}
 .m3ld{position:absolute;width:180px;margin-left:-90px;height:2px;background:rgba(255,255,255,.12);z-index:3}.m3ld b{display:block;height:100%;width:0;background:#D4AF37}
-.m3c{position:absolute;z-index:7;display:flex;gap:7px;transform:translateX(-50%);justify-content:center;opacity:0;transition:opacity .6s}.m3c.on{opacity:1}
+.m3c{position:absolute;z-index:7;display:flex;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 16px);gap:7px;transform:translateX(-50%);justify-content:center;opacity:0;transition:opacity .6s}.m3c.on{opacity:1}
 .m3c button{height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(16,16,18,.72);color:#ececec;font:500 12.5px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
 .m3c button:hover{border-color:rgba(212,175,55,.7)}.m3c button[aria-pressed=true]{background:#D4AF37;border-color:#D4AF37;color:#141414}
 .m3c button:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -127,13 +127,13 @@ class Viewer {
   post() { const c=this.comp=new EffectComposer(this.R,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4})); c.addPass(new RenderPass(this.S,this.cam)); c.addPass(this.bloom=new UnrealBloomPass(new T.Vector2(4,4),.36,.5,1.5)); c.addPass(new OutputPass()); }
   ui() {
     const b=this.ctl=document.createElement('div'); b.className='m3c'; b.setAttribute('role','group'); b.setAttribute('aria-label','3D 효과');
-    b.innerHTML='<button data-k="lamp">전조등</button><button data-k="fly">비행</button><button data-k="s2">기본 2방향 분무</button><button data-k="s4">확장노즐 4방향 분무</button>';
-    b.addEventListener('pointerdown',e=>e.stopPropagation()); b.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k; if(k) this.set(k,!this.st[k])});
+    b.innerHTML='<button data-k="lamp">전조등</button><button data-k="fly">비행</button><button data-k="s2">기본 2방향 분무</button><button data-k="s4">확장노즐 4방향 분무</button><button data-k="auto">자동 회전</button>';
+    b.addEventListener('pointerdown',e=>e.stopPropagation()); b.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k; if(k==='auto'){ AUTO=!AUTO; this.idle=9; for(const id in vs) if(!vs[id].dead) vs[id].sync(); } else if(k) this.set(k,!this.st[k])});
     this.L.el.appendChild(b); this.sync();
   }
   set(k,v) { const s=this.st; s[k]=v?1:0;
     if(k==='s4'&&v) s.s2=0; if(k==='s2'&&v) s.s4=0; if((k==='s2'||k==='s4')&&v) s.fly=1; if(k==='fly'&&!v) s.s2=s.s4=0; this.sync(); }
-  sync() { for(const b of this.ctl.children) b.setAttribute('aria-pressed',!!this.st[b.dataset.k]); this.L.el.classList.toggle('fly',!!this.st.fly); }
+  sync() { for(const b of this.ctl.children) b.setAttribute('aria-pressed',b.dataset.k==='auto'?AUTO:!!this.st[b.dataset.k]); this.L.el.classList.toggle('fly',!!this.st.fly); }
   scanMat(m) { const U=this.U; m.onBeforeCompile=s=>{ s.uniforms.uScan=U.scan; s.uniforms.uOn=U.on;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform float uScan,uOn;float gl(float x){float f=abs(fract(x*38.)-.5),w=fwidth(x*38.);return smoothstep(.5-min(w*1.1,.10),.5,f)*clamp(1.4-w*2.2,0.,1.);}')
@@ -179,7 +179,7 @@ class Viewer {
     else { const hn=$('#hint'); c.top=''; c.bottom=(h-hn.offsetTop+12)+'px'; }
     // the tags stay put; the dots follow the model
     this.sp=[...L.figIn.querySelectorAll('.spot')].map(s=>{ const it=L.items[s.dataset.i], p=this.C.spots[it.id], tag=s.querySelector('.tag');
-      s.classList.toggle('free',!p); return {s,tag,p:p&&V(p),path:s.querySelector('.legs path'),sx:parseFloat(s.style.left)/100*L.geo.W,sy:parseFloat(s.style.top)/100*L.geo.H,tx:0,ty:0}; });
+      s.classList.toggle('free',!p); return {s,tag,p:p&&V(p),m:p&&/nozzle/.test(it.id)&&V([-p[0],p[1],p[2]]),path:s.querySelector('.legs path'),sx:parseFloat(s.style.left)/100*L.geo.W,sy:parseFloat(s.style.top)/100*L.geo.H,tx:0,ty:0}; });
     this.sp.forEach(q=>{ const it=L.items[q.s.dataset.i]; q.s.style.left=it.x*100+'%'; q.s.style.top=it.y*100+'%'; q.sx=it.x*L.geo.W; q.sy=it.y*L.geo.H; q.tx=q.sx+parseFloat(q.tag.style.left); q.ty=q.sy+parseFloat(q.tag.style.top); q.w=q.tag.offsetWidth; q.L=q.s.classList.contains('L'); });
     if(this.ready) this.frame();
   }
@@ -197,26 +197,30 @@ class Viewer {
     for(const h of this.hubs){ h.o.rotation.y+=h.s*c.spin*34*dt; for(const b of h.b) b.o.rotation.y=b.a*c.open; h.d.material.opacity=Math.max(0,c.spin-.45)*.30; }
     for(const m of this.lampM) m.emissiveIntensity=m.userData.k*c.lamp+.05; for(const l of this.spots) l.intensity=c.lamp*8; for(const b of this.beams) b.uniforms.k.value=c.lamp*(.05+.09*c.fly);
     for(const [k,v] of [['r',c.a],['f',c.b]]) for(const p of this.sprays[k]){ p.visible=v>.01; p.material.uniforms.t.value=t; p.material.uniforms.a.value=v*1.01; }
-    if(this.dimL) this.dimL.material.opacity=.85*(1-Math.min(1,c.open*1.6));
+    if(this.dimL) { // 보는 방향에 따라 치수선을 늘 바깥쪽 모서리로 옮김 (옮기는 순간에는 흐려짐)
+      const p=this.cam.position, r=Math.hypot(p.x,p.z)||1, q=this.dq=[p.x<0?-1:1,p.z<0?-1:1], k=Math.min(1,Math.min(Math.abs(p.x),Math.abs(p.z))/r/.16), dm=C.dim;
+      this.dk=k; this.dimL.scale.set(q[0],1,q[1]); this.dimL.position.z=q[1]<0?dm.z0+dm.z1:0; this.dimL.material.opacity=.85*(1-Math.min(1,c.open*1.6))*k; }
     if((this.next-=dt)<=0){ this.next=SCAN_EVERY; this.scanT=0; }
     if(this.scanT>=0){ this.scanT+=dt; const q=C.span*.58; this.U.scan.value=q+.1-this.scanT*(q*2+.4)/2.7; this.U.on.value=Math.min(1,this.scanT*4)*Math.max(0,Math.min(1,(2.7-this.scanT)*1.6)); if(this.scanT>2.7) this.scanT=-1; } else this.U.on.value=0;
-    // gentle sway while nobody is touching it
+    // slow turntable
     this.oc.target.y=ease(this.oc.target.y,C.mid+c.fly*C.fly*.62,2,dt);
-    if(!this.hold){ this.idle+=dt; if(this.idle>5&&!still){ const k=Math.min(1,(this.idle-5)/3), o=this.oc; let az=o.getAzimuthalAngle(), pol=o.getPolarAngle(), d=o.getDistance(); let w=.60*Math.cos(t*.22); let da=w-az; da=Math.atan2(Math.sin(da),Math.cos(da)); az+=da*(1-Math.exp(-1.1*k*dt)); pol=ease(pol,1.34,.8*k,dt); d=ease(d,this.dist*(1+.16*c.fly),.9*k,dt); this.aim(az,pol,d); } }
+    { const o=this.oc, z=1+.16*c.fly, d=o.getDistance()*z/(this.z||1); this.z=z; let az=o.getAzimuthalAngle();
+      if(this.hold) this.rot=0; else { this.idle+=dt; this.rot=ease(this.rot||0,AUTO&&this.idle>1.5?1:0,AUTO?1.6:6,dt); az+=.27*this.rot*dt; }   // 한 바퀴 약 23초, 손으로 돌리면 잠깐 멈췄다가 이어서 돎
+      this.aim(az,o.getPolarAngle(),d); }
     this.oc.update();
   }
   frame() {
     this.comp.render(); const w=this.w,h=this.h,v=this.v||(this.v=new T.Vector3()), g=this.L.geo, y=this.D.position.y;
     const pr=(p,dy)=>{ v.copy(p); v.y+=dy; v.project(this.cam); return [(v.x*.5+.5)*w,(-v.y*.5+.5)*h]; };
-    if(this.sp&&g&&!this.st.fly) for(const q of this.sp){ if(!q.p) continue; const [X,Y]=pr(q.p,y), dx=Math.round(X)-g.left, dy=Math.round(Y)-g.top; q.s.style.transform=`translate(${dx-q.sx}px,${dy-q.sy}px)`;
+    if(this.sp&&g&&!this.st.fly) for(const q of this.sp){ if(!q.p) continue; let [X,Y]=pr(q.p,y); if(q.m){ const o=pr(q.m,y); if(o[0]>X) [X,Y]=o; } const dx=Math.round(X)-g.left, dy=Math.round(Y)-g.top; q.s.style.transform=`translate(${dx-q.sx}px,${dy-q.sy}px)`;
       const lx=q.tx-dx, ly=q.ty-dy; q.tag.style.left=lx.toFixed(1)+'px'; q.tag.style.top=ly.toFixed(1)+'px';
       const ex=q.L?lx+q.w:lx, ey=ly+31, sx=ex<0?-1:1, run=Math.abs(ex), a=Math.min(18,run*.2), diag=Math.max(0,Math.min(Math.abs(ey),run-a-24)); q.path.setAttribute('d',`M${sx*7},0 H${(sx*(7+a)).toFixed(1)} L${(sx*(7+a+diag)).toFixed(1)},${ey.toFixed(1)} H${(sx*run).toFixed(1)}`); }
-    if(this.dl) for(const q of this.dl){ let [X,Y]=pr(q.p,0); const hw=q.hw||(q.hw=q.e.offsetWidth/2); X=Math.max(hw+6,Math.min(this.cx*2-hw-6,X)); q.e.style.transform=`translate(${Math.round(X-hw)}px,${Math.round(Y-8)}px)`; }
+    if(this.dl) for(const q of this.dl){ const s=this.dq||[1,1], dm=this.C.dim, a=this._a||(this._a=new T.Vector3()); a.set(q.p.x*s[0],q.p.y,s[1]<0?dm.z0+dm.z1-q.p.z:q.p.z); q.e.style.opacity=!this.st.fly&&this.dk<1?0:''; let [X,Y]=pr(a,0); const hw=q.hw||(q.hw=q.e.offsetWidth/2); X=Math.max(hw+6,Math.min(this.cx*2-hw-6,X)); q.e.style.transform=`translate(${Math.round(X-hw)}px,${Math.round(Y-8)}px)`; }
   }
 }
 function fallback(L){ const v=vs[L.id]; if(v){ v.dead=true; v.box.remove(); v.ctl.remove(); v.bar.remove(); v.dl?.forEach(d=>d.e.remove()); } L.m3=null; L.el.classList.remove('is3d'); document.body.classList.toggle('m3cur',!!LOOKS[cur].m3); layout(); }   // 3D 를 못 여는 기기에서는 원래 사진
 
-const vs = {}; let last = 0;
+const vs = {}; let last = 0, AUTO = true;       // 자동 회전: 페이지를 열 때마다 켜진 상태로 시작, 버튼으로 끔 (세 기체 공통)
 function pick(n) {                            // 지금 보는 기체만 준비하고 그림
   const L=LOOKS[n]; document.body.classList.toggle('m3cur',!!L.m3); const hz=$('#hint .hz'); if(hz) hz.innerHTML=L.m3?'<b>DRAG</b> TO ROTATE':'<b>HOLD</b> TO ZOOM'; if(!L.m3){ return; }
   if(!vs[L.id]){ try{ vs[L.id]=new Viewer(L,SET[L.id]); }catch(e){ console.error(e); fallback(L); return; } }
