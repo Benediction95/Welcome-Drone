@@ -41,6 +41,7 @@ const SET = {
   }
 };
 
+const VER = new URL(import.meta.url).search;      // agri.html 의 m3d.js?v=… 번호를 모델 파일에도 붙임 → 고치면 번호만 올리면 됨
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TEST = location.hash === '#m3dtest';
 const css = document.createElement('style');
@@ -142,7 +143,7 @@ class Viewer {
   async load() {
     try {
       const ld=new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
-      const g=await new Promise((ok,no)=>ld.load(this.C.glb,ok,e=>{ if(e.total) this.bar.firstChild.style.width=Math.min(100,e.loaded/e.total*100)+'%'; },no));
+      const g=await new Promise((ok,no)=>ld.load(this.C.glb+VER,ok,e=>{ if(e.total) this.bar.firstChild.style.width=Math.min(100,e.loaded/e.total*100)+'%'; },no));
       const seen=new Set(); this.D.add(g.scene);
       g.scene.traverse(o=>{
         if(o.isMesh){ o.castShadow=o.receiveShadow=true; const m=o.material, n=m.name; if(!seen.has(m)){ seen.add(m); for(const k of ['map','normalMap']) if(m[k]) m[k].anisotropy=8;
