@@ -184,24 +184,25 @@ void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.
       this.worlds=this.worlds||{}; let W=null;
       if(k!=='studio'){ if(!this.worlds[k]){ const m=await import('./world.js'+VER); await wait; this.worlds[k]=await m.makeWorld(this.R,k,LITE,this.C.spinR/.633*1.97,VER,this.ld); this.S.add(this.worlds[k].g); } W=this.worlds[k]; }
       await wait; const s=this.st, c=this.cur; if(this.scn==='studio'&&W) this.keep={...s};
-      for(const q in this.worlds) this.worlds[q].g.visible=this.worlds[q]===W; this.stu.visible=!W; this.W=W; this.scn=k; this.fr=0;
+      for(const q in this.worlds) this.worlds[q].g.visible=this.worlds[q]===W; this.stu.visible=!W; this.W=W; this.D.traverse(m=>{ if(m.isMesh&&/^(고무|검정 유광|나사|권선|반사판|조명알|노즐 호스|호스|카메라렌즈|배터리|모터띠)/.test(m.material.name||'')) m.castShadow=!W; });   // 바깥 배경에서는 잔 부품 그림자를 빼서 가볍게
+      this.scn=k; this.fr=0;
       if(W){ this.bgS=this.bgS||this.S.background; this.S.background=null; this.S.environment=W.env; this.S.environmentIntensity=W.K.env; s.fly=1; if(!s.s2&&!s.s4) s.s2=1; c.up=1; c.vu=0; c.spin=1; c.open=1; if(!W.RT) W.U.uD.value=W.U.uD.value||20; }
       else { this.S.background=this.bgS; this.bgS=null; this.S.environment=this.envS; this.S.environmentIntensity=1; Object.assign(s,this.keep||{fly:0,s2:0,s4:0}); if(!s.fly){ c.up=0; c.spin=0; c.open=0; } this.keep=null; this.D.rotation.x=0; }
       const z=this.zoom(); this.z=z; this.cam.near=W?.15:.05; this.cam.far=W?900:60; this.oc.maxPolarAngle=W?1.47:1.56; this.oc.maxDistance=this.dist*(W?2.1:1.5);
       this.oc.target.y=this.C.mid+c.up*this.C.fly*.62; this.aim(W?W.K.az:.58,W?W.K.pol:1.33,this.dist*z); this.oc.update(); this.cam.updateProjectionMatrix(); this.idle=0;
       const u=this.smoke; u.fa.value=W?(k==='mount'?3.2:2.4):.84; u.rm.value=(W?.56:.44)*(this.L.id==='t70p'?1.2:1); u.ln.value=W?(k==='mount'?1.25:1.10):1.05; u.gd.value.set(W?W.gy+(k==='field'?.40:3.1):0,W?W.slope:0); u.lt.value.set(...(k==='field'?[1.02,.93,.78]:k==='mount'?[.88,.92,.90]:[.62,.62,.60])); u.al.value=(LITE?.20:.115)*(k==='field'?1.55:W?1.15:.9); if(!W) u.vz.value.set(0,0); this.em.r.fill(-99); this.em.f.fill(-99); this.emOn={r:false,f:false};
-      this.grad.classList.toggle('on',!!W); this.mp?.classList.toggle('on',!!W?.RT); this.tl=null; this.pvx=this.pvz=0; this.sync(); if(this.sh0!==undefined||true) this.key.shadow.needsUpdate=true;
+      if(W&&this.R.compileAsync) await this.R.compileAsync(this.S,this.cam).catch(()=>{}); this.grad.classList.toggle('on',!!W); this.mp?.classList.toggle('on',!!W?.RT); this.tl=null; this.pvx=this.pvz=0; this.sync(); if(this.sh0!==undefined||true) this.key.shadow.needsUpdate=true;
     } catch(e) { console.error(e); SCN=this.scn; this.sync(); }
     this.busyS=false; setTimeout(()=>this.veil.classList.remove('on'),60);
   }
   mpos() { const e=this.mp; if(!e) return; if(innerWidth<640){ e.style.top=''; e.style.display=''; return; }   // PC: 기체 목록과 배경 버튼 사이
     const l=$('#mlist'), b=l?Math.max(...[...l.children].map(q=>q.getBoundingClientRect().bottom))-this.box.getBoundingClientRect().top:320, y=this.pick.offsetTop; e.style.top=Math.round(b+20)+'px'; e.style.display=y-b-40<e.offsetHeight&&e.offsetHeight?'none':''; }
   map(W) {                                   // 자동 비행 경로: 노란 지그재그, 뿌린 자리, 현재 위치
-    const P=W.P, X=W.RT.X, Z=W.RT.Z; let e=this.mp; if(!e){ e=this.mp=document.createElement('div'); e.className='m3m'; e.setAttribute('aria-hidden','true'); e.innerHTML='<canvas></canvas><span>자동 비행 경로</span>'; this.L.el.appendChild(e); this.mc=e.firstChild; this.pt=[]; this.lap=P.k; this.mpos(); }
+    const P=W.P, X=W.RT.X, Z=W.RT.Zl, Z0=W.RT.z0, Z1=W.RT.z1; let e=this.mp; if(!e){ e=this.mp=document.createElement('div'); e.className='m3m'; e.setAttribute('aria-hidden','true'); e.innerHTML='<canvas></canvas><span>자동 비행 경로</span>'; this.L.el.appendChild(e); this.mc=e.firstChild; this.pt=[]; this.lap=P.lap; this.mpos(); }
     if(!e.classList.contains('on')) e.classList.add('on');
-    if(P.k!==this.lap){ this.lap=P.k; this.pt=[]; } const l=this.pt[this.pt.length-1]; if(this.emOn.r){ if(l?.on){ l.a=Math.min(l.a,P.s); l.b=Math.max(l.b,P.s); } else this.pt.push({a:P.s,b:P.s,on:true}); } else if(l) l.on=false;
+    if(P.lap!==this.lap){ this.lap=P.lap; this.pt=[]; } const l=this.pt[this.pt.length-1]; if(this.emOn.r){ if(l?.on){ l.a=Math.min(l.a,P.s); l.b=Math.max(l.b,P.s); } else this.pt.push({a:P.s,b:P.s,on:true}); } else if(l) l.on=false;
     if((this.mn=(this.mn||0)+1)%3) return; const c=this.mc, w=c.clientWidth, h=c.clientHeight, d=Math.min(2,devicePixelRatio||1); if(!w) return; if(c.width!==Math.round(w*d)){ c.width=Math.round(w*d); c.height=Math.round(h*d); }
-    const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h); const m=15, sx=x=>w-m-(x-X[0])/(X[X.length-1]-X[0])*(w-2*m), sy=z=>h-m-(z+Z)/(2*Z)*(h-2*m), lw=(sx(X[0])-sx(X[1]));
+    const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h); const m=15, sx=x=>w-m-(x-X[0])/(X[X.length-1]-X[0])*(w-2*m), sy=z=>h-m+3-(z-Z0)/(Z1-Z0)*(h-2*m+4), lw=(sx(X[0])-sx(X[1]));
     const line=(a,b)=>{ g.beginPath(); const n=Math.max(1,Math.ceil((b-a)/.5)); for(let i=0;i<=n;i++){ const [x,z]=W.RT.path(a+(b-a)*i/n); g[i?'lineTo':'moveTo'](sx(x),sy(z)); } g.stroke(); };
     g.lineJoin='round'; g.lineCap='butt'; g.strokeStyle='rgba(150,205,90,.42)'; g.lineWidth=lw*.94; for(const q of this.pt) if(q.b-q.a>.05) line(q.a,q.b);
     g.strokeStyle='#ffe11a'; g.lineWidth=1.8; line(0,W.RT.S);
@@ -292,7 +293,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
   res() { const w=this.w,h=this.h; this.R.setPixelRatio(this.pr); this.R.setSize(w,h,false); if(this.comp){ this.comp.setPixelRatio(this.pr); this.comp.setSize(w,h); } }
   pace(raw) {                                // 1초에 40장보다 느리면 해상도를 한 단계씩 낮춤
     if(raw>.25){ this.n=0; return; } this.n=(this.n||0)+1; if(this.n<20){ this.sum=0; return; } this.sum+=raw;
-    if(this.n>=60){ const lo=LITE?.8:1; if(this.sum/41>.025&&this.pr>lo){ this.pr=Math.max(lo,this.pr*.84); this.res(); } else if(this.sum/41>.030&&this.W) this.W.thin(); this.n=0; } }
+    if(this.n>=60){ const lo=LITE?.8:1; if(this.sum/41>.0205&&this.pr>lo){ this.pr=Math.max(lo,this.pr*.84); this.res(); } else if(this.sum/41>.026&&this.W) this.W.thin(); this.n=0; } }
   bg(w,h,cx) {                               // 페이지 배경과 이어지는 어두운 무대 + 큰 글자
     const k=.5, c=document.createElement('canvas'); c.width=Math.max(2,w*k|0); c.height=Math.max(2,h*k|0); const x=c.getContext('2d'); x.scale(k,k); x.fillStyle='#050506'; x.fillRect(0,0,w,h);
     x.save(); x.translate(cx,h*.52); x.scale(1,.8*h/(w*.7)); const g=x.createRadialGradient(0,0,0,0,0,w*.7); g.addColorStop(0,'#1b1c20'); g.addColorStop(.5,'#0d0e10'); g.addColorStop(1,'#050506'); x.fillStyle=g; x.fillRect(-w,-w*2,w*2,w*4); x.restore();
@@ -308,7 +309,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     if(this.ext) this.ext.visible=!!s.s4||t<this.em.f[3]+.4&&this.em.f[3]>0;
     this.D.position.y=c.fly*(C.fly+(still?0:Math.sin(t*1.3)*.012)); this.D.rotation.x=still?0:c.fly*Math.sin(t*.9)*.008;
     if(W){ const m=W.step(dt,t,s.fly,c.spin); const P=W.RT&&W.P, am=Math.abs(m); let tx=W.K.pitch*m, tz=0;
-      this.D.rotation.order='YXZ'; this.D.rotation.y=P?P.yaw:0; if(P){ const cl=(x,m)=>Math.max(-m,Math.min(m,x)); tx=m*.055+cl(P.ac/2.4,1)*.10; tz=-cl(P.v*P.wy*.050,.24); }   // 가속하면 숙이고 멈추면 젖혀지고, 턴할 때는 안쪽으로 기욺
+      this.D.rotation.order='YXZ'; this.D.rotation.y=P?P.yaw:0; if(P){ const cl=(x,m)=>Math.max(-m,Math.min(m,x)); tx=m*.055+cl(P.ac/2.4,1)*.10; tz=-cl(P.v*P.wy*.034,.26); }   // 가속하면 숙이고 멈추면 젖혀지고, 턴할 때는 안쪽으로 기욺
       this.tl=this.tl||{x:tx,z:0}; this.tl.x=ease(this.tl.x,tx,3.2,dt); this.tl.z=ease(this.tl.z,tz,3.2,dt);
       this.D.rotation.x+=this.tl.x; this.D.rotation.z=this.tl.z+Math.sin(t*.7)*.014*am; this.D.position.y+=Math.sin(t*.55)*.05*am; this.D.position.x=Math.sin(t*.43)*.07*am;
       this.smoke.vz.value.set(0,m*W.K.speed*.62); this.smoke.wy.value=P?P.wy:0; if(!LITE||this.fr%4===0) W.light.shadow.needsUpdate=true; } else { this.D.rotation.z=this.D.rotation.y=0; this.D.position.x=0; this.smoke.wy.value=0; }
@@ -334,7 +335,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     this.oc.update();
   }
   frame() {
-    if(this.comp) this.comp.render(); else this.R.render(this.S,this.cam); const w=this.w,h=this.h,v=this.v||(this.v=new T.Vector3()), g=this.L.geo, y=this.D.position.y;
+    if(this.W){ this.cam.updateMatrixWorld(); this.W.cull(this.cam); } if(this.comp) this.comp.render(); else this.R.render(this.S,this.cam); const w=this.w,h=this.h,v=this.v||(this.v=new T.Vector3()), g=this.L.geo, y=this.D.position.y;
     const pr=(p,dy)=>{ v.copy(p); v.y+=dy; v.project(this.cam); return [(v.x*.5+.5)*w,(-v.y*.5+.5)*h]; };
     if(this.sp&&g&&!this.busy) for(const q of this.sp){ if(!q.p) continue; let [X,Y]=pr(q.p,y); if(q.m){ const o=pr(q.m,y); if(o[0]>X) [X,Y]=o; } const dx=Math.round(X)-g.left, dy=Math.round(Y)-g.top; q.s.style.transform=`translate(${dx-q.sx}px,${dy-q.sy}px)`;
       const lx=q.tx-dx, ly=q.ty-dy; q.tag.style.left=lx.toFixed(1)+'px'; q.tag.style.top=ly.toFixed(1)+'px';
@@ -344,13 +345,13 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
 }
 function fallback(L){ const v=vs[L.id]; if(v){ v.dead=true; v.box.remove(); v.ctl.remove(); v.pick.remove(); v.mp?.remove(); v.bar.remove(); v.dl?.forEach(d=>d.e.remove()); } L.m3=null; L.el.classList.remove('is3d'); document.body.classList.toggle('m3cur',!!LOOKS[cur].m3); layout(); }   // 3D 를 못 여는 기기에서는 원래 사진
 
-const vs = {}; let last = 0, SCN = 'studio', AUTO = true;       // 자동 회전: 페이지를 열 때마다 켜진 상태로 시작, 버튼으로 끔 (세 기체 공통)
+const vs = {}; let last = 0, dtS = .0167, SCN = 'studio', AUTO = true;       // 자동 회전: 페이지를 열 때마다 켜진 상태로 시작, 버튼으로 끔 (세 기체 공통)
 function pick(n) {                            // 지금 보는 기체만 준비하고 그림
   const L=LOOKS[n]; document.body.classList.toggle('m3cur',!!L.m3); const hz=$('#hint .hz'); if(hz) hz.innerHTML=L.m3?'<b>DRAG</b> TO ROTATE':'<b>HOLD</b> TO ZOOM'; if(!L.m3){ return; }
   if(!vs[L.id]){ try{ vs[L.id]=new Viewer(L,SET[L.id]); }catch(e){ console.error(e); fallback(L); return; } }
   vs[L.id].layout();
 }
-function loop(ms){ requestAnimationFrame(loop); const t=ms/1000, raw=t-last, dt=Math.min(.05,raw); last=t; if(document.hidden) return;
+function loop(ms){ requestAnimationFrame(loop); const t=ms/1000, raw=t-last; last=t; dtS+=(Math.min(.05,raw)-dtS)*(raw>.1?1:.18); const dt=dtS; if(document.hidden) return;
   for(const id in vs){ const v=vs[id]; if(v.dead||!v.ready||!v.L.el.classList.contains('on')) continue; if(document.querySelector('#index.on,#search.on')) continue; v.step(dt); v.frame(); v.pace(raw); } }
 let gl=false; try{ gl=!!document.createElement('canvas').getContext('webgl2'); }catch(e){}
 if(gl){
