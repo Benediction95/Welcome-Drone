@@ -65,6 +65,20 @@ css.textContent = `
 @media print{.m3d,.m3c{display:none!important}}`;
 document.head.appendChild(css);
 
+// 재질별 질감 [이름, 알갱이 높이, 알갱이 무늬 크기, 넓은 울퉁불퉁, 광택 얼룩, 색 얼룩, 섬유·흠집, 거칠기, 기존 무늬 세기]
+const SURF = [
+  [/^(회색 플라스틱|티피 회색|티피 레이더|칠공 회색|뚜껑 민트)/, .00012,.045,.00016,.22,.08,0,.54,.6],
+  [/^모터하우징/, .00022,.060,.00015,.24,.24,0,.68,1.2],
+  [/^(검정 플라스틱|탄소판|짙은회색|티피 부품|칠공 짙은|배터리 회색)/, .00016,.050,.00010,.28,.20,.12,.56,.8],
+  [/^다리 검정/, .00007,.040,.00006,.28,.16,.16,.42,.6],
+  [/^고무/, .00016,.045,.00030,.16,.22,0,.82,.8],
+  [/^약제통/, .00009,.060,.00050,.22,.05,0,.44,.6],
+  [/^날개($|\.)/, .00010,.040,.00004,.22,.13,.45,.55,.6],
+  [/^날개끝/, .00008,.040,.00020,.22,.12,.08,.50,.6],
+  [/^탄소섬유/, 0,.05,.00002,.20,.12,0,.36,.35],
+  [/^(모터 은색|모터 띠|모터띠|변속기 은색|알루미늄|레이더 띠|칠공 레이더|나사|권선)/, .00003,.040,.00008,.26,.12,.16,null,1],
+  [/^(투명 호스|호스|노즐 호스|노즐 주황|손잡이 주황|노란|육각)/, .00003,.040,.00018,.18,.09,0,null,1]
+], TEX = {};
 const V = (a) => new T.Vector3(...a), ease = (a,b,k,dt) => a+(b-a)*(1-Math.exp(-k*dt));
 
 class Viewer {
@@ -88,7 +102,7 @@ class Viewer {
   lights() {
     const S = this.S, e = new T.Scene(), P = (w,h,x,y,z,c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:2}));m.position.set(x,y,z);m.lookAt(0,.5,0);e.add(m)};
     e.background = new T.Color(0x101216); P(4,4,0,6,0,0xfff4e6,5); P(1,5,-6,2,-2,0x9fbfff,8); P(1,5,6,2,-2.4,0xffcf95,7); P(5,2,2,2.5,7,0xfff6ec,4.5); P(6,.6,0,1.4,-7,0xdfe8ff,6);
-    const g = new T.PMREMGenerator(this.R); S.environment = g.fromScene(e,.03).texture; S.environmentIntensity = .85; g.dispose();
+    const g = new T.PMREMGenerator(this.R); S.environment = g.fromScene(e,.03).texture; S.environmentIntensity = 1.0; g.dispose();
     const key = this.key = new T.SpotLight(0xfff3e4,34,9,.46,.8,2); key.position.set(.25,4.6,.3); key.target.position.set(0,.3,0); key.castShadow = true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-.0004; key.shadow.normalBias=.004; key.shadow.radius=6;
     const d = (c,i,x,y,z)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);S.add(l)}; d(0x9dbaff,.7,-3,1.6,-2); d(0xffc68a,1.1,3,1.8,-2.2); d(0xfff2e6,1.15,1.5,1.6,4);
     S.add(key,key.target);
@@ -135,23 +149,44 @@ class Viewer {
   set(k,v) { const s=this.st; s[k]=v?1:0;
     if(k==='s4'&&v) s.s2=0; if(k==='s2'&&v) s.s4=0; if((k==='s2'||k==='s4')&&v) s.fly=1; if(k==='fly'&&!v) s.s2=s.s4=0; this.sync(); }
   sync() { for(const b of this.ctl.children) b.setAttribute('aria-pressed',b.dataset.k==='auto'?AUTO:!!this.st[b.dataset.k]); this.L.el.classList.toggle('fly',!!this.st.fly); }
-  scanMat(m) { const U=this.U; m.onBeforeCompile=s=>{ s.uniforms.uScan=U.scan; s.uniforms.uOn=U.on;
+  // 질감: 잔 알갱이(높이 m, 크기 m) · 넓은 울퉁불퉁 · 광택 얼룩 · 색 얼룩 · 섬유/잔흠집
+  detail(m) { const K=SURF.find(k=>k[0].test(m.name)); if(!K) return; m.userData.K=K; if(m.normalMap&&K[8]) m.normalScale.setScalar(K[8]); if(K[7]!=null) m.roughness=K[7]; }
+  scanMat(m) { const U=this.U, K=m.userData.K; m.defines={...m.defines,...(K?{DTL:1}:{})}; m.customProgramCacheKey=()=>K?'dt':'pl'; m.onBeforeCompile=s=>{ s.uniforms.uScan=U.scan; s.uniforms.uOn=U.on;
+    if(K){ Object.assign(s.uniforms,{tG:{value:TEX.g},tS:{value:TEX.s},tF:{value:TEX.f},uA:{value:new T.Vector4(K[1],1/K[2],K[3],K[4])},uB:{value:new T.Vector2(K[5],K[6])}});
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aP,aN;varying vec3 vP,vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=aP;vQ=aN;');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vP,vQ;uniform sampler2D tG,tS,tF;uniform vec4 uA;uniform vec2 uB;vec3 tw;float dS,dF,dH;
+float tri(sampler2D t,vec3 p){return texture2D(t,p.zy).r*tw.x+texture2D(t,p.xz).r*tw.y+texture2D(t,p.xy).r*tw.z;}`)
+       .replace('#include <color_fragment>',`#include <color_fragment>
+tw=pow(abs(normalize(vQ)),vec3(5.));tw/=tw.x+tw.y+tw.z;dS=tri(tS,vP*3.1)*.62+tri(tS,vP.yzx*11.3+.37)*.38;dF=uB.y>0.?tri(tF,vP*8.):0.;
+float dG=uA.x>0.?tri(tG,vP*uA.y):.5;dH=(dG-.5)*uA.x+(dS-.5)*uA.z;
+diffuseColor.rgb*=max(.15,1.+(dS-.5)*uB.x*2.+(dG-.5)*uB.x*.8+dF*uB.y*1.6);`)
+       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.25,.08,1.);`)
+       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{vec3 q=-vViewPosition,sx=dFdx(q),sy=dFdy(q),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec2 g=vec2(dFdx(dH),dFdy(dH));vec3 nn=abs(d)*normal-sign(d)*(g.x*r1+g.y*r2);float ll=length(nn);if(ll>1e-12)normal=nn/ll;}`); }
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform float uScan,uOn;float gl(float x){float f=abs(fract(x*38.)-.5),w=fwidth(x*38.);return smoothstep(.5-min(w*1.1,.10),.5,f)*clamp(1.4-w*2.2,0.,1.);}')
      .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(!(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b<1e5))gl_FragColor=vec4(.02,.02,.02,1.);')
      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uOn>.001){float d=vW.z-uScan;float l=exp(-(d*d/.000036))*7.;float tr=d>0.?exp(-d*5.):0.;float g=max(gl(vW.x),max(gl(vW.y),gl(vW.z)));float f=pow(clamp(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),0.,1.),2.);totalEmissiveRadiance+=vec3(1.,.60,.18)*(l+tr*(g*.55+f*.7))*uOn;}'); }; }
   async load() {
     try {
+      if(!TEX.g){ const tl=new T.TextureLoader(), lt=n=>new Promise(ok=>{ const t=tl.load('model/'+n+'.webp'+VER,()=>ok(t),0,()=>ok(t)); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4; }); [TEX.g,TEX.s,TEX.f]=await (TEX.p||(TEX.p=Promise.all(['d_grain','d_spot','d_fiber'].map(lt)))); }
       const ld=new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
       const g=await new Promise((ok,no)=>ld.load(this.C.glb+VER,ok,e=>{ if(e.total) this.bar.firstChild.style.width=Math.min(100,e.loaded/e.total*100)+'%'; },no));
-      const seen=new Set(); this.D.add(g.scene);
+      const seen=new Set(), nm=new T.Matrix3(), a=new T.Vector3(), geos=new Set(); g.scene.updateMatrixWorld(true);
+      g.scene.traverse(o=>{ if(!o.isMesh||geos.has(o.geometry)) return; geos.add(o.geometry);      // 쉬는 자세의 실제 크기 좌표: 프로펠러가 돌아도 무늬가 붙어 있음
+        const G=o.geometry, n=G.attributes.position.count, P=new Float32Array(n*3), Q=new Int8Array(n*4); nm.getNormalMatrix(o.matrixWorld);
+        for(let i=0;i<n;i++){ a.fromBufferAttribute(G.attributes.position,i).applyMatrix4(o.matrixWorld).toArray(P,i*3); a.fromBufferAttribute(G.attributes.normal,i).applyMatrix3(nm).normalize(); Q[i*4]=a.x*127; Q[i*4+1]=a.y*127; Q[i*4+2]=a.z*127; }
+        G.setAttribute('aP',new T.BufferAttribute(P,3)); G.setAttribute('aN',new T.BufferAttribute(Q,4,true)); });
+      this.D.add(g.scene);
       g.scene.traverse(o=>{
         if(o.isMesh){ o.castShadow=o.receiveShadow=true; const m=o.material, n=m.name; if(!seen.has(m)){ seen.add(m); for(const k of ['map','normalMap']) if(m[k]) m[k].anisotropy=8;
           if(n==='조명렌즈'||n==='반사판'){ m.emissive=new T.Color(1,.88,.68); m.userData.k=n==='반사판'?1.6:14; this.lampM.push(m); }
           if(n==='상태등 초록') m.emissiveIntensity=2.2;
           if(n==='전조등 유리'){ m.transparent=true; m.opacity=.12; m.transmission=0; }
-          if(n==='약제통 백색'){ m.roughness=.42; m.emissive=new T.Color(0x2a2522); m.emissiveIntensity=.4; }
-          this.scanMat(m); } }
+          if(n==='약제통 백색'){ m.emissive=new T.Color(0x2a2522); m.emissiveIntensity=.3; }
+          this.detail(m); this.scanMat(m); } }
         if(/^[앞뒤].*프로펠러.회전축$/.test(o.name)){ const s=(o.name.includes('앞')===o.name.includes('왼쪽'))?1:-1, d=new T.Mesh(new T.RingGeometry(.10,this.C.spinR,72),new T.MeshBasicMaterial({color:0x6d7078,transparent:true,opacity:0,depthWrite:false,side:2})); d.rotation.x=-Math.PI/2; d.position.y=.012;
           this.hubs.push({o,s,d,b:o.children.filter(c=>/^날개.펼침축/.test(c.name)).map(c=>({o:c,a:c.userData['펼침각']||0,b:c.rotation.y}))}); }
         if(/^확장.노즐.앞$/.test(o.name)) this.ext=o;
