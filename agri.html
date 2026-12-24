@@ -645,7 +645,7 @@ function layout(){
       s.querySelector('.legs path').setAttribute('d',`M${sx*7},0 H${sx*(7+a1)} L${sx*(7+a1+diag)},${ey} H${sx*run}`);
     });
   });
-  fitWord();
+  fitWord(); if(window.M3D) M3D.layout();
 }
 addEventListener('resize',layout);
 
@@ -744,6 +744,7 @@ layersEl.addEventListener('click',e=>{
   const q=e.target.closest('[data-q]');
   if(LOOKS[cur].items[s.dataset.i].pick){ openPicker(cur); return; }
   if(q){ e.stopPropagation(); addToBag(cur,+s.dataset.i,+q.dataset.q,q); return; }
+  if(window.M3D) M3D.opt(LOOKS[cur].items[+s.dataset.i].id);
   openQV(cur,+s.dataset.i);
 });
 
@@ -766,7 +767,7 @@ function go(n,dir){
   seam.animate([{transform:`translateX(${dir>0?vw:0}px)`,opacity:1},{transform:`translateX(${dir>0?0:vw}px)`,opacity:1}],{duration:D,easing:EASE});
   rollWord(Nw.word,dir); setCounter(n); swapInfo(Nw,dir); setDots(n); setScreen(Nw,dir);
   spotsOut(O); spotsIn(Nw,D-380);
-  cur=n;
+  cur=n; if(window.M3D) M3D.go(n);
   syncAuto();
   setTimeout(()=>{
     O.el.classList.remove('on'); [a1,a2].forEach(a=>a.cancel()); O.fig.getAnimations().forEach(a=>a.cancel());
@@ -792,7 +793,7 @@ let _pT='',_pR='',_pW='',_pCur=-1;
   // move the whole figure with whole-pixel 2D steps (keeps tag text crisp); tilt only the drone photo
   const T=`translate(${Math.round(sx*-18)}px,${Math.round(sy*-10)}px)`, R=`perspective(1400px) rotateY(${(Math.round(sx*80)/20).toFixed(2)}deg)`;
   const W=`translate(calc(-50% + ${Math.round(sx*46 - dragX*.08)}px),calc(-50% + ${Math.round(sy*22)}px))`;
-  if(T!==_pT||R!==_pR||_pCur!==cur){ LOOKS.forEach(L=>{ if(L.el.classList.contains('on')){ if(T!==_pT||_pCur!==cur) L.figIn.style.transform=T;  } }); _pT=T; _pR=R; _pCur=cur; }
+  if(T!==_pT||R!==_pR||_pCur!==cur){ LOOKS.forEach(L=>{ if(L.el.classList.contains('on')){ if(T!==_pT||_pCur!==cur) L.figIn.style.transform=L.m3?'none':T;  } }); _pT=T; _pR=R; _pCur=cur; }
   if(W!==_pW){ wordIn.parentElement.style.transform=W; _pW=W; }
 })();
 
@@ -1108,6 +1109,8 @@ else{
   });
 }
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="m3d.js"></script>
 <script src="ver.js"></script>
 </body>
 </html>
