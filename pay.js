@@ -9,7 +9,7 @@ const ROLE = {      // [버튼 이름, 볼 수 있는 배경, 견적 품목 id].
   s1: ['S1 조명 비추기', ['studio','rescue','solar','fire','survey','plant'], 's1_400'], v1: ['V1 안내 방송', ['studio','rescue','fire','solar','survey','plant'], 'v1_400'] };
 const ASK = [['rescue','구조자 수색'],['plant','발전소 점검'],['solar','태양광 점검'],['survey','지형 측량']];
 const VOICE = {};      // 안내 방송 음성 파일 자리: { studio:'snd/studio.mp3', rescue:…, fire:…, solar:…, plant:…, survey:… } — 비어 있으면 소리 없음
-const SAY = { rescue:'구조대입니다. 제 목소리가 들리시면 손을 흔들어 주세요. 지금 바로 구조하러 가겠습니다.', studio:'안녕하세요, 웰컴드론입니다. 지금 들으시는 소리는 Zenmuse V1 스피커입니다.', plant:'발전소 점검 비행 중입니다. 작업자는 안전선 밖으로 이동해 주세요.', fire:'산불이 발생했습니다. 지금 바로 안전한 곳으로 대피해 주세요.', solar:'이곳은 태양광 발전 시설입니다. 관계자 외 출입을 금지합니다.', survey:'드론 측량 작업 중입니다. 작업 구역 밖으로 이동해 주세요.' };
+const SAY = { rescue:'구조대입니다. 제 목소리가 들리시면 손을 흔들어 주세요. 지금 바로 구조하러 가겠습니다.', studio:'안녕하세요, 웰컴드론입니다. Zenmuse V1 스피커로 안내해 드립니다.', plant:'발전소 점검 비행 중입니다. 작업자는 안전선 밖으로 이동해 주세요.', fire:'산불이 발생했습니다. 지금 바로 안전한 곳으로 대피해 주세요.', solar:'이곳은 태양광 발전 시설입니다. 관계자 외 출입을 금지합니다.', survey:'드론 측량 작업 중입니다. 작업 구역 밖으로 이동해 주세요.' };
 const CAM=k=>k==='h30t'||k==='h30', ease=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 
 const css=document.createElement('style'); css.textContent=`
