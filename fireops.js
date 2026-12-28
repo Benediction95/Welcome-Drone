@@ -20,7 +20,7 @@ export async function makeOps({U,K,g,LITE,INV,FXN,OUT,tS,VER,pin}) {
   const HOT=[]; { const id=SPOT.map((_,i)=>i).sort(()=>Math.random()-.5); const pick=[]; for(const i of id) if(pick.length<4&&pick.every(j=>Math.abs(SPOT[i][0]-SPOT[j][0])>.25)) pick.push(i); for(const i of id) if(pick.length<4&&!pick.includes(i)) pick.push(i); for(const i of pick){ const h={k:1}; put(h,i); HOT.push(h); } }
   // 찾은 잔불 자리에 뜨는 핑: 빨간 고리가 퍼지고, 꺼지면 초록으로 바뀌었다가 사라짐
   const PG=HOT.map(()=>{ const G=pin(U.uT); G.scale.set(.62,.55,.62); g.add(G); return G; }), pings=dt=>HOT.forEach((h,i)=>{ const G=PG[i], v=G.u.k, w=h.on&&h.out<1.6?1:0; v.value+=(w-v.value)*(1-Math.exp(-(w?5:3)*Math.min(.1,dt||0))); if(w) G.position.set(h.x,h.y+.12,h.z); G.u.col.value.set(...(h.out?[.10,1,.32]:[1,.16,.07])); G.visible=v.value>.01; });
-  const M={ x:0, z:0, yaw:A0, vx:0, vz:0, ax:0, az:0 }, S={ b:0, dir:1, hold:0, h:null, mode:'scan', crew:-.34, done:0 };
+  const M={ x:0, y:0, z:0, yaw:A0, vx:0, vz:0, ax:0, az:0 }, S={ b:0, dir:1, hold:0, h:null, mode:'scan', crew:-.34, done:0 };
   const add=(geo,vs,fs,o={})=>{ const m=new T.Mesh(geo,new T.ShaderMaterial({ uniforms:U, vertexShader:vs, fragmentShader:fs, ...o })); m.frustumCulled=false; g.add(m); return m; };
   // ---------- 진화대: 방화선을 따라 순찰하는 세 조 + 호스로 불길에 물을 쏘는 세 팀 (crew.js)
   const SN=LITE?2:3, NW=3*SN, NP=NW+6, C=await makeCrew({U,g,LITE,VER,INV,FXN,OUT,A0,N:NP}), JT=makeJets({U,g,LITE,INV,OUT,tS,N:3+SN}), PP=[], SQ=[-.62,0,.60].map((c,i)=>({c,b:c,dir:i%2?-1:1,hot:null}));
@@ -73,8 +73,9 @@ void main(){float y=u.y*.5+.5;if(f>.5){float n=texture2D(tS,vec2(u.x*.22+s,y*.30
       if(m==='crew') tb=S.crew; const sd=FAR*tb/SW; let tx=Math.cos(A0)*sd-Math.sin(A0)*2, tz=-Math.sin(A0)*sd-Math.cos(A0)*2; ty=A0+tb; if(m==='say'){ tx=VIL[0]; tz=VIL[1]+41+2*Math.sin(t*.12); ty=Math.PI; } else if(m==='crew') S.b=Math.max(-SW,Math.min(SW,tb));
       // 부드럽게 따라가기: 속도와 가속도에 한계를 둠
       let ex=tx-M.x, ez=tz-M.z; const d=Math.hypot(ex,ez)||1e-6, v=Math.min(4.6,Math.sqrt(2*.9*d),d*1.1); let ax=(ex/d*v-M.vx)*2.2, az=(ez/d*v-M.vz)*2.2; const al=Math.hypot(ax,az); if(al>1.7){ ax*=1.7/al; az*=1.7/al; } M.ax+=(ax-M.ax)*(1-Math.exp(-4*dt)); M.az+=(az-M.az)*(1-Math.exp(-4*dt)); M.vx+=M.ax*dt; M.vz+=M.az*dt; M.x+=M.vx*dt; M.z+=M.vz*dt; { const w=wrap(ty-M.yaw), r=Math.max(-.62,Math.min(.62,w*1.1)); M.wy=(M.wy||0)+(r-(M.wy||0))*(1-Math.exp(-2.5*dt)); M.yaw+=M.wy*dt; }
+      { let h=0; for(let i=0;i<9;i++){ const r=i?4:0; h+=hill(M.x+M.vx+Math.cos(i*.785)*r,M.z+M.vz+Math.sin(i*.785)*r)/9; } const y=h-hill(0,0), w=y-M.y; M.vy=(M.vy||0)+(Math.max(-1.1,Math.min(1.1,w*.9))-(M.vy||0))*(1-Math.exp(-2.5*dt)); M.y+=M.vy*dt; }      // 비탈을 따라 고도를 올리고 내려 땅에서 늘 같은 높이로
       // 짐벌이 볼 곳
-      let q; if(m==='crew') q=[PP[SN+1].x,PP[SN+1].y+.4,PP[SN+1].z]; else if(S.h) q=[S.h.x,S.h.y-.3,S.h.z]; else if(m==='say') q=[VIL[0],hill(VIL[0],VIL[1])+1,VIL[1]]; else { const a=M.yaw, r=fr(a); q=[Math.sin(a)*r,hill(Math.sin(a)*r,Math.cos(a)*r)+1,Math.cos(a)*r]; } V[0]=q[0]-M.x; V[1]=q[1]-.54; V[2]=q[2]-M.z; K.look=V;
+      let q; if(m==='crew') q=[PP[SN+1].x,PP[SN+1].y+.4,PP[SN+1].z]; else if(S.h) q=[S.h.x,S.h.y-.3,S.h.z]; else if(m==='say') q=[VIL[0],hill(VIL[0],VIL[1])+1,VIL[1]]; else { const a=M.yaw, r=fr(a); q=[Math.sin(a)*r,hill(Math.sin(a)*r,Math.cos(a)*r)+1,Math.cos(a)*r]; } V[0]=q[0]-M.x; V[1]=q[1]-.54-M.y; V[2]=q[2]-M.z; K.look=V;
       if(m!=='say') for(let i=0;i<NB;i++){ const b=((i+.5)/NB*2-1)*WB; if(Math.abs(wrap(A0+b-M.yaw))<.40) seen[i]=1; } },
     get pct(){ let a=0,n=0; for(let i=0;i<NB;i++){ const b=((i+.5)/NB*2-1)*WB; if(Math.abs(b)<SW+.30){ n++; a+=seen[i]; } } return Math.round(a/n*100); },
     get len(){ let s=0; for(let i=0;i<NB;i++) if(seen[i]) s+=fr(A0+((i+.5)/NB*2-1)*WB)*2*WB/NB; return Math.round(s/.44/10)*10; },
