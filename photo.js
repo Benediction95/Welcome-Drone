@@ -46,17 +46,19 @@ export async function makePhoto(R, kind, LITE, span, VER, mkRoute) {
     const HL=`uniform float uSl,uG;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 uniform float uD;float hill(vec2 p){float z=p.y;return uG+(z>0.?uSl*z-.0009*z*z:uSl*z/(1.-z*.09))-.0003*p.x*p.x+(ns(vec2(p.x,z+uD)*.055)-.5)*2.6*smoothstep(3.,16.,length(p));}`;
     const G=new T.InstancedBufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3)); G.setIndex([0,1,2,1,3,2]); G.setAttribute('o',new T.InstancedBufferAttribute(new Float32Array(o),4)); G.instanceCount=o.length/4;
-    const tm=new T.Mesh(G,new T.ShaderMaterial({ side:2, alphaToCoverage:true, uniforms:U, vertexShader:HL+`attribute vec4 o;uniform float uT,uWash;varying vec2 u;varying vec3 w;varying float tn,hh,ck;
+    const tm=new T.Mesh(G,new T.ShaderMaterial({ side:2, alphaToCoverage:true, uniforms:U, vertexShader:HL+`attribute vec4 o;uniform float uT,uWash;varying vec2 u;varying vec3 w;varying float tn,hh,ck;varying vec3 lf;
 void main(){float L=${L.toFixed(1)};float z=mod(o.y-uD,L)-L*.5;vec2 c=vec2(o.x,z);float r=length(c);
  float k=floor(o.z*3.999),fz=fract(o.z*3.999);float H=(5.4+2.1*o.w)*(1.-.25*step(2.5,k));float asp=k<.5?.55:k<1.5?.66:k<2.5?.53:.35;
  float y0=hill(c);H*=smoothstep(L*.5,L*.5-7.,abs(z));
  // 카메라와 기체 사이를 가리는 나무는 시선 아래로 낮춤
  vec2 cq=cameraPosition.xz;float l2=dot(cq,cq),tt=clamp(dot(c,cq)/l2,0.,1.4);float ds=length(c-cq*tt),ln=mix(-1.7,cameraPosition.y-1.9,min(tt,1.))-y0;H=mix(min(H,max(ln,.0)),H,smoothstep(2.2,7.,ds));
  vec2 f=normalize(cq-c);vec2 sx=vec2(f.y,-f.x);float t=position.y;
- float dr=length(c),ws=uWash*exp(-dr*dr*.030);float sw=(.03*sin(uT*1.3+o.w*20.)+.015*sin(uT*2.9+o.z*40.)+ws*.16*sin(uT*13.+o.w*30.-dr*2.))*t*t;
- float fl=fz<.5?-1.:1.;vec3 p=vec3(c.x,y0,c.y);p.xz+=sx*(position.x*H*asp*1.22+sw*H*.35);p.y+=t*H-ws*.12*t*H*.3;
+ float dr=length(c),ws=uWash*exp(-dr*dr*.030);float sw=.010*sin(uT*.7+c.x*.25+(c.y+uD)*.2)*t*t;lf=vec3(position.x*2.,ws,o.w*40.);   // 나무 전체는 거의 서 있고, 잎 움직임은 아래 조각 셰이더에서 가지마다 따로
+ float fl=fz<.5?-1.:1.;vec3 p=vec3(c.x,y0,c.y);p.xz+=sx*(position.x*H*asp*1.22+sw*H*.35);p.y+=t*H;
  u=vec2((k+.5+position.x*fl*.985)*.25,1.-t);u.y=position.y;w=p;tn=o.w;hh=t;ck=fz;gl_Position=H<.4?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader:'varying vec2 u;varying vec3 w;varying float tn,hh,ck;uniform sampler2D tG;uniform float uT;'+INV+SHADE+`void main(){vec4 t=texture2D(tG,u);vec2 fw=fwidth(u)*vec2(${LITE?'1024.,512.':'2048.,1024.'});float ld=max(0.,log2(max(fw.x,fw.y)));float a=clamp((t.a*(1.+ld*.22)-.45)/max(fwidth(t.a),.06)+.5,0.,1.);if(a<.08)discard;
+      fragmentShader:'varying vec2 u;varying vec3 w;varying float tn,hh,ck;varying vec3 lf;uniform sampler2D tG;uniform float uT;'+INV+SHADE+`void main(){vec2 b0=vec2(lf.x*3.+lf.z,hh*11.+lf.z*.7);float ed=smoothstep(.06,.75,abs(lf.x))*smoothstep(.05,.35,hh);
+ vec2 lv=vec2(sin(b0.y*1.7+b0.x+uT*1.1)+.5*sin(b0.x*3.1-b0.y*2.3+uT*1.9),sin(b0.x*2.1+b0.y*1.3-uT*1.3)+.5*sin(b0.y*3.7+b0.x*1.9+uT*2.3))*(1.+.9*lf.y);
+ vec4 t=texture2D(tG,u+lv*ed*vec2(.0009,.0021));vec2 fw=fwidth(u)*vec2(${LITE?'1024.,512.':'2048.,1024.'});float ld=max(0.,log2(max(fw.x,fw.y)));float a=clamp((t.a*(1.+ld*.22)-.45)/max(fwidth(t.a),.06)+.5,0.,1.);if(a<.08)discard;
  vec3 v=w-cameraPosition;float r=length(v);v/=r;float b=dot(normalize(v.xz),normalize(uSun.xz));       // 해를 등지고 보면 밝고, 해를 보고 보면 그늘진 쪽
  vec3 c=lin(t.rgb)*mix(1.75,.95,b*.5+.5)*(.72+.62*tn)*mix(vec3(1.08,1.02,.86),vec3(.86,1.0,1.02),ck);c*=mix(.16,1.,smoothstep(.12,.80,hh));
  c*=1.-shade(w)*.62;c=mix(c,vec3(.19,.27,.33),(1.-exp(-r*r*.00020))*.72);${K.fire?`{vec2 f=(w.xz-vec2(${K.fire[0].toFixed(1)},${K.fire[1].toFixed(1)}))/vec2(${(K.fire[2]+3).toFixed(1)},6.);c=mix(c,c*vec3(.55,.45,.40),exp(-dot(f,f)*1.3));c+=vec3(.75,.20,.03)*exp(-dot(f,f)*2.2)*(.95-.55*hh)*(.35+.65*tn)*(.85+.15*sin(uT*6.+w.x));}`:''}gl_FragColor=vec4(unt(c),a);`+OUT+'}' })); tm.frustumCulled=false; tm.renderOrder=-7; g.add(tm);
