@@ -5,7 +5,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const ROLE = {      // [버튼 이름, 볼 수 있는 배경, 견적 품목 id]. studio 가 있으면 스튜디오에서 바로 시연, 없으면 어느 맵에서 볼지 물어봄 (맵을 저절로 옮기지 않음: 산불 투입은 직접 눌렀을 때 보여주고 싶다고 함)
   h30t: ['H30T 줌·열화상', ['rescue','fire','plant','solar','survey'], 'h30t'], h30: ['H30 줌 카메라', ['rescue','plant','solar','fire','survey'], 'h30_400'],
-  l3: ['L3 라이다 스캔', ['studio','survey','solar','plant'], 'l3'], l2: ['L2 라이다 스캔', ['studio','survey','solar','plant'], 'l2_400'], p1: ['P1 지도 촬영', ['survey','solar','plant'], 'p1_400'],
+  l3: ['L3 라이다 스캔', ['studio','survey','solar','plant'], 'l3'], l2: ['L2 라이다 스캔', ['studio','survey','solar','plant'], 'l2_400'], p1: ['P1 촬영 및 측량', ['survey','solar','plant'], 'p1_400'],
   s1: ['S1 조명 비추기', ['studio','rescue','solar','fire','survey','plant'], 's1_400'], v1: ['V1 안내 방송', ['studio','rescue','fire','solar','survey','plant'], 'v1_400'] };
 const ASK = [['rescue','구조자 수색'],['plant','발전소 점검'],['solar','태양광 점검'],['survey','지형 측량']];
 const SAY = { rescue:'구조대입니다. 제 목소리가 들리시면 손을 흔들어 주세요. 지금 바로 구조하러 가겠습니다.', studio:'안녕하세요, 웰컴드론입니다. 지금 들으시는 소리는 Zenmuse V1 스피커입니다.', plant:'발전소 점검 비행 중입니다. 작업자는 안전선 밖으로 이동해 주세요.', fire:'산불이 발생했습니다. 지금 바로 안전한 곳으로 대피해 주세요.', solar:'이곳은 태양광 발전 시설입니다. 관계자 외 출입을 금지합니다.', survey:'드론 측량 작업 중입니다. 작업 구역 밖으로 이동해 주세요.' };
