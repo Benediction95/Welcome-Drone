@@ -142,6 +142,15 @@ class Viewer {
     // 분무 = 연막: 결이 있는 연기 조각이 프로펠러 바람에 눌려 빠르게 내려가다 바닥에서 퍼짐
     this.em={r:[-99,-99,-99,-99],f:[-99,-99,-99,-99]}; this.emOn={r:false,f:false}; const NS = LITE?72:190, tx = new T.TextureLoader().load('model/d_smoke.webp'+VER); this.smoke={lt:{value:new T.Vector3(.62,.62,.60)},gd:{value:new T.Vector2(0,0)},vz:{value:new T.Vector2()},wy:{value:0},fa:{value:.84},t:{value:0},al:{value:LITE?.20:.115},ln:{value:1.8},rm:{value:.50},sd:{value:0}};   // sd = 바닥에 닿은 뒤 옆으로 퍼지는 정도 (0 = 보통, -1 = 퍼지지 않고 그 자리로 스며듦)
     const fg=new T.PlaneGeometry(1,1,10,LITE?40:72);
+    // 물줄기가 지나가는 길 (q = 나온 뒤 흐른 정도 0~1, g = 방향, rad = 중심에서 바깥쪽): 물막과 물방울이 같은 길을 씀
+    const PATH=`uniform float t,fa,ln,rm,wy,sd,al;uniform vec2 vz,gd;uniform vec4 em;uniform vec3 lt;
+vec3 way(float q,float g,float rad){float dn=min(1.,pow(q/.50,1.22)),sp=smoothstep(.42,1.,q),ou=1.-exp(-q*15.),R=.015+rm*rad*ou*(1.-.20*smoothstep(.10,.42,q));
+ vec3 p=vec3(cos(g)*R,-fa*dn-rm*.30*rad*rad*ou*(1.-dn),sin(g)*R);p.xz-=vz*(dn*sqrt(dn)+sp*.35*(1.+min(sd,0.)));vec4 w=modelMatrix*vec4(p,1.);float rt=.95/ln,g2=-wy*q/rt*.8;w.xz=vec2(w.x*cos(g2)+w.z*sin(g2),-w.x*sin(g2)+w.z*cos(g2));
+ w.xz+=vec2(cos(g),sin(g))*sp*(.25+.85*rad)*(.55+.45*fa)*(1.+sd);w.y=max(w.y,gd.x+gd.y*w.z+.06+.10*rad);return w.xyz;}
+float open(float q){float bt=t-q*ln/.95;return max(smoothstep(em.x-.02,em.x+.10,bt)*(1.-smoothstep(em.y-.10,em.y+.02,bt)),smoothstep(em.z-.02,em.z+.10,bt)*(1.-smoothstep(em.w-.10,em.w+.02,bt)));}
+`;
+    const cg=new T.PlaneGeometry(1,1,LITE?28:44,LITE?22:34), ND=LITE?700:2600, dg=new T.InstancedBufferGeometry(), dr=new Float32Array(ND*4); for(let i=0;i<ND*4;i++) dr[i]=Math.random();
+    dg.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,-1,1,0,1,1,0],3)); dg.setIndex([0,1,2,1,3,2]); dg.setAttribute('r',new T.InstancedBufferAttribute(dr,4)); dg.instanceCount=ND;
     const mk = em=>{ const g=new T.InstancedBufferGeometry(), r=new Float32Array(NS*4), r2=new Float32Array(NS*4); for(let i=0;i<NS*4;i++){ r[i]=Math.random(); r2[i]=Math.random(); } for(let i=0;i<NS;i++) r[i*4]=(i+Math.random())/NS;
       g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3)); g.setIndex([0,1,2,1,3,2]); g.setAttribute('r',new T.InstancedBufferAttribute(r,4)); g.setAttribute('k',new T.InstancedBufferAttribute(r2,4)); g.instanceCount=NS;
       const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...this.smoke,em:{value:em},tx:{value:tx}},
@@ -151,9 +160,9 @@ void main(){float rt=(.92+k.x*.06)/ln;q=fract(r.x+t*rt);float bt=t-q/rt;float g=
  vec3 p=vec3(cos(g)*R,-fa*dn-rm*.30*rad*rad*ou*(1.-dn),sin(g)*R);p.xz+=vec2(sin(t*1.3+k.x*20.),cos(t*1.1+k.y*20.))*.05*dn;p.xz-=vz*(dn*sqrt(dn)+sp*.35*(1.+min(sd,0.)));   // 날아가는 동안 물줄기가 뒤로 처지며 휘어 내려감
 
  vec4 w=modelMatrix*vec4(p,1.);{float g2=-wy*q/rt*.8;w.xz=vec2(w.x*cos(g2)+w.z*sin(g2),-w.x*sin(g2)+w.z*cos(g2));}w.xz+=vec2(cos(g),sin(g))*sp*(.35+1.25*k.z)*(.55+.45*fa)*(1.+sd);float h=w.y-gd.x-gd.y*w.z,lo=1.-smoothstep(.05,.60,h);w.y=max(w.y,gd.x+gd.y*w.z+.10+.10*k.y);
- float s=(.04+.20*ou*rad+(.06+.06*fa)*smoothstep(.08,.48,q))*(.85+.35*k.w)*(1.+sp*(.9+.25*fa)*(1.+.35*sd));float up=mix(mix(.8,2.7,smoothstep(.02,.16,q)),.42,max(lo*.6,sp));
+ float s=(.04+.20*ou*rad+(.06+.06*fa)*smoothstep(.08,.48,q))*(.85+.35*k.w)*(1.+sp*(.9+.25*fa)*(1.+.35*sd))*1.35;float up=mix(mix(.8,2.7,smoothstep(.02,.16,q)),.42,max(lo*.6,sp));
  float an=(k.z-.5)*.5*(1.-sp);vec2 c=position.xy;c=vec2(c.x*cos(an)-c.y*sin(an),c.x*sin(an)+c.y*cos(an));float ny=modelMatrix[3].y;w.y=min(w.y,ny-s*up*.70);vec4 e=viewMatrix*w;e.xy+=c*vec2(s,s*up);tp=ny-(w.y+c.y*s*up*viewMatrix[1][1]);gl_Position=projectionMatrix*e;
- vec2 cell=vec2(step(.5,k.x),step(.5,k.y));u=(position.xy*.5+.5+cell)*.5;float ln2=.5+.5*sin(g*4.+k.x*1.4+sin(t*.5)*1.2),pf=.5+.5*sin((r.x*3.+floor(k.z*3.))*6.2832);o=smoothstep(.0,.02,q)*(1.-smoothstep(.60+.16*sd,1.,q))*max(smoothstep(em.x-.02,em.x+.10,bt)*(1.-smoothstep(em.y-.10,em.y+.02,bt)),smoothstep(em.z-.02,em.z+.10,bt)*(1.-smoothstep(em.w-.10,em.w+.02,bt)))*mix(1.75,.42+.26*sd,smoothstep(.10,.72,q))*mix(.62+.60*ln2*ln2,1.,sp*.7)*(.80+.32*pf);sh=.84+.18*k.w+.08*c.y;}`,
+ vec2 cell=vec2(step(.5,k.x),step(.5,k.y));u=(position.xy*.5+.5+cell)*.5;float ln2=.5+.5*sin(g*4.+k.x*1.4+sin(t*.5)*1.2),pf=.5+.5*sin((r.x*3.+floor(k.z*3.))*6.2832);o=smoothstep(.0,.02,q)*(1.-smoothstep(.60+.16*sd,1.,q))*max(smoothstep(em.x-.02,em.x+.10,bt)*(1.-smoothstep(em.y-.10,em.y+.02,bt)),smoothstep(em.z-.02,em.z+.10,bt)*(1.-smoothstep(em.w-.10,em.w+.02,bt)))*mix(.0,.08+.03*sd,smoothstep(.12,.50,q));sh=.84+.18*k.w+.08*c.y;}`,
        fragmentShader:'uniform sampler2D tx;uniform vec3 lt;uniform float al;varying vec2 u;varying float o,q,sh,tp;void main(){float d=texture2D(tx,u).r;float A=d*al*o*smoothstep(.0,.13,tp);if(!(A>=.003))discard;gl_FragColor=vec4(lt*sh*(.86+.22*d),A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
       const p=new T.Mesh(g,m); p.frustumCulled=false; p.visible=false; p.renderOrder=5;
       // 노즐 끝에서 우산처럼 둥글게 펴지는 얇은 분사막 (가는 물안개 결이 바깥으로 빠르게 퍼짐)
@@ -163,7 +172,21 @@ void main(){float rt=(.92+k.x*.06)/ln;q=fract(r.x+t*rt);float bt=t-q/rt;float g=
 float N(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float x=mod(i.x,w),y=mod(i.x+1.,w);return mix(mix(h(vec2(x,i.y)),h(vec2(y,i.y)),f.x),mix(h(vec2(x,i.y+1.)),h(vec2(y,i.y+1.)),f.x),f.y);}
 void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.0-(1.-r)*.6,0.,1.)),z=.55*N(vec2(v.y*46.,r*2.2-t*5.),46.)+.45*N(vec2(v.y*17.,r*1.6-t*3.6),17.);float ed=1.-smoothstep(.10+.62*z,.42+.58*z,r);
  float g=1.-abs(dot(normalize(n),normalize(e)));float A=min(.85,a*ed*smoothstep(.0,.035,r)*(.62*exp(-r*4.)+.10)*(.18+1.1*z*z)*(.80-.30*g));if(!(A>=.004))discard;gl_FragColor=vec4(lt*(1.10-.18*r),A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));
-      f.frustumCulled=false; f.renderOrder=6; p.add(f); return p; };
+      f.frustumCulled=false; f.renderOrder=6; p.add(f);
+      // 물막: 노즐에서 바닥까지 이어지는 얇은 막 세 겹. 가는 결이 아래로 흘러 덩어리 없이 고르게 뿌려지는 느낌
+      for(const [ra,sh] of LITE?[[.45,.3],[.95,.7]]:[[.30,.1],[.65,.4],[1.,.8]]){ const c=new T.Mesh(cg,new T.ShaderMaterial({transparent:true,depthWrite:false,side:2,uniforms:{...this.smoke,em:m.uniforms.em},
+        vertexShader:PATH+`varying vec2 v;varying vec3 n,e;varying float a;void main(){v=uv;float q=uv.y*.94,g=uv.x*6.28318;vec3 w=way(q,g,${ra.toFixed(2)}),x=way(q,g+.05,${ra.toFixed(2)})-w,y=way(q+.01,g,${ra.toFixed(2)})-w;n=mat3(viewMatrix)*normalize(cross(x,y)+vec3(1e-6));vec4 c=viewMatrix*vec4(w,1.);e=-c.xyz;
+a=open(q)*smoothstep(.0,.045,q)*mix(1.-smoothstep(.55,.94,q),1.-smoothstep(.40,.60,q),clamp(-sd,0.,1.))*mix(1.,.62,smoothstep(.05,.45,q));gl_Position=projectionMatrix*c;}`,
+        fragmentShader:`uniform float t,al;uniform vec3 lt;varying vec2 v;varying vec3 n,e;varying float a;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+float N(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float x=mod(i.x,w),y=mod(i.x+1.,w);return mix(mix(h(vec2(x,i.y)),h(vec2(y,i.y)),f.x),mix(h(vec2(x,i.y+1.)),h(vec2(y,i.y+1.)),f.x),f.y);}
+void main(){float y=pow(v.y,.85),s=N(vec2(v.x*110.+${sh}*9.,y*7.-t*5.2),110.)*.45+N(vec2(v.x*47.,y*4.-t*4.4+${sh}*5.),47.)*.35+N(vec2(v.x*13.,y*2.2-t*2.6),13.)*.20;
+ float k=smoothstep(.22,.86,s),f=abs(dot(normalize(n),normalize(e)));float A=a*(.05+.60*k*k)*smoothstep(0.,.75,f)*${LITE?'.30':'.20'};if(!(A>=.003))discard;gl_FragColor=vec4(lt*(1.02+.16*k),A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); c.frustumCulled=false; c.renderOrder=5; p.add(c); }
+      // 물방울: 떨어지는 방향으로 짧게 그어지는 가는 줄
+      const d=new T.Mesh(dg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...this.smoke,em:m.uniforms.em},
+        vertexShader:PATH+`attribute vec4 r;varying float a,x;void main(){float q=fract(r.x+t*.95/ln*(.92+.16*r.w)),g=r.y*6.2832,ra=mix(.05,1.12,sqrt(r.z));vec3 w=way(q,g,ra),z=way(q+.010+.008*r.w,g,ra);vec4 A=viewMatrix*vec4(w,1.),B=viewMatrix*vec4(z,1.);vec2 d=B.xy-A.xy;float l=max(length(d),1e-4);d/=l;float wd=max(.0022,-A.z*.00055)*(.7+.8*r.w);
+ vec4 e=mix(A,B,position.y);e.xy+=vec2(-d.y,d.x)*position.x*wd+d*(position.y-.5)*wd*2.;x=position.x;a=open(q)*smoothstep(0.,.02,q)*(1.-smoothstep(.36,.60,q))*(.35+.65*r.w);gl_Position=projectionMatrix*e;}`,
+        fragmentShader:`uniform vec3 lt;varying float a,x;void main(){float A=a*(1.-x*x)*.55;if(!(A>=.004))discard;gl_FragColor=vec4(lt*1.35,A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); d.frustumCulled=false; d.renderOrder=6; p.add(d);
+      return p; };
     for (const [k,arr] of [['r',C.rear||[]],['f',C.front||[]]]) for (const a of arr) for (const p of [mk(this.em[k])]) { p.position.set(...a); D.add(p); this.sprays[k].push(p); }
     for (const a of C.lamps) { const s=Math.sign(a[0])||0;
       const l=new T.SpotLight(0xffe6bd,0,6,.5,.8,1.6); l.position.set(...a); const Bm=C.beam, BL=Bm?Bm.len:2; if(Bm){ l.target.position.set(a[0]+Bm.dir[0],a[1]+Bm.dir[1],a[2]+Bm.dir[2]); l.angle=.62; } else l.target.position.set(a[0]*1.2,0,a[2]+2.6); D.add(l,l.target); this.spots.push(l);
