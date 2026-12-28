@@ -187,6 +187,7 @@ body.fs #screen{opacity:0;transition:opacity .6s}
 .mlist button:hover i{width:18px;background:#8a8a8e}
 .mlist button.on{color:var(--ink);font-weight:500}
 .mlist button.on i{width:26px;background:var(--gold)}
+.mlist button .b3d{font-style:normal;font-size:10.5px;font-weight:600;line-height:1;letter-spacing:.06em;color:var(--gold);border:1px solid rgba(212,175,55,.5);border-radius:4px;padding:3px 5px;margin-left:-2px}
 .mlist button small{font-size:12px;color:#7a7a80;font-weight:400}
 body.fs .mlist{clip-path:inset(0 100% 0 0)}
 .mlist{transition:clip-path .75s var(--ease)}
@@ -704,7 +705,7 @@ $('#dots').innerHTML=LOOKS.map((L,i)=>`<button data-i="${i}" data-cur="${String(
 function setDots(n){$$('#dots button').forEach((b,i)=>b.classList.toggle('on',i===n)); $$('#mlist button').forEach((b,i)=>b.classList.toggle('on',i===n))}
 (function(){ let h='', inDock=false; const anyDock=LOOKS.some(L=>L.dock);
   const anyGrp=LOOKS.some(L=>L.grp); LOOKS.forEach((L,i)=>{ if(anyGrp){ if(L.grp&&!(i&&LOOKS[i-1].grp===L.grp)) h+=`<div class="gh">${L.grp}</div>`; } else { if(anyDock&&i===0) h+='<div class="gh">현장 투입형</div>'; if(L.dock&&!inDock){inDock=true;h+='<div class="gh">DJI Dock 호환</div>'} }
-    h+=`<button data-i="${i}" data-cur="View"><i></i>${L.name.replace('DJI ','')}</button>`; });
+    h+=`<button data-i="${i}" data-cur="View"><i></i>${L.name.replace('DJI ','')}${L.m3d?'<em class="b3d" title="3D 모델로 볼 수 있습니다">3D</em>':''}</button>`; });
   $('#mlist').innerHTML=h; })();
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTo(+b.dataset.i)});
 $('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTo(+b.dataset.i)});
