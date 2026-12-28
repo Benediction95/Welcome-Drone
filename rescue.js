@@ -1,6 +1,6 @@
 /* 구조자 수색 배경(산업용)의 조난자 세 명: 손 흔드는 사람, 앉아 있는 사람, 쓰러진 사람 + 주황색 천막과 배낭.
    점마다 색(co)·온도(ht)·흔드는 팔(wv: 0 이면 가만히)을 담아 photo.js 의 셰이더 하나로 그림. 좌표는 미터 */
-export const MEN=[[-9.5,-13,2.4,'sit'],[10,17,.7,'lie'],[16.5,-19,-2.2,'wave']];      // 가로, 세로, 보는 방향, 자세
+export const MEN=[[25,4,2.4,'sit'],[42,-24,.7,'lie'],[2,-56,-2.2,'wave']], TENT=[21.6,2.2];      // 가로, 세로, 보는 방향, 자세
 export function makePeople(hAt,LITE) {
   const po=[],no=[],co=[],ht=[],wv=[],ix=[], n=LITE?7:12, m=LITE?3:5;
   const nz=a=>{ const l=Math.hypot(...a)||1; return a.map(q=>q/l); }, X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -18,6 +18,6 @@ export function makePeople(hAt,LITE) {
     if(k==='lie'){ body([.05,.22,.62],[.13,.12,.10],{hip:[0,.15,0],chest:[0,.17,.36],neck:[.01,.15,.54],head:[.03,.13,.65],hd:[.1,0,1],f:[.5,.8,0],toe:[.4,.9,0],leg:[[[-.09,.12,-.05],[-.20,.18,-.46],[-.16,.07,-.86]],[[.09,.12,-.05],[.30,.12,-.36],[.16,.07,-.70]]],arm:[[[-.19,.15,.42],[-.46,.09,.36],[-.62,.07,.58]],[[.19,.15,.42],[.40,.09,.22],[.24,.10,.02]]]}); }
     return [x,y+(k==='wave'?1.1:k==='sit'?.45:.2),z,k==='wave'?1.0:k==='sit'?.62:.62]; });
   // 앉은 사람 옆의 작은 비상 천막 (주황색)
-  { const [x,z]=[-12.4,-15.2], y=hAt(x,z)-.05, a=.9, cs=Math.cos(a), sn=Math.sin(a), C=[.86,.24,.03], V=(p,q)=>{ po.push(x+cs*p[0]+sn*p[2],y+p[1],z-sn*p[0]+cs*p[2]); no.push(cs*q[0]+sn*q[2],q[1],-sn*q[0]+cs*q[2]); co.push(...C); ht.push(.36); wv.push(0,0,0,0); return po.length/3-1; }, N=8, id=[]; for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){ const u=i/N*2-1, v=j/N*2-1, h=1.05*Math.pow(1-Math.abs(u),.85)-.10*(1-v*v)*(1-Math.abs(u)), q=nz([Math.sign(u||1)*1.1,.9,v*.2]); id.push(V([u*.95,h,v*1.15],q)); } for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const k=j*(N+1)+i; ix.push(id[k],id[k+N+1],id[k+1],id[k+1],id[k+N+1],id[k+N+2]); } }
+  { const [x,z]=TENT, y=hAt(x,z)-.05, a=.9, cs=Math.cos(a), sn=Math.sin(a), C=[.86,.24,.03], V=(p,q)=>{ po.push(x+cs*p[0]+sn*p[2],y+p[1],z-sn*p[0]+cs*p[2]); no.push(cs*q[0]+sn*q[2],q[1],-sn*q[0]+cs*q[2]); co.push(...C); ht.push(.36); wv.push(0,0,0,0); return po.length/3-1; }, N=8, id=[]; for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){ const u=i/N*2-1, v=j/N*2-1, h=1.05*Math.pow(1-Math.abs(u),.85)-.10*(1-v*v)*(1-Math.abs(u)), q=nz([Math.sign(u||1)*1.1,.9,v*.2]); id.push(V([u*.95,h,v*1.15],q)); } for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const k=j*(N+1)+i; ix.push(id[k],id[k+N+1],id[k+1],id[k+1],id[k+N+1],id[k+N+2]); } }
   return { po:new Float32Array(po), no:new Float32Array(no), co:new Float32Array(co), ht:new Float32Array(ht), wv:new Float32Array(wv), ix:new Uint32Array(ix), men };
 }

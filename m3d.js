@@ -247,7 +247,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     try { await import('./world.js'+VER); const P=await import('./photo.js'+VER), F=new Set(); for(const [k] of this.C.scenes||[['field'],['mount']]) for(const f of P.filesOf(k,LITE)) F.add(f); for(const f of F){ if(M3.got.has(f)) continue; M3.got.add(f); await idle(); if(this.dead) return; await fetch(f+VER,{priority:'low'}).then(r=>r.blob()).catch(()=>{}); } } catch(e) {} }
   // 배경 바꾸기: 잠깐 어두워진 사이에 무대를 갈아 끼움 (농지·산은 처음 고를 때만 내려받음)
   async scene(k) {
-    if(this.busyS) return; this.busyS=true; { const q=this.veil.firstChild, n=this.pick.querySelector(`[data-s="${k}"]`)?.textContent||'', b=n.charCodeAt(n.length-1)-44032; q.style.left=this.bar.style.left; q.style.top=this.bar.style.top; q.children[1].textContent=k==='studio'?'스튜디오로 돌아가는 중':n+' 맵을 불러오는 중'; q.style.visibility=k==='studio'||this.worlds?.[k]?'hidden':''; } this.veil.classList.add('on'); const wait=new Promise(r=>setTimeout(r,470));
+    if(this.busyS) return; this.busyS=true; this.vt=performance.now(); { const q=this.veil.firstChild, n=this.pick.querySelector(`[data-s="${k}"]`)?.textContent||'', b=n.charCodeAt(n.length-1)-44032; q.style.left=this.bar.style.left; q.style.top=this.bar.style.top; q.children[1].textContent=k==='studio'?'스튜디오로 돌아가는 중':n+' 맵을 불러오는 중'; q.style.visibility=k==='studio'||this.worlds?.[k]?'hidden':''; } this.veil.classList.add('on'); const wait=new Promise(r=>setTimeout(r,470));
     try {
       this.worlds=this.worlds||{}; let W=null;
       if(k!=='studio'){ if(!this.worlds[k]){ const m=await import('./world.js'+VER); await wait; const sp=this.C.spinR/.633*1.97; this.worlds[k]=REAL?await (await import('./photo.js'+VER)).makePhoto(this.R,k,LITE,sp,VER,m.farmRoute):await m.makeWorld(this.R,k,LITE,sp,VER,this.ld); this.S.add(this.worlds[k].g); } W=this.worlds[k]; }
@@ -306,8 +306,8 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     if(this.ps[n]!==i) return; for(const k in B) B[k].visible=!!q&&k===q[0]; this.payG[n]=q?B[q[0]]:null; if(this.dg) this.dg.visible=this.ps.some(x=>x>=0); this.key.shadow.needsUpdate=true; if(this.W) this.W.light.shadow.needsUpdate=true; }
   // 짐벌: 배경에서 정한 곳을 바라보며 천천히 훑음 (두 대는 같이 움직여 서로 부딪히지 않음)
   gimbal(t,dt) { const W=this.W, two=this.payG[0]&&this.payG[1]; for(const [n,G] of this.payG.entries()){ if(!G||!G.visible||!G.userData.tilt) continue; const u=G.userData, k=this.C.pay.list[this.ps[n]]?.[0]; let y=.30*Math.sin(t*.38), x=.10+.12*Math.sin(t*.27+1);
-    if(W?.K.look){ const L=W.K.look; y=Math.atan2(L[0],L[2])-this.D.rotation.y; y-=Math.round(y/6.2831853)*6.2831853; y=Math.max(-1.7,Math.min(1.7,y))+(W.K.see?.05:.20)*Math.sin(t*.30); x=Math.atan2(-L[1],Math.hypot(L[0],L[2]))+.05*Math.sin(t*.43); } else if(W?.K.tilt){ y=.05*Math.sin(t*.5); x=W.K.tilt; }
-    const A=this.role?.aim(k,t,W); if(A) [y,x]=A; else if(k==='v1'){ y=0; x=Math.max(.15,Math.min(.6,x)); } if(two) y=Math.max(-.38,Math.min(.38,y)); if(this.cur.fd>.5) y*=.4; u.y=ease(u.y||0,y,2.2,dt); u.x=ease(u.x||0,x,2.2,dt); u.pan.rotation.y=u.y; u.tilt.rotation.x=u.x-(W?this.D.rotation.x:0); } }
+    if(W?.K.look){ const L=W.K.look; y=Math.atan2(L[0],L[2])-this.D.rotation.y; y-=Math.round(y/6.2831853)*6.2831853; y=Math.max(-1.7,Math.min(1.7,y))+(W.find?.006:W.K.see?.05:.20)*Math.sin(t*.30); x=Math.atan2(-L[1],Math.hypot(L[0],L[2]))+(W.find?.006:.05)*Math.sin(t*.43); } else if(W?.K.tilt){ y=.05*Math.sin(t*.5); x=W.K.tilt; }
+    const A=this.role?.aim(k,t,W); if(A) [y,x]=A; else if(k==='v1'){ y=0; x=Math.max(.15,Math.min(.6,x)); } if(two) y=Math.max(-.38,Math.min(.38,y)); if(this.cur.fd>.5) y*=.4; const kr=W?.find?7:2.2; u.y=ease(u.y||0,y,kr,dt); u.x=ease(u.x||0,x,kr,dt); u.pan.rotation.y=u.y; u.tilt.rotation.x=u.x-(W?this.D.rotation.x:0); } }
   want() { return SCN; }                    // 지금 고른 배경
   goScene(k) { if(k!==SCN){ SCN=k; for(const id in vs) if(!vs[id].dead) vs[id].sync(); } }
   ez(x) { return x*x*(3-2*x); }
@@ -461,7 +461,8 @@ function pick(n) {                            // 지금 보는 기체만 준비�
   vs[L.id].layout();
 }
 function loop(ms){ requestAnimationFrame(loop); const t=ms/1000, raw=t-last; last=t; dtS+=(Math.min(.05,raw)-dtS)*(raw>.1?1:.18); const dt=dtS; if(document.hidden) return;
-  for(const id in vs){ const v=vs[id]; if(v.dead||!v.ready||!v.L.el.classList.contains('on')) continue; if(document.querySelector('#index.on,#search.on')) continue; v.step(dt); v.frame(); v.pace(raw); } }
+  for(const id in vs){ const v=vs[id]; if(v.dead||!v.ready||!v.L.el.classList.contains('on')) continue; if(document.querySelector('#index.on,#search.on')) continue; if(v.busyS&&ms-v.vt>520) continue; v.step(dt); v.frame(); v.pace(raw);      // 가림막이 덮인 동안은 그리지 않고 맵 준비에만 씀
+    } }
 let gl=false; try{ gl=!!document.createElement('canvas').getContext('webgl2'); }catch(e){}
 if(gl){
   LOOKS.forEach(L=>{ if(SET[L.id]){ L.m3=true; L.el.classList.add('is3d'); L.items.forEach(it=>Object.assign(it,SET[L.id].place?.[it.id]||{})); } });
