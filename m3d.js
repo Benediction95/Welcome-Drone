@@ -282,7 +282,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
   mapEl() { let e=this.mp; if(!e){ e=this.mp=document.createElement('div'); e.className='m3m'; e.setAttribute('aria-hidden','true'); e.innerHTML='<canvas></canvas><span>자동 비행 경로</span>'; this.L.el.appendChild(e); this.mc=e.firstChild; this.pt=[]; this.lap=this.W?.P?.lap; this.mpos(); } return e; }
   map(W) {                                   // 자동 비행 경로: 노란 지그재그, 뿌린 자리, 현재 위치
     const P=W.P, X=W.RT.X, Z=W.RT.Zl, Z0=W.RT.z0, Z1=W.RT.z1; const e=this.mapEl();
-    if(!e.classList.contains('on')) e.classList.add('on'); { const n=W.men?.length, x=!n?'자동 비행 경로':this.role?.cam&&W.home?'모두 발견 · 복귀 중':this.role?.cam?`찾은 사람 ${this.role.fnd?.size||0} / ${n}`:'H30T를 달면 구조자를 찾아요'; if(this.mt!==x) e.lastChild.textContent=this.mt=x; }
+    if(!e.classList.contains('on')) e.classList.add('on'); { const n=W.men?.length, x=W.si?(this.role?.cam?`문제 ${W.si.n}곳 발견`:'H30T를 달면 점검해요'):!n?'자동 비행 경로':this.role?.cam&&W.home?'모두 발견 · 복귀 중':this.role?.cam?`찾은 사람 ${this.role.fnd?.size||0} / ${n}`:'H30T를 달면 구조자를 찾아요'; if(this.mt!==x) e.lastChild.textContent=this.mt=x; }
     if(P.lap!==this.lap){ this.lap=P.lap; this.pt=[]; } const l=this.pt[this.pt.length-1]; if(this.C.rear?this.emOn.r:P.run&&this.st.fly){ if(l?.on){ l.a=Math.min(l.a,P.s); l.b=Math.max(l.b,P.s); } else this.pt.push({a:P.s,b:P.s,on:true}); } else if(l) l.on=false;
     if((this.mn=(this.mn||0)+1)%3) return; const c=this.mc, w=c.clientWidth, h=c.clientHeight, d=Math.min(2,devicePixelRatio||1); if(!w) return; if(c.width!==Math.round(w*d)){ c.width=Math.round(w*d); c.height=Math.round(h*d); }
     const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h); const m=15, sx=x=>w-m-(x-X[0])/(X[X.length-1]-X[0])*(w-2*m), sy=z=>h-m+3-(z-Z0)/(Z1-Z0)*(h-2*m+4), lw=(sx(X[0])-sx(X[1]));
@@ -291,6 +291,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     if(W.thumb){ const t=W.thumb, [HX,HZ]=W.ts||[48,58], kx=(w-2*m)/(X[X.length-1]-X[0]); g.save(); g.globalAlpha=.9; g.drawImage(t,sx(HX),sy(HZ),sx(-HX)-sx(HX),sy(-HZ)-sy(HZ)); g.restore(); }      // 지형 측량: 위에서 본 땅
     g.strokeStyle=W.K.cap?'rgba(90,220,235,.40)':'rgba(150,205,90,.42)'; g.lineWidth=lw*(W.K.cap?.54:.94); for(const q of this.pt) if(q.b-q.a>.05) line(q.a,q.b);
     g.strokeStyle='#ffe11a'; g.lineWidth=1.8; line(0,W.RT.S);
+    if(W.si) for(const q of W.si.list) if(q.done){ g.fillStyle='#ff5a36'; g.strokeStyle='#fff'; g.lineWidth=1.5; g.beginPath(); g.arc(sx(q.x),sy(q.z),4.5,0,7); g.fill(); g.stroke(); }      // 문제 패널
     if(W.men) W.men.forEach((q,i)=>{ if(this.role?.fnd?.has(i)){ g.fillStyle='#ff3d2e'; g.strokeStyle='#fff'; g.lineWidth=1.5; g.beginPath(); g.arc(sx(q[0]),sy(q[2]),5,0,7); g.fill(); g.stroke(); } });      // 찾은 사람
     g.font='700 8.5px "Wanted Sans Variable","Wanted Sans",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; for(const [n,z] of [['A',-Z],['B',Z]]){ g.fillStyle='#a530e0'; g.beginPath(); g.arc(sx(X[0]),sy(z),6.5,0,7); g.fill(); g.fillStyle='#fff'; g.fillText(n,sx(X[0]),sy(z)+.5); }
     g.save(); g.translate(sx(P.x),sy(P.z)); g.rotate(-P.yaw); g.fillStyle='#ff3427'; g.strokeStyle='#fff'; g.lineWidth=1.2; g.beginPath(); g.moveTo(0,-8); g.lineTo(6,6); g.lineTo(0,2.6); g.lineTo(-6,6); g.closePath(); g.fill(); g.stroke(); g.restore();
@@ -320,7 +321,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
   // 짐벌: 배경에서 정한 곳을 바라보며 천천히 훑음 (두 대는 같이 움직여 서로 부딪히지 않음)
   gimbal(t,dt) { const W=this.W, two=this.payG[0]&&this.payG[1]; for(const [n,G] of this.payG.entries()){ if(!G||!G.visible||!G.userData.tilt) continue; const u=G.userData, k=this.C.pay.list[this.ps[n]]?.[0]; let y=.30*Math.sin(t*.38), x=.10+.12*Math.sin(t*.27+1);
     if(W?.K.look){ const L=W.K.look; y=Math.atan2(L[0],L[2])-this.D.rotation.y; y-=Math.round(y/6.2831853)*6.2831853; y=Math.max(-1.7,Math.min(1.7,y))+(W.find?.006:W.ops?.S.h||W.ops?.S.mode==='crew'?.012:W.K.see?.05:.20)*Math.sin(t*.30); x=Math.atan2(-L[1],Math.hypot(L[0],L[2]))+(W.find||W.ops?.S.h?.006:W.ops?.02:.05)*Math.sin(t*.43); } else if(W?.K.tilt){ y=.05*Math.sin(t*.5); x=W.K.tilt; }
-    const A=this.role?.aim(k,t,W); if(A) [y,x]=A; else if(k==='v1'){ y=0; x=Math.max(.15,Math.min(.6,x)); } if(two) y=Math.max(-.38,Math.min(.38,y)); if(this.cur.fd>.5) y*=.4; const kr=W?.find?7:2.2; u.y=ease(u.y||0,y,kr,dt); u.x=ease(u.x||0,x,kr,dt); u.pan.rotation.y=u.y; u.tilt.rotation.x=u.x-(W?this.D.rotation.x:0); } }
+    const A=this.role?.aim(k,t,W); if(A) [y,x]=A; else if(k==='v1'){ y=0; x=Math.max(.15,Math.min(.6,x)); } if(two) y=Math.max(-.38,Math.min(.38,y)); if(this.cur.fd>.5) y*=.4; const kr=W?.find||W?.si?.at&&W.si.t>1.2?7:W?.si?.at?3.4:2.2; u.y=ease(u.y||0,y,kr,dt); u.x=ease(u.x||0,x,kr,dt); u.pan.rotation.y=u.y; u.tilt.rotation.x=u.x-(W?this.D.rotation.x:0); } }
   want() { return SCN; }                    // 지금 고른 배경
   goScene(k) { if(k!==SCN){ SCN=k; for(const id in vs) if(!vs[id].dead) vs[id].sync(); } }
   ez(x) { return x*x*(3-2*x); }
