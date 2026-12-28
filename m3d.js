@@ -148,7 +148,8 @@ class Viewer {
        vertexShader:`attribute vec4 r,k;uniform float t,fa,ln,rm,wy,sd;uniform vec2 vz;uniform vec4 em;uniform vec2 gd;varying vec2 u;varying float o,q,sh,tp;
 void main(){float rt=(.92+k.x*.06)/ln;q=fract(r.x+t*rt);float bt=t-q/rt;float g=r.y*6.2832,rad=mix(.10,1.,pow(r.z,.8)),dn=min(1.,pow(q/.50,1.22)),sp=smoothstep(.42,1.,q);
  float ou=1.-exp(-q*15.),cu=step(.62,k.w)*smoothstep(.60,.95,rad)*sin(3.1416*smoothstep(.05,.34,q)),R=.02+rm*rad*ou*(1.-.20*smoothstep(.10,.42,q))+.20*cu;   // 옆으로 둥글게 펴진 뒤 바람에 꺾여 내려감, 노즐 위로는 올라가지 않음
- vec3 p=vec3(cos(g)*R,-fa*dn-rm*.30*rad*rad*ou*(1.-dn),sin(g)*R);p.xz+=vec2(sin(t*1.3+k.x*20.),cos(t*1.1+k.y*20.))*.05*dn;p.xz-=vz*(dn*.55+sp*.75)*(1.+.75*min(sd,0.));
+ vec3 p=vec3(cos(g)*R,-fa*dn-rm*.30*rad*rad*ou*(1.-dn),sin(g)*R);p.xz+=vec2(sin(t*1.3+k.x*20.),cos(t*1.1+k.y*20.))*.05*dn;p.xz-=vz*(dn*sqrt(dn)+sp*.35*(1.+min(sd,0.)));   // 날아가는 동안 물줄기가 뒤로 처지며 휘어 내려감
+
  vec4 w=modelMatrix*vec4(p,1.);{float g2=-wy*q/rt*.8;w.xz=vec2(w.x*cos(g2)+w.z*sin(g2),-w.x*sin(g2)+w.z*cos(g2));}w.xz+=vec2(cos(g),sin(g))*sp*(.35+1.25*k.z)*(.55+.45*fa)*(1.+sd);float h=w.y-gd.x-gd.y*w.z,lo=1.-smoothstep(.05,.60,h);w.y=max(w.y,gd.x+gd.y*w.z+.10+.10*k.y);
  float s=(.04+.20*ou*rad+(.06+.06*fa)*smoothstep(.08,.48,q))*(.85+.35*k.w)*(1.+sp*(.9+.25*fa)*(1.+.35*sd));float up=mix(mix(.8,2.7,smoothstep(.02,.16,q)),.42,max(lo*.6,sp));
  float an=(k.z-.5)*.5*(1.-sp);vec2 c=position.xy;c=vec2(c.x*cos(an)-c.y*sin(an),c.x*sin(an)+c.y*cos(an));float ny=modelMatrix[3].y;w.y=min(w.y,ny-s*up*.70);vec4 e=viewMatrix*w;e.xy+=c*vec2(s,s*up);tp=ny-(w.y+c.y*s*up*viewMatrix[1][1]);gl_Position=projectionMatrix*e;
@@ -333,7 +334,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
       this.D.rotation.order='YXZ'; this.D.rotation.y=P?P.yaw:0; if(P){ const cl=(x,m)=>Math.max(-m,Math.min(m,x)); tx=m*.055+cl(P.ac/2.4,1)*.10; tz=-cl(P.v*P.wy*.034,.26); }   // 가속하면 숙이고 멈추면 젖혀지고, 턴할 때는 안쪽으로 기욺
       this.tl=this.tl||{x:tx,z:0}; this.tl.x=ease(this.tl.x,tx,3.2,dt); this.tl.z=ease(this.tl.z,tz,3.2,dt);
       this.D.rotation.x+=this.tl.x; this.D.rotation.z=this.tl.z+Math.sin(t*.7)*.014*am; this.D.position.y+=Math.sin(t*.55)*.05*am; this.D.position.x=Math.sin(t*.43)*.07*am;
-      this.smoke.vz.value.set(0,m*W.K.speed*.62); this.smoke.wy.value=P?P.wy:0; if(!LITE||this.fr%4===0) W.light.shadow.needsUpdate=true; } else { this.D.rotation.z=this.D.rotation.y=0; this.D.position.x=0; this.smoke.wy.value=0; }
+      this.smoke.vz.value.set(0,m*(W.K.back||1.5)); this.smoke.wy.value=P?P.wy:0; if(!LITE||this.fr%4===0) W.light.shadow.needsUpdate=true; } else { this.D.rotation.z=this.D.rotation.y=0; this.D.position.x=0; this.smoke.wy.value=0; }
     { const mv=c.spin>.002||c.fly>.002||Math.abs(c.open-op)>.001||this.xv!==ev||c.fd!==this.fd0; this.xv=ev; this.fd0=c.fd; this.fr=(this.fr||0)+1;   // 그림자는 기체가 움직일 때만 다시 그림
       if(this.fr<4||(mv&&(!LITE||this.fr%3===0))||(this.mv&&!mv)) this.key.shadow.needsUpdate=true; this.mv=mv; }
     if(c.fd===0) for(const h of this.hubs){ h.g+=h.s*c.spin*34*dt; h.o.quaternion.copy(h.q0).multiply(Q1.setFromAxisAngle(Y1,h.g)); for(const b of h.b) b.o.rotation.y=b.a*c.open; }
