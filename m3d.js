@@ -11,6 +11,8 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const SCAN_EVERY = 8;                       // 초
+// 배경마다 잘 맞는 페이로드 (목록과 버튼에 '추천' 표시, 앞에 적은 것부터)
+const REC = { survey:['l3','p1'], solar:['h30t'], plant:['h30t','l3'], rescue:['h30t','s1'], fire:['h30t','v1','s1'] };
 // Matrice 4 접기: 뒤 암은 아래로 돌아 들어가므로 그동안 기체를 들어 올림 (k 0 = 펼침, 1 = 접힘)
 const M4LIFT = k => { const s=Math.max(0,Math.min(1,(k-.30)/.68)); return .56*Math.sin(Math.PI*s)**1.2+.032*s; };
 const SET = {
@@ -57,12 +59,18 @@ const SET = {
     spots: { m4bat_t: [0,.20,-.33], al1_t: [.165,.365,.225], as1_t: [0,.44,.20] },
     place: { m4bat_t: {x:.72,y:.20,force:'right'}, al1_t: {x:.24,y:.50,force:'left'}, as1_t: {x:.30,y:.18,force:'left'}, drtk3_t: {x:.94,y:.62,force:'right'}, drtk3tri_t: {x:.94,y:.74,force:'right'}, rcp2_t: {x:.94,y:.86,force:'right'} },
     // fix = 기체에 붙어 있는 카메라 수(떼지 못함), 나머지는 위에 다는 장비. AS1 은 AL1 이 있으면 그 위(up)에 얹힘. [역할, 옵션 id, 이름, 설명, 모델 파일]
-    pay: {fix:1, name:'M4T', cam:['Matrice 4T 기본 카메라','광각·중망원·망원(최대 112배 하이브리드 줌)과 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.'], btn:{h30t:'M4T 줌·열화상',s1:'AL1 조명 비추기',v1:'AS1 안내 방송'}, at:[null,[0,.334,.195],[0,.334,.195]], dot:[null,[.071,.330,.194],[0,.336,.150]], up:.062, ray:[.165,0,.045],
+    pay: {fix:1, name:'M4T', cam:{h30t:['Matrice 4T 기본 카메라','광각·중망원·망원(최대 112배 하이브리드 줌)과 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.']}, btn:{h30t:'M4T 줌·열화상',s1:'AL1 조명 비추기',v1:'AS1 안내 방송'}, at:[null,[0,.334,.195],[0,.334,.195]], dot:[null,[.071,.330,.194],[0,.336,.150]], up:.062, ray:[.165,0,.045],
       list:[['h30t',null,'M4T','기본 카메라'],['s1','al1_t','AL1','스포트라이트','al1'],['v1','as1_t','AS1','스피커','as1']]},
     lamps: [[0,.090,-.035]], beam: {dir:[0,-1,.10], len:.9, k:.16},
     dim: {x:.485, z0:.38, z1:-.38, h:.374}, dimF: {x:.32, z0:.33, z1:-.32, h:.36}
   }
 };
+
+// Matrice 4E: 기체는 4T 와 같고 카메라만 다름. 카메라 하나가 줌과 측량 촬영을 번갈아 맡음
+{ const A=SET.m4t, q=A.pay.at[1], d=A.pay.dot, e=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k.replace(/_t$/,'_e'),v]));
+  SET.m4e={...A, glb:'model/m4e.glb', word:'M4E', scenes:[['survey','지형 측량'],['solar','태양광 점검'],['plant','발전소 점검']], spots:e(A.spots), place:e(A.place),
+    pay:{...A.pay, fix:2, name:'M4E', cam:{h30:['Matrice 4E 기본 카메라','광각·중망원·망원 카메라와 레이저 거리측정이 한 몸에 들어 있습니다.'],p1:['Matrice 4E 측량 촬영','기계식 셔터 광각 카메라로 0.5초마다 한 장씩 찍어 지도를 만듭니다.']}, btn:{h30:'M4E 줌',p1:'촬영 및 측량',s1:'AL1 조명',v1:'AS1 방송'}, at:[null,null,q,q], dot:[null,null,d[1],d[2]],
+      list:[['h30',null,'M4E','기본 카메라'],['p1',null,'M4E','측량 촬영'],['s1','al1_e','AL1','스포트라이트','al1'],['v1','as1_e','AS1','스피커','as1']]}}; }
 
 // 휴대폰: 가벼운 모델(_m) · 간단한 질감 · 빛 번짐 없음 · 그림자는 움직일 때만 · 느리면 해상도를 스스로 낮춤
 const M3={ got:new Set() };
@@ -102,9 +110,10 @@ body .m3m{position:absolute;z-index:6;left:37px;top:350px;width:168px;padding:8p
 @media (max-width:640px){.m3s button{height:34px;padding:0 17px;flex:none}.m3s:has(:nth-child(4)){max-width:calc(100vw - 14px);overflow-x:auto;scrollbar-width:none;box-sizing:border-box}.m3s:has(:nth-child(4)) button{padding:0 11px;font-size:12px}.m3s:has(:nth-child(5)) button{padding:0 7.5px;letter-spacing:-.02em}.m3s:has(:nth-child(6)){gap:0;padding:3px 2px}.m3s:has(:nth-child(6)) button{padding:0 6px;font-size:11.3px;letter-spacing:-.045em}}
 @media (max-width:640px){body .m3m{left:12px;top:150px;width:98px;padding:5px 5px 7px;border-radius:9px}.m3m canvas{height:86px}.m3m span{font-size:10px;margin-top:4px}}
 @media (max-height:760px) and (min-width:641px){body .m3m{width:130px;top:340px}.m3m canvas{height:100px}}
-.m3p{position:absolute;z-index:12;display:flex;flex-direction:column;gap:2px;width:228px;padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(14,14,16,.94);box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}.m3p.on{opacity:1;visibility:visible;transform:none}
+.m3p{position:absolute;z-index:12;display:flex;flex-direction:column;gap:2px;width:264px;padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(14,14,16,.94);box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}.m3p.on{opacity:1;visibility:visible;transform:none}
 .m3p button{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:0;border-radius:10px;background:none;color:#ececec;font:500 13px/1 inherit;font-family:inherit;text-align:left;cursor:pointer}.m3p .hd{padding:7px 12px 8px;font-size:12px;font-weight:600;color:#f0cc4e}.m3gb strong{font-weight:700;margin-left:3px;color:#a4a4a9}.m3gb .has strong{color:#f0cc4e}.m3p b{width:42px;font-weight:700}.m3p span{color:#a4a4a9;font-size:12px}.m3p button:hover{background:rgba(255,255,255,.08)}.m3p button[aria-checked=true]{background:#D4AF37;color:#141414}.m3p button[aria-checked=true] span{color:#3a3010}.m3p button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-@media (max-width:640px){.m3p button{height:37px}}
+.m3p em,.m3gb em{display:none;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;background:#D4AF37;color:#141414}.m3p em{margin-left:auto}.m3p em,.m3p span{white-space:nowrap}.m3p .rec em,.m3gb .rec em{display:inline-block}.m3gb em{margin-left:6px}.m3gb button.rec{border-color:rgba(212,175,55,.75)}.m3p button[aria-checked=true] em{background:#141414;color:#f0cc4e}
+@media (max-width:640px){.m3p button{height:37px}.m3gb em{margin-left:4px;padding:3px 6px;font-size:10.5px}}
 @media print{.m3p,.m3m,.m3s,.m3d,.m3c{display:none!important}}`;
 document.head.appendChild(css);
 
@@ -320,11 +329,11 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
   virt(G,vis,yaw) { const p=new T.Object3D(), q=new T.Object3D(); G.updateWorldMatrix(true,true); p.position.copy(vis.getWorldPosition(new T.Vector3())); G.getWorldPosition(this._g||(this._g=new T.Vector3())); G.worldToLocal(p.position); p.add(q); G.add(p); Object.assign(G.userData,{pan:p,tilt:q,vis,yaw}); return G; }
   // 짐벌 L·R: 아래쪽 버튼을 누르면 목록이 펼쳐지고, 고르거나 바깥을 누르면 닫힘 (L·R 은 기체가 앞을 볼 때의 왼쪽·오른쪽)
   payMenu(n) { const e=this.pm, was=e.classList.contains('on')?this.mn2:-1, open=n>=0&&was!==n; this.mn2=n; for(const b of this.gb.children) b.setAttribute('aria-expanded',open&&+b.dataset.n===n);
-    if(open){ const btn=this.gb.children[n], q=btn.getBoundingClientRect(), L=this.L.el.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight; for(const b of e.querySelectorAll('[data-i]')) b.setAttribute('aria-checked',+b.dataset.i===this.ps[n]); e.firstChild.textContent='짐벌 '+'LR'[n]; e.setAttribute('aria-label','짐벌 '+'LR'[n]+'에 달 젠뮤즈');
+    if(open){ const btn=this.gb.children[n], q=btn.getBoundingClientRect(), L=this.L.el.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight; for(const b of e.querySelectorAll('[data-i]')) b.setAttribute('aria-checked',+b.dataset.i===this.ps[n]); e.firstChild.textContent='짐벌 '+'LR'[n]; { const r=REC[SCN]||[]; for(const b of e.querySelectorAll('[data-i]')) b.classList.toggle('rec',r.includes(this.C.pay.list[+b.dataset.i]?.[0])); } e.setAttribute('aria-label','짐벌 '+'LR'[n]+'에 달 젠뮤즈');
       const up=q.top-h-8>=8; e.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,q.left+q.width/2-w/2))-L.left)+'px'; e.style.top=Math.round((up?q.top-h-8:Math.max(8,Math.min(innerHeight-h-8,q.bottom+8)))-L.top)+'px'; }
     e.classList.toggle('on',open); e.inert=!open; }
   payUI() { if(this.C.pay.fix) return this.accUI(); const g=this.gb=document.createElement('div'); g.className='m3c m3gb'; g.setAttribute('role','group'); g.setAttribute('aria-label','짐벌에 달 젠뮤즈'); g.innerHTML='<button data-n="0" aria-haspopup="menu"></button><button data-n="1" aria-haspopup="menu"></button>'; this.L.el.appendChild(g);
-    const e=this.pm=document.createElement('div'); e.className='m3p'; e.setAttribute('role','menu'); e.inert=true; e.innerHTML='<div class="hd"></div>'+[...this.C.pay.list.map((q,i)=>[i,q[2],q[3]]),[-1,'없음','비워 두기']].map(q=>`<button role="menuitemradio" data-i="${q[0]}"><b>${q[1]}</b><span>${q[2]}</span></button>`).join(''); this.L.el.appendChild(e);
+    const e=this.pm=document.createElement('div'); e.className='m3p'; e.setAttribute('role','menu'); e.inert=true; e.innerHTML='<div class="hd"></div>'+[...this.C.pay.list.map((q,i)=>[i,q[2],q[3]]),[-1,'없음','비워 두기']].map(q=>`<button role="menuitemradio" data-i="${q[0]}"><b>${q[1]}</b><span>${q[2]}</span><em>추천</em></button>`).join(''); this.L.el.appendChild(e);
     for(const x of [g,e]) x.addEventListener('pointerdown',v=>v.stopPropagation()); g.addEventListener('click',v=>{ const b=v.target.closest('button'); if(b) this.payMenu(+b.dataset.n); });
     e.addEventListener('click',v=>{ const b=v.target.closest('button'); if(!b) return; const n=this.mn2; this.payMenu(-1); g.children[n].focus({preventScroll:true}); this.mount(+b.dataset.i,n); }); e.addEventListener('wheel',v=>v.stopPropagation(),{passive:true});
     document.addEventListener('pointerdown',v=>{ if(e.classList.contains('on')&&!e.contains(v.target)&&!g.contains(v.target)) this.payMenu(-1); },true);
@@ -336,9 +345,9 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
   async mount(i,n) { const C=this.C.pay; if(C.fix&&n===undefined) n=i; if(n<C.fix) return; if(n===undefined) n=this.ps.includes(i)?this.ps.indexOf(i):this.ps[0]>=0&&this.ps[1]<0?1:0; this.ps[n]=i; this.spotAt(); this.sync(); const q=C.list[i], B=this.payB[n], load=f=>this.ld.loadAsync('model/z_'+f+'.glb'+VER).then(g=>{ g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=!/로고|글씨|렌즈|창|은색|빨강|노랑|뎀퍼/.test(o.material.name||''); o.receiveShadow=true; const m=o.material; if(!m.userData.z){ m.userData.z=1; this.scanMat(m); } } }); return g.scene; });
     if(q){ if(C.dgc) try{ if(!this.dgc) this.dgc=load(C.dgc).then(g=>{ this.D.add(g); this.dg=g; return g; }); await this.dgc; }catch(e){ console.error(e); this.dgc=null; }      // 듀얼 짐벌 커넥터: 젠뮤즈를 다는 받침
       try{ const m=await (this.payM[q[0]]||(this.payM[q[0]]=load(q[4]||q[0]))); if(!B[q[0]]){ const G=m.clone(); if(C.fix) G.position.set(...C.at[n]); else G.position.set(n?-C.at[0]:C.at[0],C.at[1],C.at[2]); G.traverse(o=>{ if(o.name==='팬축') G.userData.pan=o; if(o.name==='틸트축') G.userData.tilt=o; }); if(C.fix) this.virt(G,G.userData.tilt,q[0]==='s1'?.5:.3); G.visible=false; B[q[0]]=G; this.D.add(G); } }catch(e){ console.error(e); delete this.payM[q[0]]; } }
-    if(this.ps[n]!==i) return; for(const k in B) B[k].visible=!!q&&k===q[0]; this.payG[n]=q?B[q[0]]:null; if(C.fix&&this.payG[2]&&C.up) this.payG[2].position.y=C.at[2][1]+(this.ps[1]>=0?C.up:0); if(this.dg) this.dg.visible=this.ps.some(x=>x>=0); this.key.shadow.needsUpdate=true; if(this.W) this.W.light.shadow.needsUpdate=true; if(C.fix&&this.ready) this.layout(); }
+    if(this.ps[n]!==i) return; for(const k in B) B[k].visible=!!q&&k===q[0]; this.payG[n]=q?B[q[0]]:null; if(C.fix&&this.payG[C.fix+1]) this.payG[C.fix+1].position.y=C.at[C.fix+1][1]+(this.ps[C.fix]>=0?C.up:0); /* AL1 이 있으면 AS1 은 그 위에 */ if(this.dg) this.dg.visible=this.ps.some(x=>x>=0); this.key.shadow.needsUpdate=true; if(this.W) this.W.light.shadow.needsUpdate=true; if(C.fix&&this.ready) this.layout(); }
   // 짐벌: 배경에서 정한 곳을 바라보며 천천히 훑음 (두 대는 같이 움직여 서로 부딪히지 않음)
-  gimbal(t,dt) { const W=this.W, two=!this.C.pay.fix&&this.payG[0]&&this.payG[1]; for(const [n,G] of this.payG.entries()){ if(!G||!G.visible||!G.userData.tilt) continue; const u=G.userData, k=this.C.pay.list[this.ps[n]]?.[0]; let y=.30*Math.sin(t*.38), x=.10+.12*Math.sin(t*.27+1);
+  gimbal(t,dt) { const W=this.W, two=!this.C.pay.fix&&this.payG[0]&&this.payG[1]; for(const [n,G] of this.payG.entries()){ if(!G||!G.visible||!G.userData.tilt) continue; if(n<this.C.pay.fix&&this.C.pay.fix>1&&n!==(this.role?.on.has('p1')?1:0)) continue; const u=G.userData, k=this.C.pay.list[this.ps[n]]?.[0]; let y=.30*Math.sin(t*.38), x=.10+.12*Math.sin(t*.27+1);
     if(W?.K.look){ const L=W.K.look; y=Math.atan2(L[0],L[2])-this.D.rotation.y; y-=Math.round(y/6.2831853)*6.2831853; y=Math.max(-1.7,Math.min(1.7,y))+(W.find?.006:W.ops?.S.h||W.ops?.S.mode==='crew'?.012:W.K.see?.05:.20)*Math.sin(t*.30); x=Math.atan2(-L[1],Math.hypot(L[0],L[2]))+(W.find||W.ops?.S.h?.006:W.ops?.02:.05)*Math.sin(t*.43); } else if(W?.K.tilt){ y=.05*Math.sin(t*.5); x=W.K.tilt; }
     const A=this.role?.aim(k,t,W); if(A) [y,x]=A; else if(k==='v1'){ y=0; x=Math.max(.15,Math.min(.6,x)); } if(two) y=Math.max(-.38,Math.min(.38,y)); if(G.userData.yaw) y=Math.max(-u.yaw,Math.min(u.yaw,y)); if(this.cur.fd>.5) y*=.4; const kr=W?.find||W?.si?.at&&W.si.t>1.2?7:W?.si?.at?3.4:2.2; u.y=ease(u.y||0,y,kr,dt); u.x=ease(u.x||0,x,kr,dt); u.pan.rotation.y=u.y; u.tilt.rotation.x=u.x-(W?this.D.rotation.x:0); if(u.vis) u.vis.rotation.set(u.tilt.rotation.x,n<this.C.pay.fix?Math.max(-.1,Math.min(.1,u.y)):0,0,'YXZ'); } }
   want() { return SCN; }                    // 지금 고른 배경
@@ -349,7 +358,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     if(k==='s4'&&v) s.s2=0; if(k==='s2'&&v) s.s4=0; if((k==='s2'||k==='s4')&&v) s.fly=1; if(k==='fly'&&!v) s.s2=s.s4=0; if(k==='fold'&&v) s.fly=s.s2=s.s4=0; else if(v&&(k==='fly'||k==='s2'||k==='s4')) s.fold=0; this.sync(); }
   sync() { for(const b of this.pick?.children||[]) b.setAttribute('aria-pressed',b.dataset.s===SCN); const f=this.ctl.children[1]; if(f) f.textContent=SCN==='field'||SCN==='solar'||SCN==='survey'||SCN==='plant'||SCN==='rescue'?'자동 비행':SCN==='mount'?'비탈 비행':'비행'; const fb=this.ctl.children[0]; if(fb) fb.style.display=SCN==='studio'?'':'none'; if(f) f.style.display=SCN==='fire'?'none':'';   // 산불 감시는 제자리 비행이라 비행 버튼이 필요 없음
    
-    if(this.gb&&this.C.pay.fix) for(const b of this.gb.children){ const n=+b.dataset.n, q=this.C.pay.list[n], on=this.ps[n]>=0; b.innerHTML=`${q[3]} <strong>${q[2]}</strong> ${on?'떼기':'달기'}`; b.classList.toggle('has',on); } else if(this.gb) for(const b of this.gb.children){ const n=+b.dataset.n, q=this.C.pay.list[this.ps[n]]; b.innerHTML=`짐벌 ${'LR'[n]} <strong>${q?q[2]:'없음'}</strong> ▾`; b.classList.toggle('has',!!q); }
+    if(this.gb&&this.C.pay.fix) for(const b of this.gb.children){ const n=+b.dataset.n, q=this.C.pay.list[n], on=this.ps[n]>=0; b.innerHTML=`${q[3]} <strong>${q[2]}</strong> ${on?'떼기':'달기'}<em>추천</em>`; b.classList.toggle('has',on); b.classList.toggle('rec',!on&&(REC[SCN]||[]).includes(q[0])); } else if(this.gb){ const L=this.C.pay.list, free=(REC[SCN]||[]).filter(k=>!this.ps.some(i=>L[i]?.[0]===k)).map(k=>L.find(q=>q[0]===k)?.[2]); for(const b of this.gb.children){ const n=+b.dataset.n, q=this.C.pay.list[this.ps[n]]; const r=q?null:free.shift(); b.innerHTML=`짐벌 ${'LR'[n]} <strong>${q?q[2]:'없음'}</strong>${r?`<em>추천 ${r}</em>`:''} ▾`; b.classList.toggle('has',!!q); b.classList.toggle('rec',!!r); } }
     for(const b of this.ctl.children) b.setAttribute('aria-pressed',b.dataset.k==='auto'?AUTO:b.dataset.k==='fold'?!this.st.fold:!!this.st[b.dataset.k]); this.role?.sync(); }
   // 질감: 잔 알갱이(높이 m, 크기 m) · 넓은 울퉁불퉁 · 광택 얼룩 · 색 얼룩 · 섬유/잔흠집
   detail(m) { const K=SURF.find(k=>k[0].test(m.name)); if(!K) return; m.userData.K=K; if(m.normalMap&&K[8]) m.normalScale.setScalar(K[8]); if(K[7]!=null) m.roughness=K[7]; }
