@@ -1,10 +1,14 @@
-/* 실사 배경: 360도 사진(하늘·산·먼 밭) + 같은 사진에서 떼어 낸 풀밭(가까운 땅, 드론을 따라 흐름)
-   사진: 폴리헤이븐 alps_field (자유 이용, 출처 표시 의무 없음) */
+/* 실사 배경
+   농지(field): 360도 사진(하늘·산·먼 밭) + 같은 사진에서 떼어 낸 풀밭(가까운 땅, 드론을 따라 흐름)
+   산(mount): 같은 360도 사진의 산과 하늘(좌우 뒤집음) + 사진에서 오려 낸 진짜 전나무를 빼곡하게 심은 비탈
+   사진: 폴리헤이븐 alps_field, immenstadter_horn (자유 이용, 출처 표시 의무 없음) */
 import * as T from 'three';
 
 const KIND = {   // u0 = 사진에서 정면(-z)에 놓을 가로 위치(0~1), sun = 사진 속 해의 [가로 위치, 높이 각도]
   field: { img:'p_field', top:42, bot:-24, grass:'p_grass', tile:4.4, u0:.55, sun:[.60,43], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.30,.33,.16],1.1],
-    alt:2.15, speed:4.6, slope:0, pitch:.085, az:.78, pol:1.475, zoom:1.30, env:1.25, lt:[.98,1.0,.98] }
+    alt:2.15, speed:4.6, slope:0, pitch:.085, az:.78, pol:1.475, zoom:1.30, env:1.25, lt:[.98,1.0,.98] },
+  mount: { img:'p_field', top:42, bot:-24, tree:'p_tree', flip:-1, u0:.30, sun:[.60,43], sunC:[4.6,4.4,4.0], hemi:[[.55,.72,1.0],[.12,.17,.09],1.0],
+    alt:9.2, speed:2.4, slope:.24, pitch:.05, az:.42, pol:1.45, zoom:1.36, env:1.15, lt:[.92,.95,.95], smoke:[2.7,5.0] }
 };
 // 화면에 마지막으로 걸리는 색 보정을 거꾸로 풀어, 사진이 원래 색 그대로 보이게 함
 const INV = `
@@ -12,8 +16,8 @@ vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 vec3 unt(vec3 c){c=min(c,vec3(.93));mat3 O=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602),I=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777);
  vec3 y=clamp(inverse(O)*c,0.,.985);vec3 A=y*.983729-1.,B=y*.4329510-.0245786,C=y*.238081+.000090537;vec3 v=(-B-sqrt(max(B*B-4.*A*C,0.)))/(2.*A);return min(inverse(I)*v*.6,vec3(2.2));}
 `;
-const PANO = `uniform sampler2D tP;uniform vec2 uB;uniform float uU;
-vec2 puv(vec3 d){float e=degrees(asin(clamp(d.y,-1.,1.)));return vec2(atan(d.x,-d.z)/6.2831853+uU,clamp((e-uB.y)/(uB.x-uB.y),.002,.998));}
+const PANO = `uniform sampler2D tP;uniform vec2 uB;uniform float uU,uFl;
+vec2 puv(vec3 d){float e=degrees(asin(clamp(d.y,-1.,1.)));return vec2(uFl*atan(d.x,-d.z)/6.2831853+uU,clamp((e-uB.y)/(uB.x-uB.y),.002,.998));}
 vec3 pano(vec3 d){vec2 u=puv(d);vec2 dx=dFdx(u),dy=dFdy(u);dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);return lin(textureGrad(tP,u,dx,dy).rgb);}
 vec3 panoL(vec3 d,float l){return lin(textureLod(tP,puv(d),l).rgb);}
 `;
@@ -26,12 +30,34 @@ const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n
 export async function makePhoto(R, kind, LITE, span, VER, mkRoute) {
   const K=KIND[kind], g=new T.Group(), hover=.54, gy=hover-K.alt, tl=new T.TextureLoader(), n=K.img+(LITE?'_m':'');
   const ld=(f,rep)=>new Promise((ok,no)=>tl.load('model/'+f+'.webp'+VER,t=>{ t.generateMipmaps=true; t.minFilter=T.LinearMipmapLinearFilter; t.wrapS=T.RepeatWrapping; t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping; t.anisotropy=LITE?4:12; ok(t); },undefined,no));
-  const [tP,tG,tE]=await Promise.all([ld(n),ld(K.grass,1),ld(K.img+'_e')]);
-  const a=(K.sun[0]-K.u0)*2*Math.PI, e=K.sun[1]*Math.PI/180, sun=new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
-  const U={ tP:{value:tP}, tG:{value:tG}, uB:{value:new T.Vector2(K.top,K.bot)}, uU:{value:K.u0}, uSun:{value:sun}, uD:{value:0}, uX:{value:0}, uT:{value:0}, uWash:{value:0}, uR:{value:span*.5}, uTop:{value:hover+.62}, uYaw:{value:0}, uS:{value:1/K.tile} };
+  const [tP,tG,tE]=await Promise.all([ld(n),ld(K.grass||K.tree+(LITE?'_m':''),K.grass?1:0),ld(K.img+'_e')]);
+  const F=K.flip||1, a=(K.sun[0]-K.u0)*2*Math.PI*F, e=K.sun[1]*Math.PI/180, sun=new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
+  const U={ tP:{value:tP}, tG:{value:tG}, uB:{value:new T.Vector2(K.top,K.bot)}, uU:{value:K.u0}, uFl:{value:F}, uSun:{value:sun}, uD:{value:0}, uX:{value:0}, uT:{value:0}, uWash:{value:0}, uR:{value:span*.5}, uTop:{value:hover+.62}, uYaw:{value:0}, uS:{value:1/(K.tile||1)}, uSl:{value:K.slope}, uG:{value:gy} };
   const sky=new T.Mesh(new T.SphereGeometry(500,48,32), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, uniforms:U, vertexShader:'varying vec3 d;void main(){d=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
-    fragmentShader:'varying vec3 d;'+INV+PANO+'void main(){gl_FragColor=vec4(unt(pano(normalize(d))),1.);'+OUT+'}' })); sky.frustumCulled=false; sky.renderOrder=-10; g.add(sky);
-  const F=LITE?[7,17]:[9,24];
+    fragmentShader:'varying vec3 d;'+INV+PANO+'void main(){vec3 n=normalize(d);'+(K.tree?`float e=max(asin(n.y)+.175,.080);vec3 q=vec3(normalize(n.xz)*cos(e),sin(e)).xzy;vec3 c=pano(q);c=mix(c,vec3(.22,.31,.38),.55*smoothstep(.02,-.10,n.y)+.12*smoothstep(.30,0.,n.y));`:'vec3 c=pano(n);')+'gl_FragColor=vec4(unt(c),1.);'+OUT+'}' })); sky.frustumCulled=false; sky.renderOrder=-10; g.add(sky);
+  if(K.tree) {                              // 오려 낸 나무: 늘 보는 사람 쪽을 향하는 판 한 장씩, 비탈을 따라 뒤로 흘러감
+    const R0=LITE?44:66, st=LITE?2.15:1.70, L=2*R0, nx=Math.round(L/st), o=[]; let sd=7; const Rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    for(let i=0;i<nx;i++) for(let j=0;j<nx;j++) o.push((i+.5+(Rn()-.5)*.9)*st-R0,(j+.5+(Rn()-.5)*.9)*st,Rn(),Rn());
+    const HL=`uniform float uSl,uG;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+uniform float uD;float hill(vec2 p){float z=p.y;return uG+(z>0.?uSl*z-.0009*z*z:uSl*z/(1.-z*.09))-.0003*p.x*p.x+(ns(vec2(p.x,z+uD)*.055)-.5)*2.6*smoothstep(3.,16.,length(p));}`;
+    const G=new T.InstancedBufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3)); G.setIndex([0,1,2,1,3,2]); G.setAttribute('o',new T.InstancedBufferAttribute(new Float32Array(o),4)); G.instanceCount=o.length/4;
+    const tm=new T.Mesh(G,new T.ShaderMaterial({ side:2, alphaToCoverage:true, uniforms:U, vertexShader:HL+`attribute vec4 o;uniform float uT,uWash;varying vec2 u;varying vec3 w;varying float tn,hh,ck;
+void main(){float L=${L.toFixed(1)};float z=mod(o.y-uD,L)-L*.5;vec2 c=vec2(o.x,z);float r=length(c);
+ float k=floor(o.z*3.999),fz=fract(o.z*3.999);float H=(5.4+2.1*o.w)*(1.-.25*step(2.5,k));float asp=k<.5?.55:k<1.5?.66:k<2.5?.53:.35;
+ float y0=hill(c);H*=smoothstep(L*.5,L*.5-7.,abs(z));
+ // 카메라와 기체 사이를 가리는 나무는 시선 아래로 낮춤
+ vec2 cq=cameraPosition.xz;float l2=dot(cq,cq),tt=clamp(dot(c,cq)/l2,0.,1.4);float ds=length(c-cq*tt),ln=mix(-1.7,cameraPosition.y-1.9,min(tt,1.))-y0;H=mix(min(H,max(ln,.0)),H,smoothstep(2.2,7.,ds));
+ vec2 f=normalize(cq-c);vec2 sx=vec2(f.y,-f.x);float t=position.y;
+ float dr=length(c),ws=uWash*exp(-dr*dr*.030);float sw=(.03*sin(uT*1.3+o.w*20.)+.015*sin(uT*2.9+o.z*40.)+ws*.16*sin(uT*13.+o.w*30.-dr*2.))*t*t;
+ float fl=fz<.5?-1.:1.;vec3 p=vec3(c.x,y0,c.y);p.xz+=sx*(position.x*H*asp*1.22+sw*H*.35);p.y+=t*H-ws*.12*t*H*.3;
+ u=vec2((k+.5+position.x*fl*.985)*.25,1.-t);u.y=position.y;w=p;tn=o.w;hh=t;ck=fz;gl_Position=H<.4?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`,
+      fragmentShader:'varying vec2 u;varying vec3 w;varying float tn,hh,ck;uniform sampler2D tG;'+INV+SHADE+`void main(){vec4 t=texture2D(tG,u);vec2 fw=fwidth(u)*vec2(${LITE?'1024.,512.':'2048.,1024.'});float ld=max(0.,log2(max(fw.x,fw.y)));float a=clamp((t.a*(1.+ld*.22)-.45)/max(fwidth(t.a),.06)+.5,0.,1.);if(a<.08)discard;
+ vec3 v=w-cameraPosition;float r=length(v);v/=r;float b=dot(normalize(v.xz),normalize(uSun.xz));       // 해를 등지고 보면 밝고, 해를 보고 보면 그늘진 쪽
+ vec3 c=lin(t.rgb)*mix(1.75,.95,b*.5+.5)*(.72+.62*tn)*mix(vec3(1.08,1.02,.86),vec3(.86,1.0,1.02),ck);c*=mix(.16,1.,smoothstep(.12,.80,hh));
+ c*=1.-shade(w)*.62;c=mix(c,vec3(.19,.27,.33),(1.-exp(-r*r*.00020))*.72);gl_FragColor=vec4(unt(c),a);`+OUT+'}' })); tm.frustumCulled=false; tm.renderOrder=-7; g.add(tm);
+    const gm=new T.Mesh(new T.PlaneGeometry(L,L,24,24).rotateX(-Math.PI/2),new T.ShaderMaterial({ uniforms:U, vertexShader:HL+'varying vec3 w;void main(){vec3 p=position;p.y=hill(p.xz)+.5;w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}', fragmentShader:'varying vec3 w;'+INV+'void main(){float r=length(w-cameraPosition);vec3 c=mix(vec3(.006,.010,.005),vec3(.19,.27,.33),(1.-exp(-r*r*.00020))*.72);gl_FragColor=vec4(unt(c),1.);'+OUT+'}' })); gm.frustumCulled=false; gm.renderOrder=-8; g.add(gm);
+  } else {
+  const Fd=LITE?[7,17]:[9,24];
   const gr=new T.Mesh(new T.CircleGeometry(60,48).rotateX(-Math.PI/2), new T.ShaderMaterial({ uniforms:U, transparent:true, depthWrite:false, vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
     fragmentShader:'varying vec3 w;uniform sampler2D tG;uniform float uD,uX,uT,uWash,uS;'+INV+PANO+SHADE+`
 float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -44,17 +70,18 @@ void main(){vec3 v=w-cameraPosition;float r=length(v);vec3 d=v/r;vec2 q=vec2(w.x
  float big=.80+.40*(ns(q*.22+3.)*.6+ns(q*.75)*.4);
  vec3 far=pano(d),low=mix(panoL(d,${LITE?'5.':'6.'}),panoL(normalize(vec3(d.x,-.17,d.z)),${LITE?'6.':'7.'}),.5);
  vec3 c=t/lin(textureLod(tG,vec2(.5),10.).rgb)*low*big*(1.+ws*(.10+.12*wv));
- c=mix(c,far,smoothstep(${F[0].toFixed(1)},${F[1].toFixed(1)},r));
+ c=mix(c,far,smoothstep(${Fd[0].toFixed(1)},${Fd[1].toFixed(1)},r));
  float s=shade(w);c*=1.-s*vec3(.74,.70,.62);
  gl_FragColor=vec4(unt(pow(c,vec3(1.))),1.-smoothstep(34.,56.,dr));`+OUT+'}' }));
   gr.position.y=gy; gr.renderOrder=-9; gr.frustumCulled=false; g.add(gr);
+  }
   // 기체를 비추는 해와 하늘
   const L=new T.DirectionalLight(new T.Color(...K.sunC),1); L.position.copy(sun).multiplyScalar(8).add(new T.Vector3(0,.9,0)); L.target.position.set(0,.9,0); L.castShadow=true; const sc=L.shadow.camera, z=span*.92; sc.left=sc.bottom=-z; sc.right=sc.top=z; sc.near=3; sc.far=13; L.shadow.mapSize.setScalar(LITE?1024:2048); L.shadow.autoUpdate=false; L.shadow.needsUpdate=true; L.shadow.bias=-.0005; L.shadow.normalBias=.006;
   g.add(L,L.target,new T.HemisphereLight(new T.Color(...K.hemi[0]),new T.Color(...K.hemi[1]),K.hemi[2]));
-  const es=new T.Scene(), em=new T.ShaderMaterial({ side:T.BackSide, uniforms:{tE:{value:tE},uU:{value:K.u0}}, vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec3 d;uniform sampler2D tE;uniform float uU;void main(){vec3 n=normalize(d);vec3 c=pow(textureLod(tE,vec2(atan(n.x,-n.z)/6.2831853+uU,asin(n.y)/3.14159265+.5),0.).rgb,vec3(2.2));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*(1.+3.*smoothstep(.75,1.,l)),1.);}' });
+  const es=new T.Scene(), em=new T.ShaderMaterial({ side:T.BackSide, uniforms:{tE:{value:tE},uU:{value:K.u0},uFl:{value:K.flip||1}}, vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 d;uniform sampler2D tE;uniform float uU,uFl;void main(){vec3 n=normalize(d);vec3 c=pow(textureLod(tE,vec2(uFl*atan(n.x,-n.z)/6.2831853+uU,asin(n.y)/3.14159265+.5),0.).rgb,vec3(2.2));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*(1.+3.*smoothstep(.75,1.,l)),1.);}' });
   es.add(new T.Mesh(new T.SphereGeometry(50,48,32),em)); const pg=new T.PMREMGenerator(R), tm=R.toneMapping; R.toneMapping=T.NoToneMapping; const env=pg.fromScene(es,0,.1,100); R.toneMapping=tm; pg.dispose();
-  const {RT,P,route}=mkRoute(K); U.uX.value=P.x; U.uD.value=30+P.z; let v=0;
-  return { g, K, env:env.texture, light:L, gy, slope:0, U, RT, P, photo:true, get v(){ return v; },
-    step(dt,t,go,spin){ route(dt,go); U.uX.value=P.x; U.uD.value=30+P.z; v=P.v; U.uYaw.value=P.yaw; U.uT.value=t; U.uWash.value=spin; return v/K.speed; }, cull(){}, thin(){} };
+  const f=!K.tree, {RT,P,route}=mkRoute(K); if(f){ U.uX.value=P.x; U.uD.value=30+P.z; } let v=0;
+  return { g, K, env:env.texture, light:L, gy, slope:K.slope, U, RT:f?RT:null, P, photo:true, get v(){ return v; },
+    step(dt,t,go,spin){ if(f){ route(dt,go); U.uX.value=P.x; U.uD.value=30+P.z; v=P.v; U.uYaw.value=P.yaw; } else { v+=((go?K.speed:0)-v)*(1-Math.exp(-(go?.75:1.1)*dt)); U.uD.value+=v*dt; } U.uT.value=t; U.uWash.value=spin; return v/K.speed; }, cull(){}, thin(){} };
 }
