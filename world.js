@@ -42,7 +42,7 @@ async function assets(ld,VER) {
 
 export function farmRoute(K) {
   // 농지 = 자동 비행: 곧게 → 부드럽게 턴 → 다음 줄 … 마지막 줄 뒤에는 논 가장자리를 따라 처음 자리로. 끊긴 데 없는 한 바퀴라 멈추지 않음
-  const XL=[-6.9,-2.3,2.3,6.9], Zl=14.5, ds=.05, TX=[], TZ=[], TH=[], TV=[]; { let x=XL[0], z=-Zl, h=0; const sm=t=>t*t*t*(t*(t*6-15)+10);
+  const XL=K.XL||[-6.9,-2.3,2.3,6.9], Zl=K.Zl||14.5, ds=.05, TX=[], TZ=[], TH=[], TV=[]; { let x=XL[0], z=-Zl, h=0; const sm=t=>t*t*t*(t*(t*6-15)+10);
     const put=t=>{ TX.push(x); TZ.push(z); TH.push(h); TV.push(t); }, fwd=l=>{ const n=Math.round(l/ds); for(let i=0;i<n;i++){ put(0); x+=Math.sin(h)*l/n; z+=Math.cos(h)*l/n; } };
     const turn=(da,D)=>{ let c=0; for(let i=0;i<400;i++) c+=Math.sin(Math.abs(da)*sm((i+.5)/400))/400; const l=D/c, n=Math.round(l/ds), h0=h; for(let i=0;i<n;i++){ put(1); const a=h0+da*sm((i+.5)/n); x+=Math.sin(a)*l/n; z+=Math.cos(a)*l/n; h=h0+da*sm((i+1)/n); } h=h0+da; };
     for(let i=0;i<4;i++){ fwd(2*Zl); if(i<3){ turn(i%2?-Math.PI:Math.PI,XL[i+1]-XL[i]); x=XL[i+1]; z=i%2?-Zl:Zl; } }
