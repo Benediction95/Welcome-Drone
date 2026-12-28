@@ -41,7 +41,7 @@ const SET = {
   },
   // 산업용: 분무 없음(rear·front 생략) · 바닥 보조 조명
   m400: {
-    glb: 'model/m400.glb', word: 'M400', span: 1.22, mid: .235, fly: .46, spinR: .3175, scenes: [['survey','지형 측량'],['solar','태양광 점검'],['plant','발전소 점검'],['fire','산불 투입']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
+    glb: 'model/m400.glb', word: 'M400', span: 1.22, mid: .235, fly: .46, spinR: .3175, scenes: [['survey','지형 측량'],['solar','태양광 점검'],['plant','발전소 점검'],['fire','산불 투입'],['rescue','구조자 수색']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
     spots: { tb100: [0,.402,-.075], mani3: [0,.452,.089], zpick_400: [.104,.150,.205], m400_prop: [.548,.212,.212] },
     place: { tb100: {x:.72,y:.17,force:'right'}, mani3: {x:.30,y:.20,force:'left'}, zpick_400: {x:.24,y:.58,force:'left'}, m400_prop: {x:.95,y:.62,force:'right'}, drtk3r: {x:.94,y:.74,force:'right'}, bs100: {x:.94,y:.86,force:'right'} },
     // 젠뮤즈: at = 앞쪽 아래 연결 자리, [모델 파일, 옵션 id, 이름]
@@ -82,7 +82,7 @@ body .m3m{position:absolute;z-index:6;left:37px;top:350px;width:168px;padding:8p
 .m3v,.m3g{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s}.m3v{background:#050506}.m3v.on{opacity:1}
 .m3g{transition:opacity .8s;background:linear-gradient(180deg,rgba(5,6,8,.72),rgba(5,6,8,.30) 20%,transparent 38%,transparent 62%,rgba(5,6,8,.55) 84%,rgba(5,6,8,.80)),linear-gradient(90deg,rgba(5,6,8,.52),transparent 30%)}.m3g.on{opacity:1}
 .m3s:has(:nth-child(5)) button{padding:0 10.5px}
-@media (max-width:640px){.m3s button{height:34px;padding:0 17px;flex:none}.m3s:has(:nth-child(4)){max-width:calc(100vw - 14px);overflow-x:auto;scrollbar-width:none;box-sizing:border-box}.m3s:has(:nth-child(4)) button{padding:0 11px;font-size:12px}.m3s:has(:nth-child(5)) button{padding:0 7.5px;letter-spacing:-.02em}}
+@media (max-width:640px){.m3s button{height:34px;padding:0 17px;flex:none}.m3s:has(:nth-child(4)){max-width:calc(100vw - 14px);overflow-x:auto;scrollbar-width:none;box-sizing:border-box}.m3s:has(:nth-child(4)) button{padding:0 11px;font-size:12px}.m3s:has(:nth-child(5)) button{padding:0 7.5px;letter-spacing:-.02em}.m3s:has(:nth-child(6)){gap:0;padding:3px 2px}.m3s:has(:nth-child(6)) button{padding:0 6px;font-size:11.3px;letter-spacing:-.045em}}
 @media (max-width:640px){body .m3m{left:12px;top:150px;width:98px;padding:5px 5px 7px;border-radius:9px}.m3m canvas{height:86px}.m3m span{font-size:10px;margin-top:4px}}
 @media (max-height:760px) and (min-width:641px){body .m3m{width:130px;top:340px}.m3m canvas{height:100px}}
 .m3p{position:absolute;z-index:12;display:flex;flex-direction:column;gap:2px;width:228px;padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(14,14,16,.94);box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}.m3p.on{opacity:1;visibility:visible;transform:none}
@@ -153,7 +153,7 @@ class Viewer {
     // 실제 원심 노즐 모양: 원판에서 옆으로 뿌려져 우산처럼 둥글게 퍼진 뒤, 바람에 눌려 곧게 떨어지며 기체 가운데 쪽으로 모임. Rp(y) = y 만큼 내려왔을 때의 반지름, vs = 뒤로 처짐 + 가운데로 모임
     const PRO=`uniform vec2 pc;
 #define vs (vz+pc*.36)
-float Rp(float y){float h=rm*.58,s=clamp(y/h,0.,1.);return .015+rm*sqrt(s*(2.-s))*(1.-.36*smoothstep(h,fa*.80,y));}
+float Rp(float y){float r0=rm*.60,h=r0*.62,s=clamp(y/h,0.,1.);return .015+r0*sqrt(s*(2.-s))+rm*.30*smoothstep(h*.7,h*3.6,y)-rm*.12*smoothstep(fa*.45,fa,y);}
 `;
     const UNI=`uniform float t,fa,ln,rm,wy,sd,al;uniform vec2 vz,gd;uniform vec4 em;uniform vec3 lt;
 ${PRO}`, WAY=`vec3 way(float q,float g,float rad){float dn=min(1.,pow(q/.50,1.22)),sp=smoothstep(.42,1.,q),R=rad*Rp(fa*dn);
@@ -185,11 +185,11 @@ ${PRO}void main(){float rt=(.92+k.x*.06)/ln;q=fract(r.x+t*rt);float bt=t-q/rt;fl
       const p=new T.Mesh(g,m); p.frustumCulled=false; p.visible=false; p.renderOrder=5;
       // 노즐 끝에서 우산처럼 둥글게 펴지는 얇은 분사막 (가는 물안개 결이 바깥으로 빠르게 퍼짐)
       const f=new T.Mesh(fg,new T.ShaderMaterial({transparent:true,depthWrite:false,side:2,uniforms:{...this.smoke,em:m.uniforms.em,pc},
-       vertexShader:'uniform float rm;varying vec2 v;varying vec3 n,e;void main(){v=uv;float k=.012+v.x*.93,r=k*rm,g=v.y*6.2832;vec3 p=vec3(cos(g)*r,-rm*.58*(1.-sqrt(1.-k*k)),sin(g)*r);vec4 c=modelViewMatrix*vec4(p,1.);n=normalMatrix*normalize(vec3(cos(g)*.6*v.x,1.,sin(g)*.6*v.x));e=-c.xyz;gl_Position=projectionMatrix*c;}',
+       vertexShader:'uniform float rm;varying vec2 v;varying vec3 n,e;void main(){v=uv;float k=.012+v.x*.93,r=k*rm*.60,g=v.y*6.2832;vec3 p=vec3(cos(g)*r,-rm*.372*(1.-sqrt(1.-k*k)),sin(g)*r);vec4 c=modelViewMatrix*vec4(p,1.);n=normalMatrix*normalize(vec3(cos(g)*.6*v.x,1.,sin(g)*.6*v.x));e=-c.xyz;gl_Position=projectionMatrix*c;}',
        fragmentShader:`uniform float t,al;uniform vec4 em;uniform vec3 lt;varying vec2 v;varying vec3 n,e;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 float N(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float x=mod(i.x,w),y=mod(i.x+1.,w);return mix(mix(h(vec2(x,i.y)),h(vec2(y,i.y)),f.x),mix(h(vec2(x,i.y+1.)),h(vec2(y,i.y+1.)),f.x),f.y);}
 void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.0-(1.-r)*.6,0.,1.)),z=.55*N(vec2(v.y*46.,r*2.2-t*5.),46.)+.45*N(vec2(v.y*17.,r*1.6-t*3.6),17.);float ed=1.-smoothstep(.35+.50*z,.72+.34*z,r);
- float g=1.-abs(dot(normalize(n),normalize(e)));float A=min(.85,a*ed*smoothstep(.0,.035,r)*(.42*exp(-r*5.)+.20)*(.42+.75*z*z)*(.80-.30*g));if(!(A>=.004))discard;gl_FragColor=vec4(lt*(1.10-.18*r),A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));
+ float g=1.-abs(dot(normalize(n),normalize(e)));float A=min(.85,a*ed*smoothstep(.0,.035,r)*(.40*exp(-r*6.)+.055)*(.20+1.1*z*z)*(1.-.75*g));if(!(A>=.004))discard;gl_FragColor=vec4(lt*(1.10-.18*r),A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));
       f.frustumCulled=false; f.renderOrder=6; p.add(f);
       // 안개 몸통: 막을 겹치지 않고 속이 찬 안개를 시선 방향으로 조금씩 더해 그림 (면이나 테두리가 생기지 않음). way() 의 길을 거꾸로 풀어 점마다 짙기를 구함
       const c=new T.Mesh(vg,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,uniforms:{...this.smoke,em:m.uniforms.em,n3,pc},
@@ -198,17 +198,17 @@ void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.
 float h1(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 uniform highp sampler3D n3;float N(vec3 p){return smoothstep(.12,.88,texture(n3,p/32.).r);}
 float den(vec3 W){vec3 p=(mi*vec4(W,1.)).xyz;float H=clamp(-p.y/fa,0.,1.),q=.5*pow(H,.82),a2=wy*q*ln/.95*.8,C=cos(a2),S=sin(a2);W.xz=vec2(W.x*C+W.z*S,-W.x*S+W.z*C);p=(mi*vec4(W,1.)).xyz;p.xz+=vs*H*sqrt(H);
- if(H<=0.)return 0.;float r=length(p.xz),y=H*fa,R=Rp(y),u=r/R,d=max(0.,1.-u*u/1.5),dm=1.-smoothstep(rm*.25,rm*1.5,y);d=mix(d,sqrt(d)*(.16+1.5*exp(-(u-.88)*(u-.88)*16.)),dm*.85);
- if(d<=0.)return 0.;float fl=W.y-gd.x-gd.y*W.z,fl2=fa/ln*2.1,z=N(vec3(p.xz/R*8.,(H*fa-t*fl2)*2.1));${LITE?'':'z=z*.55+.45*N(vec3(p.xz/R*21.+7.,(H*fa-t*fl2)*4.5));'}
- return d*d*open(q)*mix(.85,.42,smoothstep(.03,.40,q))*(1.-smoothstep(.55,1.,H))*smoothstep(.0,.40,fl)*mix(1.,.45+1.1*z,smoothstep(.02,.16,q))/(R+.05);}
+ if(H<=0.)return 0.;float r=length(p.xz),y=H*fa,R=Rp(y),fl2=fa/ln*2.1;if(r>R*1.45)return 0.;float rg=texture(n3,vec3(p.xz/max(r,.01)*1.9,(y-t*fl2)*1.5)/32.).r-.5,u=r/(R*(1.+.75*rg*smoothstep(.0,.5,r/R))),dm=1.-smoothstep(rm*.12,rm*.85,y),d=mix(exp(-u*u*2.5),.50*exp(-u*u*1.5),dm)*smoothstep(1.40,.55,u);      // 막처럼 또렷한 테두리가 없게: 가장자리는 들쭉날쭉하게 흩어짐
+ if(d<=0.)return 0.;float fl=W.y-gd.x-gd.y*W.z,z=N(vec3(p.xz/R*8.,(H*fa-t*fl2)*2.1));${LITE?'':'z=z*.55+.45*N(vec3(p.xz/R*21.+7.,(H*fa-t*fl2)*4.5));'}
+ return d*open(q)*mix(.62,.40,smoothstep(.03,.40,q))*(1.-smoothstep(.55,1.,H))*smoothstep(.0,.40,fl)*mix(.7+.6*z,.18+1.64*z*z*1.5,smoothstep(.01,.12,q))/(R+.05);}
 void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition),l=(mi*vec4(D,0.)).xyz,a,b;box(a,b);vec3 A=(a-o)/l,B=(b-o)/l,lo=min(A,B),hi=max(A,B);float n=max(max(max(lo.x,lo.y),lo.z),0.),x=min(min(hi.x,hi.y),hi.z);{vec2 e=vs*.45,oc=o.xz+e;float R=rm*1.3+.03+length(vs)*.55,A2=max(dot(l.xz,l.xz),1e-5),B2=dot(oc,l.xz),C2=dot(oc,oc)-R*R,h=B2*B2-A2*C2;if(h<=0.)discard;h=sqrt(h);n=max(n,(-B2-h)/A2);x=min(x,(-B2+h)/A2);}if(x<=n)discard;
  float st=(x-n)/${LITE?'9.':'10.'},j=${LITE?'.5+.7*(h1(vec3(gl_FragCoord.xy*1.7,fract(t)*61.))-.5)':'fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*mod(floor(t*60.),64.),vec2(.06711056,.00583715))))'},s=0.,m=0.;for(int i=0;i<${LITE?9:10};i++){float T=n+(float(i)+j)*st,d=den(cameraPosition+D*T);s+=d;m+=d*T;}
- float K=(1.-exp(-s*st*.25))+(j-.5)*.006;if(!(K>=.004))discard;vec4 c=projectionMatrix*viewMatrix*vec4(cameraPosition+D*(m/s),1.);gl_FragDepth=clamp(c.z/c.w*.5+.5,0.,1.);gl_FragColor=vec4(lt*1.08,K);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); c.frustumCulled=false; c.renderOrder=5; p.add(c);
+ float K=(1.-exp(-s*st*.27))+(j-.5)*.006;if(!(K>=.004))discard;vec4 c=projectionMatrix*viewMatrix*vec4(cameraPosition+D*(m/s),1.);gl_FragDepth=clamp(c.z/c.w*.5+.5,0.,1.);gl_FragColor=vec4(lt*1.08,K);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); c.frustumCulled=false; c.renderOrder=5; p.add(c);
       // 물방울: 떨어지는 방향으로 짧게 그어지는 가는 줄
       const d=new T.Mesh(dg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...this.smoke,em:m.uniforms.em,pc},
-        vertexShader:PATH+`attribute vec4 r;varying float a,x;void main(){float q=fract(r.x+t*.95/ln*(.92+.16*r.w)),g=r.y*6.2832,ra=mix(.05,1.12,sqrt(r.z));ra*=1.+.10*sin(r.x*91.+r.z*40.)*smoothstep(.05,.35,q);g+=.12*sin(r.w*70.+q*9.);vec3 w=way(q,g,ra),z=way(q+.0075+.006*r.w,g,ra);vec4 A=viewMatrix*vec4(w,1.),B=viewMatrix*vec4(z,1.);vec2 d=B.xy-A.xy;float l=max(length(d),1e-4);d/=l;float wd=max(.0020,-A.z*.00055)*(.55+.9*r.w*r.w);
+        vertexShader:PATH+`attribute vec4 r;varying float a,x;void main(){float q=fract(r.x+t*.95/ln*(.92+.16*r.w)),g=r.y*6.2832,ra=mix(.05,1.02,sqrt(r.z))+.55*pow(fract(r.z*37.),7.);ra*=1.+.16*sin(r.x*91.+r.z*40.)*smoothstep(.05,.35,q);g+=.12*sin(r.w*70.+q*9.);vec3 w=way(q,g,ra),z=way(q+.0075+.006*r.w,g,ra);vec4 A=viewMatrix*vec4(w,1.),B=viewMatrix*vec4(z,1.);vec2 d=B.xy-A.xy;float l=max(length(d),1e-4);d/=l;float wd=max(.0020,-A.z*.00055)*(.55+.9*r.w*r.w+1.1*step(.965,r.w));
  vec4 e=mix(A,B,position.y);e.xy+=vec2(-d.y,d.x)*position.x*wd+d*(position.y-.5)*wd*2.;x=position.x;a=open(q)*smoothstep(0.,.02,q)*mix(1.,.5,smoothstep(.05,.4,q))*(1.-smoothstep(.36,.60,q))*(.35+.65*r.w);gl_Position=projectionMatrix*e;}`,
-        fragmentShader:`uniform vec3 lt;varying float a,x;void main(){float A=a*(1.-x*x)*.30;if(!(A>=.004))discard;gl_FragColor=vec4(lt*1.35,A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); d.frustumCulled=false; d.renderOrder=6; p.add(d);
+        fragmentShader:`uniform vec3 lt;varying float a,x;void main(){float A=a*(1.-x*x)*.44;if(!(A>=.004))discard;gl_FragColor=vec4(lt*1.35,A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); d.frustumCulled=false; d.renderOrder=6; p.add(d);
       return p; };
     for (const [k,arr] of [['r',C.rear||[]],['f',C.front||[]]]) for (const a of arr) for (const p of [mk(this.em[k],a)]) { p.position.set(...a); D.add(p); this.sprays[k].push(p); }
     for (const a of C.lamps) { const s=Math.sign(a[0])||0;
@@ -271,6 +271,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     if(W.thumb){ const t=W.thumb, HX=48, HZ=58, kx=(w-2*m)/(X[X.length-1]-X[0]); g.save(); g.globalAlpha=.9; g.drawImage(t,sx(HX),sy(HZ),sx(-HX)-sx(HX),sy(-HZ)-sy(HZ)); g.restore(); }      // 지형 측량: 위에서 본 땅
     g.strokeStyle=W.K.cap?'rgba(90,220,235,.40)':'rgba(150,205,90,.42)'; g.lineWidth=lw*(W.K.cap?.54:.94); for(const q of this.pt) if(q.b-q.a>.05) line(q.a,q.b);
     g.strokeStyle='#ffe11a'; g.lineWidth=1.8; line(0,W.RT.S);
+    if(W.men) W.men.forEach((q,i)=>{ if(this.role?.fnd?.has(i)){ g.fillStyle='#ff3d2e'; g.strokeStyle='#fff'; g.lineWidth=1.5; g.beginPath(); g.arc(sx(q[0]),sy(q[2]),5,0,7); g.fill(); g.stroke(); } });      // 찾은 사람
     g.font='700 8.5px "Wanted Sans Variable","Wanted Sans",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; for(const [n,z] of [['A',-Z],['B',Z]]){ g.fillStyle='#a530e0'; g.beginPath(); g.arc(sx(X[0]),sy(z),6.5,0,7); g.fill(); g.fillStyle='#fff'; g.fillText(n,sx(X[0]),sy(z)+.5); }
     g.save(); g.translate(sx(P.x),sy(P.z)); g.rotate(-P.yaw); g.fillStyle='#ff3427'; g.strokeStyle='#fff'; g.lineWidth=1.2; g.beginPath(); g.moveTo(0,-8); g.lineTo(6,6); g.lineTo(0,2.6); g.lineTo(-6,6); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
@@ -306,7 +307,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
   zoom() { const f=this.C.near&&!this.W?1-this.C.near*this.ez(this.cur.fd||0):1; return f*(1+.16*this.cur.fly)*(this.W?this.W.K.zoom/1.16*(this.C.wz||1):1); }
   set(k,v) { const s=this.st; s[k]=v?1:0;
     if(k==='s4'&&v) s.s2=0; if(k==='s2'&&v) s.s4=0; if((k==='s2'||k==='s4')&&v) s.fly=1; if(k==='fly'&&!v) s.s2=s.s4=0; if(k==='fold'&&v) s.fly=s.s2=s.s4=0; else if(v&&(k==='fly'||k==='s2'||k==='s4')) s.fold=0; this.sync(); }
-  sync() { for(const b of this.pick?.children||[]) b.setAttribute('aria-pressed',b.dataset.s===SCN); const f=this.ctl.children[1]; if(f) f.textContent=SCN==='field'||SCN==='solar'||SCN==='survey'||SCN==='plant'?'자동 비행':SCN==='mount'?'비탈 비행':'비행'; const fb=this.ctl.children[0]; if(fb) fb.style.display=SCN==='studio'?'':'none'; if(f) f.style.display=SCN==='fire'?'none':'';   // 산불 감시는 제자리 비행이라 비행 버튼이 필요 없음
+  sync() { for(const b of this.pick?.children||[]) b.setAttribute('aria-pressed',b.dataset.s===SCN); const f=this.ctl.children[1]; if(f) f.textContent=SCN==='field'||SCN==='solar'||SCN==='survey'||SCN==='plant'||SCN==='rescue'?'자동 비행':SCN==='mount'?'비탈 비행':'비행'; const fb=this.ctl.children[0]; if(fb) fb.style.display=SCN==='studio'?'':'none'; if(f) f.style.display=SCN==='fire'?'none':'';   // 산불 감시는 제자리 비행이라 비행 버튼이 필요 없음
    
     if(this.gb) for(const b of this.gb.children){ const n=+b.dataset.n, q=this.C.pay.list[this.ps[n]]; b.innerHTML=`짐벌 ${'LR'[n]} <strong>${q?q[2]:'없음'}</strong> ▾`; b.classList.toggle('has',!!q); }
     for(const b of this.ctl.children) b.setAttribute('aria-pressed',b.dataset.k==='auto'?AUTO:b.dataset.k==='fold'?!this.st.fold:!!this.st[b.dataset.k]); this.role?.sync(); }
@@ -382,7 +383,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     else if(up){ const s=$('#screen'); c.top=(s.offsetTop+s.offsetHeight+10)+'px'; c.bottom=''; const ml=$('#mlist'); if(!ph&&ml){ const r=Math.max(0,...[...ml.children].map(q=>q.getBoundingClientRect().right))+16; c.left=Math.max(cx,r+this.ctl.offsetWidth/2)+'px'; } }
     else { const hn=$('#hint'); c.top=''; c.bottom=(h-hn.offsetTop+12)+'px'; }
     // the tags stay put; the dots follow the model
-    this.mpos(); if(this.gb){ const q=this.gb.style, p=this.pick; q.left=c.left; q.top=ph?(this.cty-98)+'px':(p.offsetTop-2)+'px'; if(!ph){ const l=p.offsetLeft+p.offsetWidth+16, hw=Math.max(this.gb.offsetWidth,this.role?.bar.offsetWidth||0)/2, up=cx-hw<Math.max(l,inf+18); q.left=cx+'px'; if(up) q.left=Math.max(cx,l+hw)+'px'; else q.top=($('#hint').offsetTop-14-this.gb.offsetHeight)+'px';      // 아래에서부터 짐벌, 젠뮤즈 기능, 제원 순서로 쌓음
+    this.mpos(); if(this.gb){ const q=this.gb.style, p=this.pick; q.left=c.left; q.top=ph?(this.cty-98)+'px':(p.offsetTop-2)+'px'; if(!ph){ const l=p.offsetLeft+p.offsetWidth+16, hw=Math.max(this.gb.offsetWidth,this.role?.bar.offsetWidth||0)/2, up=cx-hw<Math.max(l,inf+18); q.left=cx+'px'; const bg=$('#bag')?.getBoundingClientRect(), Rm=(bg&&bg.width&&bg.left<innerWidth-40?bg.left:innerWidth)-this.L.el.getBoundingClientRect().left-300; if(up&&Math.max(cx,l+hw)+hw>Rm){ q.left=Math.min(cx,Rm-hw)+'px'; q.top=(p.offsetTop-this.gb.offsetHeight-12)+'px'; } else if(up) q.left=Math.max(cx,l+hw)+'px'; else q.top=($('#hint').offsetTop-14-this.gb.offsetHeight)+'px';      // 아래에서부터 짐벌, 젠뮤즈 기능, 제원 순서로 쌓음
         const sv=L.figIn.querySelector('svg.dim'), k=sv&&[...sv.querySelectorAll('.k')], n=sv?.querySelector('.n'), T0=parseFloat(q.top)-43; this.stk=T0; if(sv&&n&&L.geo){ const ky=Math.max(...k.map(e=>+e.getAttribute('y')),+n.getAttribute('y'))+L.geo.top, ny=+n.getAttribute('y')+L.geo.top-14, hit=!up||(ky>T0-6&&ny<T0+86); sv.style.transform=hit?`translateY(${Math.round(T0-13-ky)}px)`:''; if(hit) this.stk=T0-13-(ky-ny); } } } this.role?.place(); this.sp=[...L.figIn.querySelectorAll('.spot')].map(s=>{ const it=L.items[s.dataset.i], p=this.C.spots[it.id], tag=s.querySelector('.tag');
       s.classList.toggle('free',!p); return {s,tag,p:p&&(it.id==='zpick_400'?this.spotAt():V(p)),m:p&&/nozzle|prop/.test(it.id)&&V([-p[0],p[1],p[2]]),path:s.querySelector('.legs path'),sx:parseFloat(s.style.left)/100*L.geo.W,sy:parseFloat(s.style.top)/100*L.geo.H,tx:0,ty:0}; });
     this.sp.forEach(q=>{ const it=L.items[q.s.dataset.i]; q.s.style.left=it.x*100+'%'; q.s.style.top=it.y*100+'%'; q.sx=it.x*L.geo.W; q.sy=it.y*L.geo.H; q.tx=q.sx+(q.tag.bx??parseFloat(q.tag.style.left)); q.ty=q.sy+(q.tag.by??parseFloat(q.tag.style.top)); q.w=q.tag.offsetWidth; q.L=q.s.classList.contains('L'); }); this.nz=this.sp.filter(q=>q.m).map(q=>q.s); this.nz.forEach(e=>e.style.visibility=this.cur.fd>.02?'hidden':'');
