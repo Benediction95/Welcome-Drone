@@ -4,10 +4,10 @@ import * as T from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const ROLE = {      // [버튼 이름, 볼 수 있는 배경(첫째 = 스튜디오에서 눌렀을 때 옮겨 갈 곳), 견적 품목 id]
-  h30t: ['H30T 줌·열화상', ['fire','solar','survey'], 'h30t'], h30: ['H30 줌 카메라', ['solar','fire','survey'], 'h30_400'],
-  l3: ['L3 라이다 스캔', ['survey','solar'], 'l3'], l2: ['L2 라이다 스캔', ['survey','solar'], 'l2_400'], p1: ['P1 지도 촬영', ['survey','solar'], 'p1_400'],
-  s1: ['S1 조명 비추기', ['solar','fire','survey'], 's1_400'], v1: ['V1 안내 방송', ['fire','solar','survey'], 'v1_400'] };
-const SAY = { fire:'산불이 발생했습니다. 지금 바로 안전한 곳으로 대피해 주세요.', solar:'이곳은 태양광 발전 시설입니다. 관계자 외 출입을 금지합니다.', survey:'드론 측량 작업 중입니다. 작업 구역 밖으로 이동해 주세요.' };
+  h30t: ['H30T 줌·열화상', ['fire','plant','solar','survey'], 'h30t'], h30: ['H30 줌 카메라', ['plant','solar','fire','survey'], 'h30_400'],
+  l3: ['L3 라이다 스캔', ['survey','solar','plant'], 'l3'], l2: ['L2 라이다 스캔', ['survey','solar','plant'], 'l2_400'], p1: ['P1 지도 촬영', ['survey','solar','plant'], 'p1_400'],
+  s1: ['S1 조명 비추기', ['solar','fire','survey','plant'], 's1_400'], v1: ['V1 안내 방송', ['fire','solar','survey','plant'], 'v1_400'] };
+const SAY = { plant:'발전소 점검 비행 중입니다. 작업자는 안전선 밖으로 이동해 주세요.', fire:'산불이 발생했습니다. 지금 바로 안전한 곳으로 대피해 주세요.', solar:'이곳은 태양광 발전 시설입니다. 관계자 외 출입을 금지합니다.', survey:'드론 측량 작업 중입니다. 작업 구역 밖으로 이동해 주세요.' };
 const CAM=k=>k==='h30t'||k==='h30', ease=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 
 const css=document.createElement('style'); css.textContent=`
@@ -72,7 +72,7 @@ vec3 k=vec3(texture2D(tDiffuse,u-o*.94).r,texture2D(tDiffuse,u-o).g,texture2D(tD
     if(!this.on.has('v1')) this.speak(false); this.sync(); }
   speak(on) { const s=window.speechSynthesis; if(!s) return; s.cancel(); if(on){ const u=new SpeechSynthesisUtterance(SAY[this.v.want()]||SAY.fire); u.lang='ko-KR'; u.rate=.95; u.volume=.7; s.speak(u); } }
   sync() { const H=this.have(), sc=this.v.want(); for(const k of [...this.on]) if(!H.includes(k)||!ROLE[k][1].includes(sc)){ this.on.delete(k); if(k==='v1') this.speak(false); }
-    if(this.hk!==H.join()){ this.hk=H.join(); this.bar.innerHTML=H.map(k=>`<button data-r="${k}">${ROLE[k][0]}</button>`).join(''); } for(const b of this.bar.children){ const no=sc==='fire'&&!ROLE[b.dataset.r][1].includes('fire'); b.disabled=no; b.title=no?'지형 측량·태양광 점검 배경에서 쓸 수 있어요':''; } this.bar.classList.toggle('on',H.length>0); this.ui(); }
+    if(this.hk!==H.join()){ this.hk=H.join(); this.bar.innerHTML=H.map(k=>`<button data-r="${k}">${ROLE[k][0]}</button>`).join(''); } for(const b of this.bar.children){ const no=sc==='fire'&&!ROLE[b.dataset.r][1].includes('fire'); b.disabled=no; b.title=no?'지형 측량·태양광·발전소 배경에서 쓸 수 있어요':''; } this.bar.classList.toggle('on',H.length>0); this.ui(); }
   ui() { const on=this.on; for(const b of this.bar.children) b.setAttribute('aria-pressed',on.has(b.dataset.r)); this.cam=on.has('h30t')?'h30t':on.has('h30')?'h30':null; if(this.cam==='h30'&&this.mode==='heat') this.mode='zoom';
     const B=this.q.querySelectorAll('.bt button'); B[2].style.display=this.cam==='h30t'?'':'none'; for(const b of B) b.setAttribute('aria-pressed',b.dataset.m===this.mode);
     this.vw.firstChild.textContent=(this.cam||'').toUpperCase()+' · '+{wide:'광각',zoom:'줌',heat:'열화상'}[this.mode]; if(!on.has(this.last)) this.last=[...on].pop()||null;
@@ -91,11 +91,11 @@ vec3 k=vec3(texture2D(tDiffuse,u-o*.94).r,texture2D(tDiffuse,u-o).g,texture2D(tD
   tip(k,G) { G.updateWorldMatrix(true,true); const q=G.userData.tilt; q.getWorldPosition(this.P); q.getWorldQuaternion(this.Qt); this.F.set(0,0,1).applyQuaternion(this.Qt); }
   step(dt,t) { const v=this.v, W=v.W, on=this.on, U=W?.U, ok=!!(W&&U.uFx); this.fan.visible=this.beam.visible=false; for(const m of this.wv) m.visible=false; if(!ok){ this.nt=0; this.dim(null); if(this.air) this.air.enabled=false; return; }
     const li=on.has('l3')?1:on.has('l2')?2:0, fx=U.uFx.value; fx.x=0; const s1=on.has('s1')&&this.slot('s1'); this.nt=ease(this.nt,s1?1:0,2.2,dt); if(this.nt<.004) this.nt=0; fx.y=this.nt*(W.K.fire?.5:1); this.dim(W);
-    fx.z=ease(fx.z,li?1:0,2.5,dt); if(W.scan&&W.P){ if(li){ if(this.sc!==W) W.scan.clear(); else if(W.P.lap!==this.sl) W.scan.wipe(); this.sl=W.P.lap; W.scan.add(W.P,dt); } this.sc=!!li&&W; } if(li) U.uLd.value.set((li===1?.12:.21)*(W.K.ter?1.5:1),1); 
+    fx.z=ease(fx.z,li?1:0,2.5,dt); if(W.scan&&W.P){ if(li){ if(this.sc!==W) W.scan.clear(); else if(W.P.lap!==this.sl) W.scan.wipe(); this.sl=W.P.lap; W.scan.add(W.P,dt); } this.sc=!!li&&W; } if(li) U.uLd.value.set((li===1?.12:.21)*(W.K.ter||W.K.plant?1.5:1),1); 
     if(li&&this.slot(li===1?'l3':'l2')){ this.tip(0,this.slot(li===1?'l3':'l2')); const h=this.P.y-W.gy, w=h*.78; this.fan.visible=true; this.fan.position.copy(this.P); this.fan.rotation.y=v.D.rotation.y; this.fan.scale.set(w,h,1); this.fan.material.uniforms.t.value=t; }
     { const G=this.slot('s1'); if(G&&!this.lm) G.traverse(o=>{ if(o.isMesh&&/프레넬/.test(o.material.name||'')){ this.lm=o.material; this.lm.emissive.set(1,.96,.88); } }); if(this.lm) this.lm.emissiveIntensity=this.nt*(this.LITE?1.6:7); }      // 렌즈 네 개에 불이 들어옴
     if(s1){ this.tip(0,s1); U.uSp.value.copy(this.P); U.uSd.value.copy(this.F); const L=Math.min(38,(this.P.y-W.gy)/Math.max(.2,-this.F.y)); this.beam.visible=true; { const u=this.beam.material.uniforms; u.o.value.copy(this.P).addScaledVector(this.F,.056); u.d.value.copy(this.F); u.ax.value.set(.0236,0,0).applyQuaternion(this.Qt); u.ay.value.set(0,.0218,0).applyQuaternion(this.Qt); u.L.value=L; } this.beam.position.copy(this.P); this.beam.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),this.F); this.beam.scale.set(L*.23,L,L*.23); this.beam.material.uniforms.k.value=this.nt; }
-    const g=on.has('v1')&&this.slot('v1'); if(g){ this.tip(0,g); if(this.v0===undefined) this.v0=t; this.wv.forEach((m,i)=>{ const T1=1.35, a=(t-this.v0)/T1-i, q=a<0?1:(a%3)*T1/1.55, e=1-(1-Math.min(q,1))**1.7, R=.06+e*.82, k=q>=1?0:Math.min(1,q*9)*(1-q)**1.25; m.position.copy(this.P).addScaledVector(this.F,.05+e*1.9); m.scale.setScalar(R); m.visible=!this.air&&k>0; m.material.uniforms.k.value=k; if(this.air){ const u=this.air.material.uniforms; u.b.value[i].set(m.position.x,m.position.y,m.position.z,R); u.g.value.setComponent(i,k); } }); }
+    const g=on.has('v1')&&this.slot('v1'); if(g){ this.tip(0,g); if(this.v0===undefined) this.v0=t; this.wv.forEach((m,i)=>{ const T1=1.8, a=(t-this.v0)/T1-i, q=a<0?1:(a%3)*T1/1.1, e=1-(1-Math.min(q,1))**1.25, R=.08+e*1.5, k=q>=1?0:Math.min(1,q*9)*(1-q)**.9; m.position.copy(this.P).addScaledVector(this.F,.05+e*1.35); m.scale.setScalar(R); m.visible=!this.air&&k>0; m.material.uniforms.k.value=k; if(this.air){ const u=this.air.material.uniforms; u.b.value[i].set(m.position.x,m.position.y,m.position.z,R); u.g.value.setComponent(i,k); } }); }
     if(!g) this.v0=undefined; if(this.air){ this.air.enabled=!!g; if(g){ const u=this.air.material.uniforms, c=v.cam; c.updateMatrixWorld(); u.c.value.copy(c.position); u.f.value.copy(this.F); u.pv.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse); u.iv.value.copy(u.pv.value).invert(); u.as.value=v.w/v.h; } }
     // 지도 촬영: 줄마다 정해진 칸을 지나면 한 장씩 찍음
     const p1=on.has('p1'); fx.w=ease(fx.w,p1?1:0,2.5,dt); if(W.map){ const M=W.map, P=W.P; U.uPf.value.z+=dt; if(P.lap!==this.lap||(p1&&!this.p1)){ this.lap=P.lap; M.data.fill(0); M.tex.needsUpdate=true; this.seen=0; } this.p1=p1;
