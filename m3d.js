@@ -72,6 +72,14 @@ const SET = {
     pay:{...A.pay, fix:2, name:'M4E', cam:{h30:['Matrice 4E 기본 카메라','광각·중망원·망원 카메라와 레이저 거리측정이 한 몸에 들어 있습니다.'],p1:['Matrice 4E 측량 촬영','기계식 셔터 광각 카메라로 0.5초마다 한 장씩 찍어 지도를 만듭니다.']}, btn:{h30:'M4E 줌',p1:'촬영 및 측량',s1:'AL1 조명',v1:'AS1 방송'}, at:[null,null,q,q], dot:[null,null,d[1],d[2]],
       list:[['h30',null,'M4E','기본 카메라'],['p1',null,'M4E','측량 촬영'],['s1','al1_e','AL1','스포트라이트','al1'],['v1','as1_e','AS1','스피커','as1']]}}; }
 
+// Matrice 5T: 4T 와 같은 화면 크기로 맞춘 모델(실제 폭 507mm). 장비는 AL2 조명, AS2 스피커
+{ const A=SET.m4t, P=A.place; SET.m5t={...A, glb:'model/m5t.glb', word:'M5T',
+    spots:{ m5_bat:[.03,.24,-.15], al2:[.147,.354,.10], as2:[0,.39,.07], m5_prop:[-.60,.225,.18] },
+    place:{ m5_bat:P.m4bat_t, al2:P.al1_t, as2:P.as1_t, m5_prop:{x:.08,y:.34,force:'left'}, m5_hub:{x:.94,y:.50,force:'right'}, drtk3_5t:P.drtk3_t, drtk3tri_5t:P.drtk3tri_t, m5_ice:P.rcp2_t },
+    pay:{...A.pay, name:'M5T', cam:{h30t:['Matrice 5T 기본 카메라','광각·중망원·망원(최대 176배 하이브리드 줌)과 고해상도 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.']}, btn:{h30t:'M5T 줌·열화상',s1:'AL2 조명 비추기',v1:'AS2 안내 방송'}, at:[null,[0,.309,.012],[0,.319,.071]], dot:[null,[.060,.350,.05],[0,.350,.125]], up:.053, ray:[.148,0,.055],
+      list:[['h30t',null,'M5T','기본 카메라'],['s1','al2','AL2','스포트라이트','al2'],['v1','as2','AS2','스피커','as2']]},
+    lamps:[[0,.110,.024]], dim:{x:.485,z0:.39,z1:-.39,h:.365}, dimF:{x:.33,z0:.34,z1:-.34,h:.39} }; }
+
 // 휴대폰: 가벼운 모델(_m) · 간단한 질감 · 빛 번짐 없음 · 그림자는 움직일 때만 · 느리면 해상도를 스스로 낮춤
 const M3={ got:new Set() };
 const LITE = innerWidth<700 || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<700);

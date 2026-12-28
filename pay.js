@@ -88,7 +88,7 @@ vec3 k=vec3(texture2D(tDiffuse,u-o*.94).r,texture2D(tDiffuse,u-o).g,texture2D(tD
       if(this.v.C.pay.fix>1){ if(CAM(k)) this.on.delete('p1'); if(k==='p1') this.on.delete('h30'); }      // 4E 는 카메라가 하나라 줌과 측량 촬영을 번갈아
       this.on.add(k); this.last=k; if(CAM(k)){ this.mode=k==='h30t'?'heat':'zoom'; this.pv='cam'; } if(k==='l3'||k==='l2'||k==='p1') this.pv='scan'; if(k==='v1') this.speak(true); }
     if(!this.on.has('v1')) this.speak(false); this.sync(); }
-  sayOf() { const k=this.v.want(); return k==='studio'&&this.v.C.pay.fix?SAY.studio.replace('Zenmuse V1','DJI AS1'):SAY[k]||SAY.fire; }
+  sayOf() { const k=this.v.want(), c=this.v.C; return k==='studio'&&c.pay.fix?SAY.studio.replace('Zenmuse V1','DJI '+c.pay.list[2][2]):SAY[k]||SAY.fire; }
   speak(on) { if(this.snd){ this.snd.pause(); this.snd=null; } const f=on&&VOICE[this.v.want()]; if(f){ this.snd=new Audio(f); this.snd.volume=.8; this.snd.play().catch(()=>{}); } }
   sync() { const H=this.have(), sc=this.v.want(); if(this.ak&&(sc!=='studio'||!H.includes(this.ak))) this.askFor(null); for(const k of [...this.on]) if(!H.includes(k)||!ROLE[k][1].includes(sc)){ this.on.delete(k); if(k==='v1') this.speak(false); }
     if(this.hk!==H.join()){ this.hk=H.join(); this.bar.innerHTML=H.map(k=>`<button data-r="${k}">${this.lab(k)}</button>`).join(''); } for(const b of this.bar.children){ const no=sc!=='studio'&&!ROLE[b.dataset.r][1].includes(sc); b.disabled=no; b.title=no?'지형 측량·태양광·발전소 배경에서 쓸 수 있어요':''; } this.bar.classList.toggle('on',H.length>0);
