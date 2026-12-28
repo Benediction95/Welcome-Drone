@@ -401,7 +401,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
         G.setAttribute('aP',new T.BufferAttribute(P,3)); G.setAttribute('aN',new T.BufferAttribute(Q,4,true)); });
       this.D.add(g.scene);
       g.scene.traverse(o=>{
-        if(o.isMesh){ o.castShadow=o.receiveShadow=true; const m=o.material, n=m.name; if(/^날개/.test(n)) o.receiveShadow=false; if(!seen.has(m)){ seen.add(m); if(/^날개끝/.test(n)) m.emissive.copy(m.color).multiplyScalar(.22); for(const k of ['map','normalMap']) if(m[k]) m[k].anisotropy=8;
+        if(o.isMesh){ o.castShadow=o.receiveShadow=true; const m=o.material, n=m.name; if(/^날개/.test(n)) o.receiveShadow=false; if(/^렌즈/.test(n)) o.castShadow=false; if(!seen.has(m)){ seen.add(m); if(/^렌즈.앞유리/.test(n)){ m.transparent=true; m.blending=T.AdditiveBlending; m.depthWrite=false; } if(/^날개끝/.test(n)) m.emissive.copy(m.color).multiplyScalar(.22); for(const k of ['map','normalMap']) if(m[k]) m[k].anisotropy=8;
           if(n==='조명알'&&this.C.beam){ m.userData.k=5; this.lampM.push(m); }
           if(n==='조명렌즈'||n==='반사판'){ m.emissive=new T.Color(1,.88,.68); m.userData.k=n==='반사판'?1.6:14; this.lampM.push(m); }
           if(n==='상태등 초록') m.emissiveIntensity=2.2;
