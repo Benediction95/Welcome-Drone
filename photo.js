@@ -56,7 +56,7 @@ export async function makePhoto(R, kind, LITE, span, VER, mkRoute) {
   const F=K.flip||1, a=(K.sun[0]-K.u0)*2*Math.PI*F, e=K.sun[1]*Math.PI/180, sun=new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   const U={ tP:{value:tP}, tG:{value:tG}, uB:{value:new T.Vector2(K.top,K.bot)}, uU:{value:K.u0}, uFl:{value:F}, uSun:{value:sun}, uD:{value:0}, uX:{value:0}, uT:{value:0}, uWash:{value:0}, uR:{value:span*.5}, uTop:{value:hover+.62}, uYaw:{value:0}, uS:{value:1/(K.tile||1)}, uSl:{value:K.slope}, uG:{value:gy} };
   const sky=new T.Mesh(new T.SphereGeometry(500,48,32), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, uniforms:U, vertexShader:'varying vec3 d;void main(){d=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
-    fragmentShader:'varying vec3 d;uniform float uT;'+INV+PANO+(K.fire?'uniform vec3 uSun;'+FIRE(...K.fire):'')+'void main(){vec3 n=normalize(d);'+(K.tree?`float e=max(asin(n.y)+.175,.080);vec3 q=vec3(normalize(n.xz)*cos(e),sin(e)).xzy;vec3 c=pano(q);c=mix(c,vec3(.22,.31,.38),.55*smoothstep(.02,-.10,n.y)+.12*smoothstep(.30,0.,n.y));c=mix(c,vec3(.19,.27,.33)*(1.-.25*smoothstep(-.08,-.45,n.y)),smoothstep(.0,-.085,n.y));`:`vec3 c=pano(n);{float k=1.-smoothstep(.0,.085,n.y);if(k>0.)c=mix(c,panoL(n,${LITE?'4.':'5.'}*min(1.,k*1.3)),smoothstep(0.,.25,k));}`)+(K.fire?`{float a=atan(n.x,n.z),y=max(n.y,0.),G=gw(a);vec2 p=n.xz/(y+.20);float s1=fb(p*.85+vec2(uT*.010,-uT*.016)),s2=fb(p*2.1+s1*1.7+vec2(uT*.018,-uT*.022)),s=s1*.6+s2*.4;
+    fragmentShader:'varying vec3 d;uniform float uT;'+INV+PANO+(K.fire?'uniform vec3 uSun;'+FIRE(...K.fire):'')+'void main(){vec3 n=normalize(d);'+(K.tree?`float e=max(asin(n.y)+.175,.080);vec3 q=vec3(normalize(n.xz)*cos(e),sin(e)).xzy;vec3 c=pano(q);c=mix(c,vec3(.22,.31,.38),.55*smoothstep(.02,-.10,n.y)+.12*smoothstep(.30,0.,n.y));c=mix(c,vec3(.19,.27,.33)*(1.-.25*smoothstep(-.08,-.45,n.y)),smoothstep(.0,-.085,n.y));`:`vec3 c=pano(n);{float k=smoothstep(-.030,-.075,n.y);if(k>0.)c=mix(c,panoL(n,${LITE?'3.':'4.'}*k),k);}`)+(K.fire?`{float a=atan(n.x,n.z),y=max(n.y,0.),G=gw(a);vec2 p=n.xz/(y+.20);float s1=fb(p*.85+vec2(uT*.010,-uT*.016)),s2=fb(p*2.1+s1*1.7+vec2(uT*.018,-uT*.022)),s=s1*.6+s2*.4;
  vec3 k=mix(vec3(.007,.006,.006),vec3(.078,.060,.052),smoothstep(.30,.80,s));k*=mix(.45,1.,smoothstep(.55,.05,y));                                   // 하늘을 덮은 연기
  float hz=exp(-y*11.);k+=vec3(.40,.085,.010)*hz*(.05+.95*G*G*G)*(.25+1.0*s2);k+=vec3(.105,.019,.002)*smoothstep(.42,.80,s)*exp(-y*3.0)*G*G;       // 불빛이 연기에 비침
  vec3 sd=normalize(uSun);float m=dot(n,sd);k+=(vec3(1.5,.30,.05)*smoothstep(.99905,.99945,m)+vec3(.26,.06,.01)*exp((m-1.)*160.))*smoothstep(.80,.35,s);         // 연기에 가려 붉어진 해
@@ -126,9 +126,9 @@ ${K.solar?SOL(K.solar):''}void main(){vec3 v=w-cameraPosition;float r=length(v);
  float k=smoothstep(.35,.65,ns(q*.31)*.65+ns(q*1.1+7.)*.35);mat2 M=mat2(.7547,.6561,-.6561,.7547);vec3 t=mix(gs(p,dx,dy),gs(M*p*.93+.37,M*dx*.93,M*dy*.93),k);
  float big=.80+.40*(ns(q*.22+3.)*.6+ns(q*.75)*.4);
  // 땅은 지평선까지 풀밭 한 장: 가까운 땅과 먼 땅이 같은 속도로 움직여 경계선이 없음. 사진은 아주 먼 곳(지평선 바로 아래)에서만, 흐린 색으로 섞고, 지평선 위로 올라가며 서서히 또렷해짐 (또렷한 사진이 갑자기 시작되면 줄처럼 보임)
- vec3 far=panoL(d,${LITE?'4.':'5.'}),low=mix(panoL(normalize(vec3(d.x,-.10,d.z)),${LITE?'6.':'7.'}),panoL(vec3(0.,-.17,-1.)*.986,${LITE?'7.':'8.'}),.6);
+ vec3 far=pano(d),low=mix(panoL(normalize(vec3(d.x,-.10,d.z)),${LITE?'6.':'7.'}),panoL(vec3(0.,-.17,-1.)*.986,${LITE?'7.':'8.'}),.6);
  vec3 c=t/lin(textureLod(tG,vec2(.5),10.).rgb)*low*big*(1.+ws*(.10+.12*wv));
- c=mix(c,far,smoothstep(28.,130.,r));
+ c=mix(c,far,smoothstep(.062,.010,-d.y));      // 먼 땅은 사진 속 들판으로 천천히 넘어감 (흐리게 하지 않음: 뿌연 띠로 보여 거슬린다고 함)
  float s=shade(w);${K.solar?'float ps=solSh(q,uSun);s=max(s,ps);c*=1.-.22*solU(q);':''}c*=1.-s*vec3(.74,.70,.62);
  gl_FragColor=vec4(unt(pow(c,vec3(1.))),1.-smoothstep(250.,400.,dr));`+OUT+'}' }));
   gr.position.y=gy; gr.renderOrder=-9; gr.frustumCulled=false; g.add(gr);

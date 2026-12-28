@@ -42,10 +42,10 @@ const SET = {
   // 산업용: 분무 없음(rear·front 생략) · 바닥 보조 조명
   m400: {
     glb: 'model/m400.glb', word: 'M400', span: 1.22, mid: .235, fly: .46, spinR: .3175, scenes: [['fire','산불 감시'],['solar','태양광 점검']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
-    spots: { tb100: [0,.402,-.075], mani3: [0,.452,.089], zpick_400: [0,.182,.200], m400_prop: [.548,.212,.212] },
+    spots: { tb100: [0,.402,-.075], mani3: [0,.452,.089], zpick_400: [.104,.150,.205], m400_prop: [.548,.212,.212] },
     place: { tb100: {x:.72,y:.17,force:'right'}, mani3: {x:.30,y:.20,force:'left'}, zpick_400: {x:.24,y:.58,force:'left'}, m400_prop: {x:.95,y:.62,force:'right'}, drtk3r: {x:.02,y:.86,force:'left'}, bs100: {x:.94,y:.86,force:'right'} },
     // 젠뮤즈: at = 앞쪽 아래 연결 자리, [모델 파일, 옵션 id, 이름]
-    pay: {at:[0,.2485,.128], list:[['h30t','h30t','H30T','줌 · 열화상 카메라'],['h30','h30_400','H30','줌 카메라'],['l3','l3','L3','라이다 측량'],['l2','l2_400','L2','라이다 측량'],['p1','p1_400','P1','항공 측량 카메라'],['s1','s1_400','S1','조명'],['v1','v1_400','V1','스피커']]},
+    pay: {dgc:'dgc', at:[.104,.2185,.130], list:[['h30t','h30t','H30T','줌 · 열화상 카메라'],['h30','h30_400','H30','줌 카메라'],['l3','l3','L3','라이다 측량'],['l2','l2_400','L2','라이다 측량'],['p1','p1_400','P1','항공 측량 카메라'],['s1','s1_400','S1','조명'],['v1','v1_400','V1','스피커']]},
     lamps: [[0,.207,-.103]], beam: {dir:[0,-1,.10], len:.9, k:.16},
     dim: {x:.49, z0:.38, z1:-.38, h:.478}, dimF: {x:.243, z0:.235, z1:-.230, h:.478}
   }
@@ -85,8 +85,8 @@ body .m3m{position:absolute;z-index:6;left:37px;top:350px;width:168px;padding:8p
 @media (max-width:640px){body .m3m{left:12px;top:150px;width:98px;padding:5px 5px 7px;border-radius:9px}.m3m canvas{height:86px}.m3m span{font-size:10px;margin-top:4px}}
 @media (max-height:760px) and (min-width:641px){body .m3m{width:130px;top:340px}.m3m canvas{height:100px}}
 .m3p{position:absolute;z-index:12;display:flex;flex-direction:column;gap:2px;width:228px;padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(14,14,16,.94);box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}.m3p.on{opacity:1;visibility:visible;transform:none}
-.m3p button{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:0;border-radius:10px;background:none;color:#ececec;font:500 13px/1 inherit;font-family:inherit;text-align:left;cursor:pointer}.m3p b{width:42px;font-weight:700}.m3p span{color:#a4a4a9;font-size:12px}.m3p button:hover{background:rgba(255,255,255,.08)}.m3p button[aria-checked=true]{background:#D4AF37;color:#141414}.m3p button[aria-checked=true] span{color:#3a3010}.m3p button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-@media (max-width:640px){.m3p button{height:42px}}
+.m3p button{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:0;border-radius:10px;background:none;color:#ececec;font:500 13px/1 inherit;font-family:inherit;text-align:left;cursor:pointer}.m3p .sl{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 0 6px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.12)}.m3p .sl button{flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;height:48px}.m3p .sl i{font-style:normal;font-size:12px;color:#a4a4a9}.m3p .sl button[aria-pressed=true]{background:rgba(212,175,55,.16);box-shadow:inset 0 0 0 1px #D4AF37}.m3p .sl button[aria-pressed=true] i{color:#f0cc4e}.m3p b{width:42px;font-weight:700}.m3p span{color:#a4a4a9;font-size:12px}.m3p button:hover{background:rgba(255,255,255,.08)}.m3p button[aria-checked=true]{background:#D4AF37;color:#141414}.m3p button[aria-checked=true] span{color:#3a3010}.m3p button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media (max-width:640px){.m3p button{height:37px}}
 @media print{.m3p,.m3m,.m3s,.m3d,.m3c{display:none!important}}`;
 document.head.appendChild(css);
 
@@ -110,6 +110,7 @@ const V = (a) => new T.Vector3(...a), ease = (a,b,k,dt) => a+(b-a)*(1-Math.exp(-
 class Viewer {
   constructor(L, C) {
     this.L = L; this.C = C; this.ready = false; this.on = false; this.t = 0; this.idle = 9; this.scanT = -1; this.next = .4;
+    this.ps=[0,-1]; this.payG=[null,null]; this.payB=[{},{}]; this.payM={}; this.sl=0;      // 젠뮤즈: 1번·2번 자리
     this.st = {lamp:1, fly:0, s2:0, s4:0, fold:1}; this.cur = {fd:1, lamp:0, open:0, spin:0, fly:0, a:0, b:0, ext:0};
     const box = this.box = document.createElement('div'); box.className = 'm3d';
     const cv = this.cv = document.createElement('canvas'); cv.setAttribute('aria-label', L.name+' 3D 모델. 끌어서 돌려볼 수 있습니다'); cv.dataset.cur = '끌어서 돌리기';
@@ -260,28 +261,30 @@ void main(){float y=pow(v.y,.85),s=N(vec2(v.x*61.+${sh}*9.,y*44.-t*26.),61.)*.30
     for(const h of this.hubs){ const e=h.front?F:B; if(h.r0===undefined) h.r0=h.g; h.g=h.r0+W(h.f-h.r0)*e; h.o.quaternion.copy(h.q0).multiply(q.setFromAxisAngle(Y,h.g)); for(const b of h.b){ b.o.quaternion.setFromAxisAngle(Y,W(b.f)*e).multiply(q.setFromAxisAngle(b.x,b.d*e)); b.o.position.y=b.y+b.up*e; } } }
   // 젠뮤즈 목록: 버튼을 누르면 펼쳐지고, 고르거나 바깥을 누르면 닫힘
   payMenu(open) { let e=this.pm; const btn=this.ctl.querySelector('[data-k=pay]'); if(!e){ e=this.pm=document.createElement('div'); e.className='m3p'; e.setAttribute('role','menu'); e.setAttribute('aria-label','젠뮤즈 고르기');
-      e.innerHTML=[...this.C.pay.list.map((q,i)=>[i,q[2],q[3]]),[-1,'없음','기체만 보기']].map(q=>`<button role="menuitemradio" data-i="${q[0]}"><b>${q[1]}</b><span>${q[2]}</span></button>`).join(''); this.L.el.appendChild(e);
-      e.addEventListener('pointerdown',v=>v.stopPropagation()); e.addEventListener('click',v=>{ const b=v.target.closest('button'); if(!b) return; this.payMenu(false); btn.focus({preventScroll:true}); this.mount(+b.dataset.i); });
+      e.innerHTML='<div class="sl" role="group" aria-label="다는 자리"><button data-n="0"></button><button data-n="1"></button></div>'+[...this.C.pay.list.map((q,i)=>[i,q[2],q[3]]),[-1,'없음','이 자리 비우기']].map(q=>`<button role="menuitemradio" data-i="${q[0]}"><b>${q[1]}</b><span>${q[2]}</span></button>`).join(''); this.L.el.appendChild(e);
+      e.addEventListener('pointerdown',v=>v.stopPropagation()); e.addEventListener('click',v=>{ const b=v.target.closest('button'); if(!b) return; if(b.dataset.n) this.sl=+b.dataset.n; else this.mount(+b.dataset.i); this.payMark(); });      // 고른 뒤에도 열어 두어 다른 자리도 이어서 고를 수 있게 함
       e.addEventListener('wheel',v=>v.stopPropagation(),{passive:true});
       document.addEventListener('pointerdown',v=>{ if(e.classList.contains('on')&&!e.contains(v.target)&&!btn.contains(v.target)) this.payMenu(false); },true);
       document.addEventListener('keydown',v=>{ if(v.key==='Escape'&&e.classList.contains('on')){ v.stopPropagation(); this.payMenu(false); btn.focus({preventScroll:true}); } },true); }
-    open=open??!e.classList.contains('on'); if(open){ for(const b of e.children) b.setAttribute('aria-checked',+b.dataset.i===(this.pi??-1)); const q=btn.getBoundingClientRect(), L=this.L.el.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight, up=q.bottom+h+16>innerHeight; e.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,q.left+q.width/2-w/2))-L.left)+'px'; e.style.top=Math.round((up?Math.max(8,q.top-h-8):q.bottom+8)-L.top)+'px'; }
+    open=open??!e.classList.contains('on'); if(open){ this.payMark(); const q=btn.getBoundingClientRect(), L=this.L.el.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight, up=q.bottom+h+16>innerHeight; e.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,q.left+q.width/2-w/2))-L.left)+'px'; e.style.top=Math.round((up?Math.max(8,q.top-h-8):q.bottom+8)-L.top)+'px'; }
     e.classList.toggle('on',open); e.inert=!open; btn.setAttribute('aria-expanded',open); }
+  payMark() { const e=this.pm, n=this.sl||0; for(const b of e.querySelectorAll('[data-i]')) b.setAttribute('aria-checked',+b.dataset.i===this.ps[n]); for(const b of e.querySelectorAll('[data-n]')){ const m=+b.dataset.n, q=this.C.pay.list[this.ps[m]]; b.setAttribute('aria-pressed',m===n); b.innerHTML=`${m+1}번 자리<i>${q?q[2]:'비어 있음'}</i>`; } }
   // 젠뮤즈 바꿔 달기 (i = 목록 순서, -1 = 떼기). 처음 고를 때만 내려받음
-  async mount(i) { const C=this.C.pay; this.pi=i; this.sync(); const q=C.list[i], B=this.payB=this.payB||{}; let G=null;
-    if(q){ if(!B[q[0]]){ try{ const g=await new Promise((ok,no)=>this.ld.load('model/z_'+q[0]+'.glb'+VER,ok,undefined,no)); G=g.scene; G.position.set(...C.at); G.traverse(o=>{ if(o.isMesh){ o.castShadow=!/로고|글씨|렌즈|창|빨강/.test(o.material.name||''); o.receiveShadow=true; const m=o.material; if(!m.userData.z){ m.userData.z=1; this.scanMat(m); } } if(o.name==='팬축') G.userData.pan=o; if(o.name==='틸트축') G.userData.tilt=o; }); B[q[0]]=G; this.D.add(G); }catch(e){ console.error(e); } } G=B[q[0]]; }
-    if(this.pi!==i) { if(G) G.visible=false; return; } for(const k in B) B[k].visible=B[k]===G; this.payG=G; this.key.shadow.needsUpdate=true; if(this.W) this.W.light.shadow.needsUpdate=true; }
-  // 짐벌: 배경에서 정한 곳을 바라보며 천천히 훑음
-  gimbal(t,dt) { const G=this.payG; if(!G||!G.visible||!G.userData.tilt) return; const u=G.userData, W=this.W, k=this.C.pay.list[this.pi]?.[0]; let y=.30*Math.sin(t*.38), x=.10+.12*Math.sin(t*.27+1);
+  async mount(i,n=this.sl||0) { const C=this.C.pay; this.sl=n; this.ps[n]=i; this.sync(); const q=C.list[i], B=this.payB[n], load=f=>this.ld.loadAsync('model/z_'+f+'.glb'+VER).then(g=>{ g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=!/로고|글씨|렌즈|창|은색|빨강|노랑|뎀퍼/.test(o.material.name||''); o.receiveShadow=true; const m=o.material; if(!m.userData.z){ m.userData.z=1; this.scanMat(m); } } }); return g.scene; });
+    if(q){ try{ if(!this.dgc) this.dgc=load(C.dgc).then(g=>{ this.D.add(g); this.dg=g; return g; }); await this.dgc; }catch(e){ console.error(e); this.dgc=null; }      // 듀얼 짐벌 커넥터: 젠뮤즈를 다는 받침
+      try{ const m=await (this.payM[q[0]]||(this.payM[q[0]]=load(q[0]))); if(!B[q[0]]){ const G=m.clone(); G.position.set(n?-C.at[0]:C.at[0],C.at[1],C.at[2]); G.traverse(o=>{ if(o.name==='팬축') G.userData.pan=o; if(o.name==='틸트축') G.userData.tilt=o; }); G.visible=false; B[q[0]]=G; this.D.add(G); } }catch(e){ console.error(e); delete this.payM[q[0]]; } }
+    if(this.ps[n]!==i) return; for(const k in B) B[k].visible=!!q&&k===q[0]; this.payG[n]=q?B[q[0]]:null; if(this.dg) this.dg.visible=this.ps.some(x=>x>=0); this.key.shadow.needsUpdate=true; if(this.W) this.W.light.shadow.needsUpdate=true; }
+  // 짐벌: 배경에서 정한 곳을 바라보며 천천히 훑음 (두 대는 같이 움직여 서로 부딪히지 않음)
+  gimbal(t,dt) { const W=this.W, two=this.payG[0]&&this.payG[1]; for(const [n,G] of this.payG.entries()){ if(!G||!G.visible||!G.userData.tilt) continue; const u=G.userData, k=this.C.pay.list[this.ps[n]]?.[0]; let y=.30*Math.sin(t*.38), x=.10+.12*Math.sin(t*.27+1);
     if(W?.K.look){ const L=W.K.look; y=Math.atan2(L[0],L[2])-this.D.rotation.y+.20*Math.sin(t*.30); x=Math.atan2(-L[1],Math.hypot(L[0],L[2]))+.05*Math.sin(t*.43); } else if(W?.K.tilt){ y=.05*Math.sin(t*.5); x=W.K.tilt; }
-    if(k==='v1'){ y=0; x=Math.max(.15,x); } if(this.cur.fd>.5){ y*=.4; } u.y=ease(u.y||0,y,2.2,dt); u.x=ease(u.x||0,x,2.2,dt); u.pan.rotation.y=u.y; u.tilt.rotation.x=u.x-(W?this.D.rotation.x:0); }
+    if(k==='v1'){ y=0; x=Math.max(.15,Math.min(.6,x)); } if(two) y=Math.max(-.38,Math.min(.38,y)); if(this.cur.fd>.5) y*=.4; u.y=ease(u.y||0,y,2.2,dt); u.x=ease(u.x||0,x,2.2,dt); u.pan.rotation.y=u.y; u.tilt.rotation.x=u.x-(W?this.D.rotation.x:0); } }
   ez(x) { return x*x*(3-2*x); }
   zoom() { const f=this.C.near&&!this.W?1-this.C.near*this.ez(this.cur.fd||0):1; return f*(1+.16*this.cur.fly)*(this.W?this.W.K.zoom/1.16*(this.C.wz||1):1); }
   set(k,v) { const s=this.st; s[k]=v?1:0;
     if(k==='s4'&&v) s.s2=0; if(k==='s2'&&v) s.s4=0; if((k==='s2'||k==='s4')&&v) s.fly=1; if(k==='fly'&&!v) s.s2=s.s4=0; if(k==='fold'&&v) s.fly=s.s2=s.s4=0; else if(v&&(k==='fly'||k==='s2'||k==='s4')) s.fold=0; this.sync(); }
   sync() { for(const b of this.pick?.children||[]) b.setAttribute('aria-pressed',b.dataset.s===SCN); const f=this.ctl.children[1]; if(f) f.textContent=SCN==='field'||SCN==='solar'?'자동 비행':SCN==='mount'?'비탈 비행':'비행'; const fb=this.ctl.children[0]; if(fb) fb.style.display=SCN==='studio'?'':'none'; if(f) f.style.display=SCN==='fire'?'none':'';   // 산불 감시는 제자리 비행이라 비행 버튼이 필요 없음
    
-    if(this.C.pay){ const q=this.C.pay.list[this.pi??0], e=this.ctl.querySelector('[data-k=pay]'); e.textContent=(this.pi===-1?'젠뮤즈 없음':(innerWidth<380?'':'젠뮤즈 ')+q[2])+' ▾'; }
+    if(this.C.pay){ const L=this.ps.filter(i=>i>=0).map(i=>this.C.pay.list[i][2]), e=this.ctl.querySelector('[data-k=pay]'); e.textContent=(!L.length?'젠뮤즈 없음':(L.length>1&&innerWidth<640||innerWidth<380?'':'젠뮤즈 ')+L.join('+'))+' ▾'; }
     for(const b of this.ctl.children) if(b.dataset.k!=='pay') b.setAttribute('aria-pressed',b.dataset.k==='auto'?AUTO:b.dataset.k==='fold'?!this.st.fold:!!this.st[b.dataset.k]); }
   // 질감: 잔 알갱이(높이 m, 크기 m) · 넓은 울퉁불퉁 · 광택 얼룩 · 색 얼룩 · 섬유/잔흠집
   detail(m) { const K=SURF.find(k=>k[0].test(m.name)); if(!K) return; m.userData.K=K; if(m.normalMap&&K[8]) m.normalScale.setScalar(K[8]); if(K[7]!=null) m.roughness=K[7]; }
