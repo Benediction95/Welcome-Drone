@@ -380,7 +380,7 @@ body.qdock #next{right:calc(var(--qpw) + var(--pad) + 6px)}
 /* FULLSCREEN */
 .info,.counter,.prog,.pageTag,.mark,nav .right,.arw{transition:clip-path .75s var(--ease)}
 .hint{transition:transform 1s var(--ease)}
-body.fs #layers{transform:scale(1.14)}
+body.fs:not(.m3cur) #layers{transform:scale(1.14)}
 body.fs .info,body.fs .mark{clip-path:inset(100% 0 0 0)}
 body.fs .counter,body.fs .prog,body.fs .pageTag{clip-path:inset(0 0 100% 0)}
 body.fs nav .right{clip-path:inset(0 0 0 100%)}
@@ -1114,7 +1114,7 @@ else{
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="m3d.js?v=2026122821"></script>
+<script type="module" src="m3d.js?v=2026122822"></script>
 <script src="ver.js"></script>
 </body>
 </html>
