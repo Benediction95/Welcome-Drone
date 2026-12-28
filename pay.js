@@ -8,6 +8,7 @@ const ROLE = {      // [버튼 이름, 볼 수 있는 배경, 견적 품목 id].
   l3: ['L3 라이다 스캔', ['studio','survey','solar','plant'], 'l3'], l2: ['L2 라이다 스캔', ['studio','survey','solar','plant'], 'l2_400'], p1: ['P1 촬영 및 측량', ['survey','solar','plant'], 'p1_400'],
   s1: ['S1 조명 비추기', ['studio','rescue','solar','fire','survey','plant'], 's1_400'], v1: ['V1 안내 방송', ['studio','rescue','fire','solar','survey','plant'], 'v1_400'] };
 const ASK = [['rescue','구조자 수색'],['plant','발전소 점검'],['solar','태양광 점검'],['survey','지형 측량']];
+const VOICE = {};      // 안내 방송 음성 파일 자리: { studio:'snd/studio.mp3', rescue:…, fire:…, solar:…, plant:…, survey:… } — 비어 있으면 소리 없음
 const SAY = { rescue:'구조대입니다. 제 목소리가 들리시면 손을 흔들어 주세요. 지금 바로 구조하러 가겠습니다.', studio:'안녕하세요, 웰컴드론입니다. 지금 들으시는 소리는 Zenmuse V1 스피커입니다.', plant:'발전소 점검 비행 중입니다. 작업자는 안전선 밖으로 이동해 주세요.', fire:'산불이 발생했습니다. 지금 바로 안전한 곳으로 대피해 주세요.', solar:'이곳은 태양광 발전 시설입니다. 관계자 외 출입을 금지합니다.', survey:'드론 측량 작업 중입니다. 작업 구역 밖으로 이동해 주세요.' };
 const CAM=k=>k==='h30t'||k==='h30', ease=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 
@@ -88,7 +89,7 @@ vec3 k=vec3(texture2D(tDiffuse,u-o*.94).r,texture2D(tDiffuse,u-o).g,texture2D(tD
       this.on.add(k); this.last=k; if(CAM(k)){ this.mode=k==='h30t'?'heat':'zoom'; this.pv='cam'; } if(k==='l3'||k==='l2'||k==='p1') this.pv='scan'; if(k==='v1') this.speak(true); }
     if(!this.on.has('v1')) this.speak(false); this.sync(); }
   sayOf() { const k=this.v.want(); return k==='studio'&&this.v.C.pay.fix?SAY.studio.replace('Zenmuse V1','DJI AS1'):SAY[k]||SAY.fire; }
-  speak(on) { const s=window.speechSynthesis; if(!s) return; s.cancel(); if(on){ const u=new SpeechSynthesisUtterance(this.sayOf()); u.lang='ko-KR'; u.rate=.95; u.volume=.7; s.speak(u); } }
+  speak(on) { if(this.snd){ this.snd.pause(); this.snd=null; } const f=on&&VOICE[this.v.want()]; if(f){ this.snd=new Audio(f); this.snd.volume=.8; this.snd.play().catch(()=>{}); } }
   sync() { const H=this.have(), sc=this.v.want(); if(this.ak&&(sc!=='studio'||!H.includes(this.ak))) this.askFor(null); for(const k of [...this.on]) if(!H.includes(k)||!ROLE[k][1].includes(sc)){ this.on.delete(k); if(k==='v1') this.speak(false); }
     if(this.hk!==H.join()){ this.hk=H.join(); this.bar.innerHTML=H.map(k=>`<button data-r="${k}">${this.lab(k)}</button>`).join(''); } for(const b of this.bar.children){ const no=sc!=='studio'&&!ROLE[b.dataset.r][1].includes(sc); b.disabled=no; b.title=no?'지형 측량·태양광·발전소 배경에서 쓸 수 있어요':''; } this.bar.classList.toggle('on',H.length>0);
     { const two=this.v.C.pay.fix>1, c=two&&sc==='survey'?'p1':sc==='rescue'||this.v.C.pay.fix&&(sc==='solar'||sc==='fire')?H.find(CAM)||'':''; if(c!==this.au){ this.au=c; if(c&&!this.on.has(c)&&(two||!this.cam)){ if(two){ this.on.delete('p1'); this.on.delete('h30'); } this.on.add(c); this.last=c; this.pv=c==='p1'?'scan':'cam'; if(c!=='p1') this.mode=c==='h30t'?'heat':'zoom'; } } }      // 구조자 수색: 카메라를 달면 바로 켜짐
