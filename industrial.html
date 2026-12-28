@@ -643,6 +643,7 @@ function layout(){
       const relTop=c.y0-dy, relX = isL ? (c.x1-dx) : (c.x0-dx);
       tag.style.marginLeft=''; tag.style.top=relTop+'px';
       tag.style.left = isL ? (relX-tw)+'px' : relX+'px'; tag.style.right='';
+      tag.bx=isL?relX-tw:relX; tag.by=relTop;   // 3D 화면이 카드 자리를 다시 계산할 때 쓰는 원래 값 (style 은 기체를 따라 계속 바뀜)
       // elbow leader: out, diagonal, out
       const ey=relTop+31, sx=isL?-1:1, run=Math.abs(relX), a1=Math.min(18,run*.2), diag=Math.max(0,Math.min(Math.abs(ey), run-a1-24));
       s.querySelector('.legs path').setAttribute('d',`M${sx*7},0 H${sx*(7+a1)} L${sx*(7+a1+diag)},${ey} H${sx*run}`);
@@ -1113,7 +1114,7 @@ else{
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="m3d.js?v=2026122813"></script>
+<script type="module" src="m3d.js?v=2026122814"></script>
 <script src="ver.js"></script>
 </body>
 </html>
