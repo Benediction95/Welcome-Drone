@@ -117,7 +117,7 @@ vec3 k=vec3(texture2D(tDiffuse,u-o*.94).r,texture2D(tDiffuse,u-o).g,texture2D(tD
     this.navl(t); this.wave(t);
     // 지도 촬영: 줄마다 정해진 칸을 지나면 한 장씩 찍음
     const p1=on.has('p1'); fx.w=ease(fx.w,p1?1:0,2.5,dt); if(W.map){ const M=W.map, P=W.P; U.uPf.value.z+=dt; if(P.lap!==this.lap||(p1&&!this.p1)){ this.lap=P.lap; M.data.fill(0); M.tex.needsUpdate=true; this.seen=0; } this.p1=p1;
-      if(p1){ const c=M.cell(P.x,P.z); if(c&&!M.data[c[2]*4]){ M.data[c[2]*4]=255; M.tex.needsUpdate=true; this.seen++; U.uPf.value.set(c[0],c[1],0); } } }
+      if(p1){ for(const c of M.cells(P.x,P.z)) if(!M.data[c[2]*4]){ M.data[c[2]*4]=255; M.tex.needsUpdate=true; this.seen++; U.uPf.value.set(c[0],c[1],0); } } }
     const em=this.cd.querySelector('em:not(.f)'); if(em){ const x=`촬영 ${this.seen} / ${W.map?.n||0}장`; if(em.textContent!==x) em.textContent=x; } }
   // 구조자 수색: 카메라 창에 사람이 들어오면 네모로 표시하고 센다
   seek(W) { const V=this.fq||(this.fq=new T.Vector3()), M=W.men; if(!this.bx) this.bx=[0,1,2].map(()=>{ const e=document.createElement('span'); e.className='fb'; e.innerHTML='<i>사람 발견</i>'; this.vw.appendChild(e); return e; }); if(!this.fnd) this.fnd=new Set(); if(W.P.lap!==this.fl){ this.fl=W.P.lap; this.fnd.clear(); }
