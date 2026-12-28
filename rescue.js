@@ -1,6 +1,6 @@
 /* 구조자 수색 배경(산업용)의 조난자 세 명: 손 흔드는 사람, 앉아 있는 사람, 쓰러진 사람 + 주황색 천막과 배낭.
    점마다 색(co)·온도(ht)·흔드는 팔(wv: 0 이면 가만히)을 담아 photo.js 의 셰이더 하나로 그림. 좌표는 미터 */
-export const MEN=[[25,4,2.4,'sit'],[42,-24,.7,'lie'],[2,-56,-2.2,'wave']], TENT=[21.6,2.2];      // 가로, 세로, 보는 방향, 자세
+export const MEN=[[34,46,2.4,'sit'],[45,2,.7,'lie'],[6,-84,-2.2,'wave']], TENT=[30.6,44.2];      // 가로, 세로, 보는 방향, 자세
 export function makePeople(hAt,LITE) {
   const po=[],no=[],co=[],ht=[],wv=[],ix=[], n=LITE?7:12, m=LITE?3:5;
   const nz=a=>{ const l=Math.hypot(...a)||1; return a.map(q=>q/l); }, X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];

@@ -269,7 +269,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     if(no&&this.C.pay){ const q=$('#bag')?.getBoundingClientRect(), r=q&&q.width&&q.left<innerWidth-40?q.left:innerWidth; e.style.left='auto'; e.style.right=Math.round(this.L.el.getBoundingClientRect().right-r+24)+'px'; e.style.top='200px'; } }   // 산업용: 목록이 길어 왼쪽에 자리가 없으면 견적함 옆으로
   map(W) {                                   // 자동 비행 경로: 노란 지그재그, 뿌린 자리, 현재 위치
     const P=W.P, X=W.RT.X, Z=W.RT.Zl, Z0=W.RT.z0, Z1=W.RT.z1; let e=this.mp; if(!e){ e=this.mp=document.createElement('div'); e.className='m3m'; e.setAttribute('aria-hidden','true'); e.innerHTML='<canvas></canvas><span>자동 비행 경로</span>'; this.L.el.appendChild(e); this.mc=e.firstChild; this.pt=[]; this.lap=P.lap; this.mpos(); }
-    if(!e.classList.contains('on')) e.classList.add('on');
+    if(!e.classList.contains('on')) e.classList.add('on'); { const n=W.men?.length, x=!n?'자동 비행 경로':this.role?.cam?`찾은 사람 ${this.role.fnd?.size||0} / ${n}`:'H30T를 달면 구조자를 찾아요'; if(this.mt!==x) e.lastChild.textContent=this.mt=x; }
     if(P.lap!==this.lap){ this.lap=P.lap; this.pt=[]; } const l=this.pt[this.pt.length-1]; if(this.C.rear?this.emOn.r:P.run&&this.st.fly){ if(l?.on){ l.a=Math.min(l.a,P.s); l.b=Math.max(l.b,P.s); } else this.pt.push({a:P.s,b:P.s,on:true}); } else if(l) l.on=false;
     if((this.mn=(this.mn||0)+1)%3) return; const c=this.mc, w=c.clientWidth, h=c.clientHeight, d=Math.min(2,devicePixelRatio||1); if(!w) return; if(c.width!==Math.round(w*d)){ c.width=Math.round(w*d); c.height=Math.round(h*d); }
     const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h); const m=15, sx=x=>w-m-(x-X[0])/(X[X.length-1]-X[0])*(w-2*m), sy=z=>h-m+3-(z-Z0)/(Z1-Z0)*(h-2*m+4), lw=(sx(X[0])-sx(X[1]));
