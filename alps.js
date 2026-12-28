@@ -6,7 +6,7 @@ const n2=(x,y)=>{ const i=F(x), j=F(y); let f=x-i, g=y-j; f=f*f*(3-2*f); g=g*g*(
 // 능선처럼 날이 선 무늬 (0~1)
 const rg=(x,y,o)=>{ let a=.5,s=0,t=0,w=1; for(let k=0;k<o;k++){ let v=1-Math.abs(2*n2(x,y)-1); v*=v; s+=a*v*w; t+=a; w=C(v*1.6,.25,1); a*=.5; const q=1.6*x+1.2*y; y=-1.2*x+1.6*y+3.1; x=q; } return s/t; };
 export const bx=z=>9*Math.sin(z*.036+.4)+5*Math.sin(z*.083+1.2);                     // 계곡물이 지나는 자리
-const db=(x,z)=>{ const d=(bx(z+.5)-bx(z-.5)); return (x-bx(z))/Math.sqrt(1+d*d); };
+export const db=(x,z)=>{ const d=(bx(z+.5)-bx(z-.5)); return (x-bx(z))/Math.sqrt(1+d*d); };
 let KEEP=[];
 function raw(x,z) { const b=db(x,z), d=Math.abs(b), r=Math.hypot(x,z), R=rg(x*.0125+3.3,z*.0125+1.7,r<200?5:4), L=rg(x*.0042+7.1,z*.0042+2.6,4);
   let h=S(2,62,d)*(12+42*R)+(fb(x*.055+2,z*.055+5,4)-.5)*9*S(5,26,d)+(fb(x*.2,z*.2,3)-.5)*1.5*S(1.5,9,d);
