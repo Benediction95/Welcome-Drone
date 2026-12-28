@@ -43,7 +43,7 @@ const SET = {
   m400: {
     glb: 'model/m400.glb', word: 'M400', span: 1.22, mid: .235, fly: .46, spinR: .3175, scenes: [['fire','산불 감시'],['solar','태양광 점검']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
     spots: { tb100: [0,.402,-.075], mani3: [0,.452,.089], zpick_400: [.104,.150,.205], m400_prop: [.548,.212,.212] },
-    place: { tb100: {x:.72,y:.17,force:'right'}, mani3: {x:.30,y:.20,force:'left'}, zpick_400: {x:.24,y:.58,force:'left'}, m400_prop: {x:.95,y:.62,force:'right'}, drtk3r: {x:.02,y:.86,force:'left'}, bs100: {x:.94,y:.86,force:'right'} },
+    place: { tb100: {x:.72,y:.17,force:'right'}, mani3: {x:.30,y:.20,force:'left'}, zpick_400: {x:.24,y:.58,force:'left'}, m400_prop: {x:.95,y:.62,force:'right'}, drtk3r: {x:.94,y:.74,force:'right'}, bs100: {x:.94,y:.86,force:'right'} },
     // 젠뮤즈: at = 앞쪽 아래 연결 자리, [모델 파일, 옵션 id, 이름]
     pay: {dgc:'dgc', at:[.104,.2185,.130], list:[['h30t','h30t','H30T','줌 · 열화상 카메라'],['h30','h30_400','H30','줌 카메라'],['l3','l3','L3','라이다 측량'],['l2','l2_400','L2','라이다 측량'],['p1','p1_400','P1','항공 측량 카메라'],['s1','s1_400','S1','조명'],['v1','v1_400','V1','스피커']]},
     lamps: [[0,.207,-.103]], beam: {dir:[0,-1,.10], len:.9, k:.16},
@@ -149,13 +149,15 @@ class Viewer {
     this.em={r:[-99,-99,-99,-99],f:[-99,-99,-99,-99]}; this.emOn={r:false,f:false}; const NS = LITE?72:190, tx = new T.TextureLoader().load('model/d_smoke.webp'+VER); this.smoke={lt:{value:new T.Vector3(.62,.62,.60)},gd:{value:new T.Vector2(0,0)},vz:{value:new T.Vector2()},wy:{value:0},fa:{value:.84},t:{value:0},al:{value:LITE?.20:.115},ln:{value:1.8},rm:{value:.50},sd:{value:0}};   // sd = 바닥에 닿은 뒤 옆으로 퍼지는 정도 (0 = 보통, -1 = 퍼지지 않고 그 자리로 스며듦)
     const fg=new T.PlaneGeometry(1,1,10,LITE?40:72);
     // 물줄기가 지나가는 길 (q = 나온 뒤 흐른 정도 0~1, g = 방향, rad = 중심에서 바깥쪽): 물막과 물방울이 같은 길을 씀
-    const PATH=`uniform float t,fa,ln,rm,wy,sd,al;uniform vec2 vz,gd;uniform vec4 em;uniform vec3 lt;
-vec3 way(float q,float g,float rad){float dn=min(1.,pow(q/.50,1.22)),sp=smoothstep(.42,1.,q),ou=1.-exp(-q*15.),R=.015+rm*rad*ou*(1.-.20*smoothstep(.10,.42,q));
+    const UNI=`uniform float t,fa,ln,rm,wy,sd,al;uniform vec2 vz,gd;uniform vec4 em;uniform vec3 lt;
+`, WAY=`vec3 way(float q,float g,float rad){float dn=min(1.,pow(q/.50,1.22)),sp=smoothstep(.42,1.,q),ou=1.-exp(-q*15.),R=.015+rm*rad*ou*(1.-.20*smoothstep(.10,.42,q));
  vec3 p=vec3(cos(g)*R,-fa*dn-rm*.30*rad*rad*ou*(1.-dn),sin(g)*R);p.xz-=vz*(dn*sqrt(dn)+sp*.35*(1.+min(sd,0.)));vec4 w=modelMatrix*vec4(p,1.);float rt=.95/ln,g2=-wy*q/rt*.8;w.xz=vec2(w.x*cos(g2)+w.z*sin(g2),-w.x*sin(g2)+w.z*cos(g2));
  w.xz+=vec2(cos(g),sin(g))*sp*(.25+.85*rad)*(.55+.45*fa)*(1.+sd);w.y=max(w.y,gd.x+gd.y*w.z+.06+.10*rad);return w.xyz;}
-float open(float q){float bt=t-q*ln/.95;return max(smoothstep(em.x-.02,em.x+.10,bt)*(1.-smoothstep(em.y-.10,em.y+.02,bt)),smoothstep(em.z-.02,em.z+.10,bt)*(1.-smoothstep(em.w-.10,em.w+.02,bt)));}
+`, OPEN=`float open(float q){float bt=t-q*ln/.95;return max(smoothstep(em.x-.02,em.x+.10,bt)*(1.-smoothstep(em.y-.10,em.y+.02,bt)),smoothstep(em.z-.02,em.z+.10,bt)*(1.-smoothstep(em.w-.10,em.w+.02,bt)));}
+`, PATH=UNI+WAY+OPEN;
+    const BOX=`void box(out vec3 a,out vec3 b){float m=rm*1.25+.05;a=vec3(-m,-fa*1.02,-m)-vec3(max(vz.x,0.),0.,max(vz.y,0.));b=vec3(m,.02,m)-vec3(min(vz.x,0.),0.,min(vz.y,0.));float y=abs(wy)*ln*.45;a.xz-=y;b.xz+=y;}
 `;
-    const cg=new T.PlaneGeometry(1,1,LITE?28:44,LITE?22:34), ND=LITE?1500:6000, dg=new T.InstancedBufferGeometry(), dr=new Float32Array(ND*4); for(let i=0;i<ND*4;i++) dr[i]=Math.random();
+    const vg=new T.BoxGeometry(1,1,1), ND=LITE?1500:6000, dg=new T.InstancedBufferGeometry(), dr=new Float32Array(ND*4); for(let i=0;i<ND*4;i++) dr[i]=Math.random();
     dg.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,-1,1,0,1,1,0],3)); dg.setIndex([0,1,2,1,3,2]); dg.setAttribute('r',new T.InstancedBufferAttribute(dr,4)); dg.instanceCount=ND;
     const mk = em=>{ const g=new T.InstancedBufferGeometry(), r=new Float32Array(NS*4), r2=new Float32Array(NS*4); for(let i=0;i<NS*4;i++){ r[i]=Math.random(); r2[i]=Math.random(); } for(let i=0;i<NS;i++) r[i*4]=(i+Math.random())/NS;
       g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3)); g.setIndex([0,1,2,1,3,2]); g.setAttribute('r',new T.InstancedBufferAttribute(r,4)); g.setAttribute('k',new T.InstancedBufferAttribute(r2,4)); g.instanceCount=NS;
@@ -179,14 +181,19 @@ float N(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float x=mod(i
 void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.0-(1.-r)*.6,0.,1.)),z=.55*N(vec2(v.y*46.,r*2.2-t*5.),46.)+.45*N(vec2(v.y*17.,r*1.6-t*3.6),17.);float ed=1.-smoothstep(.10+.62*z,.42+.58*z,r);
  float g=1.-abs(dot(normalize(n),normalize(e)));float A=min(.85,a*ed*smoothstep(.0,.035,r)*(.62*exp(-r*4.)+.10)*(.18+1.1*z*z)*(.80-.30*g));if(!(A>=.004))discard;gl_FragColor=vec4(lt*(1.10-.18*r),A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));
       f.frustumCulled=false; f.renderOrder=6; p.add(f);
-      // 물막: 노즐에서 바닥까지 이어지는 얇은 막 세 겹. 가는 결이 아래로 흘러 덩어리 없이 고르게 뿌려지는 느낌
-      for(const [ra,sh] of LITE?[[.35,.3],[.68,.5],[1.,.7]]:[[.22,.1],[.42,.25],[.62,.4],[.82,.6],[1.02,.8]]){ const c=new T.Mesh(cg,new T.ShaderMaterial({transparent:true,depthWrite:false,side:2,uniforms:{...this.smoke,em:m.uniforms.em},
-        vertexShader:PATH+`varying vec2 v;varying vec3 n,e;varying float a;void main(){v=uv;float q=uv.y*.94,g=uv.x*6.28318;vec3 w=way(q,g,${ra.toFixed(2)}),x=way(q,g+.05,${ra.toFixed(2)})-w,y=way(q+.01,g,${ra.toFixed(2)})-w;n=mat3(viewMatrix)*normalize(cross(x,y)+vec3(1e-6));vec4 c=viewMatrix*vec4(w,1.);e=-c.xyz;
-a=open(q)*smoothstep(.0,.045,q)*mix(1.-smoothstep(.55,.94,q),1.-smoothstep(.40,.60,q),clamp(-sd,0.,1.))*mix(1.,.34,smoothstep(.03,.45,q));gl_Position=projectionMatrix*c;}`,
-        fragmentShader:`uniform float t,al;uniform vec3 lt;varying vec2 v;varying vec3 n,e;varying float a;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
-float N(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float x=mod(i.x,w),y=mod(i.x+1.,w);return mix(mix(h(vec2(x,i.y)),h(vec2(y,i.y)),f.x),mix(h(vec2(x,i.y+1.)),h(vec2(y,i.y+1.)),f.x),f.y);}
-void main(){float y=pow(v.y,.85),s=N(vec2(v.x*61.+${sh}*9.,y*44.-t*26.),61.)*.30+N(vec2(v.x*29.,y*21.-t*13.+${sh}*5.),29.)*.35+N(vec2(v.x*11.,y*8.-t*5.+${sh}*3.),11.)*.35;
- float k=mix(.5,smoothstep(.15,.85,s),smoothstep(.04,.25,v.y)),f=abs(dot(normalize(n),normalize(e)));float A=a*(.62+.38*k)*smoothstep(0.,.95,f)*${LITE?'.115':'.062'};if(!(A>=.003))discard;gl_FragColor=vec4(lt*(1.02+.16*k),A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); c.frustumCulled=false; c.renderOrder=5; p.add(c); }
+      // 안개 몸통: 막을 겹치지 않고 속이 찬 안개를 시선 방향으로 조금씩 더해 그림 (면이나 테두리가 생기지 않음). way() 의 길을 거꾸로 풀어 점마다 짙기를 구함
+      const c=new T.Mesh(vg,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,uniforms:{...this.smoke,em:m.uniforms.em},
+        vertexShader:`uniform float fa,rm,wy,ln;uniform vec2 vz;`+BOX+`varying vec3 w;varying mat4 mi;void main(){vec3 a,b;box(a,b);vec4 p=modelMatrix*vec4(mix(a,b,position+.5),1.);w=p.xyz;mi=inverse(modelMatrix);gl_Position=projectionMatrix*viewMatrix*p;}`,
+        fragmentShader:UNI+OPEN+BOX+`uniform mat4 projectionMatrix;varying vec3 w;varying mat4 mi;
+float h1(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float N(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);return mix(mix(mix(h1(i),h1(i+e.yxx),f.x),mix(h1(i+e.xyx),h1(i+e.yyx),f.x),f.y),mix(mix(h1(i+e.xxy),h1(i+e.yxy),f.x),mix(h1(i+e.xyy),h1(i+e.yyy),f.x),f.y),f.z);}
+float den(vec3 W){vec3 p=(mi*vec4(W,1.)).xyz;float H=clamp(-p.y/fa,0.,1.),q=.5*pow(H,.82),a2=wy*q*ln/.95*.8,C=cos(a2),S=sin(a2);W.xz=vec2(W.x*C+W.z*S,-W.x*S+W.z*C);p=(mi*vec4(W,1.)).xyz;p.xz+=vz*H*sqrt(H);
+ float r=length(p.xz),R0=.02+rm*(1.-exp(-q*15.)),k=r/max(R0,rm*.35);H=(-p.y-rm*.30*k*k*(1.-H))/fa;if(H<=0.)return 0.;H=min(H,1.);q=.5*pow(H,.82);float R=.02+rm*(1.-exp(-q*15.))*(1.-.20*smoothstep(.10,.42,q)),u=r/R,d=max(0.,1.-u*u/1.5);
+ float fl=W.y-gd.x-gd.y*W.z,z=N(vec3(p.xz/R*4.2,H*3.2*fa-t*3.4));${LITE?'':'z=z*.55+.45*N(vec3(p.xz/R*10.+7.,H*7.*fa-t*7.));'}
+ return d*d*open(q)*mix(1.,.40,smoothstep(.03,.40,q))*(1.-smoothstep(.55,1.,H))*smoothstep(.0,.40,fl)*mix(1.,.10+1.8*z*z*1.55,smoothstep(.02,.16,q))/(R+.05);}
+void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition),l=(mi*vec4(D,0.)).xyz,a,b;box(a,b);vec3 A=(a-o)/l,B=(b-o)/l,lo=min(A,B),hi=max(A,B);float n=max(max(max(lo.x,lo.y),lo.z),0.),x=min(min(hi.x,hi.y),hi.z);if(x<=n)discard;
+ float st=(x-n)/${LITE?'14.':'20.'},j=${LITE?'.5+.7*(h1(vec3(gl_FragCoord.xy*1.7,fract(t)*61.))-.5)':'fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))'},s=0.,m=0.;for(int i=0;i<${LITE?14:20};i++){float T=n+(float(i)+j)*st,d=den(cameraPosition+D*T);s+=d;m+=d*T;}
+ float K=(1.-exp(-s*st*.52))+(j-.5)*.006;if(!(K>=.004))discard;vec4 c=projectionMatrix*viewMatrix*vec4(cameraPosition+D*(m/s),1.);gl_FragDepth=clamp(c.z/c.w*.5+.5,0.,1.);gl_FragColor=vec4(lt*1.08,K);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); c.frustumCulled=false; c.renderOrder=5; p.add(c);
       // 물방울: 떨어지는 방향으로 짧게 그어지는 가는 줄
       const d=new T.Mesh(dg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...this.smoke,em:m.uniforms.em},
         vertexShader:PATH+`attribute vec4 r;varying float a,x;void main(){float q=fract(r.x+t*.95/ln*(.92+.16*r.w)),g=r.y*6.2832,ra=mix(.05,1.12,sqrt(r.z));vec3 w=way(q,g,ra),z=way(q+.0015,g,ra);vec4 A=viewMatrix*vec4(w,1.),B=viewMatrix*vec4(z,1.);vec2 d=B.xy-A.xy;float l=max(length(d),1e-4);d/=l;float wd=max(.0026,-A.z*.00065)*(.6+.8*r.w);
@@ -211,7 +218,7 @@ void main(){float y=pow(v.y,.85),s=N(vec2(v.x*61.+${sh}*9.,y*44.-t*26.),61.)*.30
   }
   dimSet(i){ this.di=i; this.L.el.classList.toggle('folded',!!i); this.dimG.forEach((q,n)=>q.l.visible=n===i); this.dm=this.dimG[i].d; for(const q of this.dl){ q.p=q.P[i][0]; q.e.innerHTML=`${q.k} ${q.P[i][1]}<i> mm</i>`; q.hw=0; }
   }
-  post() { if(LITE) return; const c=this.comp=new EffectComposer(this.R,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4})); c.addPass(new RenderPass(this.S,this.cam)); c.addPass(this.bloom=new UnrealBloomPass(new T.Vector2(4,4),.36,.5,1.5)); { const h=this.bloom.materialHighPassFilter; h.fragmentShader=h.fragmentShader.replace(/(vec4 texel = texture2D\( tDiffuse, vUv \);)/,'$1 if(!(dot(texel.rgb,vec3(1.))<1e4)) texel=vec4(0.);'); if(!h.fragmentShader.includes('1e4')) console.warn('bloom'); h.needsUpdate=true; } c.addPass(new OutputPass()); }
+  post() { if(LITE) return; const c=this.comp=new EffectComposer(this.R,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4})); c.addPass(new RenderPass(this.S,this.cam)); c.addPass(this.bloom=new UnrealBloomPass(new T.Vector2(4,4),.36,.5,1.5)); { const h=this.bloom.materialHighPassFilter; h.fragmentShader=h.fragmentShader.replace(/(vec4 texel = texture2D\( tDiffuse, vUv \);)/,'$1 if(!(dot(texel.rgb,vec3(1.))<1e4)) texel=vec4(0.); texel=min(max(texel,vec4(0.)),vec4(80.));'); if(!h.fragmentShader.includes('1e4')) console.warn('bloom'); h.needsUpdate=true; } c.addPass(new OutputPass()); }
   ui() {
     const b=this.ctl=document.createElement('div'); b.className='m3c'; b.setAttribute('role','group'); b.setAttribute('aria-label','3D 효과');
     b.innerHTML='<button data-k="fold">암대 펴기</button><button data-k="fly">비행</button><button data-k="lamp">'+(this.C.lampName||'전조등')+'</button>'+(this.C.rear?'<button data-k="s2">기본 2방향 분무</button><button data-k="s4">확장노즐 4방향 분무</button>':'')+'<button data-k="auto">자동 회전</button>';
@@ -272,7 +279,9 @@ void main(){float y=pow(v.y,.85),s=N(vec2(v.x*61.+${sh}*9.,y*44.-t*26.),61.)*.30
     document.addEventListener('pointerdown',v=>{ if(e.classList.contains('on')&&!e.contains(v.target)&&!g.contains(v.target)) this.payMenu(-1); },true);
     document.addEventListener('keydown',v=>{ if(v.key==='Escape'&&e.classList.contains('on')){ const n=this.mn2; v.stopPropagation(); this.payMenu(-1); g.children[n].focus({preventScroll:true}); } },true); }
   // 젠뮤즈 바꿔 달기 (i = 목록 순서, -1 = 떼기). 처음 고를 때만 내려받음
-  async mount(i,n) { const C=this.C.pay; if(n===undefined) n=this.ps.includes(i)?this.ps.indexOf(i):this.ps[1]<0&&this.touch?1:0; this.touch=1; this.ps[n]=i; this.sync(); const q=C.list[i], B=this.payB[n], load=f=>this.ld.loadAsync('model/z_'+f+'.glb'+VER).then(g=>{ g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=!/로고|글씨|렌즈|창|은색|빨강|노랑|뎀퍼/.test(o.material.name||''); o.receiveShadow=true; const m=o.material; if(!m.userData.z){ m.userData.z=1; this.scanMat(m); } } }); return g.scene; });
+  // 페이로드 점: 젠뮤즈가 달려 있으면 젠뮤즈에, 비어 있으면 기체 아래 짐벌 다는 자리에
+  spotAt() { const n=this.ps[0]>=0?0:this.ps[1]>=0?1:-1, a=this.C.spots.zpick_400; (this.pz||(this.pz=new T.Vector3())).set(n<0?0:n?-a[0]:a[0],n<0?.222:a[1],n<0?.150:a[2]); if(this.ready) this.next=0; return this.pz; }
+  async mount(i,n) { const C=this.C.pay; if(n===undefined) n=this.ps.includes(i)?this.ps.indexOf(i):this.ps[1]<0&&this.touch?1:0; this.touch=1; this.ps[n]=i; this.spotAt(); this.sync(); const q=C.list[i], B=this.payB[n], load=f=>this.ld.loadAsync('model/z_'+f+'.glb'+VER).then(g=>{ g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=!/로고|글씨|렌즈|창|은색|빨강|노랑|뎀퍼/.test(o.material.name||''); o.receiveShadow=true; const m=o.material; if(!m.userData.z){ m.userData.z=1; this.scanMat(m); } } }); return g.scene; });
     if(q){ try{ if(!this.dgc) this.dgc=load(C.dgc).then(g=>{ this.D.add(g); this.dg=g; return g; }); await this.dgc; }catch(e){ console.error(e); this.dgc=null; }      // 듀얼 짐벌 커넥터: 젠뮤즈를 다는 받침
       try{ const m=await (this.payM[q[0]]||(this.payM[q[0]]=load(q[0]))); if(!B[q[0]]){ const G=m.clone(); G.position.set(n?-C.at[0]:C.at[0],C.at[1],C.at[2]); G.traverse(o=>{ if(o.name==='팬축') G.userData.pan=o; if(o.name==='틸트축') G.userData.tilt=o; }); G.visible=false; B[q[0]]=G; this.D.add(G); } }catch(e){ console.error(e); delete this.payM[q[0]]; } }
     if(this.ps[n]!==i) return; for(const k in B) B[k].visible=!!q&&k===q[0]; this.payG[n]=q?B[q[0]]:null; if(this.dg) this.dg.visible=this.ps.some(x=>x>=0); this.key.shadow.needsUpdate=true; if(this.W) this.W.light.shadow.needsUpdate=true; }
@@ -322,7 +331,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
         G.setAttribute('aP',new T.BufferAttribute(P,3)); G.setAttribute('aN',new T.BufferAttribute(Q,4,true)); });
       this.D.add(g.scene);
       g.scene.traverse(o=>{
-        if(o.isMesh){ o.castShadow=o.receiveShadow=true; const m=o.material, n=m.name; if(!seen.has(m)){ seen.add(m); for(const k of ['map','normalMap']) if(m[k]) m[k].anisotropy=8;
+        if(o.isMesh){ o.castShadow=o.receiveShadow=true; const m=o.material, n=m.name; if(/^날개/.test(n)) o.receiveShadow=false; if(!seen.has(m)){ seen.add(m); if(/^날개끝/.test(n)) m.emissive.copy(m.color).multiplyScalar(.22); for(const k of ['map','normalMap']) if(m[k]) m[k].anisotropy=8;
           if(n==='조명알'&&this.C.beam){ m.userData.k=5; this.lampM.push(m); }
           if(n==='조명렌즈'||n==='반사판'){ m.emissive=new T.Color(1,.88,.68); m.userData.k=n==='반사판'?1.6:14; this.lampM.push(m); }
           if(n==='상태등 초록') m.emissiveIntensity=2.2;
@@ -361,8 +370,9 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     else if(up){ const s=$('#screen'); c.top=(s.offsetTop+s.offsetHeight+10)+'px'; c.bottom=''; const ml=$('#mlist'); if(!ph&&ml){ const r=Math.max(0,...[...ml.children].map(q=>q.getBoundingClientRect().right))+16; c.left=Math.max(cx,r+this.ctl.offsetWidth/2)+'px'; } }
     else { const hn=$('#hint'); c.top=''; c.bottom=(h-hn.offsetTop+12)+'px'; }
     // the tags stay put; the dots follow the model
-    this.mpos(); if(this.gb){ const q=this.gb.style, p=this.pick; q.left=c.left; q.top=ph?(this.cty-98)+'px':(p.offsetTop-2)+'px'; if(!ph){ const l=p.offsetLeft+p.offsetWidth+16, hw=this.gb.offsetWidth/2; q.left=Math.max(cx,l+hw)+'px'; } } this.role?.place(); this.sp=[...L.figIn.querySelectorAll('.spot')].map(s=>{ const it=L.items[s.dataset.i], p=this.C.spots[it.id], tag=s.querySelector('.tag');
-      s.classList.toggle('free',!p); return {s,tag,p:p&&V(p),m:p&&/nozzle|prop/.test(it.id)&&V([-p[0],p[1],p[2]]),path:s.querySelector('.legs path'),sx:parseFloat(s.style.left)/100*L.geo.W,sy:parseFloat(s.style.top)/100*L.geo.H,tx:0,ty:0}; });
+    this.mpos(); if(this.gb){ const q=this.gb.style, p=this.pick; q.left=c.left; q.top=ph?(this.cty-98)+'px':(p.offsetTop-2)+'px'; if(!ph){ const l=p.offsetLeft+p.offsetWidth+16, hw=Math.max(this.gb.offsetWidth,this.role?.bar.offsetWidth||0)/2, up=cx-hw<Math.max(l,inf+18); q.left=cx+'px'; if(up) q.left=Math.max(cx,l+hw)+'px'; else q.top=($('#hint').offsetTop-14-this.gb.offsetHeight)+'px';      // 아래에서부터 짐벌, 젠뮤즈 기능, 제원 순서로 쌓음
+        const sv=L.figIn.querySelector('svg.dim'), k=sv&&[...sv.querySelectorAll('.k')], n=sv?.querySelector('.n'), T0=parseFloat(q.top)-43; this.stk=T0; if(sv&&n&&L.geo){ const ky=Math.max(...k.map(e=>+e.getAttribute('y')),+n.getAttribute('y'))+L.geo.top, ny=+n.getAttribute('y')+L.geo.top-14, hit=!up||(ky>T0-6&&ny<T0+86); sv.style.transform=hit?`translateY(${Math.round(T0-13-ky)}px)`:''; if(hit) this.stk=T0-13-(ky-ny); } } } this.role?.place(); this.sp=[...L.figIn.querySelectorAll('.spot')].map(s=>{ const it=L.items[s.dataset.i], p=this.C.spots[it.id], tag=s.querySelector('.tag');
+      s.classList.toggle('free',!p); return {s,tag,p:p&&(it.id==='zpick_400'?this.spotAt():V(p)),m:p&&/nozzle|prop/.test(it.id)&&V([-p[0],p[1],p[2]]),path:s.querySelector('.legs path'),sx:parseFloat(s.style.left)/100*L.geo.W,sy:parseFloat(s.style.top)/100*L.geo.H,tx:0,ty:0}; });
     this.sp.forEach(q=>{ const it=L.items[q.s.dataset.i]; q.s.style.left=it.x*100+'%'; q.s.style.top=it.y*100+'%'; q.sx=it.x*L.geo.W; q.sy=it.y*L.geo.H; q.tx=q.sx+(q.tag.bx??parseFloat(q.tag.style.left)); q.ty=q.sy+(q.tag.by??parseFloat(q.tag.style.top)); q.w=q.tag.offsetWidth; q.L=q.s.classList.contains('L'); }); this.nz=this.sp.filter(q=>q.m).map(q=>q.s); this.nz.forEach(e=>e.style.visibility=this.cur.fd>.02?'hidden':'');
     if(this.ready) this.frame();
   }

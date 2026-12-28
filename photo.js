@@ -33,7 +33,7 @@ float shade(vec3 w){float up=uTop-w.y;vec2 p=w.xz+uSun.xz/uSun.y*up;p=vec2(p.x*c
  for(int i=0;i<4;i++){vec2 c=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*uR*.70;a=max(a,blob(p-c,uR*.62,.10+s)*.42);} vec2 q=abs(vec2(p.x+p.y,p.x-p.y))*.707;float arm=min(q.x,q.y);a=max(a,(1.-smoothstep(.03,.05+s,arm))*(1.-smoothstep(uR*.9,uR,length(p)))*.8);return a;}
 `;
 // 젠뮤즈 역할(pay.js): uFx = (열화상, 밤, 라이다, 지도 촬영) 세기 · uSp·uSd = 조명 자리와 방향 · uLd.x = 라이다 점 간격 · tV = 찍은 칸 · uPf = 방금 찍은 칸과 지난 시간
-const FXN='uniform vec4 uFx;uniform vec3 uSp,uSd;vec3 nite(vec3 c,vec3 w){vec3 L=w-uSp;float r=length(L),a=dot(L/r,uSd);float k=smoothstep(.9905,.9950,a)*.85+smoothstep(.955,.999,a)*.22;return mix(c,c*vec3(.040,.052,.085)+c*vec3(1.,.96,.88)*k*min(2.1,520./(r*r)),uFx.y);}';
+const FXN='uniform vec4 uFx;uniform vec3 uSp,uSd;vec3 nite(vec3 c,vec3 w){vec3 L=w-uSp;float r=length(L),a=dot(L/r,uSd);float h=1.-a,k=a>0.?exp(-h*260.)*.95+exp(-h*42.)*.16:0.;return mix(c,c*vec3(.040,.052,.085)+c*vec3(1.,.96,.88)*k*min(2.1,42./max(r,1.)),uFx.y);}';
 const FXS='uniform vec4 uFx;vec3 nsky(vec3 c){return c*mix(vec3(1.),vec3(.030,.042,.078),uFx.y);}';
 const FXG=`uniform vec2 uLd;uniform sampler2D tV;uniform vec3 uPf;float xh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 rain(float x){x=clamp(x,0.,1.);return x<.33?mix(vec3(.02,.12,.85),vec3(.0,.75,.70),x*3.):x<.66?mix(vec3(.0,.75,.70),vec3(.55,.95,.05),x*3.-1.):mix(vec3(.55,.95,.05),vec3(1.,.22,.02),x*3.-2.);}
@@ -52,7 +52,7 @@ float gw(float a){float d=abs(mod(a-(${a0.toFixed(3)})+3.14159,6.28318)-3.14159)
 `;
 
 // 태양광: 패널 한 열의 가로 폭 3.9 m, 20도 기울임(낮은 쪽이 해 쪽). 땅에 지는 그림자는 식으로 바로 구함
-const PN={ w:3.9, t:20*Math.PI/180, h:1.55, X:60, M:3 };
+const PN={ w:3.9, t:20*Math.PI/180, h:1.55, X:15, M:1 };      // X, M = 패널이 놓이는 범위: 비행 경로가 덮는 네 열, 앞뒤 한 장씩 (경로 밖에 패널이 남으면 하다 만 것처럼 보임)
 const SOL=([p,l,g])=>`const float SP=${p.toFixed(2)},SL=${(l+g).toFixed(2)};
 float inT(float z,float s){float a=abs(z-30.),m=mod(a,SL);return smoothstep(${(g/2).toFixed(2)}-s,${(g/2).toFixed(2)}+s,min(m,SL-m))*(1.-smoothstep(SL*${PN.M}.-s,SL*${PN.M}.+s,a));}
 float solSh(vec2 q,vec3 S){vec2 s=S.xz/S.y;float o=0.,f=.03+.6*max(fwidth(q.x),fwidth(q.y));for(int i=0;i<3;i++){float xc=(floor(q.x/SP)+.5+float(i)-0.)*SP;if(abs(xc)>${PN.X}.)continue;float h=(${PN.h}-${Math.tan(PN.t).toFixed(4)}*(q.x-xc))/(1.+${Math.tan(PN.t).toFixed(4)}*s.x);if(h<0.)continue;float x=q.x+s.x*h-xc;o=max(o,(1.-smoothstep(${(PN.w/2*Math.cos(PN.t)).toFixed(3)}-f,${(PN.w/2*Math.cos(PN.t)).toFixed(3)}+f,abs(x)))*inT(q.y+s.y*h,f));}return o;}
