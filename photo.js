@@ -10,9 +10,9 @@ const KIND = {   // u0 = 사진에서 정면(-z)에 놓을 가로 위치(0~1), s
     alt:2.15, speed:3.0, back:1.35, slope:0, pitch:.085, az:.78, pol:1.475, zoom:1.30, env:1.25, lt:[.98,1.0,.98] },
   mount: { img:'p_field', top:42, bot:-24, tree:'p_tree', fov:50, rot:.4, flip:-1, u0:.30, sun:[.60,43], sunC:[4.6,4.4,4.0], hemi:[[.55,.72,1.0],[.12,.17,.09],1.0],
     alt:9.2, speed:1.8, back:1.9, top0:1.02, slope:.24, pitch:.05, az:.42, pol:1.45, zoom:1.36, env:1.15, lt:[.92,.95,.95], smoke:[5.0,3.6,1.55,-1] },
-  // 산불 감시(산업용): 산과 같은 숲에서 제자리 비행하며 연기 기둥을 지켜봄. fire = 불이 난 자리 [좌우, 앞, 폭의 절반]
-  fire: { img:'p_field', top:42, bot:-24, tree:'p_tree', fov:50, rot:.4, flip:-1, u0:.30, sun:[.60,43], sunC:[4.6,4.4,4.0], hemi:[[.55,.72,1.0],[.12,.17,.09],1.0],
-    alt:12.5, speed:0, top0:1.06, slope:.24, pitch:0, az:innerWidth<700?2.68:2.74, pol:1.45, zoom:1.36, env:1.15, lt:[.92,.95,.95], fire:[-7,43,5.5] }
+  // 산불 감시(산업용): 연기로 뒤덮인 어두운 하늘, 높은 곳에서 제자리 비행하며 번지는 불길을 내려다봄. 나무를 작게(sc) 심어 고도가 높아 보이게 함. fire = [불길의 가운데 방향(라디안), 기체에서 불길까지 거리]
+  fire: { img:'p_field', top:42, bot:-24, tree:'p_tree', fov:50, rot:.4, flip:-1, u0:.30, sun:[.52,30], sunC:[2.5,1.45,.80], hemi:[[.50,.36,.28],[.62,.24,.07],1.0],
+    alt:19, sc:.44, speed:0, top0:1.0, slope:.10, pitch:0, az:2.86, pol:1.30, zoom:1.36, env:.58, lt:[.92,.95,.95], fire:[-.12,46], look:[-5,-15,46] }
 };
 // 화면에 마지막으로 걸리는 색 보정을 거꾸로 풀어, 사진이 원래 색 그대로 보이게 함
 const INV = `
@@ -31,24 +31,34 @@ float shade(vec3 w){float up=uTop-w.y;vec2 p=w.xz+uSun.xz/uSun.y*up;p=vec2(p.x*c
 `;
 const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 
+// 산불: 불길 띠의 자리 fr(방향)·세기 fi(방향), 흐르는 연기 무늬 fb
+const FIRE = (a0,d)=>`float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s/.94;}
+float fr(float a){return ${d.toFixed(1)}*(1.+.13*sin(a*3.+.6)+.05*sin(a*8.+1.));}float fi(float a){float d=abs(mod(a-(${a0.toFixed(3)})+3.14159,6.28318)-3.14159);return smoothstep(2.1,.5,d)*(.42+.58*smoothstep(-.5,.7,sin(a*9.+.7)+.5*sin(a*23.)));}
+float gw(float a){float d=abs(mod(a-(${a0.toFixed(3)})+3.14159,6.28318)-3.14159);return smoothstep(2.5,.0,d);}
+`;
+
 export async function makePhoto(R, kind, LITE, span, VER, mkRoute) {
-  if(LITE&&KIND[kind].fire) KIND[kind].fire=[-5,32,4.5];                      // 휴대폰은 숲이 44m까지라 불난 자리를 숲 안쪽으로 당김
   const K=KIND[kind], g=new T.Group(), hover=.54, gy=hover-K.alt, tl=new T.TextureLoader(), n=K.img+(LITE?'_m':'');
   const ld=(f,rep)=>new Promise((ok,no)=>tl.load('model/'+f+'.webp'+VER,t=>{ t.generateMipmaps=true; t.minFilter=T.LinearMipmapLinearFilter; t.wrapS=T.RepeatWrapping; t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping; t.anisotropy=LITE?4:12; ok(t); },undefined,no));
   const [tP,tG,tE]=await Promise.all([ld(n),ld(K.grass||K.tree+(LITE?'_m':''),K.grass?1:0),ld(K.img+'_e')]);
   const F=K.flip||1, a=(K.sun[0]-K.u0)*2*Math.PI*F, e=K.sun[1]*Math.PI/180, sun=new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   const U={ tP:{value:tP}, tG:{value:tG}, uB:{value:new T.Vector2(K.top,K.bot)}, uU:{value:K.u0}, uFl:{value:F}, uSun:{value:sun}, uD:{value:0}, uX:{value:0}, uT:{value:0}, uWash:{value:0}, uR:{value:span*.5}, uTop:{value:hover+.62}, uYaw:{value:0}, uS:{value:1/(K.tile||1)}, uSl:{value:K.slope}, uG:{value:gy} };
   const sky=new T.Mesh(new T.SphereGeometry(500,48,32), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, uniforms:U, vertexShader:'varying vec3 d;void main(){d=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
-    fragmentShader:'varying vec3 d;'+INV+PANO+'void main(){vec3 n=normalize(d);'+(K.tree?`float e=max(asin(n.y)+.175,.080);vec3 q=vec3(normalize(n.xz)*cos(e),sin(e)).xzy;vec3 c=pano(q);c=mix(c,vec3(.22,.31,.38),.55*smoothstep(.02,-.10,n.y)+.12*smoothstep(.30,0.,n.y));c=mix(c,vec3(.19,.27,.33)*(1.-.25*smoothstep(-.08,-.45,n.y)),smoothstep(.0,-.085,n.y));`:`vec3 c=pano(n);{float k=1.-smoothstep(.0,.085,n.y);if(k>0.)c=mix(c,panoL(n,${LITE?'4.':'5.'}*min(1.,k*1.3)),smoothstep(0.,.25,k));}`)+'gl_FragColor=vec4(unt(c),1.);'+OUT+'}' })); sky.frustumCulled=false; sky.renderOrder=-10; g.add(sky);
+    fragmentShader:'varying vec3 d;uniform float uT;'+INV+PANO+(K.fire?'uniform vec3 uSun;'+FIRE(...K.fire):'')+'void main(){vec3 n=normalize(d);'+(K.tree?`float e=max(asin(n.y)+.175,.080);vec3 q=vec3(normalize(n.xz)*cos(e),sin(e)).xzy;vec3 c=pano(q);c=mix(c,vec3(.22,.31,.38),.55*smoothstep(.02,-.10,n.y)+.12*smoothstep(.30,0.,n.y));c=mix(c,vec3(.19,.27,.33)*(1.-.25*smoothstep(-.08,-.45,n.y)),smoothstep(.0,-.085,n.y));`:`vec3 c=pano(n);{float k=1.-smoothstep(.0,.085,n.y);if(k>0.)c=mix(c,panoL(n,${LITE?'4.':'5.'}*min(1.,k*1.3)),smoothstep(0.,.25,k));}`)+(K.fire?`{float a=atan(n.x,n.z),y=max(n.y,0.),G=gw(a);vec2 p=n.xz/(y+.20);float s1=fb(p*.85+vec2(uT*.010,-uT*.016)),s2=fb(p*2.1+s1*1.7+vec2(uT*.018,-uT*.022)),s=s1*.6+s2*.4;
+ vec3 k=mix(vec3(.007,.006,.006),vec3(.078,.060,.052),smoothstep(.30,.80,s));k*=mix(.45,1.,smoothstep(.55,.05,y));                                   // 하늘을 덮은 연기
+ float hz=exp(-y*11.);k+=vec3(.40,.085,.010)*hz*(.05+.95*G*G*G)*(.25+1.0*s2);k+=vec3(.105,.019,.002)*smoothstep(.42,.80,s)*exp(-y*3.0)*G*G;       // 불빛이 연기에 비침
+ vec3 sd=normalize(uSun);float m=dot(n,sd);k+=(vec3(1.5,.30,.05)*smoothstep(.99905,.99945,m)+vec3(.26,.06,.01)*exp((m-1.)*160.))*smoothstep(.80,.35,s);         // 연기에 가려 붉어진 해
+ float mt=dot(c,vec3(.33));k=mix(k,k*.55+vec3(.05,.022,.012)*mt,smoothstep(.10,.0,n.y)*.35);k=mix(k,mix(vec3(.030,.023,.020),vec3(.150,.036,.007),G*G*G),smoothstep(.035,-.035,n.y));c=k;}`:'')+'gl_FragColor=vec4(unt(c),1.);'+OUT+'}' })); sky.frustumCulled=false; sky.renderOrder=-10; g.add(sky);
   if(K.tree) {                              // 오려 낸 나무: 늘 보는 사람 쪽을 향하는 판 한 장씩, 비탈을 따라 뒤로 흘러감
-    const R0=LITE?44:66, st=LITE?2.15:1.70, L=2*R0, nx=Math.round(L/st), o=[]; let sd=7; const Rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    const R0=K.fire?(LITE?56:100):LITE?44:66, st=K.fire?(LITE?1.42:1.25):LITE?2.15:1.70, L=2*R0, nx=Math.round(L/st), o=[]; let sd=7; const Rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
     for(let i=0;i<nx;i++) for(let j=0;j<nx;j++) o.push((i+.5+(Rn()-.5)*.9)*st-R0,(j+.5+(Rn()-.5)*.9)*st,Rn(),Rn());
     const HL=`uniform float uSl,uG;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 uniform float uD;float hill(vec2 p){float z=p.y;return uG+(z>0.?uSl*z-.0009*z*z:uSl*z/(1.-z*.09))-.0003*p.x*p.x+(ns(vec2(p.x,z+uD)*.055)-.5)*2.6*smoothstep(3.,16.,length(p));}`;
     const G=new T.InstancedBufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3)); G.setIndex([0,1,2,1,3,2]); G.setAttribute('o',new T.InstancedBufferAttribute(new Float32Array(o),4)); G.instanceCount=o.length/4;
     const tm=new T.Mesh(G,new T.ShaderMaterial({ side:2, alphaToCoverage:true, uniforms:U, vertexShader:HL+`attribute vec4 o;uniform float uT,uWash;varying vec2 u;varying vec3 w;varying float tn,hh,ck;varying vec3 lf;
 void main(){float L=${L.toFixed(1)};float z=mod(o.y-uD,L)-L*.5;vec2 c=vec2(o.x,z);float r=length(c);
- float k=floor(o.z*3.999),fz=fract(o.z*3.999);float H=(5.4+2.1*o.w)*(1.-.25*step(2.5,k));float asp=k<.5?.55:k<1.5?.66:k<2.5?.53:.35;
+ float k=floor(o.z*3.999),fz=fract(o.z*3.999);float H=(5.4+2.1*o.w)*(1.-.25*step(2.5,k))*${(K.sc||1).toFixed(2)};float asp=k<.5?.55:k<1.5?.66:k<2.5?.53:.35;
  float y0=hill(c);H*=smoothstep(L*.5,L*.5-7.,abs(z));
  // 카메라와 기체 사이를 가리는 나무는 시선 아래로 낮춤
  vec2 cq=cameraPosition.xz;float l2=dot(cq,cq),tt=clamp(dot(c,cq)/l2,0.,1.4);float ds=length(c-cq*tt),ln=mix(-1.7,cameraPosition.y-1.9,min(tt,1.))-y0;H=mix(min(H,max(ln,.0)),H,smoothstep(2.2,7.,ds));
@@ -56,30 +66,42 @@ void main(){float L=${L.toFixed(1)};float z=mod(o.y-uD,L)-L*.5;vec2 c=vec2(o.x,z
  float dr=length(c),ws=uWash*exp(-dr*dr*.030);float sw=.010*sin(uT*.7+c.x*.25+(c.y+uD)*.2)*t*t;lf=vec3(position.x*2.,ws,o.w*40.);   // 나무 전체는 거의 서 있고, 잎 움직임은 아래 조각 셰이더에서 가지마다 따로
  float fl=fz<.5?-1.:1.;vec3 p=vec3(c.x,y0,c.y);p.xz+=sx*(position.x*H*asp*1.22+sw*H*.35);p.y+=t*H;
  u=vec2((k+.5+position.x*fl*.985)*.25,1.-t);u.y=position.y;w=p;tn=o.w;hh=t;ck=fz;gl_Position=H<.4?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader:'varying vec2 u;varying vec3 w;varying float tn,hh,ck;varying vec3 lf;uniform sampler2D tG;uniform float uT;'+INV+SHADE+`void main(){vec2 b0=vec2(lf.x*3.+lf.z,hh*11.+lf.z*.7);float ed=smoothstep(.06,.75,abs(lf.x))*smoothstep(.05,.35,hh);
+      fragmentShader:'varying vec2 u;varying vec3 w;varying float tn,hh,ck;varying vec3 lf;uniform sampler2D tG;uniform float uT;'+INV+SHADE+(K.fire?FIRE(...K.fire):'')+`void main(){vec2 b0=vec2(lf.x*3.+lf.z,hh*11.+lf.z*.7);float ed=smoothstep(.06,.75,abs(lf.x))*smoothstep(.05,.35,hh);
  vec2 lv=vec2(sin(b0.y*1.7+b0.x+uT*1.1)+.5*sin(b0.x*3.1-b0.y*2.3+uT*1.9),sin(b0.x*2.1+b0.y*1.3-uT*1.3)+.5*sin(b0.y*3.7+b0.x*1.9+uT*2.3))*(1.+.9*lf.y);
- vec4 t=texture2D(tG,u+lv*ed*vec2(.0009,.0021));vec2 fw=fwidth(u)*vec2(${LITE?'1024.,512.':'2048.,1024.'});float ld=max(0.,log2(max(fw.x,fw.y)));float a=clamp((t.a*(1.+ld*.22)-.45)/max(fwidth(t.a),.06)+.5,0.,1.);if(a<.08)discard;
+ vec4 t=texture2D(tG,u+lv*ed*vec2(.0009,.0021)${K.fire?',-1.3':''});vec2 fw=fwidth(u)*vec2(${LITE?'1024.,512.':'2048.,1024.'});float ld=max(0.,log2(max(fw.x,fw.y))${K.fire?'-1.3':''});float a=clamp((t.a*(1.+ld*.22)-.52)/max(fwidth(t.a),.06)+.5,0.,1.);if(a<.08)discard;
  vec3 v=w-cameraPosition;float r=length(v);v/=r;float b=dot(normalize(v.xz),normalize(uSun.xz));       // 해를 등지고 보면 밝고, 해를 보고 보면 그늘진 쪽
- vec3 c=lin(t.rgb)*mix(1.75,.95,b*.5+.5)*(.72+.62*tn)*mix(vec3(1.08,1.02,.86),vec3(.86,1.0,1.02),ck);c*=mix(.16,1.,smoothstep(.12,.80,hh));
- c*=1.-shade(w)*.62;c=mix(c,vec3(.19,.27,.33),(1.-exp(-r*r*.00020))*.72);${K.fire?`{vec2 f=(w.xz-vec2(${K.fire[0].toFixed(1)},${K.fire[1].toFixed(1)}))/vec2(${(K.fire[2]+3).toFixed(1)},6.);c=mix(c,c*vec3(.55,.45,.40),exp(-dot(f,f)*1.3));c+=vec3(.75,.20,.03)*exp(-dot(f,f)*2.2)*(.95-.55*hh)*(.35+.65*tn)*(.85+.15*sin(uT*6.+w.x));}`:''}gl_FragColor=vec4(unt(c),a);`+OUT+'}' })); tm.frustumCulled=false; tm.renderOrder=-7; g.add(tm);
-    const gm=new T.Mesh(new T.PlaneGeometry(L,L,24,24).rotateX(-Math.PI/2),new T.ShaderMaterial({ uniforms:U, vertexShader:HL+'varying vec3 w;void main(){vec3 p=position;p.y=hill(p.xz)+.5;w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}', fragmentShader:'varying vec3 w;'+INV+'void main(){float r=length(w-cameraPosition);vec3 c=mix(vec3(.006,.010,.005),vec3(.19,.27,.33),(1.-exp(-r*r*.00020))*.72);gl_FragColor=vec4(unt(c),1.);'+OUT+'}' })); gm.frustumCulled=false; gm.renderOrder=-8; g.add(gm);
+ vec3 c=lin(t.rgb)*mix(1.62,.95,b*.5+.5)*(.86+.28*tn)*mix(vec3(1.05,1.02,.90),vec3(.92,1.0,.98),ck);c*=mix(.20,.92,smoothstep(.10,.80,hh));
+ // 오려 붙인 티 없애기: 나무끼리 밝기·색을 맞추고, 가장자리와 꼭대기는 뒤쪽 숲의 그늘색으로 스며들게 함
+ {float y0=dot(c,vec3(.25,.65,.10));vec3 q=vec3(.86,1.04,.62)*y0;c=mix(c,q,.42);float y1=dot(c,vec3(.25,.65,.10));c*=1./(1.+max(0.,y1-.035)*7.5);
+  float in1=textureLod(tG,u,${LITE?'3.2':'4.2'}).a,in2=textureLod(tG,u,${LITE?'4.6':'5.6'}).a;float eg=smoothstep(.25,.95,in1)*.6+smoothstep(.20,.80,in2)*.4;c=mix(${K.fire?'vec3(.012,.012,.009)':'vec3(.014,.021,.012)'}+c*.34,c,eg);}
+ c*=1.-shade(w)*.62;${K.fire?'':'c=mix(c,vec3(.19,.27,.33),(1.-exp(-r*r*.00020))*.72);'}${K.fire?`{float an=atan(w.x,w.z),rr=length(w.xz),I=fi(an),dz=rr-fr(an);float tx=dot(lin(t.rgb),vec3(.33)),td=smoothstep(.004,.085,tx);c*=vec3(.46,.38,.33)*(.35+1.1*td);                                                    // 연기에 가린 어두운 빛
+ float bn=smoothstep(-1.,7.,dz)*smoothstep(.10,.45,I);c=mix(c,vec3(.012,.0095,.008)*(.5+t.g*2.),bn*.85);                            // 불이 지나간 자리는 검게 탐
+ float fl=.80+.20*sin(uT*5.+w.x*1.3)*sin(uT*3.1+w.z),ig=exp(-dz*dz*.055)*I,nr=exp(-max(0.,-dz)*.125)*step(dz,0.)*I;
+ c+=vec3(1.5,.31,.03)*ig*(.10+1.25*td*td)*(1.-.55*hh)*(.25+.75*tn)*fl;c+=c*vec3(13.,3.1,.5)*nr*fl;                      // 불타는 나무와 불빛을 받은 숲
+ c+=vec3(1.5,.32,.03)*bn*smoothstep(.93,1.,h2(floor(w.xz*1.7)+floor(hh*9.)))*.55*fl;                                                       // 잔불
+ float G=gw(an);c=mix(c,mix(vec3(.030,.023,.020),vec3(.150,.036,.007),G*G*G),(1.-exp(-r*r*.00021))*.90);}`:''}gl_FragColor=vec4(unt(c),a);`+OUT+'}' })); tm.frustumCulled=false; tm.renderOrder=-7; g.add(tm);
+    const gm=new T.Mesh(new T.PlaneGeometry(L,L,24,24).rotateX(-Math.PI/2),new T.ShaderMaterial({ uniforms:U, vertexShader:HL+'varying vec3 w;void main(){vec3 p=position;p.y=hill(p.xz)+'+(.5*(K.sc||1)).toFixed(2)+';w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}', fragmentShader:'varying vec3 w;'+INV+'void main(){float r=length(w-cameraPosition);vec3 c=mix('+(K.fire?'vec3(.007,.005,.004)':'vec3(.006,.010,.005)')+','+(K.fire?'vec3(.040,.026,.020)':'vec3(.19,.27,.33)')+',(1.-exp(-r*r*.00020))*.72);gl_FragColor=vec4(unt(c),1.);'+OUT+'}' })); gm.frustumCulled=false; gm.renderOrder=-8; g.add(gm);
 
-  if(K.fire) {                              // 산불: 숲 사이에서 피어오르는 연기 기둥 + 나무 사이로 비치는 불빛. 기체는 제자리에서 지켜봄
-    const tS=await ld('d_smoke',1), [fx,fz,fw]=K.fire, HF=`uniform float uSl,uG,uD;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+  if(K.fire) {                              // 산불: 넓게 번지는 불길 띠 + 여러 개의 연기 기둥 + 바람에 날리는 불티
+    const tS=await ld('d_smoke',1), HF=`uniform float uSl,uG,uD,uT;attribute vec4 o;`+FIRE(...K.fire)+`float hs(vec2 p){return h2(p);}float ns(vec2 p){return n2(p);}
 float hill(vec2 p){float z=p.y;return uG+(z>0.?uSl*z-.0009*z*z:uSl*z/(1.-z*.09))-.0003*p.x*p.x+(ns(vec2(p.x,z+uD)*.055)-.5)*2.6*smoothstep(3.,16.,length(p));}`;
     const quad=(n,mat,ro)=>{ const G=new T.InstancedBufferGeometry(), r=new Float32Array(n*4); let s=31; for(let i=0;i<n*4;i++) r[i]=(s=(s*16807)%2147483647)/2147483647; for(let i=0;i<n;i++) r[i*4]=(i+.5)/n; G.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3)); G.setIndex([0,1,2,1,3,2]); G.setAttribute('o',new T.InstancedBufferAttribute(r,4)); G.instanceCount=n; const m=new T.Mesh(G,mat); m.frustumCulled=false; m.renderOrder=ro; g.add(m); };
-    const UF={...U,tS:{value:tS},uF:{value:new T.Vector3(fx,fz,fw)}};
-    // 불꽃: 나무 사이에서 일렁임
-    quad(LITE?9:16,new T.ShaderMaterial({ transparent:true, depthWrite:false, blending:LITE?T.NormalBlending:T.AdditiveBlending, uniforms:UF, vertexShader:HF+`attribute vec4 o;uniform vec3 uF;uniform float uT;varying vec2 u;varying float s;
-void main(){vec2 c=uF.xy+vec2((o.x-.5)*2.*uF.z,(o.y-.5)*5.);float h=(1.5+1.7*o.z)*(.85+.15*sin(uT*3.+o.w*30.));vec3 p=vec3(c.x,hill(c)+3.6+h*.70,c.y);vec4 e=viewMatrix*vec4(p,1.);e.xy+=position.xy*vec2(h*.78,h);u=position.xy;s=o.w*50.;gl_Position=projectionMatrix*e;}`,
-      fragmentShader:`varying vec2 u;varying float s;uniform float uT;uniform sampler2D tS;void main(){float y=u.y*.5+.5;float n=texture2D(tS,vec2(u.x*.22+s,y*.30-uT*.42+s*.37)).r*.6+texture2D(tS,vec2(u.x*.45-s,y*.55-uT*.75)).r*.4;float w=(1.-y)*(.35+.65*smoothstep(0.,.25,y))*.95;float d=smoothstep(w,w*.25,abs(u.x+(n-.4)*.9*y))*smoothstep(1.,.35,y+(.5-n)*.9)*smoothstep(0.,.12,y);d*=smoothstep(.12,.55,n+(1.-y)*.35);vec3 c=mix(vec3(1.6,.22,.02),vec3(3.2,1.5,.32),smoothstep(.25,.95,d));${LITE?'gl_FragColor=vec4(c*.62,d*.9);':'gl_FragColor=vec4(c*d*.8,1.);'}`+OUT+'}' }),3);
-    // 연기: 아래는 짙고 붉게 물들고, 위로 갈수록 옅고 넓게 퍼지며 바람에 기욺
-    quad(LITE?120:210,new T.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:UF, vertexShader:HF+`attribute vec4 o;uniform vec3 uF;uniform float uT;varying vec2 u,v;varying float a,q,sh;
-void main(){q=fract(o.x+uT*.030);float k=pow(q,.80),x=(o.y-.5)*2.;vec2 c=uF.xy+vec2(x*uF.z*(1.-.25*q),(o.z-.5)*5.);float y0=hill(uF.xy);
- float r=mix(1.5,9.5,pow(q,.85))*(.75+.5*o.w);vec3 p=vec3(c.x,y0+4.2+k*34.,c.y);p.x+=k*k*17.+sin(uT*.22+q*7.+o.w*2.)*1.3*k+(o.z-.5)*9.*k;p.z+=k*3.+(o.w-.5)*8.*k;
- float an=(o.w-.5)*5.+uT*(o.z-.5)*.22;vec2 d=vec2(position.x*cos(an)-position.y*sin(an),position.x*sin(an)+position.y*cos(an));vec4 e=viewMatrix*vec4(p,1.);e.xy+=d*r;v=d;
- u=(position.xy*.5+.5+vec2(step(.5,o.z),step(.5,o.w)))*.5;a=smoothstep(0.,.05,q)*(1.-smoothstep(.45,1.,q))*mix(.70,.40,smoothstep(0.,.5,q));sh=o.y*.5+o.z*.5;gl_Position=projectionMatrix*e;}`,
-      fragmentShader:'varying vec2 u,v;varying float a,q,sh;uniform sampler2D tS;uniform float uT;'+INV+`void main(){float t=texture2D(tS,u).r;float A=smoothstep(.04,.75,t)*a*smoothstep(1.,.55,length(v));if(A<.004)discard;float l=clamp(.5+.38*v.y+.16*v.x,0.,1.);vec3 c=mix(vec3(.13,.125,.12),vec3(.66,.67,.69),smoothstep(0.,.50,q))*(.55+.75*l)*(.85+.3*sh)*(.75+.45*t);c+=vec3(.70,.21,.04)*exp(-q*24.)*(.75+.25*sin(uT*7.+sh*20.))*(1.-l*.6);gl_FragColor=vec4(unt(c),A);`+OUT+'}' }),2);
+    const UF={...U,tS:{value:tS}}, A0=K.fire[0].toFixed(3), AD=T.AdditiveBlending;
+    // 불꽃: 불길 띠를 따라 나무 위로 일렁임
+    quad(LITE?70:170,new T.ShaderMaterial({ transparent:true, depthWrite:false, blending:AD, uniforms:UF, vertexShader:HF+`varying vec2 u;varying float s,I;
+void main(){float a=${A0}+(o.x-.5)*3.7;I=fi(a);float R=fr(a)+(o.y-.5)*4.5;vec2 c=vec2(sin(a),cos(a))*R;float h=(1.1+2.5*o.z*o.z)*(.35+.80*I)*(.86+.14*sin(uT*2.6+o.w*30.));vec3 p=vec3(c.x,hill(c)+1.7+h*.62,c.y);vec4 e=viewMatrix*vec4(p,1.);e.xy+=position.xy*vec2(h*.85,h);u=position.xy;s=o.w*50.;gl_Position=I<.12?vec4(2.,2.,2.,1.):projectionMatrix*e;}`,
+      fragmentShader:`varying vec2 u;varying float s,I;uniform float uT;uniform sampler2D tS;void main(){float y=u.y*.5+.5;float n=texture2D(tS,vec2(u.x*.22+s,y*.30-uT*.36+s*.37)).r*.6+texture2D(tS,vec2(u.x*.45-s,y*.55-uT*.62)).r*.4;float w=(1.-y)*(.35+.65*smoothstep(0.,.25,y))*.95;float d=smoothstep(w,w*.25,abs(u.x+(n-.4)*.9*y))*smoothstep(1.,.35,y+(.5-n)*.9)*smoothstep(0.,.12,y);d*=smoothstep(.12,.55,n+(1.-y)*.35);vec3 c=mix(vec3(1.5,.20,.015),vec3(2.9,1.25,.24),smoothstep(.25,.95,d));gl_FragColor=vec4(c*d*${LITE?'.62':'.80'}*smoothstep(.1,.5,I),1.);`+OUT+'}' }),3);
+    // 연기 기둥 여섯: 밑은 불빛에 붉게, 위로는 검고 넓게 퍼져 하늘의 연기와 이어짐
+    quad(LITE?132:300,new T.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:UF, vertexShader:HF+`varying vec2 u,v;varying float a,q,sh;
+void main(){float ci=floor(o.w*5.999);q=fract(o.x*7.+uT*.020+ci*.31);float k=pow(q,.85),an0=${A0}+(ci-2.5)*.50+.12*sin(ci*5.);float R=fr(an0)+2.;vec2 c=vec2(sin(an0),cos(an0))*R;float big=.65+.6*fract(ci*.618+.35);
+ vec2 tn=vec2(cos(an0),-sin(an0));float y0=hill(c);vec3 p=vec3(c.x,y0+1.6+k*36.*big,c.y);p.xz+=tn*((o.y-.5)*mix(6.5,15.,k)*big+k*k*13.+sin(uT*.16+q*6.+ci)*1.2*k)+normalize(c)*(o.z-.5)*(3.+8.*k);
+ float r=mix(1.5,10.5,pow(q,.75))*(.75+.5*o.z)*big;float an=(o.y-.5)*5.+uT*(o.z-.5)*.14;vec2 d=vec2(position.x*cos(an)-position.y*sin(an),position.x*sin(an)+position.y*cos(an));vec4 e=viewMatrix*vec4(p,1.);e.xy+=d*r;v=d;
+ u=(position.xy*.5+.5+vec2(step(.5,o.z),step(.5,o.y)))*.5;a=smoothstep(0.,.05,q)*(1.-smoothstep(.50,1.,q))*mix(.66,.44,smoothstep(0.,.5,q));sh=o.y*.5+o.z*.5;gl_Position=projectionMatrix*e;}`,
+      fragmentShader:'varying vec2 u,v;varying float a,q,sh;uniform sampler2D tS;uniform float uT;'+INV+`void main(){float t=texture2D(tS,u).r;float A=smoothstep(.04,.75,t)*a*smoothstep(1.,.55,length(v));if(A<.004)discard;float l=clamp(.5-.36*v.y+.10*v.x,0.,1.);vec3 c=mix(vec3(.026,.021,.019),vec3(.088,.066,.055),smoothstep(0.,.8,q))*(.6+.7*t)*(.8+.4*sh);c+=vec3(.62,.155,.020)*exp(-q*9.)*(.25+l)*(.85+.15*sin(uT*4.+sh*20.))*(.4+.8*t);gl_FragColor=vec4(unt(c),A);`+OUT+'}' }),2);
+    // 불티
+    quad(LITE?60:170,new T.ShaderMaterial({ transparent:true, depthWrite:false, blending:AD, uniforms:UF, vertexShader:HF+`varying vec2 u;varying float b;
+void main(){float q=fract(o.y+uT*(.025+.03*o.z)),a=${A0}+(o.x-.5)*3.;float R=mix(fr(a),6.+o.w*20.,q*.85);vec3 p=vec3(sin(a)*R,0.,cos(a)*R);p.y=mix(hill(p.xz)+2.,2.+o.z*9.,q);p.x+=sin(uT*.7+o.w*40.)*.9;p.y+=sin(uT*.9+o.z*50.)*.5;vec4 e=viewMatrix*vec4(p,1.);float r=max(.022+.03*o.w,-e.z*.0011);e.xy+=position.xy*r;u=position.xy;b=smoothstep(0.,.1,q)*smoothstep(1.,.6,q)*(.5+.5*sin(uT*3.+o.w*60.))*smoothstep(1.5,4.,-e.z);gl_Position=projectionMatrix*e;}`,
+      fragmentShader:'varying vec2 u;varying float b;void main(){float d=smoothstep(1.,.1,length(u));gl_FragColor=vec4(vec3(2.6,.80,.12)*d*b,1.);'+OUT+'}' }),4);
   }
   } else {
   const gr=new T.Mesh(new T.CircleGeometry(420,64).rotateX(-Math.PI/2), new T.ShaderMaterial({ uniforms:U, transparent:true, depthWrite:false, vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
