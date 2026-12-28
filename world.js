@@ -50,7 +50,7 @@ export function farmRoute(K) {
   const N=TX.length, S=N*ds, wide=70, SP=TV.map((_,i)=>{ let a=0,b=0; for(let q=-wide;q<=wide;q+=5){ const w=.5+.5*Math.cos(Math.PI*q/wide); a+=w*TV[(i+q+N)%N]; b+=w; } return a/b; });
   const at=(A,s)=>{ const u=((s/ds)%N+N)%N, i=u|0, f=u-i, a=A[i], b=A[(i+1)%N]+(A===TH&&i===N-1?2*Math.PI:0); return a+(b-a)*f; }, path=s=>[at(TX,s),at(TZ,s)];
   const RT={ X:XL, Zl, z0:Math.min(...TZ), z1:Math.max(...TZ), S, path }, P={ s:0, v:0, go:0, yaw:0, wy:0, ac:0, vx:0, vz:0, x:XL[0], z:-Zl, lap:0, run:false };
-  const route=(dt,go)=>{ if(!(dt>0)) return; const v0=P.v, y0=P.yaw; P.go+=((go?1:0)-P.go)*(1-Math.exp(-1.5*dt)); P.v=P.go*(K.speed-(K.speed-3.7)*at(SP,P.s)); P.s+=P.v*dt; if(P.s>=S){ P.s-=S; P.lap++; }   // 턴에서만 살짝(약 20%) 줄였다가 원래 속도로
+  const route=(dt,go)=>{ if(!(dt>0)) return; const v0=P.v, y0=P.yaw; P.go+=((go?1:0)-P.go)*(1-Math.exp(-1.5*dt)); P.v=P.go*(K.speed-(K.speed*.2)*at(SP,P.s)); P.s+=P.v*dt; if(P.s>=S){ P.s-=S; P.lap++; }   // 턴에서만 살짝(약 20%) 줄였다가 원래 속도로
     P.x=at(TX,P.s); P.z=at(TZ,P.s); let d=(at(TH,P.s)-y0)%(2*Math.PI); if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; P.yaw=y0+d; P.wy=d/dt; P.ac=(P.v-v0)/dt; P.vx=Math.sin(P.yaw)*P.v; P.vz=Math.cos(P.yaw)*P.v; P.run=P.v>.7; };
   return {RT,P,route};
 }

@@ -350,7 +350,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     // slow turntable
     this.oc.target.y=ease(this.oc.target.y,C.mid+c.fly*C.fly*.62,2,dt);
     { const o=this.oc, z=this.zoom(), d=o.getDistance()*z/(this.z||1); this.z=z; let az=o.getAzimuthalAngle();
-      if(this.hold) this.rot=0; else { this.idle+=dt; this.rot=ease(this.rot||0,AUTO&&this.idle>1.5?1:0,AUTO?1.6:6,dt); az+=.27*this.rot*dt; }   // 한 바퀴 약 23초, 손으로 돌리면 잠깐 멈췄다가 이어서 돎
+      if(this.hold) this.rot=0; else { this.idle+=dt; this.rot=ease(this.rot||0,AUTO&&this.idle>1.5?1:0,AUTO?1.6:6,dt); az+=.27*(this.W?.K.rot||1)*this.rot*dt; }   // 한 바퀴 약 23초, 손으로 돌리면 잠깐 멈췄다가 이어서 돎
       this.aim(az,o.getPolarAngle(),d); }
     this.oc.update();
   }
