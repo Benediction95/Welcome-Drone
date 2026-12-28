@@ -445,7 +445,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     // slow turntable
     this.oc.target.y=ease(this.oc.target.y,C.mid+c.fly*C.fly*.62,2,dt);
     { const o=this.oc, z=this.zoom(), d=o.getDistance()*z/(this.z||1); this.z=z; let az=o.getAzimuthalAngle();
-      if(this.hold) this.rot=0; else { this.idle+=dt; this.rot=ease(this.rot||0,AUTO&&this.idle>1.5?1:0,AUTO?1.6:6,dt); az+=.27*(this.W?.K.rot||1)*this.rot*dt; }
+      if(this.hold) this.rot=0; else { this.idle+=dt; this.rot=ease(this.rot||0,AUTO&&this.idle>1.5?1:0,AUTO?1.6:6,dt); if(this.W?.ops){ let e=az-(this.W.ops.S.mode==='say'?.34:2.86); e-=Math.round(e/6.2831853)*6.2831853; if(e*(this.sd||(this.sd=1))>.62) this.sd=-this.sd; this.sq=(this.sq||0)+(this.sd-(this.sq||0))*(1-Math.exp(-1.1*dt)); az+=.075*this.sq*this.rot*dt; } else az+=.27*(this.W?.K.rot||1)*this.rot*dt; }      // 산불: 한 바퀴 돌지 않고 불길이 보이는 쪽에서 천천히 좌우로
       if(this.W?.ops){ const m=this.W.ops.S.mode; if(m!==this.om){ if(this.om!==undefined&&(m==='say'||this.om==='say')) this.gl={to:m==='say'?.34:2.86,v:0}; this.om=m; } if(this.hold) this.gl=null; if(this.gl){ let e=this.gl.to-az; e-=Math.round(e/6.2831853)*6.2831853; const w=Math.max(-.62,Math.min(.62,e*.9)); this.gl.v+=(w-this.gl.v)*(1-Math.exp(-1.6*dt)); az+=this.gl.v*dt; if(Math.abs(e)<.03) this.gl=null; } } else { this.om=undefined; this.gl=null; }      // 산불: 마을 방송을 켜면 마을이 보이는 쪽으로 천천히 돌아감   // 한 바퀴 약 23초, 손으로 돌리면 잠깐 멈췄다가 이어서 돎
       this.aim(az,o.getPolarAngle(),d); }
     this.oc.update();
