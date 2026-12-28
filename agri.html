@@ -177,7 +177,7 @@ body.fs #screen{opacity:0;transition:opacity .6s}
 @media (max-width:640px){#screen{top:128px;width:52vw}}
 
 /* MODEL LIST (left) */
-.mlist{position:fixed;left:var(--pad);top:calc(clamp(86px,11.5vh,120px) + clamp(100px,10.5vw,140px));z-index:10;display:flex;flex-direction:column;gap:1px;max-height:calc(100vh - 470px);overflow:auto;scrollbar-width:none}
+.mlist{position:fixed;left:var(--pad);top:calc(clamp(86px,11.5vh,120px) + clamp(100px,10.5vw,140px));z-index:10;display:flex;flex-direction:column;gap:1px;max-height:calc(100vh - 494px);overflow:auto;scrollbar-width:none}
 .mlist::-webkit-scrollbar{display:none}
 .mlist .gh{font-size:11.5px;letter-spacing:.16em;color:#7a7a80;text-transform:uppercase;margin:10px 0 4px}
 .mlist .gh:first-child{margin-top:0}
@@ -192,7 +192,7 @@ body.fs #screen{opacity:0;transition:opacity .6s}
 body.fs .mlist{clip-path:inset(0 100% 0 0)}
 .mlist{transition:clip-path .75s var(--ease)}
 @media (max-width:640px){.mlist{display:none}}
-@media (max-height:700px){.mlist{max-height:calc(100vh - 400px)}}
+@media (max-height:700px){.mlist{max-height:calc(100vh - 440px)}}
 
 /* MARK / HINT */
 .mark{position:fixed;right:var(--pad);bottom:clamp(26px,4.2vh,44px);z-index:10;text-align:center;font-size:11px;letter-spacing:.24em;color:#5f5f63;font-weight:500;line-height:1.7}
@@ -1120,7 +1120,7 @@ else{
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="m3d.js?v=2026122823"></script>
+<script type="module" src="m3d.js?v=2026122824"></script>
 <script src="ver.js"></script>
 </body>
 </html>
