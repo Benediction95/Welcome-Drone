@@ -6,7 +6,7 @@ import * as T from 'three';
 
 // fov = 이 배경에서 쓰는 렌즈 각도(기체·땅·사진이 모두 같은 렌즈라 돌려도 서로 어긋나지 않음, 클수록 배경이 작고 덜 흔들림), rot = 자동 회전 빠르기, back = 제 속도로 날 때 물줄기가 바닥에서 뒤로 처지는 거리(m), top0 = 위에서 내려다볼 수 있는 한계 각도(나무가 납작한 사진이라 바로 위에서 보면 바닥이 드러남), smoke = 분무 [내려가는 거리, 깔리는 높이, 머무는 시간, 퍼지는 정도]. 산은 비산으로 보이지 않게 -1(퍼지지 않고 나무 속으로 스며듦)을 지킬 것
 const KIND = {   // u0 = 사진에서 정면(-z)에 놓을 가로 위치(0~1), sun = 사진 속 해의 [가로 위치, 높이 각도]
-  field: { img:'p_field', top:42, bot:-24, grass:'p_grass', tile:4.4, fov:50, rot:.4, u0:.55, sun:[.60,43], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.30,.33,.16],1.1],
+  field: { img:'p_far', env0:'p_field_e', far:1, top:42, bot:-24, grass:'p_grass', tile:4.4, fov:50, rot:.4, u0:.55, sun:[.60,43], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.30,.33,.16],1.1],
     alt:2.15, speed:3.0, back:1.35, slope:0, pitch:.085, az:.78, pol:1.475, zoom:1.30, env:1.25, lt:[.98,1.0,.98] },
   mount: { img:'p_field', top:42, bot:-24, tree:'p_tree', fov:50, rot:.4, flip:-1, u0:.30, sun:[.60,43], sunC:[4.6,4.4,4.0], hemi:[[.55,.72,1.0],[.12,.17,.09],1.0],
     alt:9.2, speed:1.8, back:1.9, top0:1.02, slope:.24, pitch:.05, az:.42, pol:1.45, zoom:1.36, env:1.15, lt:[.92,.95,.95], smoke:[5.0,3.6,1.55,-1] },
@@ -14,13 +14,13 @@ const KIND = {   // u0 = 사진에서 정면(-z)에 놓을 가로 위치(0~1), s
   fire: { img:'p_field', top:42, bot:-24, tree:'p_tree', fov:50, rot:.4, flip:-1, u0:.30, sun:[.52,30], sunC:[2.5,1.45,.80], hemi:[[.50,.36,.28],[.62,.24,.07],1.0],
     alt:19, sc:.44, speed:0, top0:1.0, slope:.10, pitch:0, az:2.86, pol:1.30, zoom:1.36, env:.58, lt:[.92,.95,.95], fire:[-.12,46], look:[-5,-15,46] },
   // 태양광 점검(산업용): 농지와 같은 풀밭 위에 패널 열을 세우고, 자동 비행 경로가 열을 하나씩 따라감. 해가 +x 쪽(패널이 보는 쪽)에 오도록 u0 을 맞춤. solar = [열 간격, 표 한 장 길이, 표 사이 간격], XL·Zl = 경로의 줄 자리와 길이
-  solar: { img:'p_field', top:42, bot:-24, grass:'p_grass', tile:4.4, fov:50, rot:.4, u0:.36, sun:[.60,43], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.22,.25,.20],1.1],
+  solar: { img:'p_far', env0:'p_field_e', far:1, top:42, bot:-24, grass:'p_grass', tile:4.4, fov:50, rot:.4, u0:.36, sun:[.60,43], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.22,.25,.20],1.1],
     alt:8.2, speed:3.2, slope:0, pitch:.06, az:.62, pol:1.16, zoom:1.36, env:1.2, lt:[.98,1.0,.98], tilt:1.22, solar:[7.5,23.4,1.0], XL:[-11.25,-3.75,3.75,11.25], Zl:24.4, cap:[-15,7.5,4,-24.4,4.88,10] },
   // 지형 측량(산업용): 라이다와 지도 촬영을 보여 주는 맵. 땅 모양은 terrain.js. cap = 지도 촬영 칸 [가로 시작, 칸 폭, 칸 수, 세로 시작, 칸 길이, 칸 수]
-  survey: { img:'p_field', top:42, bot:-24, grass:'p_grass', tile:4.4, fov:50, rot:.4, u0:.36, sun:[.60,40], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.27,.24,.18],1.1],
+  survey: { img:'p_far', env0:'p_field_e', far:1, top:42, bot:-24, grass:'p_grass', tile:4.4, fov:50, rot:.4, u0:.36, sun:[.60,40], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.27,.24,.18],1.1],
     alt:14.5, speed:4.2, slope:0, pitch:.06, az:.62, pol:1.10, zoom:1.36, env:1.2, lt:[.98,1.0,.98], tilt:1.22, ter:1, XL:[-16.5,-5.5,5.5,16.5], Zl:28, cap:[-22,11,4,-28,7,8] },
   // 발전소 점검(산업용): 건물·굴뚝·냉각탑·송전탑은 plant.js. see = 짐벌이 차례로 바라볼 점검 대상 [가로, 높이, 세로]
-  plant: { img:'p_field', top:42, bot:-24, grass:'p_grass', tile:4.4, fov:50, rot:.4, u0:.36, sun:[.60,40], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.26,.26,.25],1.1],
+  plant: { img:'p_far', env0:'p_field_e', far:1, top:42, bot:-24, grass:'p_grass', tile:4.4, fov:50, rot:.4, u0:.36, sun:[.60,40], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.26,.26,.25],1.1],
     alt:25, speed:4.0, slope:0, pitch:.06, az:.62, pol:1.16, zoom:1.36, env:1.2, lt:[.98,1.0,.98], plant:1, XL:[-18,-6,6,18], Zl:28, cap:[-24,12,4,-28,7,8], see:[[-1,5,-21],[32,46,10],[-47,34,-9],[-47,34,23],[-.5,20,25],[-12.5,20,25],[-6,10.5,-9.5],[40,24,-39]] }
 };
 // 화면에 마지막으로 걸리는 색 보정을 거꾸로 풀어, 사진이 원래 색 그대로 보이게 함
@@ -73,7 +73,7 @@ float solU(vec2 q){return step(abs(q.x),${PN.X}.)*inT(q.y,.5)*smoothstep(3.2,.6,
 export async function makePhoto(R, kind, LITE, span, VER, mkRoute) {
   const K=KIND[kind], g=new T.Group(), hover=.54, gy=hover-K.alt, tl=new T.TextureLoader(), n=K.img+(LITE?'_m':'');
   const ld=(f,rep)=>new Promise((ok,no)=>tl.load('model/'+f+'.webp'+VER,t=>{ t.generateMipmaps=true; t.minFilter=T.LinearMipmapLinearFilter; t.wrapS=T.RepeatWrapping; t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping; t.anisotropy=LITE?4:12; ok(t); },undefined,no));
-  const [tP,tG,tE]=await Promise.all([ld(n),ld(K.grass||K.tree+(LITE?'_m':''),K.grass?1:0),ld(K.img+'_e')]);
+  const [tP,tG,tE]=await Promise.all([ld(n),ld(K.grass||K.tree+(LITE?'_m':''),K.grass?1:0),ld(K.env0||K.img+'_e')]);
   const F=K.flip||1, a=(K.sun[0]-K.u0)*2*Math.PI*F, e=K.sun[1]*Math.PI/180, sun=new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   const U={ tP:{value:tP}, tG:{value:tG}, uB:{value:new T.Vector2(K.top,K.bot)}, uU:{value:K.u0}, uFl:{value:F}, uSun:{value:sun}, uD:{value:0}, uX:{value:0}, uT:{value:0}, uWash:{value:0}, uR:{value:span*.5}, uTop:{value:hover+.62}, uYaw:{value:0}, uS:{value:1/(K.tile||1)}, uSl:{value:K.slope}, uG:{value:gy}, uFx:{value:new T.Vector4()}, uSp:{value:new T.Vector3()}, uSd:{value:new T.Vector3(0,-1,0)}, uLd:{value:new T.Vector2(.17,1)}, uPf:{value:new T.Vector3(-1,-1,9)}, tV:{value:null}, tS:{value:null}, uSc:{value:new T.Vector4(0,0,1,1)} };
 // 라이다로 훑은 자리: 땅에 고정된 지도에 칠해 둬서, 기체가 돌아도 스캔 자국은 제자리에 남음
@@ -145,7 +145,7 @@ void main(){float q=fract(o.y+uT*(.025+.03*o.z)),a=${A0}+(o.x-.5)*3.;float R=mix
   } else {
   const VT='attribute vec4 mk0;attribute float rd0;uniform float uX,uD,uG;varying vec3 w,nn;varying vec4 mk;varying float rd;void main(){w=position+vec3(-uX,uG,30.-uD);nn=normal;mk=mk0;rd=rd0;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}';
   TR=K.ter?(await import('./terrain.js'+VER)).makeTerrain(LITE,sun):null; if(TR) U.tSo={value:await ld('p_soil',1)};
-  const gm=ter=>new T.ShaderMaterial({ uniforms:U, transparent:!ter, depthWrite:!!ter, vertexShader:ter?VT:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+  const gm=ter=>new T.ShaderMaterial({ uniforms:U, transparent:!ter, depthWrite:!!ter, vertexShader:ter?VT:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);'+(K.far?'gl_Position.z=gl_Position.w*.99999;':'')+'}',
     fragmentShader:'varying vec3 w;'+(ter?'varying vec3 nn;varying vec4 mk;varying float rd;uniform sampler2D tSo;uniform float uG;':'')+'uniform sampler2D tG;uniform float uD,uX,uT,uWash,uS;'+INV+PANO+SHADE+FXN+(K.cap?FXG(K):'')+(K.plant?'uniform float uG;'+PSH:'')+`
 float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -161,10 +161,14 @@ ${K.solar?SOL(K.solar):''}void main(){vec3 v=w-cameraPosition;float r=length(v);
  ${ter?`{vec3 n=normalize(nn);vec2 e=q*.19;vec3 so=mix(lin(texture2D(tSo,e).rgb),lin(texture2D(tSo,M*e*.61+.2).rgb),.45);float rg=ns(q*.9)*.6+ns(q*3.1)*.4,dm=smoothstep(.30,.62,mk.x+(rg-.5)*.55);
   so*=.72+.56*ns(q*.16+5.);so=mix(so,vec3(dot(so,vec3(.35,.45,.2)))*vec3(1.30,1.26,1.18),clamp(mk.y*1.15,0.,1.)*.8);so=mix(so,so*vec3(.80,.74,.70),smoothstep(.55,.9,ns(q*.11+40.)));
   float ru=exp(-pow(abs(abs(rd)-.92)/.26,2.))*(.6+.6*ns(q*1.7));so*=1.-.30*ru;c*=mix(vec3(1.),vec3(1.12,1.0,.78),smoothstep(.35,.8,ns(q*.13+11.)));c=mix(c,so*1.55,dm);
-  float li=max(dot(n,uSun),0.)/uSun.y;c*=(.36*mk.w+.64*li*mk.z)*mix(.75,1.,mk.w);}`:''} c=mix(c,far,smoothstep(.062,.010,-d.y));      // 먼 땅은 사진 속 들판으로 천천히 넘어감 (흐리게 하지 않음: 뿌연 띠로 보여 거슬린다고 함)
+  float li=max(dot(n,uSun),0.)/uSun.y;c*=(.36*mk.w+.64*li*mk.z)*mix(.75,1.,mk.w);}`:''} ${K.far?`{float fr=smoothstep(45.,260.,length(w.xz));if(fr>0.){vec2 e=q+(vec2(ns(q*.004),ns(q*.004+9.))-.5)*60.;e=mat2(.94,.342,-.342,.94)*e;vec2 cs=vec2(210.,118.);e.x+=cs.x*.5*mod(floor(e.y/cs.y),2.);vec2 ci=floor(e/cs),cf=fract(e/cs);float h1=hs(ci+3.1),h2=hs(ci+17.7);
+  vec3 lm=vec3(dot(c,vec3(.3,.6,.1)));vec3 tint=h1<.52?mix(c,c*vec3(.86,1.02,.80),h2):h1<.74?mix(c,lm*vec3(1.35,1.18,.62),.55+.3*h2):h1<.88?lm*vec3(1.30,1.02,.74)*(.85+.35*h2):c*vec3(.66,.84,.62);
+  float rw=.5+.5*sin(e.x*(1.3+h2));tint*=.93+.14*rw*(1.-smoothstep(160.,420.,r));vec2 b=min(cf,1.-cf)*cs;float bw=fwidth(b.y)+.5,ed=min(b.x,b.y);tint*=mix(.62,1.,smoothstep(.8,.8+3.*bw,ed));c=mix(c,tint,fr*.85);
+  c*=1.-.16*smoothstep(.55,.72,ns(q*.0023+vec2(uT*.004,0.)));}                                            // 멀리는 밭과 밭 사이 둑, 구름 그늘
+  vec3 hz=panoL(normalize(vec3(d.x,.03,d.z)),${LITE?'5.':'6.'});c=mix(c,hz*vec3(.95,1.05,1.12),(1.-exp(-r*.00065))*.55);}c=mix(c,far,smoothstep(.0215,.0170,-d.y));`:'c=mix(c,far,smoothstep(.062,.010,-d.y));'}      // 먼 땅은 사진 속 들판으로 천천히 넘어감 (흐리게 하지 않음: 뿌연 띠로 보여 거슬린다고 함)
  float s=shade(w);${K.solar?'float ps=solSh(q,uSun);s=max(s,ps);c*=1.-.22*solU(q);':K.plant?'s=max(s,1.-psh(vec3(q.x,w.y-uG,q.y-30.)));':''}c*=1.-s*vec3(.74,.70,.62);
- ${ter?`if(uFx.x>.5){float g1=dot(t,vec3(.33)),l1=max(dot(normalize(nn),uSun),0.)*mk.z;gl_FragColor=vec4(vec3(mix(.27,.38,smoothstep(.3,.6,mk.x))+l1*.20+g1*.25-.10*s-.10*smoothstep(60.,260.,r)),1.);return;}c=lidar(c,q,w,(w.y-uG+2.8)/11.5);c=shots(c,q);`:K.ter?`if(uFx.x>.5){gl_FragColor=vec4(vec3(.40+dot(t,vec3(.33))*.25-.10*smoothstep(60.,260.,r)),1.);return;}c=lidar(c,q,w,.24);c=shots(c,q);`:K.solar?`if(uFx.x>.5){float g0=dot(t,vec3(.33));gl_FragColor=vec4(vec3(mix(.36,.20,s)+g0*.35+.05*(big-1.)-.10*smoothstep(60.,260.,r)),1.);return;}c=lidar(c,q,w,.05+.16*ns(q*.35)+.05*ns(q*2.));c=shots(c,q);`:''}gl_FragColor=vec4(unt(nite(c,w)),1.-smoothstep(250.,400.,dr));`+OUT+'}' });
-  const gr=new T.Mesh(new T.CircleGeometry(420,64).rotateX(-Math.PI/2),gm(0));
+ ${ter?`if(uFx.x>.5){float g1=dot(t,vec3(.33)),l1=max(dot(normalize(nn),uSun),0.)*mk.z;gl_FragColor=vec4(vec3(mix(.27,.38,smoothstep(.3,.6,mk.x))+l1*.20+g1*.25-.10*s-.10*smoothstep(60.,260.,r)),1.);return;}c=lidar(c,q,w,(w.y-uG+2.8)/11.5);c=shots(c,q);`:K.ter?`if(uFx.x>.5){gl_FragColor=vec4(vec3(.40+dot(t,vec3(.33))*.25-.10*smoothstep(60.,260.,r)),1.);return;}c=lidar(c,q,w,.24);c=shots(c,q);`:K.solar?`if(uFx.x>.5){float g0=dot(t,vec3(.33));gl_FragColor=vec4(vec3(mix(.36,.20,s)+g0*.35+.05*(big-1.)-.10*smoothstep(60.,260.,r)),1.);return;}c=lidar(c,q,w,.05+.16*ns(q*.35)+.05*ns(q*2.));c=shots(c,q);`:''}gl_FragColor=vec4(unt(nite(c,w)),${K.far?'1.':'1.-smoothstep(250.,400.,dr)'});`+OUT+'}' });
+  const gr=new T.Mesh(new T.CircleGeometry(K.far?2600:420,64).rotateX(-Math.PI/2),gm(0));
   gr.position.y=gy; gr.renderOrder=-9; gr.frustumCulled=false; g.add(gr);
   const trees=async tr=>{
     const B=await treeGeo(); B.setAttribute('o',new T.InstancedBufferAttribute(new Float32Array(tr.flatMap(t=>t.slice(0,3))),3)); B.setAttribute('r',new T.InstancedBufferAttribute(new Float32Array(tr.flatMap(t=>t.slice(3))),2)); B.instanceCount=tr.length;
