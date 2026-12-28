@@ -123,7 +123,7 @@ class Viewer {
     const R = this.R = new T.WebGLRenderer({canvas:cv, antialias:LITE, powerPreference:'high-performance', preserveDrawingBuffer:TEST});
     this.pr = Math.min(devicePixelRatio||1, LITE?1.5:1.75); R.setPixelRatio(this.pr);
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping;
-    const S = this.S = new T.Scene(), cam = this.cam = new T.PerspectiveCamera(28,1,.05,60);
+    const S = this.S = new T.Scene(), cam = this.cam = new T.PerspectiveCamera(28,1,.05,60); this.cam.layers.enable(1);
     const oc = this.oc = new OrbitControls(cam, cv); oc.enableDamping = true; oc.enablePan = false; oc.minDistance = 1.6; oc.maxDistance = 11; oc.minPolarAngle = .25; oc.maxPolarAngle = 1.56; oc.rotateSpeed = .8;
     oc.addEventListener('start',()=>{this.hold=true;cv.style.cursor='grabbing'}); oc.addEventListener('end',()=>{this.hold=false;this.idle=0;cv.style.cursor=''});
     cv.addEventListener('wheel',()=>{this.idle=0},{passive:true});
@@ -160,19 +160,14 @@ class Viewer {
 float Rp(float y){float s=clamp(y/(rm*.24),0.,1.);return .015+rm*.33*sqrt(s*(2.-s))+rm*.33*smoothstep(0.,rm*3.2,y);}
 `;
     const UNI=`uniform float t,fa,ln,rm,wy,sd,al;uniform vec2 vz,gd;uniform vec4 em;uniform vec3 lt,sl;
-${PRO}`, WAY=`vec3 way(float q,float g,float rad){float dn=min(1.,pow(q/.50,1.22)),sp=smoothstep(.42,1.,q),R=rad*Rp(fa*dn);
- vec3 p=vec3(cos(g)*R,-fa*dn,sin(g)*R);p.xz-=vs*(dn*sqrt(dn)+sp*.35*(1.+min(sd,0.)));vec4 w=modelMatrix*vec4(p,1.);float rt=.95/ln,g2=-wy*q/rt*.8;w.xz=vec2(w.x*cos(g2)+w.z*sin(g2),-w.x*sin(g2)+w.z*cos(g2));
- w.xz+=vec2(cos(g),sin(g))*sp*(.25+.85*rad)*(.55+.45*fa)*(1.+sd);w.y=max(w.y,gd.x+gd.y*w.z+.06+.10*rad);return w.xyz;}
-`, OPEN=`float open(float q){float bt=t-q*ln/.95;return max(smoothstep(em.x-.02,em.x+.10,bt)*(1.-smoothstep(em.y-.10,em.y+.02,bt)),smoothstep(em.z-.02,em.z+.10,bt)*(1.-smoothstep(em.w-.10,em.w+.02,bt)));}
-`, PATH=UNI+WAY+OPEN;
+${PRO}`, OPEN=`float open(float q){float bt=t-q*ln/.95;return max(smoothstep(em.x-.02,em.x+.10,bt)*(1.-smoothstep(em.y-.10,em.y+.02,bt)),smoothstep(em.z-.02,em.z+.10,bt)*(1.-smoothstep(em.w-.10,em.w+.02,bt)));}
+`;
     const BOX=`void box(out vec3 a,out vec3 b){float m=rm*1.25+.05;a=vec3(-m,-fa*1.02,-m)-vec3(max(vs.x,0.),0.,max(vs.y,0.));b=vec3(m,.02,m)-vec3(min(vs.x,0.),0.,min(vs.y,0.));float y=abs(wy)*ln*.45;a.xz-=y;b.xz+=y;}
 `;
     // 안개 몸통을 감싸는 껍데기: 물이 지나가는 자리만 계산하도록 물줄기 모양에 맞춤 (x = 방향, y = 내려간 정도)
     const vg=new T.CylinderGeometry(1,1,1,LITE?14:20,LITE?7:10,false).translate(0,-.5,0);
     // 결 무늬: 미리 만들어 둔 작은 입체 무늬를 읽음 (점마다 계산하면 4방향 분무에서 심하게 느려짐)
     const n3=(()=>{ const n=32, a=new Uint8Array(n*n*n); let q=9; for(let i=0;i<a.length;i++) a[i]=(q=(q*16807)%2147483647)%256; const x=new T.Data3DTexture(a,n,n,n); x.format=T.RedFormat; x.minFilter=x.magFilter=T.LinearFilter; x.wrapS=x.wrapT=x.wrapR=T.RepeatWrapping; x.unpackAlignment=1; x.needsUpdate=true; return {value:x}; })();
-    const ND=LITE?3000:14000, dg=new T.InstancedBufferGeometry(), dr=new Float32Array(ND*4); for(let i=0;i<ND*4;i++) dr[i]=Math.random();
-    dg.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,-1,1,0,1,1,0],3)); dg.setIndex([0,1,2,1,3,2]); dg.setAttribute('r',new T.InstancedBufferAttribute(dr,4)); dg.instanceCount=ND;
     const mk = (em,a)=>{ const pc={value:new T.Vector2(a[0],a[2])}, g=new T.InstancedBufferGeometry(), r=new Float32Array(NS*4), r2=new Float32Array(NS*4); for(let i=0;i<NS*4;i++){ r[i]=Math.random(); r2[i]=Math.random(); } for(let i=0;i<NS;i++) r[i*4]=(i+Math.random())/NS;
       g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3)); g.setIndex([0,1,2,1,3,2]); g.setAttribute('r',new T.InstancedBufferAttribute(r,4)); g.setAttribute('k',new T.InstancedBufferAttribute(r2,4)); g.instanceCount=NS;
       const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...this.smoke,em:{value:em},tx:{value:tx},pc},
@@ -193,7 +188,7 @@ ${PRO}void main(){float rt=(.92+k.x*.06)/ln;q=fract(r.x+t*rt);float bt=t-q/rt;fl
        fragmentShader:`uniform float t,al;uniform vec4 em;uniform vec3 lt;varying vec2 v;varying vec3 n,e;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 float N(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float x=mod(i.x,w),y=mod(i.x+1.,w);return mix(mix(h(vec2(x,i.y)),h(vec2(y,i.y)),f.x),mix(h(vec2(x,i.y+1.)),h(vec2(y,i.y+1.)),f.x),f.y);}
 void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.0-(1.-r)*.6,0.,1.)),z=.55*N(vec2(v.y*46.,r*2.2-t*5.),46.)+.45*N(vec2(v.y*17.,r*1.6-t*3.6),17.);float ed=1.-smoothstep(.35+.50*z,.72+.34*z,r);
- float g=1.-abs(dot(normalize(n),normalize(e)));float A=min(.85,a*ed*smoothstep(.0,.035,r)*(.75*exp(-r*5.)+.085)*(.20+1.1*z*z)*(1.-.75*g));if(!(A>=.004))discard;gl_FragColor=vec4(lt*(1.10-.18*r),A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));
+ float g=1.-abs(dot(normalize(n),normalize(e)));float A=min(.85,a*ed*smoothstep(.0,.035,r)*(.60*exp(-r*4.)+.05)*(.45+.6*z*z)*(1.-.75*g));if(!(A>=.004))discard;gl_FragColor=vec4(lt*(1.10-.18*r),A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}));
       f.frustumCulled=false; f.renderOrder=6; p.add(f);
       // 안개 몸통: 막을 겹치지 않고 속이 찬 안개를 시선 방향으로 조금씩 더해 그림 (면이나 테두리가 생기지 않음). way() 의 길을 거꾸로 풀어 점마다 짙기를 구함
       const c=new T.Mesh(vg,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,uniforms:{...this.smoke,em:m.uniforms.em,n3,pc},
@@ -207,17 +202,12 @@ float den(vec3 W){vec3 p=(mi*vec4(W,1.)).xyz;float H=clamp(-p.y/fa,0.,1.),q=.5*p
  float d=exp(-u*u*u*1.7)*mix(1.,smoothstep(.26,.68,n)*1.35,g*.88)*smoothstep(1.55,1.05,r/R);      // 뭉게뭉게: 아래로 갈수록 가장자리가 크게 풀리고 속에도 옅은 틈이 생김
  if(d<=0.)return 0.;float fl=W.y-gd.x-gd.y*W.z;
  return d*open(q)*mix(2.1,1.35,smoothstep(.0,.42,q))*smoothstep(-.02,.10,y/rm)*(1.-smoothstep(.62,1.,H))*smoothstep(.0,.40,fl)/(R+.05);}
-// 떨어지는 물결: 위아래로 길게 늘어진 결을 안개 한가운데 자리에서 한 번만 읽음
+// 고운 결: 세로줄로 보이지 않게 가로세로가 고른 잔무늬를 안개 한가운데 자리에서 한 번만 읽음
 float grain(vec3 W){vec3 p=(mi*vec4(W,1.)).xyz;float H=clamp(-p.y/fa,0.,1.),q=.5*pow(H,.82),a2=wy*q*ln/.95*.8,C=cos(a2),S=sin(a2);W.xz=vec2(W.x*C+W.z*S,-W.x*S+W.z*C);p=(mi*vec4(W,1.)).xyz;p.xz+=vs*H*sqrt(H);float y=H*fa,R=Rp(y),fl2=fa/ln*2.1,Y=y-t*fl2;
- float z=N(vec3(p.xz/R*13.,Y*2.))*.5+N(vec3(p.xz/R*34.+3.,Y*3.4))*.5;return mix(1.,.62+1.05*z*z,smoothstep(.02,.14,q)*(1.-.5*smoothstep(.20,.46,q)));}
+ vec3 c=vec3(p.x,Y*.8,p.z);float z=N(c*17.)*.5+N(c*41.+3.)*.5;return mix(1.,.80+.42*z,smoothstep(.02,.14,q));}
 void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition),l=(mi*vec4(D,0.)).xyz,a,b;box(a,b);vec3 A=(a-o)/l,B=(b-o)/l,lo=min(A,B),hi=max(A,B);float n=max(max(max(lo.x,lo.y),lo.z),0.),x=min(min(hi.x,hi.y),hi.z);{vec2 e=vs*.45,oc=o.xz+e;float R=rm*1.3+.03+length(vs)*.55,A2=max(dot(l.xz,l.xz),1e-5),B2=dot(oc,l.xz),C2=dot(oc,oc)-R*R,h=B2*B2-A2*C2;if(h<=0.)discard;h=sqrt(h);n=max(n,(-B2-h)/A2);x=min(x,(-B2+h)/A2);}if(x<=n)discard;
  float st=(x-n)/${LITE?'9.':'14.'},s=0.,m=0.;for(int i=0;i<${LITE?9:14};i++){float T=n+(float(i)+.5)*st,d=den(cameraPosition+D*T);s+=d;m+=d*T;}
  if(s<=0.)discard;float M=m/s,j=h1(vec3(gl_FragCoord.xy,fract(t)*61.)),dl=min(st*2.2,.16);vec3 Q=cameraPosition+D*M;float sh=exp(-(den(Q+sl*rm*.16)+den(Q+sl*rm*.38))*rm*.30);s*=.5*(grain(cameraPosition+D*(M-dl))+grain(cameraPosition+D*(M+dl)));float K=(1.-exp(-s*st*.46))+(j-.5)*.005;if(!(K>=.004))discard;vec4 c=projectionMatrix*viewMatrix*vec4(cameraPosition+D*(m/s),1.);gl_FragDepth=clamp(c.z/c.w*.5+.5,0.,1.);gl_FragColor=vec4(lt*mix(vec3(.50,.52,.57),vec3(1.34,1.31,1.24),sh),K);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); c.frustumCulled=false; c.renderOrder=5; p.add(c);
-      // 물방울: 떨어지는 방향으로 짧게 그어지는 가는 줄
-      const d=new T.Mesh(dg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...this.smoke,em:m.uniforms.em,pc},
-        vertexShader:PATH+`attribute vec4 r;varying float a,x;void main(){float q=fract(r.x+t*.95/ln*(.92+.16*r.w)),g=r.y*6.2832,ra=mix(.05,1.02,sqrt(r.z))+.55*pow(fract(r.z*37.),7.);ra*=1.+.16*sin(r.x*91.+r.z*40.)*smoothstep(.05,.35,q);g+=.12*sin(r.w*70.+q*9.);vec3 w=way(q,g,ra),z=way(q+.0075+.006*r.w,g,ra);vec4 A=viewMatrix*vec4(w,1.),B=viewMatrix*vec4(z,1.);vec2 d=B.xy-A.xy;float l=max(length(d),1e-4);d/=l;float wd=max(.0020,-A.z*.00055)*(.55+.9*r.w*r.w+1.1*step(.965,r.w));
- vec4 e=mix(A,B,position.y);e.xy+=vec2(-d.y,d.x)*position.x*wd+d*(position.y-.5)*wd*2.;x=position.x;a=open(q)*smoothstep(0.,.02,q)*mix(1.7,.45,smoothstep(.03,.34,q))*(1.-smoothstep(.36,.60,q))*(.35+.65*r.w);gl_Position=projectionMatrix*e;}`,
-        fragmentShader:`uniform vec3 lt;varying float a,x;void main(){float A=min(.9,a*(1.-x*x)*.50);if(!(A>=.004))discard;gl_FragColor=vec4(lt*1.35,A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`})); d.frustumCulled=false; d.renderOrder=6; p.add(d);
       return p; };
     for (const [k,arr] of [['r',C.rear||[]],['f',C.front||[]]]) for (const a of arr) for (const p of [mk(this.em[k],a)]) { p.position.set(...a); D.add(p); this.sprays[k].push(p); }
     for (const a of C.lamps) { const s=Math.sign(a[0])||0;
@@ -377,7 +367,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
           if(n==='상태등 초록') m.emissiveIntensity=2.2;
           if(n==='전조등 유리'){ m.transparent=true; m.opacity=.12; m.transmission=0; }
           if(n==='약제통 백색'){ m.emissive=new T.Color(0x2a2522); m.emissiveIntensity=.3; }
-          this.detail(m); this.scanMat(m); } }
+          this.detail(m); this.scanMat(m); if(!m.transparent&&!(m.transmission>0)){ m.side=T.DoubleSide; m.shadowSide=T.BackSide; } } }      // 부품 이음매의 바늘구멍으로 뒤의 분무가 비쳐 흰 점처럼 보이지 않게, 안쪽 면도 그림
         if(/^[앞뒤].*프로펠러.회전축$/.test(o.name)){ const s=((o.name.includes('앞')===o.name.includes('왼쪽'))?-1:1)*(this.L.id==='t70p'?-1:1);   // 위에서 볼 때 +1 = 반시계. T25P·T25: 앞 오른쪽 반시계, 앞 왼쪽 시계, 뒤는 반대 / T70P 는 모두 반대
           this.hubs.push({o,s,q0:o.quaternion.clone(),g:0,f:o.userData['접힘회전']||0,front:/^앞/.test(o.name),b:o.children.filter(c=>/^날개.펼침축/.test(c.name)).map(c=>({o:c,a:c.userData['펼침각']||0,f:c.userData['접힘각']||0,x:new T.Vector3(-Math.sin(c.userData['축각']||0),0,-Math.cos(c.userData['축각']||0)),d:c.userData['처짐']||0,up:c.userData['들림']||0,y:c.position.y}))}); }
         if(/^확장.노즐/.test(o.name)&&!o.isMesh) this.exts.push(o); if(!o.isMesh&&/^[앞뒤].*팔.접이축$/.test(o.name)) { const n=o.userData['접힘축']||[0,0,1]; this.arms.push({o,a:o.userData['접힘각'],n:new T.Vector3(n[0],n[2],-n[1]),f:/^앞/.test(o.name)}); }

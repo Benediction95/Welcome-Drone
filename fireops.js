@@ -7,7 +7,7 @@ export const RB=30, VIL=[0,-43,10.5];      // 방화선 반지름, 마을 [가�
 export const SPOT=[-.97,-.80,-.46,-.31,-.16,.19,.34,.48,.81,.97].map((b,i)=>[b,33.5+.5*(i%2)]), TEAM=[-.63,.02,.64], BR=b=>RB+1.1*Math.sin(b*7);
 export const CUT=(A0,c='c')=>{ const a0=+A0, q=[...SPOT.map(([b,r])=>[b,r,1.95]),...TEAM.map(b=>[b,BR(b)+2.4,2.3])]; return `float ba=atan(${c}.x,${c}.y)-(${A0});ba-=floor(ba/6.28318+.5)*6.28318;float bk=abs(length(${c})-${RB.toFixed(1)}-1.1*sin(ba*7.));float cutB=smoothstep(1.55,1.25,bk+.35*sin(ba*61.))*step(abs(ba),1.45),cutV=smoothstep(${VIL[2].toFixed(1)},${(VIL[2]-1).toFixed(1)},length(${c}-vec2(${VIL[0].toFixed(1)},${VIL[1].toFixed(1)}))+.8*sin(atan(${c}.y-(${VIL[1].toFixed(1)}),${c}.x)*5.));
 const vec3 CS[${q.length}]=vec3[${q.length}](${q.map(([b,r,w])=>`vec3(${(Math.sin(a0+b)*r).toFixed(2)},${(Math.cos(a0+b)*r).toFixed(2)},${w})`).join(',')});if(bk<9.)for(int i=0;i<${q.length};i++){vec2 e=${c}-CS[i].xy,f=normalize(CS[i].xy);float dd=length(e)+.22*sin(atan(e.y,e.x)*4.+float(i)),al=dot(${c},f),rr2=length(CS[i].xy),lo=min(rr2,30.),hi=max(rr2,30.);cutB=max(cutB,max(smoothstep(CS[i].z,CS[i].z-.35,dd),smoothstep(.95,.70,abs(${c}.x*f.y-${c}.y*f.x))*step(lo,al)*step(al,hi)));}`; };
-export async function makeOps({U,K,g,LITE,INV,FXN,OUT,tS,VER}) {
+export async function makeOps({U,K,g,LITE,INV,FXN,OUT,tS,VER,pin}) {
   const { makeCrew, makeJets, MS }=await import('./crew.js'+VER);
   const A0=K.fire[0], D0=K.fire[1], fx=x=>x-Math.floor(x), sst=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); }, mix=(a,b,k)=>a+(b-a)*k, wrap=a=>a-Math.round(a/6.2831853)*6.2831853;
   const hs=(x,y)=>{ let a=fx(x*.1031), b=fx(y*.1031), c=fx(x*.1031); const d=a*(b+33.33)+b*(c+33.33)+c*(a+33.33); a+=d; b+=d; c+=d; return fx((a+b)*c); };
@@ -18,6 +18,8 @@ export async function makeOps({U,K,g,LITE,INV,FXN,OUT,tS,VER}) {
   // 잔불: 빈터 열 곳 가운데 네 곳. 눈으로는 연기와 작은 불꽃, 열화상에서는 또렷함. 꺼지면 다른 빈터에 새로 생김
   const put=(h,i)=>{ const [b,r]=SPOT[i], a=A0+b; h.i=i; h.b=b; h.a=a; h.r=r; h.x=Math.sin(a)*r; h.z=Math.cos(a)*r; h.y=hill(h.x,h.z)+.5; h.c=260+Math.floor(Math.random()*170); h.on=false; h.sq=null; h.go=false; h.t=0; h.out=0; h.s=Math.random()*9; };
   const HOT=[]; { const id=SPOT.map((_,i)=>i).sort(()=>Math.random()-.5); const pick=[]; for(const i of id) if(pick.length<4&&pick.every(j=>Math.abs(SPOT[i][0]-SPOT[j][0])>.25)) pick.push(i); for(const i of id) if(pick.length<4&&!pick.includes(i)) pick.push(i); for(const i of pick){ const h={k:1}; put(h,i); HOT.push(h); } }
+  // 찾은 잔불 자리에 뜨는 핑: 빨간 고리가 퍼지고, 꺼지면 초록으로 바뀌었다가 사라짐
+  const PG=HOT.map(()=>{ const G=pin(U.uT); G.scale.set(.62,.55,.62); g.add(G); return G; }), pings=dt=>HOT.forEach((h,i)=>{ const G=PG[i], v=G.u.k, w=h.on&&h.out<1.6?1:0; v.value+=(w-v.value)*(1-Math.exp(-(w?5:3)*Math.min(.1,dt||0))); if(w) G.position.set(h.x,h.y+.12,h.z); G.u.col.value.set(...(h.out?[.10,1,.32]:[1,.16,.07])); G.visible=v.value>.01; });
   const M={ x:0, z:0, yaw:A0, vx:0, vz:0, ax:0, az:0 }, S={ b:0, dir:1, hold:0, h:null, mode:'scan', crew:-.34, done:0 };
   const add=(geo,vs,fs,o={})=>{ const m=new T.Mesh(geo,new T.ShaderMaterial({ uniforms:U, vertexShader:vs, fragmentShader:fs, ...o })); m.frustumCulled=false; g.add(m); return m; };
   // ---------- 진화대: 방화선을 따라 순찰하는 세 조 + 호스로 불길에 물을 쏘는 세 팀 (crew.js)
@@ -64,7 +66,7 @@ void main(){float y=u.y*.5+.5;if(f>.5){float n=texture2D(tS,vec2(u.x*.22+s,y*.30
     for(let i=0;i<3;i++){ const p=PP[NW+i*2], a=A0+bOf(p), d=Math.min(13,fr(a)-Math.hypot(p.x,p.z)-.5); C.tip(p,.33,tP,tD); aim(i,p,.33,.085,t,hill(p.x+Math.sin(a)*d,p.z+Math.cos(a)*d)+1.2,Math.sqrt(d*GV/(2*tD[1]*Math.hypot(tD[0],tD[2])))*1.0); JT.on(i,-9); } };
   return { M, HOT, S, A0, fr, fi, RB:rb, VIL, seen, NB, WB, RD, get crew(){ const p=PP[SN+1]; return [p.x,p.y,p.z]; }, PP, SQ,
     // on = 켜진 젠뮤즈, last = 마지막에 켠 것
-    step(dt,t,on,last) { const has=k=>on?.has(k), cam=has('h30t'), pickM=k=>k==='v1'?'say':k==='s1'?'crew':k==='h30t'?'hot':null; const m=(last&&has(last)&&pickM(last))||(has('s1')?'crew':has('v1')?'say':cam?'hot':'scan'); if(m!==S.mode){ S.mode=m; S.h=null; S.hold=0; } if(!(dt>0)) dt=0;
+    step(dt,t,on,last) { pings(dt); const has=k=>on?.has(k), cam=has('h30t'), pickM=k=>k==='v1'?'say':k==='s1'?'crew':k==='h30t'?'hot':null; const m=(last&&has(last)&&pickM(last))||(has('s1')?'crew':has('v1')?'say':cam?'hot':'scan'); if(m!==S.mode){ S.mode=m; S.h=null; S.hold=0; } if(!(dt>0)) dt=0;
       team(dt,U.uT.value); S.crew=bOf(PP[SN+1]);
       // 어디로, 어디를 보며 갈지
       let tb=S.b, ty; if(m==='scan'||m==='hot'){ if(m==='hot'&&!S.h){ const h=HOT.find(q=>!q.on&&q.k>.6&&!q.out&&Math.abs(q.b-S.b)<.05); if(h){ S.h=h; S.hold=0; } } if(S.h){ S.hold+=dt; if(S.hold>2.6&&!S.h.on){ S.h.on=true; } if(S.h.on&&(S.h.out>2.2||S.hold>60||!S.h.out&&S.h.k<=0)){ S.h=null; } } else { const e=Math.min(1,(SW+.03-Math.abs(S.b)*(Math.sign(S.b)===S.dir?1:-1))/.22); S.b+=S.dir*dt*(m==='hot'?1.7:2.3)/RD*Math.max(.12,e); if(S.b*S.dir>SW) S.dir*=-1; } tb=S.b; }
