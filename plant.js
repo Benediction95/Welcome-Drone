@@ -1,6 +1,6 @@
 /* 발전소 점검 배경(산업용): 보일러동·터빈동·배열회수보일러·굴뚝·냉각탑·변압기·옥외 변전 설비·송전탑을 미터 단위로 직접 만든 모양.
    좌표는 경로(world.js farmRoute)와 같은 미터. 점마다 재질 번호(kd)·색(co)·온도(ht)를 담아 photo.js 의 셰이더 하나로 그림 */
-export const HX=48, HZ=58;
+export const HX=80, HZ=74;
 const hs=(x,y)=>{ let a=(x*374761393+y*668265263)|0; a=Math.imul(a^(a>>>13),1274126177); return ((a^(a>>>16))>>>0)/4294967296; };
 export function makePlant(LITE) {
   const po=[], no=[], uv=[], co=[], kh=[], ix=[], wire=[], W=[1,1,1], V=(p,n,u,c,k,h)=>{ po.push(p[0],p[1],p[2]); no.push(n[0],n[1],n[2]); uv.push(u[0],u[1]); co.push(c[0],c[1],c[2]); kh.push(k,h); return po.length/3-1; };
@@ -64,7 +64,7 @@ export function makePlant(LITE) {
   // 나무: 울타리 밖
   const tr=[]; for(let k=0;k<2400&&tr.length<(LITE?120:300);k++){ const x=(hs(k,1)-.5)*250, z=(hs(k,2)-.5)*220; if((x>-71&&x<65&&z>-45&&z<47)||(x>25&&Math.abs(z+1.25)<5)||PY.some(p=>Math.hypot(p[0]-x,p[1]-z)<8)||(x>25&&Math.abs((x-40)*31+(z+39)*26)/40.5<9)) continue; if(Math.sin(x*.07+2)+Math.sin(z*.09)+hs(k,5)<.8||tr.some(t=>Math.hypot(t[0]-x,t[2]-z)<2.6)) continue; tr.push([x,0,z,hs(k,3),hs(k,4)]); }
   // 지도에 깔 작은 그림
-  const cv=document.createElement('canvas'), w=160, h=Math.round(w*HZ/HX), g=(cv.width=w,cv.height=h,cv.getContext('2d')), R=(x0,z0,x1,z1,c)=>{ g.fillStyle=c; g.fillRect((1-(x1+HX)/2/HX)*w,(1-(z1+HZ)/2/HZ)*h,(x1-x0)/2/HX*w,(z1-z0)/2/HZ*h); }, O=(x,z,r,c)=>{ g.fillStyle=c; g.beginPath(); g.arc((1-(x+HX)/2/HX)*w,(1-(z+HZ)/2/HZ)*h,r/2/HX*w,0,7); g.fill(); };
-  R(-HX,-HZ,HX,HZ,'#4d5f36'); R(-48,-37,38,36,'#8b8880'); R(-26.5,-36,-21.5,35,'#4a4c4f'); R(22.5,-36,26.5,35,'#4a4c4f'); R(-21.5,-3,22.5,.5,'#4a4c4f'); R(-19,-36.5,16,-16,'#77736a'); R(-18.5,1,4.5,17,'#c3c9cc'); R(-21,-15.5,15,-3.5,'#d3d6d6'); R(13.6,-15.5,21.2,-4.5,'#b9b09c'); for(const x of [-12.5,-.5]) R(x-4,19.3,x+4,28.7,'#5f666c'); R(5,8.4,29,11.6,'#a9adad'); O(32,10,3.6,'#c4412c'); O(32,10,2,'#2a2a2a'); O(14.5,18.5,4.1,'#eee'); O(14.5,28,3,'#eee'); O(33,-14,4.2,'#eee'); for(const x of T3) R(x-2.3,-22.6,x+2.3,-18.6,'#4b5556'); for(const z of [-9,23]) { O(-47,z,14,'#b7b3a8'); O(-47,z,8.5,'#6d6a64'); }
-  return { po:new Float32Array(po), no:new Float32Array(no), uv:new Float32Array(uv), co:new Float32Array(co), kh:new Float32Array(kh), ix:new Uint32Array(ix), wire, tr, thumb:cv, lamp:[[32,54.6,10],[32,34,10],...PY.slice(0,3).map(p=>[p[0],31.5,p[1]])], steam:[[-47,37,-9,8.2],[-47,37,23,8.2],[32,54,10,1.7]] };
+  const cv=document.createElement('canvas'), w=240, h=Math.round(w*HZ/HX), g=(cv.width=w,cv.height=h,cv.getContext('2d')), R=(x0,z0,x1,z1,c)=>{ g.fillStyle=c; g.fillRect((1-(x1+HX)/2/HX)*w,(1-(z1+HZ)/2/HZ)*h,(x1-x0)/2/HX*w,(z1-z0)/2/HZ*h); }, O=(x,z,r,c)=>{ g.fillStyle=c; g.beginPath(); g.arc((1-(x+HX)/2/HX)*w,(1-(z+HZ)/2/HZ)*h,r/2/HX*w,0,7); g.fill(); };
+  R(-HX,-HZ,HX,HZ,'#4d5f36'); R(-64,-37,38,40,'#8b8880'); R(-26.5,-36,-21.5,35,'#4a4c4f'); R(22.5,-36,26.5,35,'#4a4c4f'); R(-21.5,-3,22.5,.5,'#4a4c4f'); R(-19,-36.5,16,-16,'#77736a'); R(-18.5,1,4.5,17,'#c3c9cc'); R(-21,-15.5,15,-3.5,'#d3d6d6'); R(13.6,-15.5,21.2,-4.5,'#b9b09c'); for(const x of [-12.5,-.5]) R(x-4,19.3,x+4,28.7,'#5f666c'); R(5,8.4,29,11.6,'#a9adad'); O(32,10,3.6,'#c4412c'); O(32,10,2,'#2a2a2a'); O(14.5,18.5,4.1,'#eee'); O(14.5,28,3,'#eee'); O(33,-14,4.2,'#eee'); for(const x of T3) R(x-2.3,-22.6,x+2.3,-18.6,'#4b5556'); for(const z of [-9,23]) { O(-47,z,14,'#b7b3a8'); O(-47,z,8.5,'#6d6a64'); }
+  return { po:new Float32Array(po), no:new Float32Array(no), uv:new Float32Array(uv), co:new Float32Array(co), kh:new Float32Array(kh), ix:new Uint32Array(ix), wire, tr, thumb:cv, ts:[HX,HZ], lamp:[[32,54.6,10],[32,34,10],...PY.slice(0,3).map(p=>[p[0],31.5,p[1]])], steam:[[-47,37,-9,8.2],[-47,37,23,8.2],[32,54,10,1.7]] };
 }

@@ -45,7 +45,7 @@ export function farmRoute(K) {
   const XL=K.XL||[-6.9,-2.3,2.3,6.9], Zl=K.Zl||14.5, ds=.05, TX=[], TZ=[], TH=[], TV=[]; { let x=XL[0], z=-Zl, h=0; const sm=t=>t*t*t*(t*(t*6-15)+10);
     const put=t=>{ TX.push(x); TZ.push(z); TH.push(h); TV.push(t); }, fwd=l=>{ const n=Math.round(l/ds); for(let i=0;i<n;i++){ put(0); x+=Math.sin(h)*l/n; z+=Math.cos(h)*l/n; } };
     const turn=(da,D)=>{ let c=0; for(let i=0;i<400;i++) c+=Math.sin(Math.abs(da)*sm((i+.5)/400))/400; const l=D/c, n=Math.round(l/ds), h0=h; for(let i=0;i<n;i++){ put(1); const a=h0+da*sm((i+.5)/n); x+=Math.sin(a)*l/n; z+=Math.cos(a)*l/n; h=h0+da*sm((i+1)/n); } h=h0+da; };
-    for(let i=0;i<4;i++){ fwd(2*Zl); if(i<3){ turn(i%2?-Math.PI:Math.PI,XL[i+1]-XL[i]); x=XL[i+1]; z=i%2?-Zl:Zl; } }
+    const NL=XL.length; for(let i=0;i<NL;i++){ fwd(2*Zl); if(i<NL-1){ turn(i%2?-Math.PI:Math.PI,XL[i+1]-XL[i]); x=XL[i+1]; z=i%2?-Zl:Zl; } }
     turn(Math.PI/2,2.9); fwd(x-XL[0]-2.9); const zb=z; turn(Math.PI/2,-Zl-zb>0?-Zl-zb:2.9); const n=TX.length, ex=XL[0]-x, ez=-Zl-z; let m=n; while(TV[m-1]===1) m--; for(let i=m;i<n;i++){ const k=(i-m)/(n-m); TX[i]+=ex*k; TZ[i]+=ez*k; } }
   const N=TX.length, S=N*ds, wide=70, SP=TV.map((_,i)=>{ let a=0,b=0; for(let q=-wide;q<=wide;q+=5){ const w=.5+.5*Math.cos(Math.PI*q/wide); a+=w*TV[(i+q+N)%N]; b+=w; } return a/b; });
   const at=(A,s)=>{ const u=((s/ds)%N+N)%N, i=u|0, f=u-i, a=A[i], b=A[(i+1)%N]+(A===TH&&i===N-1?2*Math.PI:0); return a+(b-a)*f; }, path=s=>[at(TX,s),at(TZ,s)];

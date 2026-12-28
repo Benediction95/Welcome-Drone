@@ -385,6 +385,8 @@ body.fs .info,body.fs .mark{clip-path:inset(100% 0 0 0)}
 body.fs .counter,body.fs .prog,body.fs .pageTag{clip-path:inset(0 0 100% 0)}
 body.fs nav .right{clip-path:inset(0 0 0 100%)}
 body.fs .hint{transform:translate(-50%,70px)}
+body.fs #bag,body.fs .spot,body.fs svg.dim,body.fs .m3q .cd,body.fs #word{display:none!important}
+body.fs .arw{opacity:0;pointer-events:none}
 
 /* PRINT */
 #printArea{display:none}
@@ -565,7 +567,7 @@ function drawDim(L,W,H,ph){
 }
 function layout(){
   const dock=innerWidth>=1024; document.body.classList.toggle('qdock',dock); if(dock) $('#bag').classList.add('on');
-  const qp=dock? Math.max(0, innerWidth - $('#bag').getBoundingClientRect().left) + 12 : 0;
+  const qp=dock&&!document.body.classList.contains('fs')? Math.max(0, innerWidth - $('#bag').getBoundingClientRect().left) + 12 : 0;
   const vw=innerWidth-qp, vh=innerHeight, ph=innerWidth<640;
   CX=vw/2; ['#word','.beamW','#pool','#screen'].forEach(q=>{const e=$(q); if(e) e.style.left=CX+'px'}); $('#hint').style.left=Math.max(CX, 360)+'px';
   const cy=(ph?.62:(CFG.cy||.62)+.03)*vh;
@@ -1061,7 +1063,7 @@ if(vw_){ vw_.querySelector('.vb').onclick=e=>{e.stopPropagation();vw_.classList.
 /* ---------- fullscreen ---------- */
 function toggleFS(){ document.body.classList.toggle('fs'); const t=$('#fsTxt'), fs=document.body.classList.contains('fs');
   t.animate([{transform:'none'},{transform:'translateY(-100%)'}],{duration:260,easing:EXIT}).onfinish=()=>{t.textContent=fs?'원래 화면':'전체 화면';t.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:450,easing:OUT})};
-  setTimeout(fitWord,50); }
+  setTimeout(()=>{ layout(); fitWord(); },50); }
 $('#fsBtn').onclick=toggleFS;
 
 /* ---------- toast ---------- */
@@ -1126,7 +1128,7 @@ else{
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="m3d.js?v=2026122831"></script>
+<script type="module" src="m3d.js?v=2026122832"></script>
 <script src="ver.js"></script>
 </body>
 </html>

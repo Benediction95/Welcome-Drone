@@ -41,7 +41,7 @@ const SET = {
   },
   // 산업용: 분무 없음(rear·front 생략) · 바닥 보조 조명
   m400: {
-    glb: 'model/m400.glb', word: 'M400', span: 1.22, mid: .235, fly: .46, spinR: .3175, scenes: [['survey','지형 측량'],['solar','태양광 점검'],['plant','발전소 점검'],['fire','산불 투입'],['rescue','구조자 수색']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
+    glb: 'model/m400.glb', word: 'M400', span: 1.22, mid: .235, fly: .46, spinR: .3175, scenes: [['survey','지형 측량'],['solar','태양광 점검'],['plant','발전소 점검'],['rescue','구조자 수색'],['fire','산불 투입']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
     spots: { tb100: [0,.402,-.075], mani3: [0,.452,.089], zpick_400: [.104,.150,.205], m400_prop: [.548,.212,.212] },
     place: { tb100: {x:.72,y:.17,force:'right'}, mani3: {x:.30,y:.20,force:'left'}, zpick_400: {x:.24,y:.58,force:'left'}, m400_prop: {x:.95,y:.62,force:'right'}, drtk3r: {x:.94,y:.74,force:'right'}, bs100: {x:.94,y:.86,force:'right'} },
     // 젠뮤즈: at = 앞쪽 아래 연결 자리, [모델 파일, 옵션 id, 이름]
@@ -52,6 +52,7 @@ const SET = {
 };
 
 // 휴대폰: 가벼운 모델(_m) · 간단한 질감 · 빛 번짐 없음 · 그림자는 움직일 때만 · 느리면 해상도를 스스로 낮춤
+const M3={ got:new Set() };
 const LITE = innerWidth<700 || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<700);
 const VER = new URL(import.meta.url).search;      // agri.html 의 m3d.js?v=… 번호를 모델 파일에도 붙임 → 고치면 번호만 올리면 됨
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -80,6 +81,9 @@ body .m3s{position:absolute;z-index:7;display:flex;align-items:center;gap:2px;pa
 svg.dim .sz,svg.dim .sz .v{transition:fill .4s}.layer.is3d:not(.folded) svg.dim .so,.layer.is3d:not(.folded) svg.dim .so .v,.layer.is3d.folded svg.dim .sf,.layer.is3d.folded svg.dim .sf .v{fill:#f0cc4e}
 body .m3m{position:absolute;z-index:6;left:37px;top:350px;width:168px;padding:8px 8px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(12,14,12,.62);opacity:0;transition:opacity .6s;pointer-events:none}.m3m.on{opacity:1}.m3m canvas{display:block;width:100%;height:138px}.m3m span{display:block;margin-top:6px;text-align:center;font-size:11px;line-height:1;color:#d9d9d4}
 .m3v,.m3g{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s}.m3v{background:#050506}.m3v.on{opacity:1}
+.m3v div{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:16px;color:#e9e7e0;font-size:15px;font-weight:600;letter-spacing:-.01em;opacity:0;transition:opacity .25s;white-space:nowrap}.m3v.on div{opacity:1}
+.m3v svg{width:64px;height:64px;overflow:visible}.m3v svg g{transform-origin:32px 32px;animation:m3r 1.1s linear infinite;will-change:transform}.m3v u{display:block;width:150px;height:2px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.14)}.m3v u::after{content:'';display:block;width:45%;height:100%;background:#D4AF37;animation:m3b 1.25s ease-in-out infinite;will-change:transform}
+@keyframes m3r{to{transform:rotate(360deg)}}@keyframes m3b{from{transform:translateX(-110%)}to{transform:translateX(330%)}}
 .m3g{transition:opacity .8s;background:linear-gradient(180deg,rgba(5,6,8,.72),rgba(5,6,8,.30) 20%,transparent 38%,transparent 62%,rgba(5,6,8,.55) 84%,rgba(5,6,8,.80)),linear-gradient(90deg,rgba(5,6,8,.52),transparent 30%)}.m3g.on{opacity:1}
 .m3s:has(:nth-child(5)) button{padding:0 10.5px}
 @media (max-width:640px){.m3s button{height:34px;padding:0 17px;flex:none}.m3s:has(:nth-child(4)){max-width:calc(100vw - 14px);overflow-x:auto;scrollbar-width:none;box-sizing:border-box}.m3s:has(:nth-child(4)) button{padding:0 11px;font-size:12px}.m3s:has(:nth-child(5)) button{padding:0 7.5px;letter-spacing:-.02em}.m3s:has(:nth-child(6)){gap:0;padding:3px 2px}.m3s:has(:nth-child(6)) button{padding:0 6px;font-size:11.3px;letter-spacing:-.045em}}
@@ -115,7 +119,7 @@ class Viewer {
     this.st = {lamp:1, fly:0, s2:0, s4:0, fold:1}; this.cur = {fd:1, lamp:0, open:0, spin:0, fly:0, a:0, b:0, ext:0};
     const box = this.box = document.createElement('div'); box.className = 'm3d';
     const cv = this.cv = document.createElement('canvas'); cv.setAttribute('aria-label', L.name+' 3D 모델. 끌어서 돌려볼 수 있습니다'); cv.dataset.cur = '끌어서 돌리기';
-    box.appendChild(cv); L.el.insertBefore(box, L.fig); this.grad=document.createElement('div'); this.grad.className='m3g'; this.veil=document.createElement('div'); this.veil.className='m3v'; box.append(this.grad,this.veil); this.scn='studio';
+    box.appendChild(cv); L.el.insertBefore(box, L.fig); this.grad=document.createElement('div'); this.grad.className='m3g'; this.veil=document.createElement('div'); this.veil.className='m3v'; this.veil.innerHTML='<div role="status"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,.14)" stroke-width="2"/><g><path d="M32 6a26 26 0 0 1 26 26" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/></g><path d="M25 25l14 14M39 25L25 39" stroke="#e9e7e0" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="23" r="4" stroke="#e9e7e0" stroke-width="1.6"/><circle cx="41" cy="23" r="4" stroke="#e9e7e0" stroke-width="1.6"/><circle cx="23" cy="41" r="4" stroke="#e9e7e0" stroke-width="1.6"/><circle cx="41" cy="41" r="4" stroke="#e9e7e0" stroke-width="1.6"/></svg><span></span><u></u></div>'; box.append(this.grad,this.veil); this.scn='studio';
     const R = this.R = new T.WebGLRenderer({canvas:cv, antialias:LITE, powerPreference:'high-performance', preserveDrawingBuffer:TEST});
     this.pr = Math.min(devicePixelRatio||1, LITE?1.5:1.75); R.setPixelRatio(this.pr);
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping;
@@ -140,8 +144,8 @@ class Viewer {
     const f = new T.Mesh(new T.CircleGeometry(3.1,72), new T.MeshLambertMaterial({color:0x34373d,transparent:true,alphaMap:new T.CanvasTexture(c),depthWrite:false})); f.rotation.x=-Math.PI/2; f.position.y=.002; f.receiveShadow=true; f.renderOrder=-1; stu.add(f);
   }
   shaftMat(k) { return new T.ShaderMaterial({transparent:true,depthWrite:false,side:2,blending:T.AdditiveBlending,uniforms:{k:{value:k}},
-    vertexShader:'varying vec3 n,v;varying float h;void main(){h=uv.y;vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
-    fragmentShader:'varying vec3 n,v;varying float h;uniform float k;void main(){float f=pow(abs(dot(normalize(n),normalize(v))),2.4);gl_FragColor=vec4(vec3(1.,.92,.82)*f*pow(clamp(h,0.,1.),1.6)*k,1.);'+(LITE?'gl_FragColor.rgb=pow(gl_FragColor.rgb*.62+.004,vec3(.4545))-pow(.004,.4545);':'')+'}'}); }
+    vertexShader:'varying vec3 a,v;varying float h;void main(){h=uv.y;a=position;v=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',      // 면마다 꺾이지 않게 픽셀마다 원뿔을 직접 계산
+    fragmentShader:'varying vec3 a,v;varying float h;uniform float k;void main(){vec2 r=normalize(a.xz+1e-5),q=v.xz/length(v);float l=length(q),s=dot(r,q/max(l,1e-3)),f=s*s;f=f*f*(3.-2.*f)*smoothstep(0.,.45,l);float g=clamp(h,0.,1.);float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;gl_FragColor=vec4(max(vec3(1.,.92,.82)*f*g*g*(.35+.65*g)*1.25*k*(1.+n*.10)+n*.0016*f,0.),1.);'+(LITE?'gl_FragColor.rgb=pow(gl_FragColor.rgb*.62+.004,vec3(.4545))-pow(.004,.4545);':'')+'}'}); }
   fx() {
     const C = this.C, S = this.S, D = this.D = new T.Group(); S.add(D);
     const sh = new T.Mesh(new T.CylinderGeometry(.14,1.75,4.5,72,1,true), this.shaftMat(.10)); sh.position.set(.05,2.25,.1); this.stu.add(sh);
@@ -238,9 +242,12 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     const c=this.pick=document.createElement('div'); c.className='m3s'; c.setAttribute('role','group'); c.setAttribute('aria-label','배경'); const SC=this.C.scenes||[['field','평지'],['mount','산']]; c.innerHTML=[['studio','스튜디오'],...SC].map(q=>`<button data-s="${q[0]}">${q[1]}</button>`).join(''); if(!SC.length) c.style.visibility='hidden';
     c.addEventListener('pointerdown',e=>e.stopPropagation()); c.addEventListener('click',e=>{ const k=e.target.closest('button')?.dataset.s; if(k&&k!==SCN){ SCN=k; for(const id in vs) if(!vs[id].dead) vs[id].sync(); } }); this.L.el.appendChild(c); this.sync();
   }
+  // 맵 파일을 한가할 때 차례로 미리 받아 둠 (데이터 절약 모드에서는 하지 않음)
+  async ahead() { if(!REAL||M3.pre?.has(this.L.id)||navigator.connection?.saveData) return; (M3.pre=M3.pre||new Set()).add(this.L.id); const idle=()=>new Promise(r=>(window.requestIdleCallback||setTimeout)(r,window.requestIdleCallback?{timeout:3000}:800)); await new Promise(r=>setTimeout(r,2500));
+    try { await import('./world.js'+VER); const P=await import('./photo.js'+VER), F=new Set(); for(const [k] of this.C.scenes||[['field'],['mount']]) for(const f of P.filesOf(k,LITE)) F.add(f); for(const f of F){ if(M3.got.has(f)) continue; M3.got.add(f); await idle(); if(this.dead) return; await fetch(f+VER,{priority:'low'}).then(r=>r.blob()).catch(()=>{}); } } catch(e) {} }
   // 배경 바꾸기: 잠깐 어두워진 사이에 무대를 갈아 끼움 (농지·산은 처음 고를 때만 내려받음)
   async scene(k) {
-    if(this.busyS) return; this.busyS=true; this.veil.classList.add('on'); const wait=new Promise(r=>setTimeout(r,470));
+    if(this.busyS) return; this.busyS=true; { const q=this.veil.firstChild, n=this.pick.querySelector(`[data-s="${k}"]`)?.textContent||'', b=n.charCodeAt(n.length-1)-44032; q.style.left=this.bar.style.left; q.style.top=this.bar.style.top; q.children[1].textContent=k==='studio'?'스튜디오로 돌아가는 중':n+' 맵을 불러오는 중'; q.style.visibility=k==='studio'||this.worlds?.[k]?'hidden':''; } this.veil.classList.add('on'); const wait=new Promise(r=>setTimeout(r,470));
     try {
       this.worlds=this.worlds||{}; let W=null;
       if(k!=='studio'){ if(!this.worlds[k]){ const m=await import('./world.js'+VER); await wait; const sp=this.C.spinR/.633*1.97; this.worlds[k]=REAL?await (await import('./photo.js'+VER)).makePhoto(this.R,k,LITE,sp,VER,m.farmRoute):await m.makeWorld(this.R,k,LITE,sp,VER,this.ld); this.S.add(this.worlds[k].g); } W=this.worlds[k]; }
@@ -268,7 +275,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h); const m=15, sx=x=>w-m-(x-X[0])/(X[X.length-1]-X[0])*(w-2*m), sy=z=>h-m+3-(z-Z0)/(Z1-Z0)*(h-2*m+4), lw=(sx(X[0])-sx(X[1]));
     const line=(a,b)=>{ g.beginPath(); const n=Math.max(1,Math.ceil((b-a)/.5)); for(let i=0;i<=n;i++){ const [x,z]=W.RT.path(a+(b-a)*i/n); g[i?'lineTo':'moveTo'](sx(x),sy(z)); } g.stroke(); };
     g.lineJoin='round'; g.lineCap='butt'; if(W.K.solar) for(const x of X){ g.fillStyle='rgba(70,110,190,.55)'; for(const q of [-1,1]) g.fillRect(sx(x)-lw*.27,sy(q>0?Z:0)+1,lw*.54,Math.abs(sy(Z)-sy(0))-2); }   // 태양광: 패널 열
-    if(W.thumb){ const t=W.thumb, HX=48, HZ=58, kx=(w-2*m)/(X[X.length-1]-X[0]); g.save(); g.globalAlpha=.9; g.drawImage(t,sx(HX),sy(HZ),sx(-HX)-sx(HX),sy(-HZ)-sy(HZ)); g.restore(); }      // 지형 측량: 위에서 본 땅
+    if(W.thumb){ const t=W.thumb, [HX,HZ]=W.ts||[48,58], kx=(w-2*m)/(X[X.length-1]-X[0]); g.save(); g.globalAlpha=.9; g.drawImage(t,sx(HX),sy(HZ),sx(-HX)-sx(HX),sy(-HZ)-sy(HZ)); g.restore(); }      // 지형 측량: 위에서 본 땅
     g.strokeStyle=W.K.cap?'rgba(90,220,235,.40)':'rgba(150,205,90,.42)'; g.lineWidth=lw*(W.K.cap?.54:.94); for(const q of this.pt) if(q.b-q.a>.05) line(q.a,q.b);
     g.strokeStyle='#ffe11a'; g.lineWidth=1.8; line(0,W.RT.S);
     if(W.men) W.men.forEach((q,i)=>{ if(this.role?.fnd?.has(i)){ g.fillStyle='#ff3d2e'; g.strokeStyle='#fff'; g.lineWidth=1.5; g.beginPath(); g.arc(sx(q[0]),sy(q[2]),5,0,7); g.fill(); g.stroke(); } });      // 찾은 사람
@@ -356,7 +363,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
         if(/^확장.노즐/.test(o.name)&&!o.isMesh) this.exts.push(o); if(!o.isMesh&&/^[앞뒤].*팔.접이축$/.test(o.name)) { const n=o.userData['접힘축']||[0,0,1]; this.arms.push({o,a:o.userData['접힘각'],n:new T.Vector3(n[0],n[2],-n[1]),f:/^앞/.test(o.name)}); }
       });
       this.bar.remove(); if(this.cur.fd){ this.pose(this.cur.fd); if(this.dimG) this.dimSet(1); } this.ready=true; this.frame(); this.box.classList.add('on'); this.ctl.classList.add('on'); this.pick.classList.add('on'); this.next=.6; this.t=0; if(this.C.pay){ this.spotAt(); this.sync(); this.gb.classList.add('on'); import('./pay.js'+VER).then(m=>{ this.role=new m.Roles(this,LITE); }).catch(e=>console.error(e)); }
-      if(TEST) (window.__m=window.__m||{})[this.L.id]=this; document.dispatchEvent(new Event('m3d:ready'));
+      if(TEST) (window.__m=window.__m||{})[this.L.id]=this; document.dispatchEvent(new Event('m3d:ready')); this.ahead();
     } catch(e) { console.error(e); fallback(this.L); }
   }
   // 화면 배치: 기체가 견적함을 뺀 무대 가운데에 오도록
