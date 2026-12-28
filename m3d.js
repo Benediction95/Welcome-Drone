@@ -53,6 +53,7 @@ const SET = {
 const LITE = innerWidth<700 || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<700);
 const VER = new URL(import.meta.url).search;      // agri.html 의 m3d.js?v=… 번호를 모델 파일에도 붙임 → 고치면 번호만 올리면 됨
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const REAL = new URLSearchParams(location.search).has('real');   // 실사 배경 시험: 주소 끝에 ?real
 const TEST = location.hash === '#m3dtest';
 const css = document.createElement('style');
 css.textContent = `
@@ -194,7 +195,7 @@ void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.
     if(this.busyS) return; this.busyS=true; this.veil.classList.add('on'); const wait=new Promise(r=>setTimeout(r,470));
     try {
       this.worlds=this.worlds||{}; let W=null;
-      if(k!=='studio'){ if(!this.worlds[k]){ const m=await import('./world.js'+VER); await wait; this.worlds[k]=await m.makeWorld(this.R,k,LITE,this.C.spinR/.633*1.97,VER,this.ld); this.S.add(this.worlds[k].g); } W=this.worlds[k]; }
+      if(k!=='studio'){ if(!this.worlds[k]){ const m=await import('./world.js'+VER); await wait; const sp=this.C.spinR/.633*1.97; this.worlds[k]=REAL&&k==='field'?await (await import('./photo.js'+VER)).makePhoto(this.R,k,LITE,sp,VER,m.farmRoute):await m.makeWorld(this.R,k,LITE,sp,VER,this.ld); this.S.add(this.worlds[k].g); } W=this.worlds[k]; }
       await wait; const s=this.st, c=this.cur; if(this.scn==='studio'&&W) this.keep={...s};
       for(const q in this.worlds) this.worlds[q].g.visible=this.worlds[q]===W; this.stu.visible=!W; this.W=W; this.D.traverse(m=>{ if(m.isMesh&&/^(고무|검정 유광|나사|권선|반사판|조명알|노즐 호스|호스|카메라렌즈|배터리|모터띠)/.test(m.material.name||'')) m.castShadow=!W; });   // 바깥 배경에서는 잔 부품 그림자를 빼서 가볍게
       this.scn=k; this.fr=0;
@@ -202,7 +203,7 @@ void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.
       else { this.S.background=this.bgS; this.bgS=null; this.S.environment=this.envS; this.S.environmentIntensity=1; Object.assign(s,this.keep||{fly:0,s2:0,s4:0,fold:0}); if(!s.fly){ c.up=0; c.spin=0; c.open=0; } this.keep=null; this.D.rotation.x=0; }
       const z=this.zoom(); this.z=z; this.cam.near=W?.15:.05; this.cam.far=W?900:60; this.oc.maxPolarAngle=W?1.47:1.56; this.oc.maxDistance=this.dist*(W?2.1:1.5);
       this.oc.target.y=this.C.mid+c.up*this.C.fly*.62; this.aim(W?W.K.az:.58,W?W.K.pol:1.33,this.dist*z); this.oc.update(); this.cam.updateProjectionMatrix(); this.idle=0;
-      const u=this.smoke; u.fa.value=W?(k==='mount'?3.2:2.4):.84; u.rm.value=(W?.56:.44)*(this.L.id==='t70p'?1.2:1); u.ln.value=W?(k==='mount'?1.25:1.10):1.05; u.gd.value.set(W?W.gy+(k==='field'?.40:3.1):0,W?W.slope:0); u.lt.value.set(...(k==='field'?[1.02,.93,.78]:k==='mount'?[.88,.92,.90]:[.62,.62,.60])); u.al.value=(LITE?.20:.115)*(k==='field'?1.55:W?1.15:.9); if(!W) u.vz.value.set(0,0); this.em.r.fill(-99); this.em.f.fill(-99); this.emOn={r:false,f:false};
+      const u=this.smoke; u.fa.value=W?(k==='mount'?3.2:2.4):.84; u.rm.value=(W?.56:.44)*(this.L.id==='t70p'?1.2:1); u.ln.value=W?(k==='mount'?1.25:1.10):1.05; u.gd.value.set(W?W.gy+(k==='field'?.40:3.1):0,W?W.slope:0); u.lt.value.set(...(k==='field'?[1.02,.93,.78]:k==='mount'?[.88,.92,.90]:[.62,.62,.60])); if(W?.photo) u.lt.value.set(...W.K.lt); u.al.value=(LITE?.20:.115)*(k==='field'?1.55:W?1.15:.9); if(!W) u.vz.value.set(0,0); this.em.r.fill(-99); this.em.f.fill(-99); this.emOn={r:false,f:false};
       if(W&&this.R.compileAsync) await this.R.compileAsync(this.S,this.cam).catch(()=>{}); this.grad.classList.toggle('on',!!W); this.mp?.classList.toggle('on',!!W?.RT); this.tl=null; this.pvx=this.pvz=0; this.sync(); if(this.sh0!==undefined||true) this.key.shadow.needsUpdate=true;
     } catch(e) { console.error(e); SCN=this.scn; this.sync(); }
     this.busyS=false; setTimeout(()=>this.veil.classList.remove('on'),60);

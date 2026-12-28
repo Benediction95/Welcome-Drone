@@ -40,6 +40,21 @@ async function assets(ld,VER) {
   return out;
 }
 
+export function farmRoute(K) {
+  // 농지 = 자동 비행: 곧게 → 부드럽게 턴 → 다음 줄 … 마지막 줄 뒤에는 논 가장자리를 따라 처음 자리로. 끊긴 데 없는 한 바퀴라 멈추지 않음
+  const XL=[-6.9,-2.3,2.3,6.9], Zl=14.5, ds=.05, TX=[], TZ=[], TH=[], TV=[]; { let x=XL[0], z=-Zl, h=0; const sm=t=>t*t*t*(t*(t*6-15)+10);
+    const put=t=>{ TX.push(x); TZ.push(z); TH.push(h); TV.push(t); }, fwd=l=>{ const n=Math.round(l/ds); for(let i=0;i<n;i++){ put(0); x+=Math.sin(h)*l/n; z+=Math.cos(h)*l/n; } };
+    const turn=(da,D)=>{ let c=0; for(let i=0;i<400;i++) c+=Math.sin(Math.abs(da)*sm((i+.5)/400))/400; const l=D/c, n=Math.round(l/ds), h0=h; for(let i=0;i<n;i++){ put(1); const a=h0+da*sm((i+.5)/n); x+=Math.sin(a)*l/n; z+=Math.cos(a)*l/n; h=h0+da*sm((i+1)/n); } h=h0+da; };
+    for(let i=0;i<4;i++){ fwd(2*Zl); if(i<3){ turn(i%2?-Math.PI:Math.PI,XL[i+1]-XL[i]); x=XL[i+1]; z=i%2?-Zl:Zl; } }
+    turn(Math.PI/2,2.9); fwd(x-XL[0]-2.9); const zb=z; turn(Math.PI/2,-Zl-zb>0?-Zl-zb:2.9); const n=TX.length, ex=XL[0]-x, ez=-Zl-z; let m=n; while(TV[m-1]===1) m--; for(let i=m;i<n;i++){ const k=(i-m)/(n-m); TX[i]+=ex*k; TZ[i]+=ez*k; } }
+  const N=TX.length, S=N*ds, wide=70, SP=TV.map((_,i)=>{ let a=0,b=0; for(let q=-wide;q<=wide;q+=5){ const w=.5+.5*Math.cos(Math.PI*q/wide); a+=w*TV[(i+q+N)%N]; b+=w; } return a/b; });
+  const at=(A,s)=>{ const u=((s/ds)%N+N)%N, i=u|0, f=u-i, a=A[i], b=A[(i+1)%N]+(A===TH&&i===N-1?2*Math.PI:0); return a+(b-a)*f; }, path=s=>[at(TX,s),at(TZ,s)];
+  const RT={ X:XL, Zl, z0:Math.min(...TZ), z1:Math.max(...TZ), S, path }, P={ s:0, v:0, go:0, yaw:0, wy:0, ac:0, vx:0, vz:0, x:XL[0], z:-Zl, lap:0, run:false };
+  const route=(dt,go)=>{ if(!(dt>0)) return; const v0=P.v, y0=P.yaw; P.go+=((go?1:0)-P.go)*(1-Math.exp(-1.5*dt)); P.v=P.go*(K.speed-(K.speed-3.7)*at(SP,P.s)); P.s+=P.v*dt; if(P.s>=S){ P.s-=S; P.lap++; }   // 턴에서만 살짝(약 20%) 줄였다가 원래 속도로
+    P.x=at(TX,P.s); P.z=at(TZ,P.s); let d=(at(TH,P.s)-y0)%(2*Math.PI); if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; P.yaw=y0+d; P.wy=d/dt; P.ac=(P.v-v0)/dt; P.vx=Math.sin(P.yaw)*P.v; P.vz=Math.cos(P.yaw)*P.v; P.run=P.v>.7; };
+  return {RT,P,route};
+}
+
 export async function makeWorld(R, kind, LITE, span, VER, ld) {
   const A=ASSET||(ASSET=await assets(ld,VER));
   const K=KIND[kind], g=new T.Group(), sun=v3(K.sun).normalize(), hover=.54, gy=hover-K.alt;     // gy = 기체 바로 아래 땅 높이
@@ -138,17 +153,7 @@ void main(){float z=mod(o.y-uD,uL)-uL*.5;vec2 c=vec2(o.x-uX,z);float rr=max(abs(
   // 기체에 비치는 하늘
   const es=new T.Scene(), s2=sky.clone(); es.add(s2); const pg=new T.PMREMGenerator(R), tm=R.toneMapping; R.toneMapping=T.NoToneMapping; const env=pg.fromScene(es,0,.1,600); R.toneMapping=tm; pg.dispose();
 
-  // 농지 = 자동 비행: 곧게 → 부드럽게 턴 → 다음 줄 … 마지막 줄 뒤에는 논 가장자리를 따라 처음 자리로. 끊긴 데 없는 한 바퀴라 멈추지 않음
-  const XL=[-6.9,-2.3,2.3,6.9], Zl=14.5, ds=.05, TX=[], TZ=[], TH=[], TV=[]; { let x=XL[0], z=-Zl, h=0; const sm=t=>t*t*t*(t*(t*6-15)+10);
-    const put=t=>{ TX.push(x); TZ.push(z); TH.push(h); TV.push(t); }, fwd=l=>{ const n=Math.round(l/ds); for(let i=0;i<n;i++){ put(0); x+=Math.sin(h)*l/n; z+=Math.cos(h)*l/n; } };
-    const turn=(da,D)=>{ let c=0; for(let i=0;i<400;i++) c+=Math.sin(Math.abs(da)*sm((i+.5)/400))/400; const l=D/c, n=Math.round(l/ds), h0=h; for(let i=0;i<n;i++){ put(1); const a=h0+da*sm((i+.5)/n); x+=Math.sin(a)*l/n; z+=Math.cos(a)*l/n; h=h0+da*sm((i+1)/n); } h=h0+da; };
-    for(let i=0;i<4;i++){ fwd(2*Zl); if(i<3){ turn(i%2?-Math.PI:Math.PI,XL[i+1]-XL[i]); x=XL[i+1]; z=i%2?-Zl:Zl; } }
-    turn(Math.PI/2,2.9); fwd(x-XL[0]-2.9); const zb=z; turn(Math.PI/2,-Zl-zb>0?-Zl-zb:2.9); const n=TX.length, ex=XL[0]-x, ez=-Zl-z; let m=n; while(TV[m-1]===1) m--; for(let i=m;i<n;i++){ const k=(i-m)/(n-m); TX[i]+=ex*k; TZ[i]+=ez*k; } }
-  const N=TX.length, S=N*ds, wide=70, SP=TV.map((_,i)=>{ let a=0,b=0; for(let q=-wide;q<=wide;q+=5){ const w=.5+.5*Math.cos(Math.PI*q/wide); a+=w*TV[(i+q+N)%N]; b+=w; } return a/b; });
-  const at=(A,s)=>{ const u=((s/ds)%N+N)%N, i=u|0, f=u-i, a=A[i], b=A[(i+1)%N]+(A===TH&&i===N-1?2*Math.PI:0); return a+(b-a)*f; }, path=s=>[at(TX,s),at(TZ,s)];
-  const RT={ X:XL, Zl, z0:Math.min(...TZ), z1:Math.max(...TZ), S, path }, P={ s:0, v:0, go:0, yaw:0, wy:0, ac:0, vx:0, vz:0, x:XL[0], z:-Zl, lap:0, run:false };
-  const route=(dt,go)=>{ if(!(dt>0)) return; const v0=P.v, y0=P.yaw; P.go+=((go?1:0)-P.go)*(1-Math.exp(-1.5*dt)); P.v=P.go*(K.speed-(K.speed-3.7)*at(SP,P.s)); P.s+=P.v*dt; if(P.s>=S){ P.s-=S; P.lap++; }   // 턴에서만 살짝(약 20%) 줄였다가 원래 속도로
-    P.x=at(TX,P.s); P.z=at(TZ,P.s); let d=(at(TH,P.s)-y0)%(2*Math.PI); if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; P.yaw=y0+d; P.wy=d/dt; P.ac=(P.v-v0)/dt; P.vx=Math.sin(P.yaw)*P.v; P.vz=Math.cos(P.yaw)*P.v; P.run=P.v>.7; };
+  const {RT,P,route}=farmRoute(K);
   if(kind==='field'){ U.uX.value=P.x; U.uD.value=30+P.z; }
   let v=0, keep=1;
   return { g, K, env:env.texture, light:L, gy, slope:K.slope, U, RT:kind==='field'?RT:null, P,
