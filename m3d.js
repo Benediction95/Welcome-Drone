@@ -140,7 +140,7 @@ class Viewer {
     const sh = new T.Mesh(new T.CylinderGeometry(.14,1.75,4.5,72,1,true), this.shaftMat(.10)); sh.position.set(.05,2.25,.1); this.stu.add(sh);
     this.U = {scan:{value:-9},on:{value:0}}; this.lampM=[]; this.ledM=[]; this.hubs=[]; this.arms=[]; this.exts=[]; this.beams=[]; this.spots=[]; this.sprays={r:[],f:[]};
     // 분무 = 연막: 결이 있는 연기 조각이 프로펠러 바람에 눌려 빠르게 내려가다 바닥에서 퍼짐
-    this.em={r:[-99,-99,-99,-99],f:[-99,-99,-99,-99]}; this.emOn={r:false,f:false}; const NS = LITE?72:190, tx = new T.TextureLoader().load('model/d_smoke.webp'+VER); this.smoke={lt:{value:new T.Vector3(.62,.62,.60)},gd:{value:new T.Vector2(0,0)},vz:{value:new T.Vector2()},wy:{value:0},fa:{value:.84},t:{value:0},al:{value:LITE?.20:.115},ln:{value:1.8},rm:{value:.50},sd:{value:0}};   // sd = 바닥(나무 위)에 닿은 뒤 옆으로 더 넓게 깔리는 정도
+    this.em={r:[-99,-99,-99,-99],f:[-99,-99,-99,-99]}; this.emOn={r:false,f:false}; const NS = LITE?72:190, tx = new T.TextureLoader().load('model/d_smoke.webp'+VER); this.smoke={lt:{value:new T.Vector3(.62,.62,.60)},gd:{value:new T.Vector2(0,0)},vz:{value:new T.Vector2()},wy:{value:0},fa:{value:.84},t:{value:0},al:{value:LITE?.20:.115},ln:{value:1.8},rm:{value:.50},sd:{value:0}};   // sd = 바닥에 닿은 뒤 옆으로 퍼지는 정도 (0 = 보통, -1 = 퍼지지 않고 그 자리로 스며듦)
     const fg=new T.PlaneGeometry(1,1,10,LITE?40:72);
     const mk = em=>{ const g=new T.InstancedBufferGeometry(), r=new Float32Array(NS*4), r2=new Float32Array(NS*4); for(let i=0;i<NS*4;i++){ r[i]=Math.random(); r2[i]=Math.random(); } for(let i=0;i<NS;i++) r[i*4]=(i+Math.random())/NS;
       g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3)); g.setIndex([0,1,2,1,3,2]); g.setAttribute('r',new T.InstancedBufferAttribute(r,4)); g.setAttribute('k',new T.InstancedBufferAttribute(r2,4)); g.instanceCount=NS;
@@ -148,7 +148,7 @@ class Viewer {
        vertexShader:`attribute vec4 r,k;uniform float t,fa,ln,rm,wy,sd;uniform vec2 vz;uniform vec4 em;uniform vec2 gd;varying vec2 u;varying float o,q,sh,tp;
 void main(){float rt=(.92+k.x*.06)/ln;q=fract(r.x+t*rt);float bt=t-q/rt;float g=r.y*6.2832,rad=mix(.10,1.,pow(r.z,.8)),dn=min(1.,pow(q/.50,1.22)),sp=smoothstep(.42,1.,q);
  float ou=1.-exp(-q*15.),cu=step(.62,k.w)*smoothstep(.60,.95,rad)*sin(3.1416*smoothstep(.05,.34,q)),R=.02+rm*rad*ou*(1.-.20*smoothstep(.10,.42,q))+.20*cu;   // 옆으로 둥글게 펴진 뒤 바람에 꺾여 내려감, 노즐 위로는 올라가지 않음
- vec3 p=vec3(cos(g)*R,-fa*dn-rm*.30*rad*rad*ou*(1.-dn),sin(g)*R);p.xz+=vec2(sin(t*1.3+k.x*20.),cos(t*1.1+k.y*20.))*.05*dn;p.xz-=vz*(dn*.55+sp*.75);
+ vec3 p=vec3(cos(g)*R,-fa*dn-rm*.30*rad*rad*ou*(1.-dn),sin(g)*R);p.xz+=vec2(sin(t*1.3+k.x*20.),cos(t*1.1+k.y*20.))*.05*dn;p.xz-=vz*(dn*.55+sp*.75)*(1.+.75*min(sd,0.));
  vec4 w=modelMatrix*vec4(p,1.);{float g2=-wy*q/rt*.8;w.xz=vec2(w.x*cos(g2)+w.z*sin(g2),-w.x*sin(g2)+w.z*cos(g2));}w.xz+=vec2(cos(g),sin(g))*sp*(.35+1.25*k.z)*(.55+.45*fa)*(1.+sd);float h=w.y-gd.x-gd.y*w.z,lo=1.-smoothstep(.05,.60,h);w.y=max(w.y,gd.x+gd.y*w.z+.10+.10*k.y);
  float s=(.04+.20*ou*rad+(.06+.06*fa)*smoothstep(.08,.48,q))*(.85+.35*k.w)*(1.+sp*(.9+.25*fa)*(1.+.35*sd));float up=mix(mix(.8,2.7,smoothstep(.02,.16,q)),.42,max(lo*.6,sp));
  float an=(k.z-.5)*.5*(1.-sp);vec2 c=position.xy;c=vec2(c.x*cos(an)-c.y*sin(an),c.x*sin(an)+c.y*cos(an));float ny=modelMatrix[3].y;w.y=min(w.y,ny-s*up*.70);vec4 e=viewMatrix*w;e.xy+=c*vec2(s,s*up);tp=ny-(w.y+c.y*s*up*viewMatrix[1][1]);gl_Position=projectionMatrix*e;
@@ -201,6 +201,7 @@ void main(){float r=v.x,a=clamp((t-em.z)*6.-r*1.4,0.,1.)*(1.-clamp((t-em.w)*7.+.
       this.scn=k; this.fr=0;
       if(W){ this.bgS=this.bgS||this.S.background; this.S.background=null; this.S.environment=W.env; this.S.environmentIntensity=W.K.env; s.fly=1; s.fold=0; c.fd=0; this.pose(0); if(this.dimG) this.dimSet(0); this.nz?.forEach(e=>e.style.visibility=''); if(this.C.rear&&!s.s2&&!s.s4) s.s2=1; c.up=1; c.vu=0; c.spin=1; c.open=1; if(!W.RT) W.U.uD.value=W.U.uD.value||20; }
       else { this.S.background=this.bgS; this.bgS=null; this.S.environment=this.envS; this.S.environmentIntensity=1; Object.assign(s,this.keep||{fly:0,s2:0,s4:0,fold:0}); if(!s.fly){ c.up=0; c.spin=0; c.open=0; } this.keep=null; this.D.rotation.x=0; }
+      this.oc.rotateSpeed=(this.rs0||(this.rs0=this.oc.rotateSpeed))*(W?.K.rot?.6:1); this.layout();   // 배경마다 렌즈 각도가 다르면 거리도 다시 맞춤
       const z=this.zoom(); this.z=z; this.cam.near=W?.15:.05; this.cam.far=W?900:60; this.oc.maxPolarAngle=W?1.47:1.56; this.oc.maxDistance=this.dist*(W?2.1:1.5);
       this.oc.target.y=this.C.mid+c.up*this.C.fly*.62; this.aim(W?W.K.az:.58,W?W.K.pol:1.33,this.dist*z); this.oc.update(); this.cam.updateProjectionMatrix(); this.idle=0;
       const u=this.smoke; u.sd.value=0; u.fa.value=W?(k==='mount'?3.2:2.4):.84; u.rm.value=(W?.56:.44)*(this.L.id==='t70p'?1.2:1); u.ln.value=W?(k==='mount'?1.25:1.10):1.05; u.gd.value.set(W?W.gy+(k==='field'?.40:3.1):0,W?W.slope:0); u.lt.value.set(...(k==='field'?[1.02,.93,.78]:k==='mount'?[.88,.92,.90]:[.62,.62,.60])); if(W?.photo){ u.lt.value.set(...W.K.lt); u.sd.value=W.K.smoke?.[3]||0; if(W.K.smoke){ u.fa.value=W.K.smoke[0]; u.gd.value.set(W.gy+W.K.smoke[1],W.slope); u.ln.value=W.K.smoke[2]; } } u.al.value=(LITE?.20:.115)*(k==='field'?1.55:W?1.15:.9); if(!W) u.vz.value.set(0,0); this.em.r.fill(-99); this.em.f.fill(-99); this.emOn={r:false,f:false};
@@ -289,9 +290,9 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
       const sc=$('#screen'), top=sc.offsetTop+sc.offsetHeight, bot=$('#i1').closest('.info').offsetTop, sv=L.figIn.querySelector('svg.dim'), n=sv?.querySelector('.n'), k=sv?.querySelector('.k');
       let y=bot-16; if(n&&k&&L.geo){ const ny=+n.getAttribute('y'), ky=+k.getAttribute('y'); sv.style.transform=`translateY(${Math.round(y-L.geo.top-ny)}px)`; y-=ny-ky+14; }
       this.cty=Math.round(y-14-40); room=this.cty-top-18-50; cy=top+room/2+6;
-      ['#prev','#next'].forEach(q=>{ $(q).style.top=Math.round(cy-22)+'px'; $(q).style.marginTop='0px'; }); } this.cam.aspect=w/h; this.cam.fov=28; this.cam.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);
-    const want=ph?Math.min(cx*2*.68,room/.78):Math.min(cx*2*.455,h*.59), k=2*Math.tan(14*Math.PI/180), dist=this.C.span/want*h/k; const old=this.dist; this.dist=Math.max(2.4,dist);
-    this.oc.maxDistance=this.dist*(this.W?2.1:1.5); this.oc.minDistance=this.dist*.38;
+      ['#prev','#next'].forEach(q=>{ $(q).style.top=Math.round(cy-22)+'px'; $(q).style.marginTop='0px'; }); } this.cam.aspect=w/h; this.cam.fov=this.W?.K.fov||28; this.cam.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);
+    const want=ph?Math.min(cx*2*.68,room/.78):Math.min(cx*2*.455,h*.59), k=2*Math.tan(this.cam.fov*Math.PI/360), dist=this.C.span/want*h/k; const old=this.dist; this.dist=Math.max(this.W?.K.fov?1.5:2.4,dist);
+    this.oc.maxDistance=this.dist*(this.W?2.1:1.5); this.oc.minDistance=this.dist*(this.W?.K.fov?.62:.38);
     if(!this.placed){ this.placed=true; this.oc.target.set(0,this.C.mid,.05); this.aim(.58,1.33,this.dist); this.oc.update(); }
     else if(old&&Math.abs(old-this.dist)>.01){ const t=this.oc.target; this.cam.position.sub(t).multiplyScalar(this.dist/old).add(t); this.oc.update(); }   // 화면 크기가 바뀌면 거리도 같이 맞춤
     this.bar.style.left=cx+'px'; this.bar.style.top=cy+'px';
