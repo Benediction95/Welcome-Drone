@@ -125,7 +125,7 @@ body[data-tab=ind] .agri-only{display:none!important}
     <select id="fStatus" class="agri-only" aria-label="진행 상태"><option value="">모든 상태</option><option value="0">작성 중</option><option value="1">서류 출력함</option><option value="2">서명본 보관 완료</option><option value="nosign">서명본 빠진 것만</option></select>
     <label class="tog"><input type="checkbox" id="fHidden"> 숨긴 고객 보기 <span id="hidN"></span></label>
   </div>
-  <div class="sel" id="selBar"><b id="selN">0건</b> 선택됨 <button class="pri agri-only" id="btnBundle" type="button">선택한 고객 서류 한꺼번에 내려받기 (날짜 폴더 압축)</button><button id="btnHide" type="button">선택한 고객 숨기기</button><button id="btnDelSel" type="button" style="color:var(--warn)">선택한 항목 삭제</button><button class="ghost" id="btnSelClear" type="button">선택 해제</button></div>
+  <div class="sel" id="selBar"><b id="selN">0건</b> 선택됨 <button class="pri agri-only" id="btnBundle" type="button">선택한 고객 서류 한꺼번에 내려받기 (날짜 폴더 압축)</button><button id="btnHide" type="button">선택한 고객 숨기기</button><button id="btnMove" type="button">산업용으로 옮기기</button><button id="btnDelSel" type="button" style="color:var(--warn)">선택한 항목 삭제</button><button class="ghost" id="btnSelClear" type="button">선택 해제</button></div>
   <div class="card"><div class="scroll"><table class="stack" id="tbl">
     <thead id="thd"><tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="모두 선택"></th><th>순번</th><th>납품일자</th><th>고객</th><th>기체</th><th>지역</th><th>납품가</th><th>상태</th><th>서명본</th><th>신고증명서</th><th>사진</th></tr></thead>
     <tbody id="rows"></tbody>
@@ -209,7 +209,7 @@ label input,label select,label textarea{margin-top:3px;color:var(--ink);font-wei
   <div class="pane">
     <div class="top"><h2 id="edTitle">고객</h2><button id="edClose" type="button">닫기</button></div>
     <div class="body" id="edBody"></div>
-    <div class="foot"><button class="ghost" id="edDel" type="button" style="color:var(--warn)">삭제</button><button id="edHide" type="button">목록에서 숨기기</button><button id="edForm" type="button" title="한빛드론 고객정보 구글폼을 이 고객 내용으로 채워서 열어요">구글폼 입력</button><span class="sp"></span><span id="dirty"></span><button class="pri" id="edSave" type="button">저장</button></div>
+    <div class="foot"><button class="ghost" id="edDel" type="button" style="color:var(--warn)">삭제</button><button id="edHide" type="button">목록에서 숨기기</button><button id="edMove" type="button">산업용으로 옮기기</button><button id="edForm" type="button" title="한빛드론 고객정보 구글폼을 이 고객 내용으로 채워서 열어요">구글폼 입력</button><span class="sp"></span><span id="dirty"></span><button class="pri" id="edSave" type="button">저장</button></div>
   </div>
 </div>
 <div id="big"><img id="bigImg" alt="첨부 사진 크게 보기"></div>
@@ -620,7 +620,7 @@ function fieldHtml([k,lab,type,hint]){
 function renderEditor(){
   const isNew=!openId;
   $('edTitle').textContent=isNew?'신규 작성':(draft.name||'(이름 없음)')+(draft.model?' · '+draft.model:'');
-  $('edDel').hidden=isNew;$('edHide').hidden=isNew;$('edForm').hidden=TAB==='ind';$('edHide').textContent=draft.hidden?'숨김 풀기':'목록에서 숨기기';
+  $('edDel').hidden=isNew;$('edHide').hidden=isNew;$('edMove').hidden=isNew;$('edMove').textContent=moveLab();$('edForm').hidden=TAB==='ind';$('edHide').textContent=draft.hidden?'숨김 풀기':'목록에서 숨기기';
   if(TAB==='ind'){$('edTitle').textContent=isNew?'산업용 신규 작성':(draft.name||'(이름 없음)')+(draft.model?' · '+draft.model:'');$('edBody').innerHTML=indHtml();setDirty(dirty);hydrate();return}
   let h=SECTIONS.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="grid">${fs.map(fieldHtml).join('')}</div></fieldset>`).join('');
   const ocr=true,ocrAll=false,cam=true,P=PRICE[draft.model];
@@ -756,11 +756,35 @@ $('edDel').addEventListener('click',async()=>{
   try{await del(openId);dirty=false;openId=null;$('ed').classList.remove('on');document.body.style.overflow='';toast('지웠어요')}catch{toast('지우지 못했어요')}
 });
 $('btnNew').addEventListener('click',()=>openEditor(null));
+/* 농업용 ↔ 산업용 옮기기: 기록 내용과 붙인 파일은 그대로, 보관하는 탭만 바꿔요 */
+function moveLab(){return (TAB==='ind'?'농업용':'산업용')+'으로 옮기기'}
+function moveTo(ids){
+  const from=TAB,to=from==='ind'?'agri':'ind';let seq=Math.max(0,...[...DB[to].values()].map(r=>Number(r.seq)||0));
+  for(const id of ids){const r=DB[from].get(id);if(!r)continue;
+    const nid=DB[to].has(id)?'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6):id;
+    DB[to].set(nid,{...r,seq:++seq,updatedAt:new Date().toISOString()});DB[from].delete(id);
+    chg.add(to+':'+nid);gone.delete(to+':'+nid);gone.add(from+':'+id);chg.delete(from+':'+id)}
+  sel.clear();render();queue();
+}
+async function askMove(ids){
+  const lab=TAB==='ind'?'농업용':'산업용',names=ids.map(id=>{const r=items.get(id);return (r.name||'(이름 없음)')+(r.model?' · '+r.model:'')});
+  return ask(`${ids.length}건을 ${lab}으로 옮길까요?\n${names.slice(0,8).join('\n')}${names.length>8?`\n외 ${names.length-8}건`:''}\n\n내용과 붙인 파일은 그대로 있어요.`);
+}
+$('btnMove').addEventListener('click',async()=>{
+  const ids=[...sel].filter(id=>items.has(id));if(!ids.length||!(await askMove(ids)))return;
+  const lab=TAB==='ind'?'농업용':'산업용';moveTo(ids);$('ckAll').checked=false;toast(`${ids.length}건을 ${lab}으로 옮겼어요`);
+});
+$('edMove').addEventListener('click',async()=>{
+  if(!openId)return;if(dirty){toast('고친 내용을 먼저 저장해 주세요');return}
+  const id=openId;if(!(await askMove([id])))return;
+  const lab=TAB==='ind'?'농업용':'산업용';await closeEditor();moveTo([id]);toast(`${lab}으로 옮겼어요`);
+});
 function setTab(t){
   if(t===TAB)return;if($('ed').classList.contains('on')){toast('먼저 고객 화면을 닫아 주세요');return}
   TAB=t;items=DB[t];sel.clear();$('q').value='';$('fStatus').value='';$('fYear').value='';document.body.dataset.tab=t;
   document.querySelectorAll('.tabs [data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
   $('dropHint').textContent=t==='ind'?'기체 줄 위에 놓으면 그 기체의 신고증명서로 올라가요':'고객 줄 위에 놓으면 그 고객의 서명본으로 올라가요';
+  $('btnMove').textContent=moveLab();
   $('btnNew').textContent=t==='ind'?'+ 산업용 신규 작성':'+ 신규 작성';
   $('hTitle').textContent=t==='ind'?'산업용 드론 기록':'농업용 드론 납품 서류';
   $('hSub').textContent=t==='ind'?'웰컴드론 관리자 · DJI 산업용 기체 — 소유자·기체·드론원스톱 신고 내용과 신고증명서를 모아 둬요':'웰컴드론 관리자 · DJI 기체 2026년 납품분부터 — 고객을 누르면 바로 고치고, 계약서·서약서를 바로 내려받아요';
