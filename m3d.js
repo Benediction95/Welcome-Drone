@@ -13,8 +13,8 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const SCAN_EVERY = 8;                       // 초
 // 배경마다 잘 맞는 페이로드 (목록과 버튼에 '추천' 표시, 앞에 적은 것부터)
 const REC = { survey:['l3','p1'], solar:['h30t'], plant:['h30t','l3'], rescue:['h30t','s1'], fire:['h30t','v1','s1'] };
-// Matrice 4 접기: 뒤 암은 아래로 돌아 들어가므로 그동안 기체를 들어 올림 (k 0 = 펼침, 1 = 접힘)
-const M4LIFT = k => { const s=Math.max(0,Math.min(1,(k-.30)/.68)); return .56*Math.sin(Math.PI*s)**1.2+.032*s; };
+// Matrice 4·5 접기: 설명서의 펴는 순서(앞 → 뒤)를 거꾸로, 뒤 암이 먼저 아래로 들어가고 앞 암이 그 바깥을 덮음. 뒤 암이 도는 동안 기체를 들어 올림 (k 0 = 펼침, 1 = 접힘)
+const M4LIFT = k => .30*Math.sin(Math.PI*Math.max(0,Math.min(1,k/.6)))**2;
 const SET = {
   t25p: {
     glb: 'model/t25p.glb', word: 'T25P', span: 1.97, mid: .43, fly: .54, spinR: .633,
@@ -62,7 +62,7 @@ const SET = {
     pay: {fix:1, name:'M4T', cam:{h30t:['Matrice 4T 기본 카메라','광각·중망원·망원(최대 112배 하이브리드 줌)과 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.']}, btn:{h30t:'M4T 줌·열화상',s1:'AL1 조명 비추기',v1:'AS1 안내 방송'}, at:[null,[0,.334,.195],[0,.334,.195]], dot:[null,[.071,.330,.194],[0,.336,.150]], up:.062, ray:[.165,0,.045],
       list:[['h30t',null,'M4T','기본 카메라'],['s1','al1_t','AL1','스포트라이트','al1'],['v1','as1_t','AS1','스피커','as1']]},
     lamps: [[0,.090,-.035]], beam: {dir:[0,-1,.10], len:.9, k:.16},
-    dim: {x:.482, z0:.421, z1:-.386, h:.386}, dimF: {x:.16, z0:.421, z1:-.198, h:.418}
+    dim: {x:.482, z0:.421, z1:-.386, h:.386}, dimF: {x:.198, z0:.421, z1:-.198, h:.386}
   }
 };
 
@@ -74,11 +74,11 @@ const SET = {
 
 // Matrice 5T: 4T 와 같은 화면 크기로 맞춘 모델(실제 폭 507mm). 장비는 AL2 조명, AS2 스피커. 4T 와 달리 둘 다 기체 아래에 달림(belly)
 { const A=SET.m4t, P=A.place; SET.m5t={...A, glb:'model/m5t.glb', word:'M5T',
-    spots:{ m5_bat:[.03,.24,-.15], al2:[.139,.073,.09], as2:[0,.078,.205], m5_prop:[-.60,.225,.18] },
+    spots:{ m5_bat:[.03,.24,-.15], al2:[.139,.083,.09], as2:[0,.099,.205], m5_prop:[-.60,.225,.18] },
     place:{ m5_bat:P.m4bat_t, al2:P.al1_t, as2:P.as1_t, m5_prop:{x:.08,y:.34,force:'left'}, m5_hub:{x:.94,y:.50,force:'right'}, drtk3_5t:P.drtk3_t, drtk3tri_5t:P.drtk3tri_t, m5_ice:P.rcp2_t },
     pay:{...A.pay, name:'M5T', cam:{h30t:['Matrice 5T 기본 카메라','광각·중망원·망원(최대 176배 하이브리드 줌)과 고해상도 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.']}, btn:{h30t:'M5T 줌·열화상',s1:'AL2 조명 비추기',v1:'AS2 안내 방송'}, belly:true, at:[null,[0,.119,-.014],[0,.133,.148]], dot:[null,[.084,.14,-.01],[.084,.15,.12]], up:0, ray:[.139,0,.055],
       list:[['h30t',null,'M5T','기본 카메라'],['s1','al2','AL2','스포트라이트','al2'],['v1','as2','AS2','스피커','as2']]},
-    lamps:[[0,.107,-.067]], dim:{x:.486,z0:.389,z1:-.443,h:.396},dimF:{x:.163,z0:.378,z1:-.197,h:.427} }; }
+    lamps:[[0,.107,-.067]], dim:{x:.486,z0:.389,z1:-.443,h:.396},dimF:{x:.199,z0:.375,z1:-.2,h:.395} }; }
 
 // 휴대폰: 가벼운 모델(_m) · 간단한 질감 · 빛 번짐 없음 · 그림자는 움직일 때만 · 느리면 해상도를 스스로 낮춤
 const M3={ got:new Set() };
@@ -333,9 +333,9 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     g.save(); g.translate(sx(P.x),sy(P.z)); g.rotate(-P.yaw); g.fillStyle='#ff3427'; g.strokeStyle='#fff'; g.lineWidth=1.2; g.beginPath(); g.moveTo(0,-8); g.lineTo(6,6); g.lineTo(0,2.6); g.lineTo(-6,6); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
   // 암대 접기 자세: k 0 = 펼침, 1 = 접힘. 공식 순서대로 앞 암 → 뒤 암
-  pose(k) { const sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*x*(x*(x*6-15)+10); }, F=sm(k/.58), B=sm((k-.40)/.60), Y=this._Y||(this._Y=new T.Vector3(0,1,0)), q=this._q||(this._q=new T.Quaternion()), W=d=>Math.atan2(Math.sin(d),Math.cos(d));
+  pose(k) { const sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*x*(x*(x*6-15)+10); }, R=this.C.lift===M4LIFT, F=R?sm((k-.38)/.62):sm(k/.58), B=R?sm(k/.62):sm((k-.40)/.60), FP=R?sm((k-.22)/.46):F, BP=R?sm(k/.40):B, Y=this._Y||(this._Y=new T.Vector3(0,1,0)), q=this._q||(this._q=new T.Quaternion()), W=d=>Math.atan2(Math.sin(d),Math.cos(d));
     for(const a of this.arms) a.o.quaternion.setFromAxisAngle(a.n,a.a*(a.f?F:B));
-    for(const h of this.hubs){ const e=h.front?F:B; if(h.r0===undefined) h.r0=h.g; h.g=h.r0+W(h.f-h.r0)*e; h.o.quaternion.copy(h.q0).multiply(q.setFromAxisAngle(Y,h.g)); for(const b of h.b){ b.o.quaternion.setFromAxisAngle(Y,W(b.f)*e).multiply(q.setFromAxisAngle(b.x,b.d*e)); b.o.position.y=b.y+b.up*e; } } }
+    for(const h of this.hubs){ const e=h.front?FP:BP; if(h.r0===undefined) h.r0=h.g; h.g=h.r0+W(h.f-h.r0)*e; h.o.quaternion.copy(h.q0).multiply(q.setFromAxisAngle(Y,h.g)); for(const b of h.b){ b.o.quaternion.setFromAxisAngle(Y,W(b.f)*e).multiply(q.setFromAxisAngle(b.x,b.d*e)); b.o.position.y=b.y+b.up*e; } } }
   // 카메라가 붙어 있는 기체(Matrice 4): 위에 다는 장비를 버튼으로 달고 뗌
   accUI() { const P=this.C.pay, g=this.gb=document.createElement('div'); g.className='m3c m3gb'; g.setAttribute('role','group'); g.setAttribute('aria-label','기체 위에 다는 장비'); g.innerHTML=P.list.map((q,i)=>i<P.fix?'':`<button data-n="${i}"></button>`).join(''); this.L.el.appendChild(g);
     this.pm=document.createElement('div'); g.addEventListener('pointerdown',v=>v.stopPropagation()); g.addEventListener('click',v=>{ const b=v.target.closest('button'); if(b){ const n=+b.dataset.n; this.mount(this.ps[n]>=0?-1:n,n); } }); }
