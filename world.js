@@ -42,17 +42,17 @@ async function assets(ld,VER) {
 
 export function farmRoute(K) {
   // 농지 = 자동 비행: 곧게 → 부드럽게 턴 → 다음 줄 … 마지막 줄 뒤에는 논 가장자리를 따라 처음 자리로. 끊긴 데 없는 한 바퀴라 멈추지 않음
-  const XL=K.XL||[-6.9,-2.3,2.3,6.9], Zl=K.Zl||14.5, ds=.05, TX=[], TZ=[], TH=[], TV=[]; { let x=XL[0], z=-Zl, h=0; const sm=t=>t*t*t*(t*(t*6-15)+10);
+  let NE=0; const XL=K.XL||[-6.9,-2.3,2.3,6.9], Zl=K.Zl||14.5, ds=.05, TX=[], TZ=[], TH=[], TV=[]; { let x=XL[0], z=-Zl, h=0; const sm=t=>t*t*t*(t*(t*6-15)+10);
     const put=t=>{ TX.push(x); TZ.push(z); TH.push(h); TV.push(t); }, fwd=l=>{ const n=Math.round(l/ds); for(let i=0;i<n;i++){ put(0); x+=Math.sin(h)*l/n; z+=Math.cos(h)*l/n; } };
     const turn=(da,D)=>{ let c=0; for(let i=0;i<400;i++) c+=Math.sin(Math.abs(da)*sm((i+.5)/400))/400; const l=D/c, n=Math.round(l/ds), h0=h; for(let i=0;i<n;i++){ put(1); const a=h0+da*sm((i+.5)/n); x+=Math.sin(a)*l/n; z+=Math.cos(a)*l/n; h=h0+da*sm((i+1)/n); } h=h0+da; };
     const NL=XL.length; for(let i=0;i<NL;i++){ fwd(2*Zl); if(i<NL-1){ turn(i%2?-Math.PI:Math.PI,XL[i+1]-XL[i]); x=XL[i+1]; z=i%2?-Zl:Zl; } }
-    turn(Math.PI/2,2.9); fwd(x-XL[0]-2.9); const zb=z; turn(Math.PI/2,-Zl-zb>0?-Zl-zb:2.9); const n=TX.length, ex=XL[0]-x, ez=-Zl-z; let m=n; while(TV[m-1]===1) m--; for(let i=m;i<n;i++){ const k=(i-m)/(n-m); TX[i]+=ex*k; TZ[i]+=ez*k; } }
+    const e0=TX.length; NE=e0; turn(Math.PI/2,2.9); fwd(x-XL[0]-2.9); const zb=z; turn(Math.PI/2,-Zl-zb>0?-Zl-zb:2.9); const n=TX.length, ex=XL[0]-x, ez=-Zl-z; let m=n; while(TV[m-1]===1) m--; for(let i=m;i<n;i++){ const k=(i-m)/(n-m); TX[i]+=ex*k; TZ[i]+=ez*k; } }
   const N=TX.length, S=N*ds, wide=70, SP=TV.map((_,i)=>{ let a=0,b=0; for(let q=-wide;q<=wide;q+=5){ const w=.5+.5*Math.cos(Math.PI*q/wide); a+=w*TV[(i+q+N)%N]; b+=w; } return a/b; });
   const at=(A,s)=>{ const u=((s/ds)%N+N)%N, i=u|0, f=u-i, a=A[i], b=A[(i+1)%N]+(A===TH&&i===N-1?2*Math.PI:0); return a+(b-a)*f; }, path=s=>[at(TX,s),at(TZ,s)];
   // 산업용(K.cap): 실제 기체처럼 줄 끝에서 미리 속도를 줄이고, 1초에 40° 안쪽으로 부드럽게 돌고, 다시 속도를 올림 (M400 공식 최대 회전 속도는 100°/s). VL = 자리마다 낼 수 있는 속도
   let VL=null; if(K.cap){ const w=20, dh=TH.map((h,i)=>{ let d=TH[(i+w)%N]-TH[(i-w+N)%N]; d-=Math.round(d/6.2831853)*6.2831853; return Math.abs(d)/(2*w*ds); }); VL=dh.map(k=>Math.max(.5,Math.min(K.speed,.70/Math.max(k,1e-4),Math.sqrt(2.4/Math.max(k,1e-4))))); const a=2.2*ds; for(let r=0;r<2;r++){ for(let i=0;i<N;i++) VL[(i+1)%N]=Math.min(VL[(i+1)%N],Math.sqrt(VL[i]**2+2*a)); for(let i=N;i>0;i--) VL[i-1]=Math.min(VL[i-1],Math.sqrt(VL[i%N]**2+2*a)); } }
-  const RT={ X:XL, Zl, z0:Math.min(...TZ), z1:Math.max(...TZ), S, path }, P={ s:0, v:0, go:0, yaw:0, wy:0, ac:0, vx:0, vz:0, x:XL[0], z:-Zl, lap:0, run:false };
-  const route=(dt,go)=>{ if(!(dt>0)) return; const v0=P.v, y0=P.yaw; P.go+=((go?1:0)-P.go)*(1-Math.exp(-1.5*dt)); P.v=P.go*(VL?at(VL,P.s):K.speed-(K.speed*.2)*at(SP,P.s)); P.s+=P.v*dt; if(P.s>=S){ P.s-=S; P.lap++; }   // 턴에서만 살짝(약 20%) 줄였다가 원래 속도로
+  const RT={ X:XL, Zl, z0:Math.min(...TZ), z1:Math.max(...TZ), S, path, end:NE*ds }, P={ s:0, v:0, go:0, yaw:0, wy:0, ac:0, vx:0, vz:0, x:XL[0], z:-Zl, lap:0, run:false };
+  const route=(dt,go)=>{ if(!(dt>0)) return; const v0=P.v, y0=P.yaw; P.go+=((go?1:0)-P.go)*(1-Math.exp(-1.5*dt)); P.v=P.go*(VL?at(VL,P.s):K.speed-(K.speed*(K.tv||.2))*at(SP,P.s)); P.s+=P.v*dt; if(P.s>=S){ P.s-=S; P.lap++; }   // 턴에서만 살짝(약 20%) 줄였다가 원래 속도로
     P.x=at(TX,P.s); P.z=at(TZ,P.s); let d=(at(TH,P.s)-y0)%(2*Math.PI); if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; P.yaw=y0+d; P.wy=d/dt; P.ac=(P.v-v0)/dt; P.vx=Math.sin(P.yaw)*P.v; P.vz=Math.cos(P.yaw)*P.v; P.run=P.v>.7; };
   return {RT,P,route};
 }
