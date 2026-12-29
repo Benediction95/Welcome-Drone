@@ -58,7 +58,7 @@ const SET = {
   m4t: {
     glb: 'model/m4t.glb', word: 'M4T', span: 1.22, vs: 2, /* 화면에 보이는 크기를 1/vs 로(M400 보다 작아 보이게) */ mid: .19, fly: .46, spinR: .3425, prop: {wb:438.8, R:137.2, cone:[2.6,1.2]}, scenes: [['solar','태양광 점검'],['plant','발전소 점검'],['rescue','구조자 수색'],['fire','산불 투입']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
     lift: M4LIFT, nav: /^표시등.초록.*팔.접이축/,
-    spots: { m4bat_t: [0,.20,-.33], al1_t: [.165,.365,.225], as1_t: [0,.44,.20] },
+    spots: { m4bat_t: [0,.205,-.19], al1_t: [.165,.365,.225], as1_t: [0,.44,.20] },
     place: { m4bat_t: {x:.72,y:.20,force:'right'}, al1_t: {x:.24,y:.50,force:'left'}, as1_t: {x:.30,y:.18,force:'left'}, drtk3_t: {x:.94,y:.62,force:'right'}, drtk3tri_t: {x:.94,y:.74,force:'right'}, rcp2_t: {x:.94,y:.86,force:'right'} },
     // fix = 기체에 붙어 있는 카메라 수(떼지 못함), 나머지는 위에 다는 장비. AS1 은 AL1 이 있으면 그 위(up)에 얹힘. [역할, 옵션 id, 이름, 설명, 모델 파일]
     pay: {fix:1, name:'M4T', cam:{h30t:['Matrice 4T 기본 카메라','광각·중망원·망원(최대 112배 하이브리드 줌)과 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.']}, btn:{h30t:'M4T 줌·열화상',s1:'AL1 조명 비추기',v1:'AS1 안내 방송'}, at:[null,[0,.334,.195],[0,.334,.195]], dot:[null,[.071,.330,.194],[0,.336,.150]], up:.062, ray:[.165,0,.045],
@@ -76,7 +76,7 @@ const SET = {
 
 // Matrice 5T: 4T 와 같은 화면 크기로 맞춘 모델(실제 폭 507mm). 장비는 AL2 조명, AS2 스피커. 4T 와 달리 둘 다 기체 아래에 달림(belly)
 { const A=SET.m4t, P=A.place; SET.m5t={...A, prop:{wb:572,R:180.3,cone:[2.8,1.5]}, glb:'model/m5t.glb', word:'M5T',
-    spots:{ m5_bat:[.03,.24,-.15], al2:[.139,.083,.09], as2:[0,.099,.205], m5_prop:[-.60,.225,.18] },
+    spots:{ m5_bat:[0,.20,-.157], al2:[.139,.083,.09], as2:[0,.099,.205], m5_prop:[-.60,.225,.18] },
     place:{ m5_bat:P.m4bat_t, al2:P.al1_t, as2:P.as1_t, m5_prop:{x:.08,y:.34,force:'left'}, m5_hub:{x:.94,y:.50,force:'right'}, drtk3_5t:P.drtk3_t, drtk3tri_5t:P.drtk3tri_t, m5_ice:P.rcp2_t },
     pay:{...A.pay, name:'M5T', cam:{h30t:['Matrice 5T 기본 카메라','광각·중망원·망원(최대 176배 하이브리드 줌)과 고해상도 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.']}, btn:{h30t:'M5T 줌·열화상',s1:'AL2 조명 비추기',v1:'AS2 안내 방송'}, belly:true, at:[null,[0,.119,-.014],[0,.133,.156]], dot:[null,[.084,.14,-.01],[.084,.15,.12]], up:0, ray:[.139,0,.055],
       list:[['h30t',null,'M5T','기본 카메라'],['s1','al2','AL2','스포트라이트','al2'],['v1','as2','AS2','스피커','as2']]},
@@ -121,7 +121,7 @@ body .m3m{position:absolute;z-index:6;left:37px;top:350px;width:168px;padding:8p
 @media (max-width:640px){.m3s button{height:34px;padding:0 17px;flex:none}.m3s:has(:nth-child(4)){max-width:calc(100vw - 14px);overflow-x:auto;scrollbar-width:none;box-sizing:border-box}.m3s:has(:nth-child(4)) button{padding:0 11px;font-size:12px}.m3s:has(:nth-child(5)) button{padding:0 7.5px;letter-spacing:-.02em}.m3s:has(:nth-child(6)){gap:0;padding:3px 2px}.m3s:has(:nth-child(6)) button{padding:0 6px;font-size:11.3px;letter-spacing:-.045em}}
 @media (max-width:640px){body .m3m{left:12px;top:150px;width:98px;padding:5px 5px 7px;border-radius:9px}.m3m canvas{height:86px}body .m3m.ag{width:92px}.m3m.ag canvas{height:124px}.m3m span{font-size:10px;margin-top:4px}}
 @media (max-height:760px) and (min-width:641px){body .m3m{width:130px;top:340px}.m3m canvas{height:100px}body .m3m.ag{width:112px}.m3m.ag canvas{height:150px}}
-.m3p{position:absolute;z-index:12;display:flex;flex-direction:column;gap:2px;width:264px;padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(14,14,16,.94);box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}.m3p.on{opacity:1;visibility:visible;transform:none}
+.m3p{position:absolute;z-index:12;display:flex;flex-direction:column;gap:2px;width:264px;padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(14,14,16,.94);box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}.m3p.on{opacity:1;visibility:inherit;transform:none}
 .m3p button{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:0;border-radius:10px;background:none;color:#ececec;font:500 13px/1 inherit;font-family:inherit;text-align:left;cursor:pointer}.m3p .hd{padding:7px 12px 8px;font-size:12px;font-weight:600;color:#f0cc4e}.m3gb strong{font-weight:700;margin-left:3px;color:#a4a4a9}.m3gb .has strong{color:#f0cc4e}.m3p b{width:42px;font-weight:700}.m3p span{color:#a4a4a9;font-size:12px}.m3p button:hover{background:rgba(255,255,255,.08)}.m3p button[aria-checked=true]{background:#D4AF37;color:#141414}.m3p button[aria-checked=true] span{color:#3a3010}.m3p button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .m3p em,.m3gb em{display:none;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;background:#D4AF37;color:#141414}.m3p em{margin-left:auto}.m3p em,.m3p span{white-space:nowrap}.m3p .rec em,.m3gb .rec em{display:inline-block}.m3gb em{margin-left:6px}.m3gb button.rec{border-color:rgba(212,175,55,.75)}.m3p button[aria-checked=true] em{background:#141414;color:#f0cc4e}
 @media (max-width:640px){.sm3 .spot .dot{width:12px;height:12px;left:-6px;top:-6px}.sm3 .spot .dot::before{left:3px;top:3px}.m3p button{height:37px}.m3gb em{margin-left:4px;padding:3px 6px;font-size:10.5px}}
@@ -392,6 +392,8 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     e.addEventListener('click',v=>{ const b=v.target.closest('button'); if(!b) return; const n=this.mn2; this.payMenu(-1); g.children[n].focus({preventScroll:true}); this.mount(+b.dataset.i,n); }); e.addEventListener('wheel',v=>v.stopPropagation(),{passive:true});
     document.addEventListener('pointerdown',v=>{ if(e.classList.contains('on')&&!e.contains(v.target)&&!g.contains(v.target)) this.payMenu(-1); },true);
     document.addEventListener('keydown',v=>{ if(v.key==='Escape'&&e.classList.contains('on')){ const n=this.mn2; v.stopPropagation(); this.payMenu(-1); g.children[n].focus({preventScroll:true}); } },true); }
+  // 다른 기체로 넘어갈 때: 켜 둔 카메라 창·조명·방송·목록을 모두 끔
+  leave() { if(this.dead) return; const r=this.role; if(r?.on.size){ r.off(); r.ui(); } else r?.askFor(null); if(this.pm) this.payMenu(-1); }
   // 젠뮤즈 바꿔 달기 (i = 목록 순서, -1 = 떼기). 처음 고를 때만 내려받음
   // 페이로드 점: 젠뮤즈가 달려 있으면 젠뮤즈에, 비어 있으면 기체 아래 짐벌 다는 자리에
   spotOf(id) { const P=this.C.pay, n=P?.fix?P.list.findIndex(q=>q[1]===id):-1; return n>=0&&this.ps[n]<0?P.dot[n]:this.C.spots[id]; }      // 아직 안 단 장비는 다는 자리에 점을 찍음
@@ -491,7 +493,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     // the tags stay put; the dots follow the model
     this.mpos(); if(this.gb){ const q=this.gb.style, p=this.pick; q.left=c.left; q.top=ph?(this.cty-98)+'px':(p.offsetTop-2)+'px'; if(!ph){ const l=p.offsetLeft+p.offsetWidth+16, hw=Math.max(this.gb.offsetWidth,this.role?.bar.offsetWidth||0)/2, up=cx-hw<Math.max(l,inf+18); q.left=cx+'px'; const bg=$('#bag')?.getBoundingClientRect(), Rm=(bg&&bg.width&&bg.left<innerWidth-40?bg.left:innerWidth)-this.L.el.getBoundingClientRect().left-300; if(up&&Math.max(cx,l+hw)+hw>Rm){ q.left=Math.min(cx,Rm-hw)+'px'; q.top=(p.offsetTop-this.gb.offsetHeight-12)+'px'; } else if(up) q.left=Math.max(cx,l+hw)+'px'; else q.top=($('#hint').offsetTop-14-this.gb.offsetHeight)+'px';      // 아래에서부터 짐벌, 젠뮤즈 기능, 제원 순서로 쌓음
         const sv=L.figIn.querySelector('svg.dim'), k=sv&&[...sv.querySelectorAll('.k')], n=sv?.querySelector('.n'), T0=parseFloat(q.top)-43; this.stk=T0; if(sv&&n&&L.geo){ const ky=Math.max(...k.map(e=>+e.getAttribute('y')),+n.getAttribute('y'))+L.geo.top, ny=+n.getAttribute('y')+L.geo.top-14, hit=!up||(ky>T0-6&&ny<T0+86); sv.style.transform=hit?`translateY(${Math.round(T0-13-ky)}px)`:''; if(hit) this.stk=T0-13-(ky-ny); } } } this.role?.place(); this.sp=[...L.figIn.querySelectorAll('.spot')].map(s=>{ const it=L.items[s.dataset.i], p=this.spotOf(it.id), tag=s.querySelector('.tag');
-      s.classList.toggle('free',!p); return {s,tag,p:p&&(it.id==='zpick_400'?this.spotAt():V(p)),m:p&&/nozzle|prop/.test(it.id)&&V([-p[0],p[1],p[2]]),path:s.querySelector('.legs path'),sx:parseFloat(s.style.left)/100*L.geo.W,sy:parseFloat(s.style.top)/100*L.geo.H,tx:0,ty:0}; });
+      s.classList.toggle('free',!p); return {s,tag,p:p&&(it.id==='zpick_400'?this.spotAt():V(p)),m:p&&/nozzle|prop/.test(it.id)&&V([-p[0],p[1],p[2]]),hub:/_prop$/.test(it.id)&&this.hubs?.length>3?this.hubs.filter(h=>h.front).map(h=>h.o):null,path:s.querySelector('.legs path'),sx:parseFloat(s.style.left)/100*L.geo.W,sy:parseFloat(s.style.top)/100*L.geo.H,tx:0,ty:0}; });
     this.sp.forEach(q=>{ const it=L.items[q.s.dataset.i]; q.s.style.left=it.x*100+'%'; q.s.style.top=it.y*100+'%'; q.sx=it.x*L.geo.W; q.sy=it.y*L.geo.H; q.tx=q.sx+(q.tag.bx??parseFloat(q.tag.style.left)); q.ty=q.sy+(q.tag.by??parseFloat(q.tag.style.top)); q.w=q.tag.offsetWidth; q.L=q.s.classList.contains('L'); }); this.nz=this.sp.filter(q=>q.m).map(q=>q.s); this.nz.forEach(e=>e.style.visibility=this.cur.fd>.02?'hidden':'');
     window.dimFix?.(L); if(this.ready&&!this.busyS) this.frame();
   }
@@ -549,7 +551,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
   frame() {
     if(this.W){ this.cam.updateMatrixWorld(); this.W.cull(this.cam,this.role?.cam?this.role.pc:null); } if(this.comp) this.comp.render(); else this.R.render(this.S,this.cam); this.role?.draw(); const w=this.w,h=this.h,v=this.v||(this.v=new T.Vector3()), g=this.L.geo, y=this.D.position.y;
     const pr=(p,dy)=>{ v.copy(p); v.y+=dy; v.project(this.cam); return [(v.x*.5+.5)*w,(-v.y*.5+.5)*h]; };
-    if(this.sp&&g&&!this.busy) for(const q of this.sp){ if(!q.p) continue; let [X,Y]=pr(q.p,y); if(q.m){ const o=pr(q.m,y); if(o[0]>X) [X,Y]=o; } const dx=Math.round(X)-g.left, dy=Math.round(Y)-g.top; q.s.style.transform=`translate(${dx-q.sx}px,${dy-q.sy}px)`;
+    if(this.sp&&g&&!this.busy) for(const q of this.sp){ if(!q.p) continue; if(q.hub) for(const [k,o] of [['p',q.hub[0]],['m',q.hub[1]]]){ o.getWorldPosition(q[k]); q[k].y+=.012-y; } let [X,Y]=pr(q.p,y); if(q.m){ const o=pr(q.m,y); if(o[0]>X) [X,Y]=o; } const dx=Math.round(X)-g.left, dy=Math.round(Y)-g.top; q.s.style.transform=`translate(${dx-q.sx}px,${dy-q.sy}px)`;
       const lx=q.tx-dx, ly=q.ty-dy; q.tag.style.left=lx.toFixed(1)+'px'; q.tag.style.top=ly.toFixed(1)+'px';
       const ex=q.L?lx+q.w:lx, ey=ly+31, sx=ex<0?-1:1, run=Math.abs(ex), a=Math.min(18,run*.2), diag=Math.max(0,Math.min(Math.abs(ey),run-a-24)); q.path.setAttribute('d',`M${sx*7},0 H${(sx*(7+a)).toFixed(1)} L${(sx*(7+a+diag)).toFixed(1)},${ey.toFixed(1)} H${(sx*run).toFixed(1)}`); }
     if(this.dl) for(const q of this.dl){ const s=this.dq||[1,1], dm=this.dm, a=this._a||(this._a=new T.Vector3()); a.set(q.p.x*s[0],q.p.y,s[1]<0?dm.z0+dm.z1-q.p.z:q.p.z); q.e.style.opacity=!this.busy&&this.dk<1?0:''; let [X,Y]=pr(a,0); const hw=q.hw||(q.hw=q.e.offsetWidth/2); X=Math.max(hw+6,Math.min(this.cx*2-hw-6,X)); q.e.style.transform=`translate(${Math.round(X-hw)}px,${Math.round(Y-8)}px)`; }
@@ -560,10 +562,10 @@ function fallback(L){ const v=vs[L.id]; if(v){ v.dead=true; v.box.remove(); v.ct
 const Y1=new T.Vector3(0,1,0), Q1=new T.Quaternion();
 const vs = {}; let last = 0, dtS = .0167, SCN = 'studio', AUTO = true;       // 자동 회전: 페이지를 열 때마다 켜진 상태로 시작, 버튼으로 끔 (세 기체 공통)
 function pick(n) {                            // 지금 보는 기체만 준비하고 그림
-  const L=LOOKS[n]; document.body.classList.toggle('m3cur',!!L.m3); const hz=$('#hint .hz'); if(hz) hz.innerHTML=L.m3?'<b>DRAG</b> TO ROTATE':'<b>HOLD</b> TO ZOOM'; if(!L.m3){ return; }
+  const L=LOOKS[n]; document.body.classList.toggle('m3cur',!!L.m3); for(const id in vs) if(id!==L.id) vs[id].leave(); const hz=$('#hint .hz'); if(hz) hz.innerHTML=L.m3?'<b>끌어서</b> 돌리기':'<b>누르고 있으면</b> 확대'; if(!L.m3){ return; }
   if(!vs[L.id]){ try{ vs[L.id]=new Viewer(L,SET[L.id]); }catch(e){ console.error(e); fallback(L); return; } }
   const sc=SET[L.id].scenes; if(sc&&SCN!=='studio'&&!sc.some(q=>q[0]===SCN)) vs[L.id].goScene('studio');      // 이 기체에 없는 배경이면 스튜디오로
-  vs[L.id].layout();
+  vs[L.id].role?.sync(); vs[L.id].layout();
 }
 function loop(ms){ requestAnimationFrame(loop); const t=ms/1000, raw=t-last; last=t; dtS+=(Math.min(.05,raw)-dtS)*(raw>.1?1:.18); const dt=dtS; if(document.hidden) return;
   for(const id in vs){ const v=vs[id]; if(v.dead||!v.ready||!v.L.el.classList.contains('on')) continue; if(document.querySelector('#index.on,#search.on')) continue; if(v.busyS&&ms-v.vt>520) continue; v.step(dt); v.frame(); v.pace(raw);      // 가림막이 덮인 동안은 그리지 않고 맵 준비에만 씀

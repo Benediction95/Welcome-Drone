@@ -107,7 +107,7 @@ nav .logo img{width:26px;height:26px;border-radius:50%}
 nav .mid{display:flex;align-items:center;gap:6px}
 #fsBtn{margin-left:clamp(20px,6vw,90px)}
 nav .right{margin-left:auto;display:flex;align-items:center;gap:clamp(14px,1.6vw,26px)}
-@media (max-width:1280px){#fsBtn{display:none}}
+@media (max-width:1100px){#fsBtn{display:none}}
 .roll{display:inline-block;overflow:hidden;vertical-align:top;height:1.25em;line-height:1.25em}
 .roll>span{display:block}
 #bagBtn .num{display:inline-block;overflow:hidden;vertical-align:top;height:1.25em;line-height:1.25em;min-width:.6em;text-align:center}
@@ -198,6 +198,10 @@ body.fs .mlist{clip-path:inset(0 100% 0 0)}
 .mark{position:fixed;right:var(--pad);bottom:clamp(26px,4.2vh,44px);z-index:10;text-align:center;font-size:11px;letter-spacing:.24em;color:#5f5f63;font-weight:500;line-height:1.7}
 .hint{position:fixed;left:50%;bottom:clamp(26px,4.2vh,44px);transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:18px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .hint b{color:var(--ink);font-weight:500}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 6px;box-sizing:border-box;border:1px solid rgba(240,204,78,.75);border-bottom-width:3px;border-radius:6px;background:rgba(18,18,20,.85);color:#f0cc4e;font:600 13px/1 inherit;font-family:inherit;letter-spacing:0}
+#fsBtn{display:inline-flex;align-items:center;gap:9px;color:#fff;font-weight:600}
+.hint .dr{display:inline-flex;align-items:center;gap:5px}.hint .dr b{margin-left:6px}.hint .dr,.hint .hz{font-size:13px;letter-spacing:0}.hint .hz{color:#b9b9bd}
+@media (hover:none) and (pointer:coarse){.key,.hint .dr{display:none!important}}
 .dots{display:flex;gap:6px}
 .dots button{width:18px;height:14px;display:flex;align-items:center}
 .dots button i{display:block;width:100%;height:1px;background:#4a4a4e;transition:height .4s,background .4s}
@@ -445,7 +449,7 @@ button:focus:not(:focus-visible),.tag:focus:not(:focus-visible){outline:none}
   <div class="mid">
     <span class="nv"><button class="ib" id="idxBtn" data-cur="Index" aria-label="인덱스"><span class="grid9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></span>
     <span class="nv"><button class="ib" id="srchBtn" data-cur="Search" aria-label="검색"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.8 8.8L12 12"/></svg></button></span>
-    <span class="nv"><button class="tl" id="fsBtn"><span class="roll"><span id="fsTxt">전체 화면</span></span></button></span>
+    <span class="nv"><button class="tl" id="fsBtn"><span class="roll"><span id="fsTxt">전체 화면</span></span><kbd class="key">F</kbd></button></span>
   </div>
   <div class="right">
     
@@ -473,7 +477,7 @@ button:focus:not(:focus-visible),.tag:focus:not(:focus-visible){outline:none}
   <span class="ln"><span class="sm" id="i4"></span></span>
 </div>
 <div class="mark" id="mark"></div>
-<div class="hint" id="hint"><span class="dr"><b>SELECT</b> FROM LIST</span><div class="dots" id="dots"></div><span class="hz"><b>HOLD</b> TO ZOOM</span></div>
+<div class="hint" id="hint"><span class="dr"><kbd class="key">←</kbd><kbd class="key">→</kbd><b>기체 바꾸기</b></span><div class="dots" id="dots"></div><span class="hz"><b>누르고 있으면</b> 확대</span></div>
 
 <div id="scrim"></div>
 <aside class="drawer" id="qv"><div class="dhead"><span id="qvHead"></span><button class="xbtn" data-close aria-label="닫기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div><div class="dbody" id="qvBody"></div></aside>
@@ -788,9 +792,9 @@ function go(n,dir){
 }
 $('#prev').onclick=()=>go(cur-1,-1); $('#next').onclick=()=>go(cur+1,1);
 addEventListener('keydown',e=>{
-  if(e.key==='Escape') return closeAll();
-  if(overlay||e.target.tagName==='INPUT') return;
-  if(e.key==='ArrowRight') go(cur+1,1); else if(e.key==='ArrowLeft') go(cur-1,-1); else if(e.key==='f'||e.key==='F') toggleFS();
+  if(e.key==='Escape'){ if(!overlay&&document.body.classList.contains('fs')) return toggleFS(); return closeAll(); }
+  if(overlay||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='ArrowRight') go(cur+1,1); else if(e.key==='ArrowLeft') go(cur-1,-1); else if((e.code==='KeyF'||e.key==='f'||e.key==='F')&&!e.repeat) toggleFS();
 });
 
 
@@ -1072,6 +1076,7 @@ if(vw_){ vw_.querySelector('.vb').onclick=e=>{e.stopPropagation();vw_.classList.
 /* ---------- fullscreen ---------- */
 function toggleFS(){ document.body.classList.toggle('fs'); const t=$('#fsTxt'), fs=document.body.classList.contains('fs');
   t.animate([{transform:'none'},{transform:'translateY(-100%)'}],{duration:260,easing:EXIT}).onfinish=()=>{t.textContent=fs?'원래 화면':'전체 화면';t.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:450,easing:OUT})};
+  if(matchMedia('(hover:hover)').matches){ if(fs) toast('F 또는 Esc 키를 누르면 원래 화면으로 돌아가요'); else $('#toast').classList.remove('on'); }
   setTimeout(()=>{ layout(); fitWord(); },50); }
 $('#fsBtn').onclick=toggleFS;
 
@@ -1137,7 +1142,7 @@ else{
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="m3d.js?v=2026122882"></script>
+<script type="module" src="m3d.js?v=2026122883"></script>
 <script src="ver.js"></script>
 </body>
 </html>
