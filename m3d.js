@@ -86,12 +86,12 @@ const SET = {
 const M3={ got:new Set() };
 const PH = innerWidth<700 || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<700);
 const TEST = location.hash === '#m3dtest', QA = new URLSearchParams(location.search).get('gpu');       // ?gpu=이름 : 다른 그래픽 카드인 척 시험
-// 저사양 PC: 방문자가 고른 것(u) → 지난번에 느렸던 기록(a, 30일) → 그래픽 카드 이름과 메모리 순서로 보고 처음부터 가벼운 버전으로 엶
+// 저사양 PC: 방문자가 고른 것(u) → 지난번에 아주 느렸던 기록(s, 14일) → 아주 오래된 그래픽 카드·메모리 4GB 이하 순서로 보고. 이름만으로 애매한 카드(UHD 등)는 고화질로 열고 실제 속도로 판단. 처음부터 가벼운 버전으로 엶
 const QS=(()=>{ try{ return JSON.parse(localStorage.m3q||'{}')||{}; }catch(e){ return {}; } })(), saveQ=()=>{ try{ localStorage.m3q=JSON.stringify(QS); }catch(e){} };
 const GPU=QA||(()=>{ try{ const g=document.createElement('canvas').getContext('webgl2'), x=g.getExtension('WEBGL_debug_renderer_info'), n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return n; }catch(e){ return ''; } })();
 const SOFT=(!TEST||!!QA)&&/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GPU);
-const WEAK=(!TEST||!!QA)&&(SOFT||/Intel.*(HD|UHD) Graphics|Intel.*GMA|GeForce (GT |GTS |G )?\d{3}(M|MX|A)?\b|GeForce GT 1030|Radeon(\(TM\))? (HD [2-7]\d{3}|R[2-5]\b)|Mali|Adreno|PowerVR/i.test(GPU)||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=2);
-let LITE = PH || (QS.u?QS.u==='lite':WEAK||Date.now()-(QS.a||0)<2592e6);
+const WEAK=(!TEST||!!QA)&&(SOFT||/Intel.*[^U]HD Graphics|Intel.*GMA|GeForce (GT |GTS |G )?\d{3}(M|MX|A)?\b|GeForce GT 1030|Radeon(\(TM\))? (HD [2-7]\d{3}|R[2-5]\b)|Mali|Adreno|PowerVR/i.test(GPU)||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=2);
+let LITE = PH || (QS.u?QS.u==='lite':WEAK||Date.now()-(QS.s||0)<1209.6e6);
 const VER = new URL(import.meta.url).search;      // agri.html 의 m3d.js?v=… 번호를 모델 파일에도 붙임 → 고치면 번호만 올리면 됨
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const REAL = !new URLSearchParams(location.search).has('old');   // 실사 배경 (예전 그림 배경은 주소 끝에 ?old)
@@ -519,11 +519,11 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     if(this.bf&&this.bloom){ this.bf=Math.max(0,this.bf-raw/1.6); this.bloom.strength=.36*this.bf; if(!this.bf) this.bloom.enabled=false; }      // 빛 번짐은 서서히 사라지게
     if(raw>1){ this.n=0; return; } this.n=(this.n||0)+1; if(this.n<8){ this.sum=0; return; } this.sum+=raw;
     if(this.n>=48||this.sum>.8){ const lo=PH?.8:this.lt?.7:this.lv>1?.72:.85, a=this.sum/(this.n-7); if(a>.0205&&this.pr>lo){ this.pr=Math.max(lo,this.pr*Math.min(.84,Math.max(.6,Math.sqrt(.017/a)))); this.res(); } else if(a>.026){ if(this.W) this.W.thin(); this.slow(a); } else this.sw=0; this.n=0; } }
-  // 해상도를 낮춰도 느리면 눈에 덜 띄는 것부터 하나씩 줄임. 직접 고화질을 고른 방문자는 그대로 둠
-  slow(a) { if(PH||QS.u==='hi'||a<.030||(this.sw=(this.sw||0)+1)<3||this.lv>3) return; this.sw=0; this.lv++;
+  // 해상도를 가장 낮춰도 1초에 20장이 안 될 때만 눈에 덜 띄는 것부터 하나씩 줄임. 직접 고화질을 고른 방문자는 그대로 둠
+  slow(a) { if(PH||QS.u==='hi'||a<(this.lt?.034:.05)||(this.sw=(this.sw||0)+1)<6||this.lv>3) return; this.sw=0; this.lv++;
     if(!this.lt){ if(this.lv===1) this.bf=1; else if(this.lv===2){ for(const t of [this.comp.renderTarget1,this.comp.renderTarget2]){ t.samples=0; t.dispose(); } } }
     if(this.lv===3&&this.role) this.role.sk=5;
-    if(this.lv>=2&&!LITE){ LITE=true; document.body.classList.add('m3lite'); if(!QS.u){ QS.a=Date.now(); saveQ(); } qui(); } }      // 다음에 여는 맵·기체와 다음 방문부터는 처음부터 가볍게
+    if(this.lv>=4&&!LITE&&a>.055){ LITE=true; if(!QS.u){ QS.s=Date.now(); saveQ(); } qui(); } }      // 다음에 여는 맵·기체와 다음 방문부터는 처음부터 가볍게
   bg(w,h,cx) {                               // 페이지 배경과 이어지는 어두운 무대 + 큰 글자
     const k=.5, c=document.createElement('canvas'); c.width=Math.max(2,w*k|0); c.height=Math.max(2,h*k|0); const x=c.getContext('2d'); x.scale(k,k); x.fillStyle='#050506'; x.fillRect(0,0,w,h);
     x.save(); x.translate(cx,h*.52); x.scale(1,.8*h/(w*.7)); const g=x.createRadialGradient(0,0,0,0,0,w*.7); g.addColorStop(0,'#1b1c20'); g.addColorStop(.5,'#0d0e10'); g.addColorStop(1,'#050506'); x.fillStyle=g; x.fillRect(-w,-w*2,w*2,w*4); x.restore();
