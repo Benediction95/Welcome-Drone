@@ -20,7 +20,7 @@ const SURF=[
 const GR={};      // 질감은 기체끼리 같이 씀
 const img=(f,rep,V)=>GR[f]||(GR[f]=new Promise((ok,no)=>new T.TextureLoader().load('model/'+f+'.webp'+V,t=>{ if(rep) t.wrapS=t.wrapT=T.RepeatWrapping; else t.flipY=false; t.anisotropy=8; ok(t); },0,no)));
 export async function build(v,o){ const {S,cam,oc,R,key,cv}=v, {LITE,CALM,VER,loader}=o, TT={}, Y=new T.Vector3(0,1,0), Q=new T.Quaternion(), W=d=>Math.atan2(Math.sin(d),Math.cos(d)), ease=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)), sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
-let got=0; const load=(f,w)=>new Promise((ok,no)=>loader.load('model/'+f+'.glb'+VER,g=>{ got+=w; v.bar.firstChild.style.width=got*100+'%'; ok(g.scene); },0,no)), say=s=>{ if(v.sayE.textContent!==s) v.sayE.textContent=s; }, [B3,B1,B2]=v.ctl.children;
+let got=0; const load=(f,w)=>new Promise((ok,no)=>loader.load('model/'+f+'.glb'+VER,g=>{ got+=w; v.bar.firstChild.style.width=got*100+'%'; ok(g.scene); },0,no)), say=s=>{ if(v.sayE.textContent!==s) v.sayE.textContent=s; }, [B2,B1,B3]=v.ctl.children;
 const C=v.C, env=async()=>{ const b=await (await fetch('model/studio.hdr'+VER)).arrayBuffer(), h=new HDRLoader().parse(b), q=new T.DataTexture(h.data,h.width,h.height,T.RGBAFormat,h.type); q.mapping=T.EquirectangularReflectionMapping; q.minFilter=q.magFilter=T.LinearFilter; q.flipY=true; q.needsUpdate=true; const g=new T.PMREMGenerator(R); S.environment=v.envS=g.fromEquirectangular(q).texture; g.dispose(); q.dispose(); S.environmentIntensity=.55; };
 const tex=ao=>Promise.all([['g','d_grain',1],['s','d_spot',1],['f','d_fiber',1],...ao].map(async([k,f,r])=>{ TT[k]=await img(f,r,VER); }).concat(env()));
 function skin(root,ao){ const seen=new Set(); root.traverse(o=>{ if(!o.isMesh) return; const g=o.geometry; if(!g.attributes.uv1&&g.attributes.uv){ g.setAttribute('uv1',g.attributes.uv); } const m=o.material; if(seen.has(m)) return; seen.add(m); const K=SURF.find(k=>k[0].test(m.name)); if(/앞유리|로고|표시등|배터리.칸/.test(m.name)) return;
@@ -47,7 +47,7 @@ let sk0; function sky(){ if(sk0) return sk0; const c=document.createElement('can
 return C.dock?withDock():alone();
 // ───────── Dock 에 앉는 기체
 async function withDock(){ const K=.0025*387.5/507, SEAT=459*K, HOVER=960*K; let lidL,lidR,cup,tilt; const dm=[],pre=[],hubs=[],dcast=[];
-let mode=2, k=1, lid=1, fade=1, lidWant=1, idle=0, spin=0, moving=true, t=0, hold=false, stow=1, ph=0, x=0, swap=null, end=0, turn=false, sh='', fr=0;
+let mode=2, k=1, lid=0, fade=1, lidWant=0, idle=0, spin=0, moving=true, t=0, hold=false, stow=1, ph=0, x=0, swap=null, end=0, turn=false, sh='', fr=0;
 const tb=()=>innerWidth>=640&&!v.ctl.style.bottom;      // 단추가 화면 위쪽에 놓이는 낮은 화면에서는 조금 내려서 보여 줌
 const views={0:()=>[tb()?1.56:1.38,v.dist*1.32],1:()=>[HOVER+.14,Math.min(cam.position.distanceTo(oc.target),v.dist*.55)],2:()=>[tb()?.86:.76,v.dist*1.04],3:()=>x>.02||swap?[.82,v.dist*.52]:[.72,v.dist*.86]};
 function setMode(m){ if(m===mode) return; mode=m; moving=true; if(m===1) idle=0; lidWant=m>=2?1:0; if(m===3){ turn=true; end=0; } names(); }
@@ -64,7 +64,7 @@ function step(dt){ if(!v.dist) return; t+=dt; idle+=dt; if(mode===1&&!hold&&idle
   fade=Math.max(0,Math.min(1,fade+(mode===1?-1:1)*dt/1.3)); dockOpacity(sm(fade)); key.shadow.intensity=Math.abs(1-2*sm(x)); for(const m of dcast) m.castShadow=fade>.45&&x<.5;
   const e=sm(lid)*88*Math.PI/180; lidL.rotation.z=e; lidR.rotation.z=-e; cup.rotation.y+=dt*1.6;
   const d=sm(k), f=1-d; air.position.set(0,SEAT+(HOVER-SEAT)*f+(CALM?0:f*(.012*Math.sin(t*1.3)+.006*Math.sin(t*2.1))),0); air.rotation.set(CALM?0:f*.010*Math.sin(t*.9),-Math.PI/2,CALM?0:f*.012*Math.sin(t*1.1+1));
-  const run=(k<1||mode<2)&&x<=0?1:0; spin=run>spin?(stow>0?0:Math.min(1,spin+dt/1.2)):Math.max(0,spin-dt/2.2); const st=spin<=0&&!run?1:0; stow=Math.max(0,Math.min(1,stow+(st?1:-1)*dt/.9*sp)); if(!CALM) ph+=spin*spin*34*dt;   // 앞뒤 프로펠러는 톱니처럼 90도 어긋나게 맞물려 돌아 서로 겹치지 않음
+  const run=(k<1||mode<2&&lid>.75)&&x<=0?1:0; spin=run>spin?(stow>0?0:Math.min(1,spin+dt/1.2)):Math.max(0,spin-dt/2.2); const st=spin<=0&&!run?1:0; stow=Math.max(0,Math.min(1,stow+(st?1:-1)*dt/.9*sp)); if(!CALM) ph+=spin*spin*34*dt;   // 앞뒤 프로펠러는 톱니처럼 90도 어긋나게 맞물려 돌아 서로 겹치지 않음
   { const b=mode===3||k>0&&k<1; if(b!==v.busy){ v.busy=b; v.L.el.classList.toggle('fly',b); } const h=[k,lid,fade,x,th,u,stow,spin>0?ph:0,k<1?air.position.y:0].join(); if(h!==sh&&(!LITE||(fr++)%3===0||spin===0)){ sh=h; key.shadow.needsUpdate=true; } }
   const w=sm(stow); for(const h of hubs){ const g=h.b0+h.s*ph; h.o.quaternion.copy(h.q0).multiply(Q.setFromAxisAngle(Y,w>0?g+W(h.f-g)*w:g)); for(const b of h.b) b.o.quaternion.setFromAxisAngle(Y,W(b.f)*w); }
   if(tilt) tilt.rotation.x=ease(tilt.rotation.x,mode>=2?0:.22*Math.sin(t*.5),2,dt);
@@ -73,7 +73,7 @@ function step(dt){ if(!v.dist) return; t+=dt; idle+=dt; if(mode===1&&!hold&&idle
   if(moving){ const o=cam.position.clone().sub(oc.target), l=o.length(), n=l+(dd-l)*a; o.setLength(n); cam.position.copy(oc.target).add(o); if(Math.abs(dd-l)<.01) moving=false; }
   if(turn&&mode===3&&!hold){ const o=cam.position.clone().sub(oc.target), s=new T.Spherical().setFromVector3(o); s.theta+=W(1.02-s.theta)*a*.8; s.phi+=(1.30-s.phi)*a*.8; cam.position.copy(oc.target).add(o.setFromSpherical(s)); }
   oc.minDistance=v.dist*(mode===1||mode===3?.13:.36); oc.maxDistance=v.dist*1.5; oc.autoRotate=!hold&&idle>1.5&&mode!==3&&o.auto(); oc.autoRotateSpeed=mode===2?.35:.7; oc.update(dt);
-  B1.hidden=mode===3;   B2.hidden=!(mode===1||mode===2&&k>=1&&stow>.9); const bt=mode===1?'Dock 같이 보기':lidWant?'뚜껑 닫기':'뚜껑 열기'; if(B2.textContent!==bt) B2.textContent=bt;
+  B1.disabled=mode===3; B2.disabled=!(mode===1||mode===2&&k>=1&&stow>.9); const bt=mode===1?'Dock 같이 보기':(B2.disabled?lid>.5:lidWant)?'뚜껑 닫기':'뚜껑 열기'; if(B2.textContent!==bt) B2.textContent=bt;
   say(mode===3?(end?'교체 끝! 실제 Dock 4는 45초면 다시 날아오를 준비를 마쳐요':swap?swap.say:k<1?'다 쓴 배터리로 돌아왔어요. Dock에 내려앉을게요':x>0?'Dock 속을 들여다볼게요':'뚜껑을 닫고 교체를 시작해요'):mode===1?'기체만 보는 중이에요. 휠이나 두 손가락으로 더 확대할 수 있어요':mode===2?(k<=0?'뚜껑이 열리고 있어요':k<1?'기체가 내려앉고 있어요':lidWant?'Dock에 앉은 모습이에요':'Dock 안에서 다음 비행을 기다리고 있어요'):k>=1?'이륙을 준비하고 있어요':k>0?'기체가 날아오르고 있어요':'끌어서 돌리거나 확대하면 Dock이 사라지고 기체만 보여요'); }
 // ── 배터리 교체 ── 순서는 공식 영상대로: 꼬리에서 뽑기 → 돌아서 빈 칸에 넣기 → 완충 배터리 뽑기 → 돌아와 끼우기
 const HZ=401*K, TR=156*K, BAY=[52,100,148,200].map(a=>a*Math.PI/180), M0=new T.Matrix4(), Ma=new T.Matrix4(), Mb=new T.Matrix4(); let mech,arm,cart,bats=[],th=0,u=1;
@@ -107,11 +107,11 @@ let dock,air; [dock,air,mech]=await Promise.all([load(C.dock,.35),load(C.glb,.45
   const bat=bats.find(b=>b.w<0), P=new T.Vector3(), home0=()=>{ const [ty,dd]=views[2](); oc.target.set(0,ty,0); v.aim(-.68,1.37,dd); oc.update(); }; names(); home0();
   // 부품 점: 기체에 붙은 점은 기체를 따라다니고, 뚜껑이 닫혀 안 보이면 점만 숨김
   v.spotP=(id,p)=>{ const shut=mode===2&&lid<.6; if(id==='dock4'){ p.set(...C.spots.dock4); return mode!==1&&fade>.6; } if(shut) return false; if(/_bat$/.test(id)){ if(mode===3) return false; air.localToWorld(p.set(...C.spots[id])); return true; } if(/_ice$/.test(id)){ let b=1e9; for(const h of hubs){ h.o.getWorldPosition(P).project(cam); if(P.x<b){ b=P.x; h.o.getWorldPosition(p); } } return true; } air.localToWorld(p.set(...C.spots[id])); return true; };
-  v.reset=()=>{ finish(); mode=2; k=lid=fade=lidWant=stow=1; x=spin=end=0; turn=false; idle=0; moving=true; names(); home0(); };
+  v.reset=()=>{ finish(); mode=2; k=fade=stow=1; x=spin=end=lid=lidWant=0; turn=false; idle=0; moving=true; names(); home0(); };
   v.info=()=>({mode,k,lid,fade,spin,stow,x,end,i:swap&&swap.i}); v.go=setMode;
   return step; }
 // ───────── 기체만 (Dock 모델이 아직 없는 기체)
-async function alone(){ const KX=.0025, UP=C.up; let tilt, run=0, near=0, spin=0, ph=0, t=0, idle=9, hold=false, moving=true, turn=0, fr=0; const hubs=[], G0=new T.Vector3();
+async function alone(){ B2.hidden=true; const KX=.0025, UP=C.up; let tilt, run=0, near=0, spin=0, ph=0, t=0, idle=9, hold=false, moving=true, turn=0, fr=0; const hubs=[], G0=new T.Vector3();
 const view=()=>near?[UP+52*KX,v.dist*.22,125*KX]:[UP+105*KX,v.dist,0];
 v.act=q=>{ if(q==='swap'){ run^=1; B3.textContent=run?'프로펠러 멈추기':'프로펠러 돌리기'; B3.setAttribute('aria-pressed',!!run); } else if(q==='fly'){ near^=1; moving=true; turn=near?1:0; idle=near?-6:9; B1.textContent=near?'전체 보기':'카메라 가까이 보기'; } };
 oc.addEventListener('start',()=>{ hold=true; idle=0; turn=0; }); oc.addEventListener('end',()=>{ hold=false; idle=0; }); cv.addEventListener('wheel',()=>{ moving=false; idle=0; },{passive:true}); cv.addEventListener('touchmove',e=>{ if(e.touches.length>1) moving=false; },{passive:true});
