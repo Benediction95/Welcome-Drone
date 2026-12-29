@@ -96,6 +96,7 @@ css.textContent = `
 .layer.is3d svg.dim .ln,.layer.is3d svg.dim .ex,.layer.is3d svg.dim text:not(.k):not(.n){display:none}
 .layer.is3d .spot,.layer.is3d svg.dim{transition:opacity .5s}
 .layer.is3d.fly .spot,.layer.is3d.fly .dl{opacity:0;pointer-events:none}.layer.is3d.fly .spot *{pointer-events:none!important}
+.layer.is3d.ldg .spot,.layer.is3d.ldg .dl,.layer.is3d.ldg svg.dim,.layer.ldg .m3m,.layer.ldg .m3q{opacity:0!important;visibility:hidden!important;transition:none!important}.layer.ldg .spot *{pointer-events:none!important}body:has(.layer.on.ldg) #curL{opacity:0}
 .layer.is3d .spot.free .dot,.layer.is3d .spot.free .legs{display:none}
 .dl{position:absolute;left:0;top:0;z-index:2;font-size:12.5px;font-weight:600;color:#efe9d6;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #0c0c0d,0 0 4px #0c0c0d,0 0 8px #0c0c0d;transition:opacity .5s}.dl i{font-style:normal;font-weight:400;color:#a4a4a9}
 .m3ld{position:absolute;width:180px;margin-left:-90px;height:2px;background:rgba(255,255,255,.12);z-index:3}.m3ld b{display:block;height:100%;width:0;background:#D4AF37}
@@ -293,7 +294,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     try { await import('./world.js'+VER); const P=await import('./photo.js'+VER), F=new Set(); for(const [k] of this.C.scenes||[['field'],['mount']]) for(const f of P.filesOf(k,LITE)) F.add(f); for(const f of F){ if(M3.got.has(f)) continue; M3.got.add(f); await idle(); if(this.dead) return; await fetch(f+VER,{priority:'low'}).then(r=>r.blob()).catch(()=>{}); } } catch(e) {} }
   // 배경 바꾸기: 잠깐 어두워진 사이에 무대를 갈아 끼움 (농지·산은 처음 고를 때만 내려받음)
   async scene(k) {
-    if(this.busyS) return; this.busyS=true; this.vt=performance.now(); { const q=this.veil.firstChild, n=this.pick.querySelector(`[data-s="${k}"]`)?.textContent||'', b=n.charCodeAt(n.length-1)-44032; q.style.left=this.bar.style.left; q.style.top=this.bar.style.top; q.children[1].textContent=k==='studio'?'스튜디오로 돌아가는 중':n+' 맵을 불러오는 중'; q.style.visibility=k==='studio'||this.worlds?.[k]?'hidden':''; } this.veil.classList.add('on'); const wait=new Promise(r=>setTimeout(r,470));
+    if(this.busyS) return; this.busyS=true; this.L.el.classList.add('ldg'); this.vt=performance.now(); { const q=this.veil.firstChild, n=this.pick.querySelector(`[data-s="${k}"]`)?.textContent||'', b=n.charCodeAt(n.length-1)-44032; q.style.left=this.bar.style.left; q.style.top=this.bar.style.top; q.children[1].textContent=k==='studio'?'스튜디오로 돌아가는 중':n+' 맵을 불러오는 중'; q.style.visibility=k==='studio'||this.worlds?.[k]?'hidden':''; } this.veil.classList.add('on'); const wait=new Promise(r=>setTimeout(r,470));
     try {
       this.worlds=this.worlds||{}; let W=null;
       if(k!=='studio'){ if(!this.worlds[k]){ const m=await import('./world.js'+VER); await wait; const sp=this.C.spinR/.633*1.97; this.worlds[k]=REAL?await (await import('./photo.js'+VER)).makePhoto(this.R,k,LITE,sp,VER,m.farmRoute):await m.makeWorld(this.R,k,LITE,sp,VER,this.ld); this.S.add(this.worlds[k].g); } W=this.worlds[k]; }
@@ -308,7 +309,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
       const u=this.smoke; u.sd.value=0; u.fa.value=W?(k==='mount'?3.2:2.4):.84; u.rm.value=(W?.60:.48)*(this.L.id==='t70p'?1.2:1); u.ln.value=W?(k==='mount'?1.25:1.10):1.05; u.gd.value.set(W?W.gy+(k==='field'?.40:3.1):0,W?W.slope:0); u.lt.value.set(...(k==='field'?[1.02,.93,.78]:k==='mount'?[.88,.92,.90]:[.62,.62,.60])); if(W?.photo){ u.lt.value.set(...W.K.lt); u.sd.value=W.K.smoke?.[3]||0; if(W.K.smoke){ u.fa.value=W.K.smoke[0]; u.gd.value.set(W.gy+W.K.smoke[1],W.slope); u.ln.value=W.K.smoke[2]; } } u.ln.value*=.72; u.al.value=(LITE?.20:.115)*(k==='field'?1.55:W?1.15:.72); u.pl.value=W?.32:.10; u.bk.value=W?.55:.85; u.sl.value.set(.4,.6,.7); if(W?.light) u.sl.value.copy(W.light.position).sub(W.light.target.position); u.sl.value.y*=.6; u.sl.value.normalize(); this.fogOf(W,k); if(!W){ u.vz.value.set(0,0); u.sd.value=-.35; } this.em.r.fill(-99); this.em.f.fill(-99); this.emOn={r:false,f:false};
       if(W&&this.R.compileAsync) await this.R.compileAsync(this.S,this.cam).catch(()=>{}); this.grad.classList.toggle('on',!!W); this.mp?.classList.toggle('on',!!W?.RT); this.tl=null; this.pvx=this.pvz=0; this.sync(); if(this.sh0!==undefined||true) this.key.shadow.needsUpdate=true;
     } catch(e) { console.error(e); SCN=this.scn; this.sync(); }
-    this.busyS=false; setTimeout(()=>this.veil.classList.remove('on'),60);
+    this.busyS=false; setTimeout(()=>{ this.veil.classList.remove('on'); if(!this.busyS) setTimeout(()=>{ if(!this.busyS) this.L.el.classList.remove('ldg'); },260); },60);   // 맵을 불러오는 동안은 치수·안내선·글씨를 모두 숨김
   }
   mpos() { const e=this.mp; if(!e) return; if(innerWidth<640){ e.style.top=''; e.style.display=''; return; }   // PC: 기체 목록과 배경 버튼 사이
     const l=$('#mlist'), b=l?Math.max(...[...l.children].map(q=>q.getBoundingClientRect().bottom))-this.box.getBoundingClientRect().top:320, y=this.pick.offsetTop; e.style.top=Math.round(b+20)+'px'; const no=y-b-40<e.offsetHeight&&e.offsetHeight>0; e.style.left=e.style.right=''; e.style.display=no&&!this.C.pay?'none':'';
