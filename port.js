@@ -8,7 +8,7 @@ float natr(vec2 m){return max(smoothstep(166.,190.,m.x),smoothstep(-92.,-116.,m.
 float coast(vec2 m){float n=ns(m*.011)*.6+ns(m*.037+5.)*.3+ns(m*.13)*.1-.5,ez=${QZ}.+max(0.,m.x-170.)*.30+n*70.*smoothstep(166.,300.,m.x)*smoothstep(-60.,0.,m.y),ex=${QX}.-max(0.,-m.y-96.)*.42+n*90.*smoothstep(-92.,-220.,m.y)*smoothstep(80.,-40.,m.x);return min(ez-m.y,m.x-ex);}`;
 export function addPort({quad,box,lathe,beam,flat,V,ix,po,no,LITE,hs,STL,CON,DARK,RED,WHT,YEL}) {
   const at=(x,y,z,a,f)=>{ const i0=po.length; f(); const C=Math.cos(a), S=Math.sin(a); for(let i=i0;i<po.length;i+=3){ const p=po[i], q=po[i+2], n=no[i], m=no[i+2]; po[i]=p*C+q*S+x; po[i+1]+=y; po[i+2]=-p*S+q*C+z; no[i]=n*C+m*S; no[i+2]=-n*S+m*C; } };
-  const CC=[[.42,.07,.05],[.06,.16,.34],[.44,.20,.04],[.10,.26,.16],[.40,.40,.39],[.05,.26,.33],[.30,.07,.09],[.46,.36,.10]], cont=(x,y,z,l,k)=>{ const c=CC[Math.floor(hs(k,71)*CC.length)].map(v=>v*(.8+.35*hs(k,72))); box(x,y,z,l,2.55,2.4,1,c,.33); };
+  const CC=[[.42,.07,.05],[.06,.16,.34],[.44,.20,.04],[.10,.26,.16],[.40,.40,.39],[.05,.26,.33],[.30,.07,.09],[.46,.36,.10]], cont=(x,y,z,l,k)=>{ const c=CC[Math.floor(hs(k,71)*CC.length)].map(v=>v*(.8+.35*hs(k,72))); box(x,y,z,l,2.55,2.4,12,c,.33); };
   const sst=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
   // 배 몸통: L 길이, W 폭, H 물 위 높이. 뱃머리 = +x
   const hull=(L,W,H,c,boot,deck,fine)=>{ const N=fine?26:12, vs=[0,.16,.17,.6,1], S=[]; for(let i=0;i<=N;i++){ const t=i/N; S.push(t<.5?t*1.2:.6+(t-.5)*.8); }
