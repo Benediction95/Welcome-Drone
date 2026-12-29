@@ -84,13 +84,26 @@ const SET = {
 
 // 휴대폰: 가벼운 모델(_m) · 간단한 질감 · 빛 번짐 없음 · 그림자는 움직일 때만 · 느리면 해상도를 스스로 낮춤
 const M3={ got:new Set() };
-const LITE = innerWidth<700 || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<700);
+const PH = innerWidth<700 || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<700);
+const TEST = location.hash === '#m3dtest', QA = new URLSearchParams(location.search).get('gpu');       // ?gpu=이름 : 다른 그래픽 카드인 척 시험
+// 저사양 PC: 방문자가 고른 것(u) → 지난번에 느렸던 기록(a, 30일) → 그래픽 카드 이름과 메모리 순서로 보고 처음부터 가벼운 버전으로 엶
+const QS=(()=>{ try{ return JSON.parse(localStorage.m3q||'{}')||{}; }catch(e){ return {}; } })(), saveQ=()=>{ try{ localStorage.m3q=JSON.stringify(QS); }catch(e){} };
+const GPU=QA||(()=>{ try{ const g=document.createElement('canvas').getContext('webgl2'), x=g.getExtension('WEBGL_debug_renderer_info'), n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return n; }catch(e){ return ''; } })();
+const SOFT=(!TEST||!!QA)&&/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GPU);
+const WEAK=(!TEST||!!QA)&&(SOFT||/Intel.*(HD|UHD) Graphics|Intel.*GMA|GeForce (GT |GTS |G )?\d{3}(M|MX|A)?\b|GeForce GT 1030|Radeon(\(TM\))? (HD [2-7]\d{3}|R[2-5]\b)|Mali|Adreno|PowerVR/i.test(GPU)||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=2);
+let LITE = PH || (QS.u?QS.u==='lite':WEAK||Date.now()-(QS.a||0)<2592e6);
 const VER = new URL(import.meta.url).search;      // agri.html 의 m3d.js?v=… 번호를 모델 파일에도 붙임 → 고치면 번호만 올리면 됨
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const REAL = !new URLSearchParams(location.search).has('old');   // 실사 배경 (예전 그림 배경은 주소 끝에 ?old)
-const TEST = location.hash === '#m3dtest';
 const css = document.createElement('style');
 css.textContent = `
+.m3qb{display:inline-flex;gap:2px;margin-left:16px;padding:2px;border-radius:999px;background:rgba(255,255,255,.08);vertical-align:middle}.m3qb button{border:0;background:none;color:#c9c9cc;font:500 12px/1 inherit;font-family:inherit;height:24px;padding:0 10px;border-radius:999px;cursor:pointer;white-space:nowrap}.m3qb button[aria-pressed=true]{background:rgba(240,204,78,.2);color:#f0cc4e}.m3qb button:focus-visible{outline:2px solid #f0cc4e;outline-offset:1px}
+@media (max-width:1440px){nav #fsBtn{margin-left:20px}}
+@media (max-width:1260px){.m3qb{margin-left:10px}.m3qb button[aria-pressed=true]{display:none}}
+@media (max-width:1180px){.m3qb{display:none}}
+.m3qb i{font-style:normal;font-size:12px;color:#c9c9cc;padding:0 2px 0 10px;align-self:center;white-space:nowrap}
+body.m3lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.m3lite.qdock #bag{background:rgba(18,18,21,.88)}
 .m3d{position:absolute;inset:0;opacity:0;transition:opacity .9s}.m3d.on{opacity:1}
 .m3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .layer.is3d .fig{pointer-events:none}.layer.is3d .fig .spot .tag,.layer.is3d .fig .spot .dot{pointer-events:auto}
@@ -147,6 +160,7 @@ const V = (a) => new T.Vector3(...a), ease = (a,b,k,dt) => a+(b-a)*(1-Math.exp(-
 
 class Viewer {
   constructor(L, C) {
+    this.kids=new Set(L.el.children); this.lt=LITE; this.lv=0;      // lt = 가벼운 버전으로 만든 화면, lv = 느려서 줄인 단계
     this.L = L; this.C = C; this.ready = false; this.on = false; this.t = 0; this.idle = 9; this.scanT = -1; this.next = .4;
     { const P=C.pay, n=P?.fix?P.list.length:2; this.ps=Array.from({length:n},(_,i)=>i<(P?.fix||0)?i:-1); this.payG=Array(n).fill(null); this.payB=Array.from({length:n},()=>({})); this.payM={}; }      // 젠뮤즈: 짐벌 L, 짐벌 R
     this.st = {lamp:1, fly:0, s2:0, s4:0, fold:1}; this.cur = {fd:1, lamp:0, open:0, spin:0, fly:0, a:0, b:0, ext:0};
@@ -154,7 +168,7 @@ class Viewer {
     const cv = this.cv = document.createElement('canvas'); cv.setAttribute('aria-label', L.name+' 3D 모델. 끌어서 돌려볼 수 있습니다'); cv.dataset.cur = '끌어서 돌리기';
     box.appendChild(cv); L.el.insertBefore(box, L.fig); this.grad=document.createElement('div'); this.grad.className='m3g'; this.veil=document.createElement('div'); this.veil.className='m3v'; this.veil.innerHTML='<div role="status"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,.14)" stroke-width="2"/><g><path d="M32 6a26 26 0 0 1 26 26" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/></g><path d="M25 25l14 14M39 25L25 39" stroke="#e9e7e0" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="23" r="4" stroke="#e9e7e0" stroke-width="1.6"/><circle cx="41" cy="23" r="4" stroke="#e9e7e0" stroke-width="1.6"/><circle cx="23" cy="41" r="4" stroke="#e9e7e0" stroke-width="1.6"/><circle cx="41" cy="41" r="4" stroke="#e9e7e0" stroke-width="1.6"/></svg><span></span><u></u></div>'; box.append(this.grad,this.veil); this.scn='studio';
     const R = this.R = new T.WebGLRenderer({canvas:cv, antialias:LITE, powerPreference:'high-performance', preserveDrawingBuffer:TEST});
-    this.pr = Math.min(devicePixelRatio||1, LITE?1.5:1.75); R.setPixelRatio(this.pr);
+    this.pr = Math.min(devicePixelRatio||1, PH?1.5:LITE?(WEAK?1:1.25):1.75); R.setPixelRatio(this.pr);
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping;
     const S = this.S = new T.Scene(), cam = this.cam = new T.PerspectiveCamera(28,1,.05,60); this.cam.layers.enable(1);
     const oc = this.oc = new OrbitControls(cam, cv); oc.enableDamping = true; oc.enablePan = false; oc.minDistance = 1.6; oc.maxDistance = 11; oc.minPolarAngle = .25; oc.maxPolarAngle = 1.56; oc.rotateSpeed = .8;
@@ -325,7 +339,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
       this.oc.rotateSpeed=(this.rs0||(this.rs0=this.oc.rotateSpeed))*(W?.K.rot?.6:1); this.layout();   // 배경마다 렌즈 각도가 다르면 거리도 다시 맞춤
       const z=this.zoom(); this.z=z; this.cam.near=W?.15:.05; this.cam.far=W?900:60; this.oc.maxPolarAngle=W?1.47:1.56; this.oc.minPolarAngle=W?.K.top0||.25; this.oc.maxDistance=this.dist*(W?2.1:1.5);
       this.oc.target.set(0,this.C.mid+c.up*this.C.fly*.62,0); this.ox=this.oy=this.oz=0; this.aim(W?W.K.az:.58,W?W.K.pol:1.33,this.dist*z); this.oc.update(); this.cam.updateProjectionMatrix(); this.idle=0;
-      const u=this.smoke; u.sd.value=0; u.fa.value=W?(k==='mount'?3.2:2.4):.84; u.rm.value=(W?.60:.48)*(this.C.flow?(W?this.C.flow.rm:1.3):1); u.fq.value=this.C.flow?.q||1; u.wd.value=k==='field'?this.C.flow?.wide||1.3:1; u.fx.value=k==='field'?this.C.flow?.fan||1:1; u.ln.value=W?(k==='mount'?1.25:1.10):1.05; u.gd.value.set(W?W.gy+(k==='field'?.40:3.1):0,W?W.slope:0); u.lt.value.set(...(k==='field'?[1.02,.93,.78]:k==='mount'?[.88,.92,.90]:[.62,.62,.60])); if(W?.photo){ u.lt.value.set(...W.K.lt); u.sd.value=W.K.smoke?.[3]||0; if(W.K.smoke){ u.fa.value=W.K.smoke[0]; u.gd.value.set(W.gy+W.K.smoke[1],W.slope); u.ln.value=W.K.smoke[2]; } } u.ln.value*=.72; u.al.value=(LITE?.20:.115)*Math.sqrt(u.fq.value)*(k==='field'?1.55:W?1.15:.72); u.pl.value=W?.32:.10; u.bk.value=W?.55:.85; u.sl.value.set(.4,.6,.7); if(W?.light) u.sl.value.copy(W.light.position).sub(W.light.target.position); u.sl.value.y*=.6; u.sl.value.normalize(); this.fogOf(W,k); if(!W){ u.vz.value.set(0,0); u.sd.value=-.35; } this.em.r.fill(-99); this.em.f.fill(-99); this.emOn={r:false,f:false};
+      const u=this.smoke; u.sd.value=0; u.fa.value=W?(k==='mount'?3.2:2.4):.84; u.rm.value=(W?.60:.48)*(this.C.flow?(W?this.C.flow.rm:1.3):1); u.fq.value=this.C.flow?.q||1; u.wd.value=k==='field'?this.C.flow?.wide||1.3:1; u.fx.value=k==='field'?this.C.flow?.fan||1:1; u.ln.value=W?(k==='mount'?1.25:1.10):1.05; u.gd.value.set(W?W.gy+(k==='field'?.40:3.1):0,W?W.slope:0); u.lt.value.set(...(k==='field'?[1.02,.93,.78]:k==='mount'?[.88,.92,.90]:[.62,.62,.60])); if(W?.photo){ u.lt.value.set(...W.K.lt); u.sd.value=W.K.smoke?.[3]||0; if(W.K.smoke){ u.fa.value=W.K.smoke[0]; u.gd.value.set(W.gy+W.K.smoke[1],W.slope); u.ln.value=W.K.smoke[2]; } } u.ln.value*=.72; u.al.value=(this.lt?.20:.115)*Math.sqrt(u.fq.value)*(k==='field'?1.55:W?1.15:.72); u.pl.value=W?.32:.10; u.bk.value=W?.55:.85; u.sl.value.set(.4,.6,.7); if(W?.light) u.sl.value.copy(W.light.position).sub(W.light.target.position); u.sl.value.y*=.6; u.sl.value.normalize(); this.fogOf(W,k); if(!W){ u.vz.value.set(0,0); u.sd.value=-.35; } this.em.r.fill(-99); this.em.f.fill(-99); this.emOn={r:false,f:false};
       if(W) await this.warm(W); this.grad.classList.toggle('on',!!W); this.mp?.classList.toggle('on',!!W?.RT); this.tl=null; this.pvx=this.pvz=0; this.sync(); if(this.sh0!==undefined||true) this.key.shadow.needsUpdate=true;
     } catch(e) { console.error(e); SCN=this.scn; this.sync(); }
     this.busyS=false; setTimeout(()=>{ this.veil.classList.remove('on'); if(!this.busyS) setTimeout(()=>{ if(!this.busyS) this.L.el.classList.remove('ldg'); },260); },60);   // 맵을 불러오는 동안은 치수·안내선·글씨를 모두 숨김
@@ -502,13 +516,19 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
   aim(az,pol,d){ const t=this.oc.target; this.cam.position.set(t.x+d*Math.sin(pol)*Math.sin(az),t.y+d*Math.cos(pol),t.z+d*Math.sin(pol)*Math.cos(az)); }
   res() { const w=this.w,h=this.h; this.R.setPixelRatio(this.pr); this.R.setSize(w,h,false); if(this.comp){ this.comp.setPixelRatio(this.pr); this.comp.setSize(w,h); } }
   pace(raw) {                                // 1초에 40장보다 느리면 해상도를 한 단계씩 낮춤
-    if(raw>.25){ this.n=0; return; } this.n=(this.n||0)+1; if(this.n<8){ this.sum=0; return; } this.sum+=raw;
-    if(this.n>=48||this.sum>.8){ const lo=LITE?.8:.85, a=this.sum/(this.n-7); if(a>.0205&&this.pr>lo){ this.pr=Math.max(lo,this.pr*Math.min(.84,Math.max(.6,Math.sqrt(.017/a)))); this.res(); } else if(a>.026&&this.W) this.W.thin(); this.n=0; } }
+    if(this.bf&&this.bloom){ this.bf=Math.max(0,this.bf-raw/1.6); this.bloom.strength=.36*this.bf; if(!this.bf) this.bloom.enabled=false; }      // 빛 번짐은 서서히 사라지게
+    if(raw>1){ this.n=0; return; } this.n=(this.n||0)+1; if(this.n<8){ this.sum=0; return; } this.sum+=raw;
+    if(this.n>=48||this.sum>.8){ const lo=PH?.8:this.lt?.7:this.lv>1?.72:.85, a=this.sum/(this.n-7); if(a>.0205&&this.pr>lo){ this.pr=Math.max(lo,this.pr*Math.min(.84,Math.max(.6,Math.sqrt(.017/a)))); this.res(); } else if(a>.026){ if(this.W) this.W.thin(); this.slow(a); } else this.sw=0; this.n=0; } }
+  // 해상도를 낮춰도 느리면 눈에 덜 띄는 것부터 하나씩 줄임. 직접 고화질을 고른 방문자는 그대로 둠
+  slow(a) { if(PH||QS.u==='hi'||a<.030||(this.sw=(this.sw||0)+1)<3||this.lv>3) return; this.sw=0; this.lv++;
+    if(!this.lt){ if(this.lv===1) this.bf=1; else if(this.lv===2){ for(const t of [this.comp.renderTarget1,this.comp.renderTarget2]){ t.samples=0; t.dispose(); } } }
+    if(this.lv===3&&this.role) this.role.sk=5;
+    if(this.lv>=2&&!LITE){ LITE=true; document.body.classList.add('m3lite'); if(!QS.u){ QS.a=Date.now(); saveQ(); } qui(); } }      // 다음에 여는 맵·기체와 다음 방문부터는 처음부터 가볍게
   bg(w,h,cx) {                               // 페이지 배경과 이어지는 어두운 무대 + 큰 글자
     const k=.5, c=document.createElement('canvas'); c.width=Math.max(2,w*k|0); c.height=Math.max(2,h*k|0); const x=c.getContext('2d'); x.scale(k,k); x.fillStyle='#050506'; x.fillRect(0,0,w,h);
     x.save(); x.translate(cx,h*.52); x.scale(1,.8*h/(w*.7)); const g=x.createRadialGradient(0,0,0,0,0,w*.7); g.addColorStop(0,'#1b1c20'); g.addColorStop(.5,'#0d0e10'); g.addColorStop(1,'#050506'); x.fillStyle=g; x.fillRect(-w,-w*2,w*2,w*4); x.restore();
     let fs=Math.min(cx*2*.40,h*.46); x.font=`500 ${fs}px "Wanted Sans Variable","Wanted Sans",sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='rgba(255,255,255,.05)'; x.fillText(this.C.word,cx,h*.47);
-    const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; if(this.W){ this.bgS?.dispose?.(); this.bgS=t; } else { this.S.background?.dispose?.(); this.S.background=t; } this.S.backgroundIntensity=LITE?.5:1; }
+    const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; if(this.W){ this.bgS?.dispose?.(); this.bgS=t; } else { this.S.background?.dispose?.(); this.S.background=t; } this.S.backgroundIntensity=this.lt?.5:1; }
   step(dt) {
     const s=this.st, c=this.cur, W=this.W; if(this.scn!==SCN&&!this.busyS) this.scene(SCN); this.t+=dt; const t=this.t, C=this.C, spray=s.s2||s.s4;
     c.lamp=ease(c.lamp,s.lamp,5,dt); 
@@ -524,9 +544,9 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
       this.D.rotation.order='YXZ'; { const s=W.si, pm=this.role?.cam?this.panMax(this.role.cam)-.08:9; let e=0; if(s?.at&&this.role?.cam){ const a=(s.pan||0)+(this.yo||0); e=Math.abs(a)>pm?Math.sign(a)*(Math.abs(a)-pm):0; } this.yo=ease(this.yo||0,e,1.8,dt); } this.D.rotation.y=P?P.yaw+(W.si?this.yo:0):0; if(P){ const cl=(x,m)=>Math.max(-m,Math.min(m,x)); tx=m*.055+cl(P.ac/2.4,1)*.10; tz=-cl(P.v*P.wy*.034,.26); } else if(W.ops){ const q=W.ops.M, a=Math.sin(q.yaw), b=Math.cos(q.yaw), cl=x=>Math.max(-.16,Math.min(.16,x)); tx=cl((q.ax*a+q.az*b)*.055+(q.vx*a+q.vz*b)*.014); tz=-cl((q.ax*b-q.az*a)*.055+(q.vx*b-q.vz*a)*.014); }   // 가속하면 숙이고 멈추면 젖혀지고, 턴할 때는 안쪽으로 기욺
       this.tl=this.tl||{x:tx,z:0}; this.tl.x=ease(this.tl.x,tx,3.2,dt); this.tl.z=ease(this.tl.z,tz,3.2,dt);
       this.D.rotation.x+=this.tl.x; this.D.rotation.z=this.tl.z+Math.sin(t*.7)*.014*am; this.D.position.y+=Math.sin(t*.55)*.05*am; this.D.position.x=Math.sin(t*.43)*.07*am; this.D.position.z=0; if(W.ops) this.carry(W,t);
-      this.smoke.vz.value.set(0,m*(W.K.back||1.5)); this.smoke.wy.value=P?P.wy:0; if(!LITE||this.fr%4===0) W.light.shadow.needsUpdate=true; } else { this.D.rotation.z=this.D.rotation.y=0; this.D.position.x=this.D.position.z=0; this.smoke.wy.value=0; }
+      this.smoke.vz.value.set(0,m*(W.K.back||1.5)); this.smoke.wy.value=P?P.wy:0; if(!(this.lt||this.lv>2)||this.fr%4===0) W.light.shadow.needsUpdate=true; } else { this.D.rotation.z=this.D.rotation.y=0; this.D.position.x=this.D.position.z=0; this.smoke.wy.value=0; }
     { const mv=c.spin>.002||c.fly>.002||Math.abs(c.open-op)>.001||this.xv!==ev||c.fd!==this.fd0; this.xv=ev; this.fd0=c.fd; this.fr=(this.fr||0)+1;   // 그림자는 기체가 움직일 때만 다시 그림
-      if(this.fr<4||(mv&&(!LITE||this.fr%3===0))||(this.mv&&!mv)) this.key.shadow.needsUpdate=true; this.mv=mv; }
+      if(this.fr<4||(mv&&(!(this.lt||this.lv>2)||this.fr%3===0))||(this.mv&&!mv)) this.key.shadow.needsUpdate=true; this.mv=mv; }
     if(c.fd===0) for(const h of this.hubs){ h.g+=h.s*c.spin*34*dt; h.o.quaternion.copy(h.q0).multiply(Q1.setFromAxisAngle(Y1,h.g)); for(const b of h.b){ b.o.quaternion.setFromAxisAngle(Y1,b.a*c.open); if(b.c) b.o.quaternion.multiply(b.c); } }
     for(const m of this.lampM) m.emissiveIntensity=m.userData.k*c.lamp+.05; for(const l of this.spots) l.intensity=c.lamp*(C.beam?.8+5*c.fly:8); for(const b of this.beams) b.uniforms.k.value=c.lamp*(C.beam?C.beam.k*c.fly*(W?.35:1):W?.012:.05+.09*c.fly);
     this.smoke.t.value=t; if(C.pay){ this.gimbal(t,dt); this.role?.step(dt,t); }
@@ -565,7 +585,7 @@ const Y1=new T.Vector3(0,1,0), Q1=new T.Quaternion();
 const vs = {}; let last = 0, dtS = .0167, SCN = 'studio', AUTO = true;       // 자동 회전: 페이지를 열 때마다 켜진 상태로 시작, 버튼으로 끔 (세 기체 공통)
 function pick(n) {                            // 지금 보는 기체만 준비하고 그림
   const L=LOOKS[n]; document.body.classList.toggle('m3cur',!!L.m3); for(const id in vs) if(id!==L.id) vs[id].leave(); const hz=$('#hint .hz'); if(hz) hz.innerHTML=L.m3?'<b>끌어서</b> 돌리기':'<b>누르고 있으면</b> 확대'; if(!L.m3){ return; }
-  if(!vs[L.id]){ try{ vs[L.id]=new Viewer(L,SET[L.id]); }catch(e){ console.error(e); fallback(L); return; } }
+  if(!vs[L.id]){ try{ const v=vs[L.id]=new Viewer(L,SET[L.id]), p=KEEP?.[L.id]; if(p){ delete KEEP[L.id]; const f=SET[L.id].pay?.fix||0, w=setInterval(()=>{ if(v.dead) clearInterval(w); else if(v.ready&&v.role){ clearInterval(w); p.forEach((i,n)=>{ if(n>=f&&i>=0) v.mount(i,n,true); }); } },120); } }catch(e){ console.error(e); fallback(L); return; } }
   const sc=SET[L.id].scenes; if(sc&&SCN!=='studio'&&!sc.some(q=>q[0]===SCN)) vs[L.id].goScene('studio');      // 이 기체에 없는 배경이면 스튜디오로
   vs[L.id].role?.sync(); vs[L.id].layout();
 }
@@ -573,7 +593,16 @@ function loop(ms){ requestAnimationFrame(loop); const t=ms/1000, raw=t-last; las
   for(const id in vs){ const v=vs[id]; if(v.dead||!v.ready||!v.L.el.classList.contains('on')) continue; if(document.querySelector('#index.on,#search.on')) continue; if(v.busyS&&ms-v.vt>520) continue; v.step(dt); v.frame(); v.pace(raw);      // 가림막이 덮인 동안은 그리지 않고 맵 준비에만 씀
     } }
 let gl=false; try{ gl=!!document.createElement('canvas').getContext('webgl2'); }catch(e){}
-if(gl){
+// 화면 품질 고르기: 가벼운 화면 / 고화질 (다음 방문에도 기억)
+let QB=null;
+function qui(){ document.body.classList.toggle('m3lite',LITE&&!PH); if(!QB) return; for(const b of QB.children) b.setAttribute('aria-pressed',(b.dataset.q==='lite')===LITE); }
+function kill(v){ v.dead=true; try{ v.role?.off(); }catch(e){} for(const e of [...v.L.el.children]) if(!v.kids.has(e)) e.remove(); try{ v.R.dispose(); v.R.forceContextLoss(); }catch(e){} }
+function setQ(q){ QS.u=q; saveQ(); const on=q==='lite'; const id=LOOKS[cur].id, was=vs[id]; if(gl===2){ location.reload(); return; } if(on===LITE&&(!was||was.dead||was.lt===on&&!was.lv)){ qui(); return; } LITE=on; const ps={}; for(const k in vs){ ps[k]=vs[k].ps.slice(); if(!vs[k].dead) kill(vs[k]); delete vs[k]; } qui(); KEEP=ps; pick(cur); layout(); }
+let KEEP=null;
+function quality(){ if(PH) return; const at=$('#fsBtn')?.closest('.nv'); if(!at) return; QB=document.createElement('span'); QB.className='m3qb'; QB.setAttribute('role','group'); QB.setAttribute('aria-label','3D 화면 품질'); QB.innerHTML='<button type="button" data-q="lite" title="느린 PC에서 부드럽게 움직입니다">가벼운 화면</button><button type="button" data-q="hi" title="빛 번짐과 큰 그림까지 모두 켭니다">고화질</button>'; QB.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setQ(b.dataset.q); }); at.after(QB); qui(); }
+if(gl&&SOFT&&!QS.u) gl=2;      // 그래픽 가속이 꺼진 PC: 3D 대신 사진으로 열고, 버튼을 누르면 3D
+if(gl===2){ quality(); for(const b of QB?.children||[]) b.setAttribute('aria-pressed','false'); if(QB) QB.insertAdjacentHTML('afterbegin','<i>3D로 보기</i>'); if(QB) QB.title='이 PC는 그래픽 가속이 꺼져 있어 사진으로 보여 드립니다. 누르면 3D로 봅니다'; }
+else if(gl){ quality();
   LOOKS.forEach(L=>{ if(SET[L.id]){ L.m3=true; L.el.classList.add('is3d'); L.el.classList.toggle('sm3',!!SET[L.id].vs); L.items.forEach(it=>Object.assign(it,SET[L.id].place?.[it.id]||{})); } });
   window.M3D={ go:n=>{ pick(n); layout(); }, layout:()=>{ const v=vs[LOOKS[cur].id]; if(v&&!v.dead) v.layout(); }, opt:id=>{ const v=vs[LOOKS[cur].id]; if(v&&/nozzle/.test(id)) v.set('s4',1); const i=v?.C.pay?.list.findIndex(q=>q[1]===id)??-1; if(i>=0) v.mount(i); } };
   pick(cur); layout(); (document.fonts?.ready||Promise.resolve()).then(()=>{ for(const id in vs){ vs[id].w=0; if(!vs[id].dead) vs[id].layout(); } });
