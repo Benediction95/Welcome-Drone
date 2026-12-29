@@ -82,6 +82,14 @@ const SET = {
       list:[['h30t',null,'M5T','기본 카메라'],['s1','al2','AL2','스포트라이트','al2'],['v1','as2','AS2','스피커','as2']]},
     lamps:[[0,.107,-.067]], dim:{x:.486,z0:.389,z1:-.443,h:.396},dimF:{x:.199,z0:.375,z1:-.2,h:.395} }; }
 
+// Dock 에서 쓰는 기체. ao = 그늘 그림 [Dock, 기체, 교체 팔], 점(spots)은 기체 좌표(dock4 만 무대 좌표)
+SET.m5td={ ao:['ao_dock4','ao_m5td','ao_swap4'], dock:'dock4', swap:'swap4', glb:'m5td', word:'M5TD', span:2.5, mid:.62, scenes:[],
+  spots:{ dock4:[.18,.40,.66], m5td_bat:[0,.20,-.17], al2d:[.10,.05,.12], m5td_ice:[0,0,0] },
+  place:{ dock4:{x:.95,y:.80,force:'right'}, m5td_bat:{x:.74,y:-.30,force:'right'}, al2d:{x:.74,y:.22,force:'right'}, m5td_ice:{x:.10,y:-.05,force:'left'} } };
+SET.m4d={ ao:[null,'ao_m4d'], glb:'m4d', word:'M4D', span:1.22, vs:2, mid:.68, up:.42, scenes:[],
+  spots:{ m4dbat_d:[0,.20,-.17], al1_d:[.10,.30,.10] },
+  place:{ m4dbat_d:{x:.72,y:-.05,force:'right'}, al1_d:{x:.24,y:.20,force:'left'}, drtk3r_d:{x:.94,y:.66,force:'right'} } };
+
 // 휴대폰: 가벼운 모델(_m) · 간단한 질감 · 빛 번짐 없음 · 그림자는 움직일 때만 · 느리면 해상도를 스스로 낮춤
 const M3={ got:new Set() };
 const PH = innerWidth<700 || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<700);
@@ -111,7 +119,7 @@ body.m3lite.qdock #bag{background:rgba(18,18,21,.88)}
 .layer.is3d .fig img.main,.layer.is3d .fig img.acc,.layer.is3d .fig .hit{display:none}
 .layer.is3d svg.dim .ln,.layer.is3d svg.dim .ex,.layer.is3d svg.dim text:not(.k):not(.n){display:none}
 .layer.is3d .spot,.layer.is3d svg.dim{transition:opacity .5s}
-.layer.is3d.fly .spot,.layer.is3d.fly .dl{opacity:0;pointer-events:none}.layer.is3d.fly .spot *{pointer-events:none!important}
+.layer.is3d.fly .spot,.layer.is3d.fly .dl{opacity:0;pointer-events:none}.layer.is3d.fly .spot *{pointer-events:none!important}.layer.is3d.fly:has(>.m3sy) svg.dim{opacity:0}
 .layer.is3d.ldg .spot,.layer.is3d.ldg .dl,.layer.is3d.ldg svg.dim,.layer.ldg .m3m,.layer.ldg .m3q{opacity:0!important;visibility:hidden!important;transition:none!important}.layer.ldg .spot *{pointer-events:none!important}body:has(.layer.on.ldg) #curL{opacity:0}
 .layer.is3d .spot.free .dot,.layer.is3d .spot.free .legs{display:none}
 .dl{position:absolute;left:0;top:0;z-index:2;font-size:12.5px;font-weight:600;color:#efe9d6;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #0c0c0d,0 0 4px #0c0c0d,0 0 8px #0c0c0d;transition:opacity .5s}.dl i{font-style:normal;font-weight:400;color:#a4a4a9}
@@ -119,6 +127,7 @@ body.m3lite.qdock #bag{background:rgba(18,18,21,.88)}
 .m3c{position:absolute;z-index:7;display:flex;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 16px);gap:7px;transform:translateX(-50%);justify-content:center;opacity:0;transition:opacity .6s}.m3c.on{opacity:1}
 .m3c button{height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(16,16,18,.72);color:#ececec;font:500 12.5px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
 .m3c button:hover{border-color:rgba(212,175,55,.7)}.m3c button[aria-pressed=true]{background:#D4AF37;border-color:#D4AF37;color:#141414}
+.m3c button[hidden]{display:none}.m3sy{position:absolute;z-index:6;margin:0;transform:translateX(-50%);color:#d6d3ca;font-size:13.5px;line-height:1.3;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .6s;text-shadow:0 0 6px #050506,0 0 12px #050506}.m3sy.on{opacity:1}@media (max-width:640px){.m3sy{font-size:12px}}@media print{.m3sy{display:none}}
 .m3c button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #screen .scr{transition:opacity .5s}body.m3cur #screen .scr{opacity:0;pointer-events:none;height:0!important;padding:0!important;aspect-ratio:auto!important;min-height:0!important;margin:0!important}
 @media (max-width:640px){.dl{font-size:11px}.m3c{gap:5px;flex-wrap:nowrap}.m3c button{height:40px;padding:0 clamp(7px,2.5vw,14px);font-size:clamp(11.5px,3.1vw,13.5px)}body.m3cur #screen{top:58px}}
@@ -168,7 +177,7 @@ class Viewer {
     const box = this.box = document.createElement('div'); box.className = 'm3d';
     const cv = this.cv = document.createElement('canvas'); cv.setAttribute('aria-label', L.name+' 3D 모델. 끌어서 돌려볼 수 있습니다'); cv.dataset.cur = '끌어서 돌리기';
     box.appendChild(cv); L.el.insertBefore(box, L.fig); this.grad=document.createElement('div'); this.grad.className='m3g'; this.veil=document.createElement('div'); this.veil.className='m3v'; this.veil.innerHTML='<div role="status"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,.14)" stroke-width="2"/><g><path d="M32 6a26 26 0 0 1 26 26" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/></g><path d="M25 25l14 14M39 25L25 39" stroke="#e9e7e0" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="23" r="4" stroke="#e9e7e0" stroke-width="1.6"/><circle cx="41" cy="23" r="4" stroke="#e9e7e0" stroke-width="1.6"/><circle cx="23" cy="41" r="4" stroke="#e9e7e0" stroke-width="1.6"/><circle cx="41" cy="41" r="4" stroke="#e9e7e0" stroke-width="1.6"/></svg><span></span><u></u></div>'; box.append(this.grad,this.veil); this.scn='studio';
-    const R = this.R = new T.WebGLRenderer({canvas:cv, antialias:LITE, powerPreference:'high-performance', preserveDrawingBuffer:TEST});
+    const R = this.R = new T.WebGLRenderer({canvas:cv, antialias:LITE||!!C.ao, powerPreference:'high-performance', preserveDrawingBuffer:TEST});
     this.pr = this.prF = Math.min(devicePixelRatio||1, PH?1.5:LITE?(WEAK?1:1.25):1.75); R.setPixelRatio(this.pr);
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping;
     const S = this.S = new T.Scene(), cam = this.cam = new T.PerspectiveCamera(28,1,.05,60); this.cam.layers.enable(1);
@@ -581,13 +590,33 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
     if(this.dl) for(const q of this.dl){ const s=this.dq||[1,1], dm=this.dm, a=this._a||(this._a=new T.Vector3()); a.set(q.p.x*s[0],q.p.y,s[1]<0?dm.z0+dm.z1-q.p.z:q.p.z); q.e.style.opacity=!this.busy&&this.dk<1?0:''; let [X,Y]=pr(a,0); const hw=q.hw||(q.hw=q.e.offsetWidth/2); X=Math.max(hw+6,Math.min(this.cx*2-hw-6,X)); q.e.style.transform=`translate(${Math.round(X-hw)}px,${Math.round(Y-8)}px)`; }
   }
 }
-function fallback(L){ const v=vs[L.id]; if(v){ v.dead=true; v.box.remove(); v.ctl.remove(); v.pick.remove(); v.mp?.remove(); v.bar.remove(); v.dl?.forEach(d=>d.e.remove()); } L.m3=null; L.el.classList.remove('is3d'); document.body.classList.toggle('m3cur',!!LOOKS[cur].m3); layout(); }   // 3D 를 못 여는 기기에서는 원래 사진
+// Dock 기체(M5TD + Dock 4, M4D): 화면 틀·버튼·부품 점은 위와 같고, 모델과 움직임은 dock.js 에 있음
+class DockView extends Viewer {
+  lights() { const S=this.S; this.R.toneMappingExposure=.92; this.stu=new T.Group(); S.add(this.stu); const key=this.key=new T.SpotLight(0xfff3e4,62,12,.42,.85,2); key.position.set(.5,6.2,.9); key.target.position.set(0,.8,0); key.castShadow=true; key.shadow.mapSize.setScalar(LITE?1024:2048); key.shadow.autoUpdate=false; key.shadow.needsUpdate=true; key.shadow.bias=-.0009; key.shadow.normalBias=.022; key.shadow.radius=6; key.shadow.camera.near=2; S.add(key,key.target);
+    for(const [c,i,x,y,z] of [[0xdfe6f2,.42,-3,1.6,-2],[0xffe2c2,.55,3,1.8,-2.2],[0xfff2e6,.75,1.5,1.6,4]]){ const l=new T.DirectionalLight(c,i); l.position.set(x,y,z); S.add(l); }
+    const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), q=x.createRadialGradient(128,128,10,128,128,128); q.addColorStop(0,'#fff'); q.addColorStop(.45,'#9a9a9a'); q.addColorStop(1,'#000'); x.fillStyle=q; x.fillRect(0,0,256,256);
+    const f=new T.Mesh(new T.CircleGeometry(4.2,72),new T.MeshLambertMaterial({color:0x34373d,transparent:true,alphaMap:new T.CanvasTexture(c),depthWrite:false,dithering:true})); f.rotation.x=-Math.PI/2; f.receiveShadow=true; f.renderOrder=-1; S.add(f); this.oc.maxPolarAngle=this.C.dock?1.62:2.0; }
+  fx() { this.D=new T.Group(); this.S.add(this.D); this.hubs=[]; this.spots=[]; this.scn='studio'; }
+  dims() {} post() {} async scene() {} spotAt() {} gear() {}
+  ui() { const b=this.ctl=document.createElement('div'); b.className='m3c'; b.setAttribute('role','group'); b.setAttribute('aria-label','3D 효과'); b.innerHTML='<button data-k="swap">배터리 교체 보기</button><button data-k="fly">이륙</button><button data-k="lid" hidden>뚜껑 닫기</button><button data-k="auto">자동 회전</button>';
+    b.addEventListener('pointerdown',e=>e.stopPropagation()); b.addEventListener('click',e=>{ const k=e.target.closest('button')?.dataset.k; if(k==='auto'){ AUTO=!AUTO; for(const id in vs) if(!vs[id].dead) vs[id].sync(); } else if(k) this.act?.(k); }); this.L.el.appendChild(b);
+    const s=this.sayE=document.createElement('p'); s.className='m3sy'; s.setAttribute('role','status'); this.L.el.appendChild(s); this.pick=document.createElement('div'); this.pick.className='m3s'; this.pick.style.display='none'; this.L.el.appendChild(this.pick); this.sync(); }
+  sync() { this.L.el.classList.remove('onmap'); this.ctl?.lastChild.setAttribute('aria-pressed',AUTO); }
+  spotOf(id) { return this.C.spots[id]; }
+  async load() { try { const ld=this.ld=new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder); await 0; const m=await import('./dock.js'+VER), f=await m.build(this,{LITE,CALM:still,VER,loader:ld,auto:()=>AUTO&&!still}); if(this.dead) return; this.stp=f; this.bar.remove(); this.ready=true; this.layout(); this.reset(); for(let i=0;i<3;i++) f(.016); this.frame(); for(const e of [this.box,this.ctl,this.sayE]) e.classList.add('on'); if(TEST) (window.__m=window.__m||{})[this.L.id]=this; document.dispatchEvent(new Event('m3d:ready')); }
+    catch(e) { console.error(e); this.sayE.remove(); fallback(this.L); } }
+  layout() { super.layout(); const c=this.ctl, s=this.sayE.style, ph=innerWidth<640; s.left=c.style.left; if(c.style.bottom) s.top=(c.offsetTop-34)+'px'; else s.top=(ph?c.offsetTop-32:c.offsetTop+c.offsetHeight+10)+'px'; }
+  step(dt) { this.t+=dt; this.stp(dt); }
+  leave() { if(this.dead||!this.ready) return; this.reset(); }
+  frame() { if(this.sp&&this.spotP) for(const q of this.sp) if(q.p){ const on=this.spotP(this.L.items[q.s.dataset.i].id,q.p); if(on!==q.on){ q.on=on; q.s.classList.toggle('free',!on); } } super.frame(); }
+}
+function fallback(L){ const v=vs[L.id]; if(v){ v.dead=true; v.box.remove(); v.ctl.remove(); v.pick.remove(); v.mp?.remove(); v.bar.remove(); v.dl?.forEach(d=>d.e.remove()); v.sayE?.remove(); } L.m3=null; L.el.classList.remove('is3d'); document.body.classList.toggle('m3cur',!!LOOKS[cur].m3); layout(); }   // 3D 를 못 여는 기기에서는 원래 사진
 
 const Y1=new T.Vector3(0,1,0), Q1=new T.Quaternion();
 const vs = {}; let last = 0, dtS = .0167, SCN = 'studio', AUTO = true;       // 자동 회전: 페이지를 열 때마다 켜진 상태로 시작, 버튼으로 끔 (세 기체 공통)
 function pick(n) {                            // 지금 보는 기체만 준비하고 그림
   const L=LOOKS[n]; document.body.classList.toggle('m3cur',!!L.m3); for(const id in vs) if(id!==L.id) vs[id].leave(); const hz=$('#hint .hz'); if(hz) hz.innerHTML=L.m3?'<b>끌어서</b> 돌리기':'<b>누르고 있으면</b> 확대'; if(!L.m3){ return; }
-  if(!vs[L.id]){ try{ const v=vs[L.id]=new Viewer(L,SET[L.id]), p=KEEP?.[L.id]; if(p){ delete KEEP[L.id]; const f=SET[L.id].pay?.fix||0, w=setInterval(()=>{ if(v.dead) clearInterval(w); else if(v.ready&&v.role){ clearInterval(w); p.forEach((i,n)=>{ if(n>=f&&i>=0) v.mount(i,n,true); }); } },120); } }catch(e){ console.error(e); fallback(L); return; } }
+  if(!vs[L.id]){ try{ const v=vs[L.id]=new (SET[L.id].ao?DockView:Viewer)(L,SET[L.id]), p=KEEP?.[L.id]; if(p&&SET[L.id].pay){ delete KEEP[L.id]; const f=SET[L.id].pay?.fix||0, w=setInterval(()=>{ if(v.dead) clearInterval(w); else if(v.ready&&v.role){ clearInterval(w); p.forEach((i,n)=>{ if(n>=f&&i>=0) v.mount(i,n,true); }); } },120); } }catch(e){ console.error(e); fallback(L); return; } }
   const sc=SET[L.id].scenes; if(sc&&SCN!=='studio'&&!sc.some(q=>q[0]===SCN)) vs[L.id].goScene('studio');      // 이 기체에 없는 배경이면 스튜디오로
   vs[L.id].role?.sync(); vs[L.id].layout();
 }
