@@ -76,7 +76,7 @@ const SET = {
 { const A=SET.m4t, P=A.place; SET.m5t={...A, glb:'model/m5t.glb', word:'M5T',
     spots:{ m5_bat:[.03,.24,-.15], al2:[.139,.083,.09], as2:[0,.099,.205], m5_prop:[-.60,.225,.18] },
     place:{ m5_bat:P.m4bat_t, al2:P.al1_t, as2:P.as1_t, m5_prop:{x:.08,y:.34,force:'left'}, m5_hub:{x:.94,y:.50,force:'right'}, drtk3_5t:P.drtk3_t, drtk3tri_5t:P.drtk3tri_t, m5_ice:P.rcp2_t },
-    pay:{...A.pay, name:'M5T', cam:{h30t:['Matrice 5T 기본 카메라','광각·중망원·망원(최대 176배 하이브리드 줌)과 고해상도 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.']}, btn:{h30t:'M5T 줌·열화상',s1:'AL2 조명 비추기',v1:'AS2 안내 방송'}, belly:true, at:[null,[0,.119,-.014],[0,.133,.148]], dot:[null,[.084,.14,-.01],[.084,.15,.12]], up:0, ray:[.139,0,.055],
+    pay:{...A.pay, name:'M5T', cam:{h30t:['Matrice 5T 기본 카메라','광각·중망원·망원(최대 176배 하이브리드 줌)과 고해상도 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.']}, btn:{h30t:'M5T 줌·열화상',s1:'AL2 조명 비추기',v1:'AS2 안내 방송'}, belly:true, at:[null,[0,.119,-.014],[0,.133,.156]], dot:[null,[.084,.14,-.01],[.084,.15,.12]], up:0, ray:[.139,0,.055],
       list:[['h30t',null,'M5T','기본 카메라'],['s1','al2','AL2','스포트라이트','al2'],['v1','as2','AS2','스피커','as2']]},
     lamps:[[0,.107,-.067]], dim:{x:.486,z0:.389,z1:-.443,h:.396},dimF:{x:.199,z0:.375,z1:-.2,h:.395} }; }
 
