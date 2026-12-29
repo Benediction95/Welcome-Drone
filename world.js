@@ -51,8 +51,8 @@ export function farmRoute(K) {
   const at=(A,s)=>{ const u=((s/ds)%N+N)%N, i=u|0, f=u-i, a=A[i], b=A[(i+1)%N]+(A===TH&&i===N-1?2*Math.PI:0); return a+(b-a)*f; }, path=s=>[at(TX,s),at(TZ,s)];
   // 산업용(K.cap): 실제 기체처럼 줄 끝에서 미리 속도를 줄이고, 1초에 40° 안쪽으로 부드럽게 돌고, 다시 속도를 올림 (M400 공식 최대 회전 속도는 100°/s). VL = 자리마다 낼 수 있는 속도
   let VL=null; if(K.cap){ const w=20, dh=TH.map((h,i)=>{ let d=TH[(i+w)%N]-TH[(i-w+N)%N]; d-=Math.round(d/6.2831853)*6.2831853; return Math.abs(d)/(2*w*ds); }); VL=dh.map(k=>Math.max(.5,Math.min(K.speed,.70/Math.max(k,1e-4),Math.sqrt(2.4/Math.max(k,1e-4))))); const a=2.2*ds; for(let r=0;r<2;r++){ for(let i=0;i<N;i++) VL[(i+1)%N]=Math.min(VL[(i+1)%N],Math.sqrt(VL[i]**2+2*a)); for(let i=N;i>0;i--) VL[i-1]=Math.min(VL[i-1],Math.sqrt(VL[i%N]**2+2*a)); } }
-  const RT={ X:XL, Zl, z0:Math.min(...TZ), z1:Math.max(...TZ), S, path, end:NE*ds }, P={ s:0, v:0, go:0, yaw:0, wy:0, ac:0, vx:0, vz:0, x:XL[0], z:-Zl, lap:0, run:false };
-  const route=(dt,go)=>{ if(!(dt>0)) return; const v0=P.v, y0=P.yaw; P.go+=((go?1:0)-P.go)*(1-Math.exp(-1.5*dt)); P.v=P.go*(VL?at(VL,P.s):K.speed-(K.speed*(K.tv||.2))*at(SP,P.s)); P.s+=P.v*dt; if(P.s>=S){ P.s-=S; P.lap++; }   // 턴에서만 살짝(약 20%) 줄였다가 원래 속도로
+  const RT={ X:XL, Zl, z0:Math.min(...TZ), z1:Math.max(...TZ), S, path, end:NE*ds }, P={ s:0, v:0, go:0, k:1, sl:1, yaw:0, wy:0, ac:0, vx:0, vz:0, x:XL[0], z:-Zl, lap:0, run:false };
+  const route=(dt,go)=>{ if(!(dt>0)) return; const v0=P.v, y0=P.yaw; P.go+=((go?1:0)-P.go)*(1-Math.exp(-1.5*dt)); P.k+=(P.sl-P.k)*(1-Math.exp(-1.3*dt)); P.v=P.go*P.k*(VL?at(VL,P.s):K.speed-(K.speed*(K.tv||.2))*at(SP,P.s)); P.s+=P.v*dt; if(P.s>=S){ P.s-=S; P.lap++; }   // 턴에서만 살짝(약 20%) 줄였다가 원래 속도로
     P.x=at(TX,P.s); P.z=at(TZ,P.s); let d=(at(TH,P.s)-y0)%(2*Math.PI); if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; P.yaw=y0+d; P.wy=d/dt; P.ac=(P.v-v0)/dt; P.vx=Math.sin(P.yaw)*P.v; P.vz=Math.cos(P.yaw)*P.v; P.run=P.v>.7; };
   return {RT,P,route};
 }
