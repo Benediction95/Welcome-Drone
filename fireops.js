@@ -62,7 +62,8 @@ void main(){float y=u.y*.5+.5;if(f>.5){float n=texture2D(tS,vec2(u.x*.22+s,y*.30
     for(let i=0;i<3;i++){ const p=PP[NW+i*2], a=A0+bOf(p), d=Math.min(13,fr(a)-Math.hypot(p.x,p.z)-.5); C.tip(p,.33,tP,tD); aim(i,p,.33,.085,t,hill(p.x+Math.sin(a)*d,p.z+Math.cos(a)*d)+1.2,Math.sqrt(d*GV/(2*tD[1]*Math.hypot(tD[0],tD[2])))*1.0); JT.on(i,-9); } };
   return { M, HOT, S, A0, fr, fi, RB:rb, VIL, seen, NB, WB, RD, get crew(){ const p=PP[SN+1]; return [p.x,p.y,p.z]; }, PP, SQ,
     // on = 켜진 젠뮤즈, last = 마지막에 켠 것
-    step(dt,t,on,last) { pings(dt); const has=k=>on?.has(k), cam=has('h30t'), pickM=k=>k==='v1'?'say':k==='s1'?'crew':k==='h30t'?'hot':null; const m=(last&&has(last)&&pickM(last))||(has('s1')?'crew':has('v1')?'say':cam?'hot':'scan'); if(m!==S.mode){ S.mode=m; S.h=null; S.hold=0; } if(!(dt>0)) dt=0;
+    step(dt,t,on,last) { pings(dt); const has=k=>on?.has(k), cam=has('h30t'), pickM=k=>k==='v1'?'say':k==='s1'?'crew':k==='h30t'?'hot':null; if(!has(S.pri)) S.pri=null; if(last&&last!=='s1'&&has(last)&&pickM(last)) S.pri=last; const m=cam?pickM(S.pri)||'hot':(last&&has(last)&&pickM(last))||(has('s1')?'crew':has('v1')?'say':'scan'); S.lamp=has('s1');      // 열화상을 켜 두면 조명을 켜고 꺼도 비행과 잔불 찾기는 그대로 이어짐
+      if(m!==S.mode){ S.mode=m; S.h=null; S.hold=0; } if(!(dt>0)) dt=0;
       team(dt,U.uT.value); S.crew=bOf(PP[SN+1]);
       // 어디로, 어디를 보며 갈지
       let tb=S.b, ty; if(m==='scan'||m==='hot'){ if(m==='hot'&&!S.h){ const h=HOT.find(q=>!q.on&&q.k>.6&&!q.out&&Math.abs(q.b-S.b)<.05); if(h){ S.h=h; S.hold=0; } } if(S.h){ S.hold+=dt; if(S.hold>2.6&&!S.h.on){ S.h.on=true; } if(S.h.on&&(S.h.out>2.2||S.hold>60||!S.h.out&&S.h.k<=0)){ S.h=null; } } else { const e=Math.min(1,(SW+.03-Math.abs(S.b)*(Math.sign(S.b)===S.dir?1:-1))/.22); S.b+=S.dir*dt*(m==='hot'?1.7:2.3)/RD*Math.max(.12,e); if(S.b*S.dir>SW) S.dir*=-1; } tb=S.b; }
@@ -72,6 +73,9 @@ void main(){float y=u.y*.5+.5;if(f>.5){float n=texture2D(tS,vec2(u.x*.22+s,y*.30
       { let h=0; for(let i=0;i<9;i++){ const r=i?4:0; h+=hill(M.x+M.vx+Math.cos(i*.785)*r,M.z+M.vz+Math.sin(i*.785)*r)/9; } const y=h-hill(0,0), w=y-M.y; M.vy=(M.vy||0)+(Math.max(-1.1,Math.min(1.1,w*.9))-(M.vy||0))*(1-Math.exp(-2.5*dt)); M.y+=M.vy*dt; }      // 비탈을 따라 고도를 올리고 내려 땅에서 늘 같은 높이로
       // 짐벌이 볼 곳
       let q; if(m==='crew') q=[PP[SN+1].x,PP[SN+1].y+.4,PP[SN+1].z]; else if(S.h) q=[S.h.x,S.h.y-.3,S.h.z]; else if(m==='say') q=[VIL[0],hill(VIL[0],VIL[1])+1,VIL[1]]; else { const a=M.yaw, r=fr(a); q=[Math.sin(a)*r,hill(Math.sin(a)*r,Math.cos(a)*r)+1,Math.cos(a)*r]; } V[0]=q[0]-M.x; V[1]=q[1]-.54-M.y; V[2]=q[2]-M.z; K.look=V;
+      // 조명은 카메라와 따로 진화대를 비춤: 기체 앞쪽에서 가장 가까운 조를 골라 부드럽게 옮겨 감
+      if(!S.lamp||m==='say') S.lit=null; else { const of=i=>PP[i*SN+1], off=i=>Math.abs(wrap(Math.atan2(of(i).x-M.x,of(i).z-M.z)-M.yaw)); if(m==='crew') S.li=1; else if(S.li===undefined||!S.lit) S.li=[0,1,2].sort((a,b)=>off(a)-off(b))[0]; else for(let i=0;i<3;i++) if(off(i)<off(S.li)-.14) S.li=i;
+        const p=of(S.li); if(!S.lit) S.lit=[p.x,p.y+.4,p.z,0]; else { const a=S.lit, ex=p.x-a[0], ez=p.z-a[2], d=Math.hypot(ex,ez); a[3]+=(Math.min(6.5,d*1.8)-a[3])*(1-Math.exp(-3*dt)); const f=d>1e-4?Math.min(1,a[3]*dt/d):0; a[0]+=ex*f; a[2]+=ez*f; a[1]=hill(a[0],a[2])+.4; } }
       if(m!=='say') for(let i=0;i<NB;i++){ const b=((i+.5)/NB*2-1)*WB; if(Math.abs(wrap(A0+b-M.yaw))<.40) seen[i]=1; } },
     get pct(){ let a=0,n=0; for(let i=0;i<NB;i++){ const b=((i+.5)/NB*2-1)*WB; if(Math.abs(b)<SW+.30){ n++; a+=seen[i]; } } return Math.round(a/n*100); },
     get len(){ let s=0; for(let i=0;i<NB;i++) if(seen[i]) s+=fr(A0+((i+.5)/NB*2-1)*WB)*2*WB/NB; return Math.round(s/.44/10)*10; },
@@ -87,5 +91,5 @@ void main(){float y=u.y*.5+.5;if(f>.5){float n=texture2D(tS,vec2(u.x*.22+s,y*.30
       for(const p of PP) if(p.tm!==-1){ x.fillStyle=p.tm>=0?'#eaf6ff':'#5cc8ff'; x.beginPath(); x.arc(X(p.x),Y(p.z),p.tm>=0?2.4:1.9,0,7); x.fill(); }
       for(const q of HOT) if(q.on){ x.fillStyle=q.out?'#3dff9a':'#ff2e2e'; x.strokeStyle='#fff'; x.lineWidth=1.3; x.beginPath(); x.arc(X(q.x),Y(q.z),3.8,0,7); x.fill(); x.stroke(); }
       x.translate(X(M.x),Y(M.z)); x.rotate(-M.yaw); x.fillStyle='#ffe11a'; x.strokeStyle='#141414'; x.lineWidth=1; x.beginPath(); x.moveTo(0,-7); x.lineTo(5,5.5); x.lineTo(0,2.6); x.lineTo(-5,5.5); x.closePath(); x.fill(); x.stroke(); x.restore(); },
-    get text(){ return S.mode==='say'?'마을 대피 방송':S.mode==='crew'?'진화대 길 비추기':S.mode==='hot'?`진압한 잔불 ${S.n||0}곳`:`화선 정찰 · ${this.len.toLocaleString('ko-KR')} m`; } };
+    get text(){ return S.mode==='say'?'마을 대피 방송':S.mode==='crew'?'진화대 길 비추기':S.mode==='hot'?`진압한 잔불 ${S.n||0}곳${S.lamp?' · 진화대 조명':''}`:`화선 정찰 · ${this.len.toLocaleString('ko-KR')} m`; } };
 }
