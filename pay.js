@@ -131,7 +131,8 @@ vec3 k=vec3(texture2D(tDiffuse,u-o*.94).r,texture2D(tDiffuse,u-o).g,texture2D(tD
       if(o){ const q=this.yq?.o===o?this.yq:(this.yq={o,t:0,h:0}), A=an(o.w.x,o.w.y+(o.t?1.2:.9),o.w.z); q.t+=dt; q.h=o.v?0:q.h+dt; if(Math.abs(A[0])>ym||A[1]>1.52||A[2]>260) this.track(null,'추적 해제'); else if(q.h>6) this.track(null,'가려져서 추적 해제'); else { this.yf=Math.max(2.4,Math.min(16,Math.atan((o.t?8.5:4.2)/A[2])*114.6)); return [A[0],A[1]]; } }
       let q=this.yq; if(q?.o) q=null; if(q){ q.t+=dt; const A=an(...q.p); if(q.t>15||Math.abs(A[0])>ym-.02||A[1]>1.42||A[2]>170){ (this.yo||(this.yo=[])).push(q.p); if(this.yo.length>3) this.yo.shift(); q=null; } }
       if(!q){ let b=1e9; for(const s of W.K.see){ if(this.yo?.includes(s)) continue; const A=an(...s); if(Math.abs(A[0])>ym*.8||A[1]>1.3||A[2]>150) continue; const c=A[2]+Math.abs(A[0])*25; if(c<b){ b=c; q={p:s,t:0}; } } }
-      this.yq=q; if(q){ const A=an(...q.p); this.yf=Math.max(10,Math.min(24,Math.atan(11/A[2])*114.6)); return [A[0],A[1]]; } }
+      this.yq=q; if(q){ const A=an(...q.p); this.yf=Math.max(10,Math.min(24,Math.atan(11/A[2])*114.6)); return [A[0],A[1]]; }      // 볼 설비가 각도 안에 없으면(바다 쪽을 볼 때 등) 가까운 시설 쪽으로 최대한 돌려 아래를 봄
+      { let b=1e9, B=null; for(const s of W.K.see){ const A=an(...s), c=A[2]+Math.abs(A[0])*25; if(c<b){ b=c; B=A; } } this.yo=[]; if(B) return [Math.max(-ym*.8,Math.min(ym*.8,B[0])),Math.max(1.22,Math.min(1.4,B[1]))]; } }
     else this.yq=null;
     if(CAM(k)){ const z=this.mode==='zoom'?.35:1; return fire?null:[.10*z*Math.sin(t*.3),this.mode==='wide'?.80:1.12]; } return null; }
   tip(k,G) { G.updateWorldMatrix(true,true); const q=G.userData.tilt; q.getWorldPosition(this.P); q.getWorldQuaternion(this.Qt); this.F.set(0,0,1).applyQuaternion(this.Qt); }
