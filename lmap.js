@@ -1,0 +1,12 @@
+/* 발전소 표면마다 빛 그림(블렌더로 미리 계산한 하늘빛 + 튕긴 빛)의 자리를 정함. 굽는 도구와 페이지가 같은 함수를 써서 자리가 늘 같음 */
+export const LW=2048;
+export function layout(P,LITE) {
+  const n=P.po.length/3, ix=P.ix, po=P.po, uv=P.uv, r=new Int32Array(n), D=LITE?.5:1; for(let i=0;i<n;i++) r[i]=i;
+  const f=i=>{ while(r[i]!==i) i=r[i]=r[r[i]]; return i; }; for(let t=0;t<ix.length;t+=3){ const a=f(ix[t]), b=f(ix[t+1]); if(a!==b) r[Math.max(a,b)]=Math.min(a,b); const c=f(ix[t+2]), d=f(a); if(c!==d) r[Math.max(c,d)]=Math.min(c,d); }
+  const M=new Map(); for(let i=0;i<n;i++){ const k=r[i]=f(i); let c=M.get(k); if(!c) M.set(k,c={ k, a:1e9,b:1e9,c:-1e9,d:-1e9, x:0,z:0,y:0,n:0, su:0,sv:0 }); const u=uv[i*2], v=uv[i*2+1]; if(u<c.a) c.a=u; if(v<c.b) c.b=v; if(u>c.c) c.c=u; if(v>c.d) c.d=v; c.x+=po[i*3]; c.y+=po[i*3+1]; c.z+=po[i*3+2]; c.n++; }
+  for(let t=0;t<ix.length;t+=3){ const A=ix[t], B=ix[t+1], C=ix[t+2], c=M.get(r[A]); if(c.su) continue; const u1=uv[B*2]-uv[A*2], v1=uv[B*2+1]-uv[A*2+1], u2=uv[C*2]-uv[A*2], v2=uv[C*2+1]-uv[A*2+1], q=u1*v2-u2*v1; if(Math.abs(q)<1e-5) continue; let a=0,b=0; for(let j=0;j<3;j++){ const e=po[B*3+j]-po[A*3+j], g=po[C*3+j]-po[A*3+j]; a+=((e*v2-g*v1)/q)**2; b+=((g*u1-e*u2)/q)**2; } c.su=Math.sqrt(a); c.sv=Math.sqrt(b); }
+  const L=[]; for(const c of M.values()){ const w=(c.c-c.a)*c.su, h=(c.d-c.b)*c.sv; c.x/=c.n; c.y/=c.n; c.z/=c.n; const near=c.x>-66&&c.x<46&&c.z>-40&&c.z<44; if(!(Math.min(w,h)>(near?.55:1.8)&&w*h>(near?1.2:12))||c.x>175||c.z>100||c.x<-110) continue; const big=Math.min(w,h)>14, d=(near?(big&&c.y<1?3.6:big?4.2:6):1.5)*D; let W=Math.max(2,Math.min(1000,Math.round(w*d))), H=Math.max(2,Math.min(1000,Math.round(h*d))); c.w=W; c.h=H; c.s=H>W; if(c.s){ c.W=H; c.H=W; } else { c.W=W; c.H=H; } L.push(c); }
+  L.sort((a,b)=>b.H-a.H||b.W-a.W||a.k-b.k); const LWx=LITE?LW/2:LW; let x=0,y=0,sh=0; for(const c of L){ const w=c.W+3, h=c.H+3; if(x+w>LWx){ x=0; y+=sh; sh=0; } c.X=x+1.5; c.Y=y+1.5; x+=w; if(h>sh) sh=h; } const LH=Math.ceil((y+sh)/64)*64;
+  const lu=new Float32Array(n*2).fill(-1), ed=new Float32Array(n*4); for(const c of L) c.ok=1; for(let i=0;i<n;i++){ const c=M.get(r[i]), a=(uv[i*2]-c.a), b=(uv[i*2+1]-c.b); ed[i*4]=a*c.su; ed[i*4+1]=b*c.sv; ed[i*4+2]=c.n===4?(c.c-c.a)*c.su:-1; ed[i*4+3]=(c.d-c.b)*c.sv; if(!c.ok) continue; const u=a/(c.c-c.a)*c.w, v=b/(c.d-c.b)*c.h; lu[i*2]=(c.X+(c.s?v:u))/LWx; lu[i*2+1]=(c.Y+(c.s?u:v))/LH; }
+  return { lu, ed, W:LWx, H:LH, n:L.length };
+}
