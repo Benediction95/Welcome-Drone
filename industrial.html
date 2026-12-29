@@ -897,7 +897,7 @@ function keyOf(li,ii){return LOOKS[li].id+':'+(ii<0?'drone':LOOKS[li].items[ii].
 function entryInfo(e){const L=LOOKS[e.li]; return e.ii<0?{L,name:L.name,cat:'기체',price:L.price,pt:[(L.box[0]+L.box[2])/2,(L.box[1]+L.box[3])/2,1.1],thumb:L.img}:{L,name:L.items[e.ii].name,cat:L.items[e.ii].cat,price:L.items[e.ii].price,pt:itemPt(L,L.items[e.ii]),thumb:L.items[e.ii].thumb}}
 function addToBag(li,ii,q,srcEl){
   const k=keyOf(li,ii), ex=cart.find(c=>c.k===k);
-  if(ex){ if(ex.auto&&ii<0) ex.auto=false; else ex.q+=q; } else cart.push({k,li,ii,q});
+  if(ex){ if(ex.auto&&ii<0) ex.auto=false; else if(ex.gear){ ex.man=(ex.man||0)+q; ex.q=Math.max(ex.man,ex.gear); } else ex.q+=q; } else cart.push({k,li,ii,q});
   const inf=entryInfo({li,ii});
   fly(srcEl,inf, ()=>{ setBagCount(); toast(`담았습니다 — ${inf.name} × ${q}`); renderBag(k); if(docked()) pulseBag(); });
 }
@@ -936,7 +936,7 @@ function renderBag(flashK){
   const body=$('#bagBody');
   if(!cart.length){ body.innerHTML=`<p class="empty">견적함이 비어 있습니다.<br>기체 위 핫스팟에 마우스를 올리고 수량을 누르거나, 좌측 하단 + 로 기체를 담아보세요.</p>`; renderBagFoot(); return; }
   body.innerHTML=cart.map((c,k)=>{const i=entryInfo(c);const [x,y,z]=i.pt;return `<div class="brow" data-k="${k}" ${flashK===undefined?`style="animation:rowIn .7s ${k*70}ms var(--out) both"`:""}>${pic(i,z*.8)}
-    <div class="meta"><div class="n">${i.name}${c.auto?'<span class="autoL">보는 중</span>':c.pair?'<span class="autoL">필수</span>':''}</div><div class="m">${i.L.short} · ${i.cat}</div><div class="qty"><button data-a="-" aria-label="수량 줄이기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button><span>${c.q}</span><button data-a="+" aria-label="수량 늘리기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></button></div></div>
+    <div class="meta"><div class="n">${i.name}${c.auto?'<span class="autoL">보는 중</span>':c.pair?'<span class="autoL">필수</span>':c.gear?'<span class="autoL">장착</span>':''}</div><div class="m">${i.L.short} · ${i.cat}</div><div class="qty"><button data-a="-" aria-label="수량 줄이기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button><span>${c.q}</span><button data-a="+" aria-label="수량 늘리기"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></button></div></div>
     <div class="rt"><span>${i.price==null?'<span class="price">문의</span>':`<span class="price" data-krw="${i.price*c.q}">${won(disp(i.price*c.q))}</span>`}</span>${c.pair?'':'<button class="rm" data-a="x">삭제</button>'}</div></div>`}).join('');
   renderBagFoot();
   if(flashK){ const k=cart.findIndex(c=>c.k===flashK); const row=$(`#bagBody .brow[data-k="${k}"]`); if(row){row.classList.add('flash');row.scrollIntoView({block:'nearest',behavior:'smooth'})} }
@@ -944,18 +944,27 @@ function renderBag(flashK){
 const st=document.createElement('style');st.textContent='@keyframes rowIn{from{transform:translateX(40px);clip-path:inset(0 0 0 100%)}to{transform:none;clip-path:inset(0)}}';document.head.appendChild(st);
 $('#bagBody').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]'); if(!b) return; const row=b.closest('.brow'), k=+row.dataset.k, c=cart[k];
-  if(b.dataset.a!=='x') c.auto=false; else if(c.auto) autoSkip=c.k;
+  if(b.dataset.a!=='x') c.auto=false; else { if(c.auto) autoSkip=c.k; if(c.gear) gearSkip.add(c.k); }
   if(b.dataset.a==='+') c.q++; else if(b.dataset.a==='-') c.q=Math.max(1,c.q-1);
+  if(b.dataset.a!=='x'&&c.gear) c.man=c.q;
   else { row.animate([{height:row.offsetHeight+'px',transform:'none'},{height:'0px',paddingTop:0,paddingBottom:0,transform:'translateX(40px)'}],{duration:450,easing:EASE,fill:'forwards'}).onfinish=()=>{cart.splice(k,1);setBagCount();renderBag(null)}; return; }
   setBagCount(); renderBag(null);
 });
 /* the drone being viewed is always in the quote bag; moving to another drone swaps it (manual picks stay) */
 let autoSkip=null;
+/* 3D 기체에 단 장비는 견적함에 저절로 담김. gear = 달려 있는 수, man = 손님이 직접 담은 수. 떼면 저절로 담긴 만큼만 빠짐 */
+const GEAR={}, gearSkip=new Set();
+function putGear(li,ii,n,p){ const k=keyOf(li,ii); let e=cart.find(c=>c.k===k); if(n>p) gearSkip.delete(k); if(!e){ if(!n||gearSkip.has(k)) return 0; const d=cart.findIndex(c=>c.k===keyOf(li,-1)); e={k,li,ii,q:0,man:0,gear:0}; let at=d<0?cart.length:d+1; while(d>=0&&cart[at]&&cart[at].li===li&&(cart[at].gear||cart[at].pair)) at++; cart.splice(at,0,e); }
+  if((e.gear||0)===n) return 0; if(e.man===undefined) e.man=e.q; e.gear=n; e.q=Math.max(e.man,n); if(!e.q) cart=cart.filter(c=>c!==e); return e.q?k:1; }
+function bagGear(id,o){ const li=LOOKS.findIndex(l=>l.id===id), was=GEAR[id]||{}; if(li<0) return; GEAR[id]=o; let k=0; for(const q of new Set([...Object.keys(was),...Object.keys(o)])){ const ii=LOOKS[li].items.findIndex(i=>i.id===q); if(ii>=0&&(o[q]||0)!==(was[q]||0)) k=putGear(li,ii,o[q]||0,was[q]||0)||k; }
+  if(!k) return; setBagCount(); renderBag(typeof k==='string'?k:null); if(typeof k==='string'){ const e=cart.find(c=>c.k===k); if(!docked()) toast(`견적함에 담았습니다 — ${entryInfo(e).name}`); else pulseBag(); } }
 function syncAuto(){
   const k=keyOf(cur,-1); let changed=false;
   if(autoSkip&&autoSkip!==k) autoSkip=null;
   cart=cart.filter(c=>{ if(c.auto&&c.k!==k){ changed=true; return false; } return true; });
   if(autoSkip!==k&&!cart.find(c=>c.k===k)){ cart.unshift({k,li:cur,ii:-1,q:1,auto:true}); changed=true; }
+  cart=cart.filter(c=>{ if(c.gear&&c.li!==cur&&!cart.some(d=>d.k===keyOf(c.li,-1))){ if(!c.man){ changed=true; return false; } c.gear=0; } return true; });      // 다른 기체로 넘어가면 그 기체와 함께 빠지고, 돌아오면 다시 담김
+  { const o=GEAR[LOOKS[cur].id]||{}; for(const q in o){ const ii=LOOKS[cur].items.findIndex(i=>i.id===q); if(ii>=0&&putGear(cur,ii,o[q],o[q])) changed=true; } }
   if(changed){ setBagCount(); renderBag(null); }
 }
 function renderBagFoot(countAnim){
@@ -974,7 +983,7 @@ function renderBagFoot(countAnim){
   $('#ckBtn').onclick=checkout; $('#prBtn').onclick=printQuote;
 }
 $('#bagBtn').onclick=()=>{renderBag();openOverlay('bag')};
-$('#bagClr').onclick=()=>{autoSkip=keyOf(cur,-1);cart=[];setBagCount();renderBag(null)};
+$('#bagClr').onclick=()=>{autoSkip=keyOf(cur,-1);for(const c of cart) if(c.gear) gearSkip.add(c.k);cart=[];setBagCount();renderBag(null)};
 $('#scrAdd').onclick=()=>{ const b=$('#scrAdd'); addToBag(cur,-1,1,b); b.classList.add('ok'); b.querySelector('.t').textContent='담았습니다'; b.querySelector('.c').innerHTML='<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3l2.6 2.6L10 3.4"/></svg>'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('ok'); b.querySelector('.t').textContent='견적함에 담기'; b.querySelector('.c').innerHTML='<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg>'; },1500); };
 
 /* ---------- checkout -> contact.html ---------- */
@@ -1128,7 +1137,7 @@ else{
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="m3d.js?v=2026122870"></script>
+<script type="module" src="m3d.js?v=2026122871"></script>
 <script src="ver.js"></script>
 </body>
 </html>
