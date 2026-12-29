@@ -17,7 +17,7 @@ const REC = { survey:['l3','p1'], solar:['h30t'], plant:['h30t','l3'], rescue:['
 const M4LIFT = k => .30*Math.sin(Math.PI*Math.max(0,Math.min(1,k/.6)))**2;
 const SET = {
   t25p: {
-    glb: 'model/t25p.glb', word: 'T25P', span: 1.97, mid: .43, fly: .54, spinR: .633,
+    glb: 'model/t25p.glb', word: 'T25P', span: 1.97, mid: .43, fly: .54, spinR: .633, prop: {wb:1970, R:635, fb:1368, sh:.25, cone:[1.5,3.6]},
     spots: { t25p_bat: [0,.735,-.02], t25p_spread: [0,.36,.27], t25p_nozzle: [.775,.45,.785] },
     place: { t25p_nozzle: {x:.95,y:.66,force:'right'}, t25p_spread: {x:.30,y:.52,force:'left'}, t25p_bat: {x:.77,y:.26,force:'right'}, t25p_c8000: {x:.02,y:.86,force:'left'} },
     rear: [[.728,.247,-.504],[-.728,.247,-.504]], front: [[.741,.257,.760],[-.741,.257,.760]],
@@ -25,7 +25,7 @@ const SET = {
     dim: {x:.86, z0:.876, z1:-.62, h:.823}, dimF: {x:.37, z0:.696, z1:-.456, h:.834}
   },
   t70p: {
-    glb: 'model/t70p.glb', word: 'T70P', span: 2.65, mid: .41, fly: .64, spinR: .79,
+    glb: 'model/t70p.glb', word: 'T70P', span: 2.65, mid: .41, fly: .64, spinR: .79, prop: {wb:2440, R:787.4, cone:[1.4,0]},
     spots: { t70_bat: [0,.675,.17], t70_spread: [.09,.27,.02], t70_nozzle: [.915,.34,.785] },
     place: { t70_nozzle: {x:.86,y:.66,force:'right'}, t70_spread: {x:.36,y:.52,force:'left'}, t70_bat: {x:.66,y:.26,force:'right'}, t70_c12000: {x:.10,y:.86,force:'left'} },
     rear: [[.920,.255,-.803],[-.920,.255,-.803]], front: [[.903,.229,.776],[-.903,.229,.776]],
@@ -33,7 +33,7 @@ const SET = {
     dim: {x:1.043, z0:.908, z1:-.894, h:.81}, dimF: {x:.405, z0:.648, z1:-.583, h:.855}
   },
   t25: {
-    glb: 'model/t25.glb', word: 'T25', span: 1.93, mid: .42, fly: .52, spinR: .633,
+    glb: 'model/t25.glb', word: 'T25', span: 1.93, mid: .42, fly: .52, spinR: .633, prop: {wb:1925, R:635, fb:1315, sh:.1, ext:20, cone:[1.5,3]},
     // 옵션 표시가 붙는 자리 (x, y, z)
     spots: { t25_bat: [0,.718,-.02], t25_spread: [0,.293,.166], t25_nozzle: [.765,.45,.775] },
     // 옵션 표시를 놓을 쪽 (사진용 좌표 대신)
@@ -45,7 +45,7 @@ const SET = {
   },
   // 산업용: 분무 없음(rear·front 생략) · 바닥 보조 조명
   m400: {
-    glb: 'model/m400.glb', word: 'M400', span: 1.22, mid: .235, fly: .46, spinR: .3175, scenes: [['survey','지형 측량'],['solar','태양광 점검'],['plant','발전소 점검'],['rescue','구조자 수색'],['fire','산불 투입']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
+    glb: 'model/m400.glb', word: 'M400', span: 1.22, mid: .235, fly: .46, spinR: .3175, prop: {wb:1070, R:317.5, cone:[0,0]}, scenes: [['survey','지형 측량'],['solar','태양광 점검'],['plant','발전소 점검'],['rescue','구조자 수색'],['fire','산불 투입']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
     spots: { tb100: [0,.402,-.075], mani3: [0,.452,.089], zpick_400: [.104,.150,.205], m400_prop: [.548,.212,.212] },
     place: { tb100: {x:.72,y:.17,force:'right'}, mani3: {x:.30,y:.20,force:'left'}, zpick_400: {x:.24,y:.58,force:'left'}, m400_prop: {x:.95,y:.62,force:'right'}, drtk3r: {x:.94,y:.74,force:'right'}, bs100: {x:.94,y:.86,force:'right'} },
     // 젠뮤즈: at = 앞쪽 아래 연결 자리, [모델 파일, 옵션 id, 이름]
@@ -54,7 +54,7 @@ const SET = {
     dim: {x:.494, z0:.374, z1:-.373, h:.476}, dimF: {x:.24, z0:.198, z1:-.264, h:.476}
   },
   m4t: {
-    glb: 'model/m4t.glb', word: 'M4T', span: 1.22, vs: 2, /* 화면에 보이는 크기를 1/vs 로(M400 보다 작아 보이게) */ mid: .19, fly: .46, spinR: .3425, scenes: [['solar','태양광 점검'],['plant','발전소 점검'],['rescue','구조자 수색'],['fire','산불 투입']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
+    glb: 'model/m4t.glb', word: 'M4T', span: 1.22, vs: 2, /* 화면에 보이는 크기를 1/vs 로(M400 보다 작아 보이게) */ mid: .19, fly: .46, spinR: .3425, prop: {wb:438.8, R:137.2, cone:[2.6,1.2]}, scenes: [['solar','태양광 점검'],['plant','발전소 점검'],['rescue','구조자 수색'],['fire','산불 투입']], near: .30, wz: .82, warm: [0xffe9d2,0xffe6cc], line: 0x4da3ff, lampName: '보조 조명',
     lift: M4LIFT, nav: /^표시등.초록.*팔.접이축/,
     spots: { m4bat_t: [0,.20,-.33], al1_t: [.165,.365,.225], as1_t: [0,.44,.20] },
     place: { m4bat_t: {x:.72,y:.20,force:'right'}, al1_t: {x:.24,y:.50,force:'left'}, as1_t: {x:.30,y:.18,force:'left'}, drtk3_t: {x:.94,y:.62,force:'right'}, drtk3tri_t: {x:.94,y:.74,force:'right'}, rcp2_t: {x:.94,y:.86,force:'right'} },
@@ -73,7 +73,7 @@ const SET = {
       list:[['h30',null,'M4E','기본 카메라'],['p1',null,'M4E','측량 촬영'],['s1','al1_e','AL1','스포트라이트','al1'],['v1','as1_e','AS1','스피커','as1']]}}; }
 
 // Matrice 5T: 4T 와 같은 화면 크기로 맞춘 모델(실제 폭 507mm). 장비는 AL2 조명, AS2 스피커. 4T 와 달리 둘 다 기체 아래에 달림(belly)
-{ const A=SET.m4t, P=A.place; SET.m5t={...A, glb:'model/m5t.glb', word:'M5T',
+{ const A=SET.m4t, P=A.place; SET.m5t={...A, prop:{wb:572,R:180.3,cone:[2.8,1.5]}, glb:'model/m5t.glb', word:'M5T',
     spots:{ m5_bat:[.03,.24,-.15], al2:[.139,.083,.09], as2:[0,.099,.205], m5_prop:[-.60,.225,.18] },
     place:{ m5_bat:P.m4bat_t, al2:P.al1_t, as2:P.as1_t, m5_prop:{x:.08,y:.34,force:'left'}, m5_hub:{x:.94,y:.50,force:'right'}, drtk3_5t:P.drtk3_t, drtk3tri_5t:P.drtk3tri_t, m5_ice:P.rcp2_t },
     pay:{...A.pay, name:'M5T', cam:{h30t:['Matrice 5T 기본 카메라','광각·중망원·망원(최대 176배 하이브리드 줌)과 고해상도 열화상, 레이저 거리측정이 한 몸에 들어 있습니다.']}, btn:{h30t:'M5T 줌·열화상',s1:'AL2 조명 비추기',v1:'AS2 안내 방송'}, belly:true, at:[null,[0,.119,-.014],[0,.133,.156]], dot:[null,[.084,.14,-.01],[.084,.15,.12]], up:0, ray:[.139,0,.055],
@@ -334,9 +334,18 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
     g.save(); g.translate(sx(P.x),sy(P.z)); g.rotate(-P.yaw); g.fillStyle='#ff3427'; g.strokeStyle='#fff'; g.lineWidth=1.2; g.beginPath(); g.moveTo(0,-8); g.lineTo(6,6); g.lineTo(0,2.6); g.lineTo(-6,6); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
   // 암대 접기 자세: k 0 = 펼침, 1 = 접힘. 공식 순서대로 앞 암 → 뒤 암
+  // 프로펠러를 공식 사양에 맞춤(2026-12-29): prop = {wb 대각 축간 거리mm, R 날개 반지름mm, fb 앞뒤 축간 거리mm, cone 돌 때 끝이 살짝 들리는 각도(앞,뒤)}. 이웃 날개나 몸체에 닿지 않게 함. 검사: 제작코드 prop/
+  tune() { const C=this.C.prop; if(!C||!this.hubs.length) return; const D=this.D, Y=new T.Vector3(0,1,0), M=new T.Matrix4(), at=o=>o.getWorldPosition(new T.Vector3()).applyMatrix4(M); D.updateWorldMatrix(true,true); M.copy(D.matrixWorld).invert();
+    const P=this.hubs.map(h=>at(h.o)); let d=0; for(const a of P) for(const b of P) d=Math.max(d,Math.hypot(a.x-b.x,a.z-b.z)); const K=d/C.wb, R=C.R*K;
+    if(C.fb){ const now=Math.abs(P[this.hubs.findIndex(h=>h.front)].z-P[this.hubs.findIndex(h=>!h.front)].z), dz=C.fb*K-now; for(const a of this.arms){ const c=at(a.o), i=this.hubs.findIndex(h=>{ let o=h.o; while(o&&o!==a.o) o=o.parent; return o; }); if(i<0) continue; const x=P[i].x-c.x, z=P[i].z-c.z, r=Math.hypot(x,z), t=z+(a.f?dz*(1-C.sh):-dz*C.sh), g=Math.sign(x)*Math.acos(Math.max(-1,Math.min(1,t/r))), g0=Math.atan2(x,z); a.b=g-g0; a.o.quaternion.setFromAxisAngle(Y,a.b); const ex=a.f?0:(C.ext||0)*K; a.p0=a.o.position.clone(); a.e=new T.Vector3(Math.sin(g),0,Math.cos(g)).multiplyScalar(ex); a.o.position.add(a.e);
+        const L=[...(this.C[a.f?'front':'rear']||[]),...(a.f?Object.keys(this.C.spots).filter(k=>/nozzle/.test(k)).map(k=>this.C.spots[k]):[])]; L.forEach(q=>{ if(Math.sign(q[0])!==Math.sign(x)) return; const o=q.o0=q.o0||[...q], u=o[0]-c.x, w=o[2]-c.z, s=Math.sin(a.b), k=Math.cos(a.b); q[0]=c.x+u*k+w*s+a.e.x; q[2]=c.z-u*s+w*k+a.e.z; }); }
+      for(const [k,L] of [['r',this.C.rear],['f',this.C.front]]) L?.forEach((q,i)=>this.sprays[k][i]?.position.set(...q)); D.updateWorldMatrix(true,true); }
+    const v=new T.Vector3(), I=new T.Matrix4(), N=new T.Matrix4(); for(const h of this.hubs){ I.copy(h.o.matrixWorld).invert(); for(const b of h.b){ const p=b.o.position, k=new T.Vector3().setFromMatrixScale(h.o.matrixWorld).x; let far=0; const tip=new T.Vector3(); b.o.updateWorldMatrix(true,true); N.copy(b.o.matrixWorld).invert(); const pts=[]; b.o.traverse(o=>{ const g=o.isMesh&&/^날개/.test(o.material.name)&&o.geometry.attributes.position; if(!g) return; const m=N.clone().multiply(o.matrixWorld); for(let i=0;i<g.count;i++){ v.fromBufferAttribute(g,i).applyMatrix4(m); const l=Math.hypot(v.x,v.z); if(l>far){ far=l; tip.copy(v); } if(i%2===0) pts.push(v.x,v.z); } });
+        const ca=Math.cos(b.a), sa=Math.sin(b.a), sx=b.o.scale.x, rad=s=>{ let m=0; for(let i=0;i<pts.length;i+=2){ const x=pts[i]*sx*s, z=pts[i+1]*sx*s; m=Math.max(m,Math.hypot(p.x+x*ca+z*sa,p.z-x*sa+z*ca)); } return m; }; let s=1; for(let i=0;i<4;i++) s*=R/k/rad(s); b.o.scale.multiplyScalar(s);
+        const e=(h.front?C.cone[0]:C.cone[1])*Math.PI/180; if(e) b.c=new T.Quaternion().setFromAxisAngle(new T.Vector3(tip.x,0,tip.z).normalize().cross(Y),e); } } }
   pose(k) { const sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*x*(x*(x*6-15)+10); }, R=this.C.lift===M4LIFT, F=R?sm((k-.38)/.62):sm(k/.58), B=R?sm(k/.62):sm((k-.40)/.60), FP=R?sm((k-.22)/.46):F, BP=R?sm(k/.40):B, Y=this._Y||(this._Y=new T.Vector3(0,1,0)), q=this._q||(this._q=new T.Quaternion()), W=d=>Math.atan2(Math.sin(d),Math.cos(d));
-    for(const a of this.arms) a.o.quaternion.setFromAxisAngle(a.n,a.a*(a.f?F:B));
-    for(const h of this.hubs){ const e=h.front?FP:BP; if(h.r0===undefined) h.r0=h.g; h.g=h.r0+W(h.f-h.r0)*e; h.o.quaternion.copy(h.q0).multiply(q.setFromAxisAngle(Y,h.g)); for(const b of h.b){ b.o.quaternion.setFromAxisAngle(Y,W(b.f)*e).multiply(q.setFromAxisAngle(b.x,b.d*e)); b.o.position.y=b.y+b.up*e; } } }
+    for(const a of this.arms){ const f=a.f?F:B; a.o.quaternion.setFromAxisAngle(a.n,a.a*f); if(a.b){ a.o.quaternion.premultiply(q.setFromAxisAngle(Y,a.b*(1-f))); a.o.position.copy(a.p0).addScaledVector(a.e,1-f); } }
+    for(const h of this.hubs){ const e=h.front?FP:BP; if(h.r0===undefined) h.r0=h.g; h.g=h.r0+W(h.f-h.r0)*e; h.o.quaternion.copy(h.q0).multiply(q.setFromAxisAngle(Y,h.g)); for(const b of h.b){ b.o.quaternion.setFromAxisAngle(Y,W(b.f)*e).multiply(q.setFromAxisAngle(b.x,b.d*e)); if(b.c&&e<1) b.o.quaternion.multiply(q.identity().slerp(b.c,1-e)); b.o.position.y=b.y+b.up*e; } } }
   // 카메라가 붙어 있는 기체(Matrice 4): 위에 다는 장비를 버튼으로 달고 뗌
   accUI() { const P=this.C.pay, g=this.gb=document.createElement('div'); g.className='m3c m3gb'; g.setAttribute('role','group'); g.setAttribute('aria-label','기체 위에 다는 장비'); g.innerHTML=P.list.map((q,i)=>i<P.fix?'':`<button data-n="${i}"></button>`).join(''); this.L.el.appendChild(g);
     this.pm=document.createElement('div'); g.addEventListener('pointerdown',v=>v.stopPropagation()); g.addEventListener('click',v=>{ const b=v.target.closest('button'); if(b){ const n=+b.dataset.n; this.mount(this.ps[n]>=0?-1:n,n); } }); }
@@ -421,6 +430,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
           this.hubs.push({o,s,q0:o.quaternion.clone(),g:0,f:o.userData['접힘회전']||0,front:/^앞/.test(o.name),b:o.children.filter(c=>/^날개.펼침축/.test(c.name)).map(c=>({o:c,a:c.userData['펼침각']||0,f:c.userData['접힘각']||0,x:new T.Vector3(-Math.sin(c.userData['축각']||0),0,-Math.cos(c.userData['축각']||0)),d:c.userData['처짐']||0,up:c.userData['들림']||0,y:c.position.y}))}); }
         if(/^확장.노즐/.test(o.name)&&!o.isMesh) this.exts.push(o); if(!o.isMesh&&/^[앞뒤].*팔.접이축$/.test(o.name)) { const n=o.userData['접힘축']||[0,0,1]; this.arms.push({o,a:o.userData['접힘각'],n:new T.Vector3(n[0],n[2],-n[1]),f:/^앞/.test(o.name)}); }
       });
+      this.tune();
       if(this.C.pay?.fix){ let a; g.scene.traverse(o=>{ if(/^틸트축/.test(o.name)&&!o.isMesh) a=o; }); if(a){ const G=new T.Group(); this.D.add(G); this.virt(G,a,1.7); for(let i=0;i<this.C.pay.fix;i++) this.payG[i]=G; } } this.bar.remove(); if(this.cur.fd){ this.pose(this.cur.fd); if(this.dimG) this.dimSet(1); } this.ready=true; this.frame(); this.box.classList.add('on'); this.ctl.classList.add('on'); this.pick.classList.add('on'); this.next=.6; this.t=0; if(this.C.pay){ this.spotAt(); this.sync(); this.gb.classList.add('on'); import('./pay.js'+VER).then(m=>{ this.role=new m.Roles(this,LITE); }).catch(e=>console.error(e)); }
       if(TEST) (window.__m=window.__m||{})[this.L.id]=this; document.dispatchEvent(new Event('m3d:ready')); this.ahead();
     } catch(e) { console.error(e); fallback(this.L); }
@@ -483,7 +493,7 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
       this.smoke.vz.value.set(0,m*(W.K.back||1.5)); this.smoke.wy.value=P?P.wy:0; if(!LITE||this.fr%4===0) W.light.shadow.needsUpdate=true; } else { this.D.rotation.z=this.D.rotation.y=0; this.D.position.x=this.D.position.z=0; this.smoke.wy.value=0; }
     { const mv=c.spin>.002||c.fly>.002||Math.abs(c.open-op)>.001||this.xv!==ev||c.fd!==this.fd0; this.xv=ev; this.fd0=c.fd; this.fr=(this.fr||0)+1;   // 그림자는 기체가 움직일 때만 다시 그림
       if(this.fr<4||(mv&&(!LITE||this.fr%3===0))||(this.mv&&!mv)) this.key.shadow.needsUpdate=true; this.mv=mv; }
-    if(c.fd===0) for(const h of this.hubs){ h.g+=h.s*c.spin*34*dt; h.o.quaternion.copy(h.q0).multiply(Q1.setFromAxisAngle(Y1,h.g)); for(const b of h.b) b.o.rotation.y=b.a*c.open; }
+    if(c.fd===0) for(const h of this.hubs){ h.g+=h.s*c.spin*34*dt; h.o.quaternion.copy(h.q0).multiply(Q1.setFromAxisAngle(Y1,h.g)); for(const b of h.b){ b.o.quaternion.setFromAxisAngle(Y1,b.a*c.open); if(b.c) b.o.quaternion.multiply(b.c); } }
     for(const m of this.lampM) m.emissiveIntensity=m.userData.k*c.lamp+.05; for(const l of this.spots) l.intensity=c.lamp*(C.beam?.8+5*c.fly:8); for(const b of this.beams) b.uniforms.k.value=c.lamp*(C.beam?C.beam.k*c.fly*(W?.35:1):W?.012:.05+.09*c.fly);
     this.smoke.t.value=t; if(C.pay){ this.gimbal(t,dt); this.role?.step(dt,t); }
     for(const [k,want] of [['r',spray&&c.fly>.85&&(!W?.RT||!s.fly||W.P.run)],['f',s.s4&&c.fly>.85&&(!W?.RT||!s.fly||W.P.run)]]){ const e=this.em[k];
