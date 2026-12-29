@@ -16,8 +16,9 @@ const REC = { survey:['l3','p1'], solar:['h30t'], plant:['h30t','l3'], rescue:['
 // Matrice 4·5 접기: 설명서의 펴는 순서(앞 → 뒤)를 거꾸로, 뒤 암이 먼저 아래로 들어가고 앞 암이 그 바깥을 덮음. 뒤 암이 도는 동안 기체를 들어 올림 (k 0 = 펼침, 1 = 접힘)
 const M4LIFT = k => .30*Math.sin(Math.PI*Math.max(0,Math.min(1,k/.6)))**2;
 const SET = {
+  // vs = T70P 와 같은 거리에서 보게 하는 값. 뒤에 곱한 수는 모델 축간 거리가 공식 수치보다 큰 만큼(T25P 2,046/1,970, T25 2,063/1,925, T70P 2,428/2,440) 더 물러나 화면 크기 비율을 공식 수치에 맞춤
   t25p: {
-    glb: 'model/t25p.glb', word: 'T25P', span: 1.97, vs: 2.65/1.97, mid: .43, fly: .54, spinR: .633, prop: {wb:1970, R:635, fb:1368, sh:.25, cone:[1.5,3.6]},
+    glb: 'model/t25p.glb', word: 'T25P', span: 1.97, vs: 2.65/1.97*1.043, mid: .43, fly: .54, spinR: .633, prop: {wb:1970, R:635, fb:1368, sh:.25, cone:[1.5,3.6]},
     spots: { t25p_bat: [0,.735,-.02], t25p_spread: [0,.36,.27], t25p_nozzle: [.775,.45,.785] },
     place: { t25p_nozzle: {x:.95,y:.66,force:'right'}, t25p_spread: {x:.30,y:.52,force:'left'}, t25p_bat: {x:.77,y:.26,force:'right'}, t25p_c8000: {x:.02,y:.86,force:'left'} },
     rear: [[.728,.247,-.504],[-.728,.247,-.504]], front: [[.741,.257,.760],[-.741,.257,.760]],
@@ -34,7 +35,7 @@ const SET = {
     dim: {x:1.043, z0:.908, z1:-.894, h:.81}, dimF: {x:.405, z0:.648, z1:-.583, h:.855}
   },
   t25: {
-    glb: 'model/t25.glb', word: 'T25', span: 1.93, vs: 2.65/1.93, mid: .42, fly: .52, spinR: .633, prop: {wb:1925, R:635, fb:1315, sh:.1, ext:20, cone:[1.5,3]},
+    glb: 'model/t25.glb', word: 'T25', span: 1.93, vs: 2.65/1.93*1.077, mid: .42, fly: .52, spinR: .633, prop: {wb:1925, R:635, fb:1315, sh:.1, ext:20, cone:[1.5,3]},
     // 옵션 표시가 붙는 자리 (x, y, z)
     spots: { t25_bat: [0,.718,-.02], t25_spread: [0,.293,.166], t25_nozzle: [.765,.45,.775] },
     // 옵션 표시를 놓을 쪽 (사진용 좌표 대신)
@@ -109,7 +110,7 @@ css.textContent = `
 @media (max-width:640px){.dl{font-size:11px}.m3c{gap:5px;flex-wrap:nowrap}.m3c button{height:40px;padding:0 clamp(7px,2.5vw,14px);font-size:clamp(11.5px,3.1vw,13.5px)}body.m3cur #screen{top:58px}}
 body .m3s{position:absolute;z-index:7;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(12,12,14,.66);opacity:0;transition:opacity .6s;width:max-content}.m3s.on{opacity:1}
 .m3s button{height:30px;padding:0 14px;border:0;border-radius:999px;background:none;color:#cfcfd2;font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s}.m3s button:hover{color:#fff}.m3s button[aria-pressed=true]{background:#ece9e0;color:#141414}.m3s button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-svg.dim .sz,svg.dim .sz .v{transition:fill .4s}.layer.is3d:not(.folded) svg.dim .so,.layer.is3d:not(.folded) svg.dim .so .v,.layer.is3d.folded svg.dim .sf,.layer.is3d.folded svg.dim .sf .v{fill:#f0cc4e}
+svg.dim .sz,svg.dim .sz .v{transition:fill .4s}.layer.onmap svg.dim text,.layer.onmap svg.dim text .v,.layer.onmap svg.dim text .u{fill:#fff;stroke:rgba(8,10,8,.62);stroke-width:3.5px}.layer.onmap svg.dim{filter:drop-shadow(0 0 5px rgba(0,0,0,.75))}.layer.onmap svg.dim text.k .v{font-weight:700}.layer.onmap svg.dim text.n{fill:#ececec}@media (min-width:641px){.layer.onmap svg.dim text.k{font-size:14px;font-weight:500}.layer.onmap svg.dim text.n{font-size:12.5px;font-weight:500}}.layer.is3d:not(.folded) svg.dim .so,.layer.is3d:not(.folded) svg.dim .so .v,.layer.is3d.folded svg.dim .sf,.layer.is3d.folded svg.dim .sf .v{fill:#f0cc4e}
 body .m3m{position:absolute;z-index:6;left:37px;top:350px;width:168px;padding:8px 8px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(12,14,12,.62);opacity:0;transition:opacity .6s;pointer-events:none}.m3m.on{opacity:1}.m3m canvas{display:block;width:100%;height:138px}body .m3m.ag{width:150px}.m3m.ag canvas{height:212px}.m3m span{display:block;margin-top:6px;text-align:center;font-size:11px;line-height:1;color:#d9d9d4}
 .m3v,.m3g{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s}.m3v{background:#050506}.m3v.on{opacity:1}
 .m3v div{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:16px;color:#e9e7e0;font-size:15px;font-weight:600;letter-spacing:-.01em;opacity:0;transition:opacity .25s;white-space:nowrap}.m3v.on div{opacity:1}
@@ -411,7 +412,7 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
   zoom() { const f=this.C.near&&!this.W?1-this.C.near*this.ez(this.cur.fd||0):1; return f*(1+.16*this.cur.fly)*(this.W?this.W.K.zoom/1.16*(this.C.wz||1):1); }
   set(k,v) { const s=this.st; s[k]=v?1:0;
     if(k==='s4'&&v) s.s2=0; if(k==='s2'&&v) s.s4=0; if((k==='s2'||k==='s4')&&v) s.fly=1; if(k==='fly'&&!v) s.s2=s.s4=0; if(k==='fold'&&v) s.fly=s.s2=s.s4=0; else if(v&&(k==='fly'||k==='s2'||k==='s4')) s.fold=0; const P=this.C.pay; if(k==='fold'&&v&&P?.belly) for(let n=P.fix;n<this.ps.length;n++) if(this.ps[n]>=0) this.mount(-1,n,true); /* 밑에 단 장비는 접으면 암대와 부딪히므로 떼고 접음 */ this.sync(); }
-  sync() { for(const b of this.pick?.children||[]) b.setAttribute('aria-pressed',b.dataset.s===SCN); const f=this.ctl.children[1]; if(f) f.textContent=SCN==='field'||SCN==='solar'||SCN==='survey'||SCN==='plant'||SCN==='rescue'?'자동 비행':SCN==='mount'?'비탈 비행':'비행'; const fb=this.ctl.children[0]; if(fb) fb.style.display=SCN==='studio'?'':'none'; if(f) f.style.display=SCN==='fire'?'none':'';   // 산불 감시는 제자리 비행이라 비행 버튼이 필요 없음
+  sync() { this.L.el.classList.toggle('onmap',SCN!=='studio'); for(const b of this.pick?.children||[]) b.setAttribute('aria-pressed',b.dataset.s===SCN); const f=this.ctl.children[1]; if(f) f.textContent=SCN==='field'||SCN==='solar'||SCN==='survey'||SCN==='plant'||SCN==='rescue'?'자동 비행':SCN==='mount'?'비탈 비행':'비행'; const fb=this.ctl.children[0]; if(fb) fb.style.display=SCN==='studio'?'':'none'; if(f) f.style.display=SCN==='fire'?'none':'';   // 산불 감시는 제자리 비행이라 비행 버튼이 필요 없음
    
     if(this.gb&&this.C.pay.fix) for(const b of this.gb.children){ const n=+b.dataset.n, q=this.C.pay.list[n], on=this.ps[n]>=0; b.innerHTML=`${q[3]} <strong>${q[2]}</strong> ${on?'떼기':'달기'}<em>추천</em>`; b.classList.toggle('has',on); b.classList.toggle('rec',!on&&(REC[SCN]||[]).includes(q[0])); } else if(this.gb){ const L=this.C.pay.list, free=(REC[SCN]||[]).filter(k=>!this.ps.some(i=>L[i]?.[0]===k)).map(k=>L.find(q=>q[0]===k)?.[2]); for(const b of this.gb.children){ const n=+b.dataset.n, q=this.C.pay.list[this.ps[n]]; const r=q?null:free.shift(); b.innerHTML=`짐벌 ${'LR'[n]} <strong>${q?q[2]:'없음'}</strong>${r?`<em>추천 ${r}</em>`:''} ▾`; b.classList.toggle('has',!!q); b.classList.toggle('rec',!!r); } }
     for(const b of this.ctl.children) b.setAttribute('aria-pressed',b.dataset.k==='auto'?AUTO:b.dataset.k==='fold'?!this.st.fold:!!this.st[b.dataset.k]); this.role?.sync(); }

@@ -555,10 +555,10 @@ function drawDim(L,W,H,ph){
   h+=`<text x="${(bx0+bx1)/2}" y="${wy+fs+7}" text-anchor="middle" style="font-size:${fs}px">${lab('가로',d.w)}</text>`;
   h+=`<text x="${hx+6}" y="${wy+fs+7}" text-anchor="end" style="font-size:${fs}px">${lab('세로',d.l)}</text>`;
   h+=`<text x="${hx+6}" y="${by0-t-7}" text-anchor="end" style="font-size:${fs}px">${lab('높이',d.h)}</text>`;
-  const ky=wy+fs*2+16, cxm=(bx0+bx1)/2, kvl=ph?[d.kv.slice(0,2),d.kv.slice(2)].filter(r=>r.length):[d.kv];
-  kvl.forEach((row,ri)=>{ h+=`<text class="k" x="${cxm}" y="${ky+ri*15}" text-anchor="middle"${ph?' style="font-size:10.5px"':''}>${row.map(([k,v])=>`${k} <tspan class="v">${v}</tspan>`).join('<tspan class="u">  ·  </tspan>')}</text>`; });
-  let nyy=ky+(kvl.length-1)*15+16; const f=d.fold, sz=(k,c,q)=>`<tspan class="sz ${c}">${k} <tspan class="v">${fmm(q.l)}×${fmm(q.w)}×${fmm(q.h)}mm</tspan></tspan>`;
-  if(f){ const rows=ph?[sz('편 크기','so',d),sz('접은 크기','sf',f)]:[sz('편 크기','so',d)+'<tspan class="u">  ·  </tspan>'+sz('접은 크기','sf',f)]; for(const r of rows){ h+=`<text class="k" x="${cxm}" y="${nyy}" text-anchor="middle"${ph?' style="font-size:10.5px"':''}>${r}</text>`; nyy+=15; } }
+  const ls=ph?15:18, ky=wy+fs*2+16, cxm=(bx0+bx1)/2, kvl=ph?[d.kv.slice(0,2),d.kv.slice(2)].filter(r=>r.length):[d.kv];
+  kvl.forEach((row,ri)=>{ h+=`<text class="k" x="${cxm}" y="${ky+ri*ls}" text-anchor="middle"${ph?' style="font-size:10.5px"':''}>${row.map(([k,v])=>`${k} <tspan class="v">${v}</tspan>`).join('<tspan class="u">  ·  </tspan>')}</text>`; });
+  let nyy=ky+(kvl.length-1)*ls+16; const f=d.fold, sz=(k,c,q)=>`<tspan class="sz ${c}">${k} <tspan class="v">${fmm(q.l)}×${fmm(q.w)}×${fmm(q.h)}mm</tspan></tspan>`;
+  if(f){ const rows=ph?[sz('편 크기','so',d),sz('접은 크기','sf',f)]:[sz('편 크기','so',d)+'<tspan class="u">  ·  </tspan>'+sz('접은 크기','sf',f)]; for(const r of rows){ h+=`<text class="k" x="${cxm}" y="${nyy}" text-anchor="middle"${ph?' style="font-size:10.5px"':''}>${r}</text>`; nyy+=ls; } }
   const nt=f?(ph||innerWidth<1320?'세로×가로×높이 · 프로펠러 접힘 기준':`세로×가로×높이 · 프로펠러 접힘 기준 (암과 프로펠러를 다 펴면 ${d.full}) · DJI 공식 사양`):'치수 기준 : '+(ph?d.note.replace(/\s*\(.*\)\s*/,''):d.note+' · DJI 공식 사양');
   h+=`<text class="n" x="${cxm}" y="${nyy}" text-anchor="middle"${ph?' style="font-size:9.5px"':''}>${nt}</text>`;
   if(!sv){ sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('class','dim'); L.figIn.insertBefore(sv,L.figIn.querySelector('.hit')); }
@@ -1122,7 +1122,7 @@ else{
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="m3d.js?v=2026122880"></script>
+<script type="module" src="m3d.js?v=2026122881"></script>
 <script src="ver.js"></script>
 </body>
 </html>

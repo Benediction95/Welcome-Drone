@@ -5,6 +5,7 @@
 import * as T from 'three';
 
 // fov = 이 배경에서 쓰는 렌즈 각도(기체·땅·사진이 모두 같은 렌즈라 돌려도 서로 어긋나지 않음, 클수록 배경이 작고 덜 흔들림), rot = 자동 회전 빠르기, back = 제 속도로 날 때 물줄기가 바닥에서 뒤로 처지는 거리(m), top0 = 위에서 내려다볼 수 있는 한계 각도(나무가 납작한 사진이라 바로 위에서 보면 바닥이 드러남), smoke = 분무 [내려가는 거리, 깔리는 높이, 머무는 시간, 퍼지는 정도]. 산은 비산으로 보이지 않게 -1(퍼지지 않고 나무 속으로 스며듦)을 지킬 것
+const WELD=false;      // 용접 불꽃: 용접공 모델이 들어가기 전까지 꺼 둠 (사람 없이 불꽃만 튀어 사고처럼 보임)
 const KIND = {   // u0 = 사진에서 정면(-z)에 놓을 가로 위치(0~1), sun = 사진 속 해의 [가로 위치, 높이 각도]
   field: { img:'p_far', env0:'p_field_e', far:1, top:42, bot:-24, grass:'p_grass', tile:4.4, fov:50, rot:.4, u0:.55, sun:[.60,43], sunC:[4.9,4.6,4.1], hemi:[[.55,.72,1.0],[.30,.33,.16],1.1],
     alt:2.15, speed:3.0, tv:.30, XL:[-17.1,-13.3,-9.5,-5.7,-1.9,1.9,5.7,9.5,13.3,17.1], Zl:30, back:1.35, slope:0, pitch:.085, az:.78, pol:1.475, zoom:1.30, env:1.25, lt:[.98,1.0,.98] },
@@ -345,7 +346,7 @@ ${K.plant?`{vec2 m=q-vec2(0.,30.);float cl=coast(m),nt=natr(m),bw=bwd(m);
       LOD=lod([...TR.tr,...(TR.mt||[])],[await trees(TR.tr,0,1),LITE?null:await trees(TR.tr,1,1)]); await wild(); PN3=pins();
     } else { const m=new T.Mesh(G,gm(1)); m.frustumCulled=false; m.renderOrder=-8; g.add(m); await trees(TR.tr); }
   }
-  const noiz=()=>{ const n=256, D=new Uint8Array(n*n*4); let h=7; for(let i=0;i<n*n*4;i++){ h=(h*48271)%2147483647; D[i]=h/8421505|0; } const t=new T.DataTexture(D,n,n); t.wrapS=t.wrapT=T.RepeatWrapping; t.magFilter=T.LinearFilter; t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; t.needsUpdate=true; return t; };
+  function noiz(){ const n=256, D=new Uint8Array(n*n*4); let h=7; for(let i=0;i<n*n*4;i++){ h=(h*48271)%2147483647; D[i]=h/8421505|0; } const t=new T.DataTexture(D,n,n); t.wrapS=t.wrapT=T.RepeatWrapping; t.magFilter=T.LinearFilter; t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; t.needsUpdate=true; return t; };
   if(K.plant) {
     // 사진 질감(폴리헤이븐): 콘크리트 거푸집, 얼룩진 콘크리트, 아스팔트, 자갈, 녹, 칠한 철판 을 세로로 이어 붙인 그림 한 장을 층으로 나눠 씀. 값은 평균 밝기로 나눈 비율(가운데 = 1)
     U.tM={value:await layers('p_mat')}; U.tN={value:await layers('p_nrm')}; U.uTt=U.uT;
@@ -425,7 +426,7 @@ void main(){float r=length(p),h=(y-16.)/20.,a=uT*.05*(1.-.5*r)+y*1.7;vec2 q=mat2
  float A=smoothstep(.20,.62,n+.16-.10*h)*smoothstep(1.,.80,r+.10*(n-.5))*mix(.94,.60,h);if(uFx.x>.5){gl_FragColor=vec4(vec3(.60+.10*n),A);return;}
  vec3 c=mix(vec3(.26,.29,.33),vec3(.86,.87,.86),clamp((.30+.62*h)*(.55+.75*n)+(n-n2)*2.2,0.,1.));gl_FragColor=vec4(unt(nite(c,w)),A);}`.replace(/}$/,'')+OUT+'}' })); m.frustumCulled=false; m.renderOrder=1.5; g.add(m); }
     // 용접 불꽃: 배관 위 작업대와 부두에서 가끔씩 튐. 불꽃 하나하나가 포물선으로 떨어지며 식고, 가운데는 푸르스름하게 번쩍임
-    { const n=LITE?26:54, E=[[-16.6,9.7,28.8],[24,1.1,51.5]], o=[], q=[]; let z=91; const Rn=()=>(z=(z*16807)%2147483647)/2147483647; E.forEach((e,j)=>{ for(let i=0;i<n;i++){ o.push(...e,j); q.push(Rn(),Rn(),Rn(),i<2?1:0); } }); const G=new T.InstancedBufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3)); G.setIndex([0,1,2,1,3,2]); G.setAttribute('o',new T.InstancedBufferAttribute(new Float32Array(o),4)); G.setAttribute('r',new T.InstancedBufferAttribute(new Float32Array(q),4)); G.instanceCount=o.length/4;
+    if(WELD) { const n=LITE?26:54, E=[[-16.6,9.7,28.8],[24,1.1,51.5]], o=[], q=[]; let z=91; const Rn=()=>(z=(z*16807)%2147483647)/2147483647; E.forEach((e,j)=>{ for(let i=0;i<n;i++){ o.push(...e,j); q.push(Rn(),Rn(),Rn(),i<2?1:0); } }); const G=new T.InstancedBufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3)); G.setIndex([0,1,2,1,3,2]); G.setAttribute('o',new T.InstancedBufferAttribute(new Float32Array(o),4)); G.setAttribute('r',new T.InstancedBufferAttribute(new Float32Array(q),4)); G.instanceCount=o.length/4;
       const m=new T.Mesh(G,new T.ShaderMaterial({ transparent:true, depthWrite:false, blending:T.AdditiveBlending, side:2, uniforms:U, vertexShader:`attribute vec4 o,r;uniform float uX,uD,uG,uT;varying vec2 u;varying float h,k;void main(){float t0=uT+o.w*3.7,on=step(.30,fract(t0*.17))*step(.22,fract(t0*.83+.1*sin(t0*2.1)));u=position.xy;vec3 b=o.xyz+vec3(-uX,uG,30.-uD);vec4 e;
  if(r.w>.5){k=on*(.55+.45*sin(uT*61.+o.w)*sin(uT*37.))*(r.x>.5?1.:.8);h=-1.;e=viewMatrix*vec4(b,1.);float d=-e.z;e.xy+=u*max(.55,d*.006)*(r.w>.5&&r.y>.5?1.:1.6);e.z+=.4;}
  else{float L=.45+.75*r.x,g=uT/L+r.y*7.,t=fract(g)*L,sd=floor(g)*1.37+r.z*40.,a=fract(sin(sd)*437.5)*6.2832,sp=1.6+3.6*fract(sin(sd*1.7)*91.3),up=.6+3.0*fract(sin(sd*2.3)*57.1);vec3 V=vec3(cos(a)*sp,up,sin(a)*sp);vec3 p=b+V*t-vec3(0.,4.9*t*t,0.),q=p-(V-vec3(0.,9.8*t,0.))*.045;h=t/L;k=on*(1.-h*h);e=viewMatrix*vec4(p,1.);vec4 f=viewMatrix*vec4(q,1.);vec2 d=normalize(e.xy/e.z-f.xy/f.z+1e-5);float W=max(.016,-e.z*.0011);e=mix(e,f,position.y*.5+.5);e.xy+=vec2(-d.y,d.x)*position.x*W;}
