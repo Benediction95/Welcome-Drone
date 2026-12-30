@@ -76,5 +76,5 @@ export class Input {
     if (this.touch) for (const x of AX) v[x] += curve(this.touch[x] || 0);
     for (const x of AX) v[x] = Math.max(-1, Math.min(1, v[x])); return v;
   }
-  get name() { return this.rc ? 'DJI ' + (/plus ?2|tkpl/i.test(this.rc.model) ? 'RC Plus 2' : /plus|rm700/i.test(this.rc.model) ? 'RC Plus' : this.rc.model || '조종기') : this.pad ? this.pad.name : ''; }
+  get name() { return this.rc ? 'DJI ' + (/plus ?2|tkpl/i.test(this.rc.model) ? 'RC Plus 2' : /rm700b|agras/i.test(this.rc.model) ? 'AGRAS 조종기' : /plus|rm700/i.test(this.rc.model) ? 'RC Plus' : this.rc.model || '조종기') : this.pad ? this.pad.name : ''; }
 }
