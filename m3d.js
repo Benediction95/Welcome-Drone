@@ -627,6 +627,7 @@ function loop(ms){ requestAnimationFrame(loop); const t=ms/1000, raw=t-last; las
   for(const id in vs){ const v=vs[id]; if(v.dead||!v.ready||!v.L.el.classList.contains('on')) continue; if(document.querySelector('#index.on,#search.on')) continue; if(v.busyS&&ms-v.vt>520) continue; v.step(dt); v.frame(); v.pace(raw);      // 가림막이 덮인 동안은 그리지 않고 맵 준비에만 씀
     } }
 let gl=false; try{ gl=!!document.createElement('canvas').getContext('webgl2'); }catch(e){}
+if(window.SIM) gl=false;      // 시뮬레이션 센터(sim.js)는 아래 Viewer 만 가져다 씀. 이 페이지용 화면은 열지 않음
 // 화면 품질 고르기: 가벼운 화면 / 고화질 (다음 방문에도 기억)
 let QB=null;
 function qui(){ document.body.classList.toggle('m3lite',LITE&&!PH); if(!QB) return; for(const b of QB.children) b.setAttribute('aria-pressed',(b.dataset.q==='lite')===LITE); }
@@ -643,3 +644,4 @@ else if(gl){ quality();
   pick(cur); layout(); (document.fonts?.ready||Promise.resolve()).then(()=>{ for(const id in vs){ vs[id].w=0; if(!vs[id].dead) vs[id].layout(); } });
   if(!TEST) requestAnimationFrame(loop);
 }
+export { Viewer, SET, LITE, PH, SOFT, QS, saveQ, ease };
