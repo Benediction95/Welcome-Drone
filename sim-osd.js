@@ -35,7 +35,7 @@ function spot([x, z], t) { const d = Math.hypot(x - F.x, z - F.z); let q = pj(x,
 export function drawAR(cv, v, t, near) { V = v; F = V.F; size(cv); cam_(); const P = route(V); if (P) ribbon(P, t); if (near) spot(near, t); if (!V.fpv) return; const m4 = !V.R0.spray; homeMark(m4 ? GD : AG); if (m4 && !gc_()) ball(); }
 // 짐벌 카메라 화면이면 속도·고도 눈금자 대신 아래 내비게이션 정보만 보임(H30 시리즈 설명서 6·8쪽)
 const gc_ = () => !!V.CM && !V.nz, zt = z => z.toFixed(z < 9.95 ? 1 : 0) + 'x';
-export const camName = V => { const K = V.K; return V.nz ? 'FPV' : !V.CM ? `${V.R0.cn || 'FPV'} ${zt(V.gz || 1)}` : K.vc === 'ir' ? `열화상 ${zt(V.giz || 1)}` : K.vc === 'wide' ? '광각' : `줌 ${zt(V.gz || 1)}`; };
+export const camName = V => { const K = V.K; return V.nz ? 'FPV' : !V.CM ? `${V.R0.cn || 'FPV'} ${zt(V.gz || 1)}` : K.vc === 'ir' ? `열화상 ${zt(V.giz || 1)}` : K.vc === 'wide' ? '광각' : K.vc === 'lid' ? '라이다' : V.CM.one ? `${V.R0.cn} 가시광` : `줌 ${zt(V.gz || 1)}`; };
 // 비행 방향 표시(속도 벡터가 가리키는 곳)와 기수 방향
 // 가운데 조준선: 멈춰 있거나 똑바로 앞으로 날면 두 눈금의 한가운데. 동그라미는 기체가 옆이나 위아래로 흐르는 만큼 그쪽으로 움직임(앵글을 돌려도 가운데 기준은 그대로)
 function ball() { const sp = Math.hypot(F.vx, F.vz, F.vy), sn = Math.sin(F.yaw), cs = Math.cos(F.yaw), n = { x:W * .5, y:pd.y }, k = F.land ? 0 : cl((sp - .3) / 1.6, 0, 1) / (sp || 1); ln(GR, 1.6 * u, [n.x - 15 * u, n.y], [n.x + 15 * u, n.y]); ln(GR, 1.6 * u, [n.x, n.y - 7 * u], [n.x, n.y + 7 * u]);

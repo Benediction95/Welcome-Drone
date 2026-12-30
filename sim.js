@@ -10,6 +10,7 @@ import { slice, route, Track } from './sim-path.js?v=2026123007';
 import { makeLesson } from './sim-map.js?v=2026123007';
 import { makePilot } from './sim-pilot.js?v=2026123007';
 import { CamView, CAMS, camState, fovOf, power } from './sim-cam.js?v=2026123007';
+import { Kit } from './sim-pay.js?v=2026123007';
 import { rcArt } from './sim-rc.js?v=2026123007';
 import { gauge } from './sim-gauge.js?v=2026123007';
 import { drawAR, drawOSD, wipe } from './sim-osd.js?v=2026123007';
@@ -57,7 +58,7 @@ class Sim extends Viewer {
   ui() { this.ctl = document.createElement('div'); this.pick = document.createElement('div'); this.oc.enabled = false; this.R0 = CR[this.L.id]; this.cam.fov = 50; this.layout(); this.look = { a:0, p:0, z:1, hold:0, t:9 }; this.gim = { p:0, y:0, z:1 }; this.CM = CAMS[this.R0.cn] || null; this.K = camState(); this.lookUI(); }
   // 지금 화면이 광각보다 몇 배 당겨져 있는지 · 여러 화면을 따로 그려야 하는지
   get pw() { return this.CM && !this.nz ? Math.max(1, power(this.CM, this.K, this.gim)) : this.gim.z; }
-  get multi() { const K = this.K; return !!this.CM && !this.nz && (K.vc === 'ir' || K.dm !== 'one' || !!K.ev); }
+  get multi() { const K = this.K; return !!this.CM && !this.nz && (K.vc === 'ir' || K.vc === 'lid' || K.dm !== 'one' || !!K.ev || Math.abs(this.kit?.ev || 0) > .02 || !!this.kit?.blur); }
   dims() {} sync() {} mpos() {} async ahead() {} async scene() {} gear() {} spotAt() {}
   layout() { const w = this.box.clientWidth || innerWidth, h = this.box.clientHeight || innerHeight; if (w !== this.w || h !== this.h) { this.w = w; this.h = h; this.res(); } this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   lookUI() { const c = this.cv, L = this.look, P = new Map(); let d0 = 0; c.style.cursor = 'grab';
@@ -212,7 +213,7 @@ class Sim extends Viewer {
     const u = this.smoke; u.t.value = t; if (C.rear) { this.mist(F.gh, dt); u.gd.value.set(U.uG.value + (W.rice ? .85 : .40), 0); this.plume(t, F.x, F.z, F.y + D.position.y - Y0, F.yaw);
       const want = this.sprayOn && air && F.gh > .5; for (const k of ['r', 'f']) { const e = this.em[k], w = k === 'r' && want; if (w !== this.emOn[k]) { this.emOn[k] = w; if (w) { e[0] = e[2]; e[1] = e[3]; e[2] = t; e[3] = 1e6; } else e[3] = t; } for (const p of this.sprays[k]) p.visible = t < e[3] + u.ln.value * 1.15; } for (const q of this.exts) q.visible = false; if (this.fog) { if (F.gh < 5) this.fogStep(this.W2, dt, t); else this.fog.material.uniforms.o.value.set(F.x, U.uG.value, F.z); } if (this.cov) { if (want) { this.cov.add(F.x, F.z, F.yaw, F.gh); if (swath(F.gh, this.R0) < 3) say(`너무 높아요. 벼 위 ${Math.round(this.R0.rh - .8)}m 안팎으로 낮춰야 약이 닿습니다`, 1, 1); } else this.cov.stop(); } W.rice?.wet(P, want && swath(F.gh, this.R0) > 1, dt, swath(F.gh, this.R0) / 2 + .4); }
     // 젠뮤즈: 수평을 지키며 앞을 봄
-    if (this.gb0) { const q = this.gb0.userData; const g = this.vw && !this.nz; if (q.tilt) q.tilt.rotation.x = (g ? .10 + this.gim.p : .22) - F.tp; if (this.R0.gp && q.pan) { q.pan.rotation.y = g ? -this.gim.y : 0; this.gb0.visible = !(this.fpv && g); } }
+    if (this.gb0) { const q = this.gb0.userData; const g = this.vw && !this.nz; if (q.tilt) q.tilt.rotation.x = (g ? .10 + this.gim.p : .22) - F.tp; if (this.R0.gp && q.pan) { q.pan.rotation.y = g ? -this.gim.y : 0; this.gb0.visible = !(this.fpv && g); } } this.kit?.step(dt);
     if (this.fr % 6 === 0) { const l = this.trail[this.trail.length - 1]; if (!l || Math.hypot(l[0] - F.x, l[1] - F.z) > .8) { this.trail.push([F.x, F.z]); if (this.trail.length > 900) this.trail.splice(0, 200); } }
     if (!F.auto) F.rth = 0; if (air) this.bat = Math.max(15, this.bat - dt / this.bps(sp)); else if (!on) this.bat = 100; if (C.rear) { this.flow = this.sprayOn && air ? app?.flow ?? this.fset ?? 10 : 0; this.tank -= this.flow * dt / 60; if (this.race) this.tank = Math.max(.5, this.tank); if (this.tank <= 0) { this.tank = 0; this.sprayOn = false; say('약제를 다 썼어요. 착륙해서 시동을 끄면 다시 채워집니다', 1, 4); } if (!air && !on && this.tank < this.R0.tank) { this.used += this.R0.tank - this.tank; this.tank = this.R0.tank; } }
     this.camera(dt);
@@ -238,15 +239,15 @@ class Sim extends Viewer {
     if (e.o !== off || e.v !== this.w) { e.o = off; e.v = this.w; cam.setViewOffset(this.w, this.h, 0, off, this.w, this.h); } const X = px - F.x, Y = py - F.y + Y0, Z = pz - F.z; cam.position.set(X, Y, Z); cam.lookAt(X + Math.sin(a) * Math.cos(p) * 9, Y + Math.sin(p) * 9, Z + Math.cos(a) * Math.cos(p) * 9); }
   // 조종기 화면 자리에 기체 카메라를 따로 그림. 가벼운 화면에서는 두 번에 한 번만
   frame() { if (this.fpv && this.multi && this.W) { this.cam.updateMatrixWorld(); (this.cv2 ||= new CamView(this.lt)).draw(this, this.cam, [0, 0, this.w, this.h]); return; } if (this.fpv && Math.abs(this.cam.aspect - this.w / this.h) > .001) { this.cam.aspect = this.w / this.h; this.cam.updateProjectionMatrix(); } this.K.vr = this.K.ir = null; super.frame(); if (!this.hold || !this.pc || !this.W) return; const e = LC.box(); if (!e) return; if (this.CM && !this.nz) { this.pc.updateMatrixWorld(); (this.cv2 ||= new CamView(this.lt)).draw(this, this.pc, e); return; } const R = this.R, c = this.pc, m = this.mon || (this.mon = monitor()), pr = Math.min(R.getPixelRatio(), 1.75), w = Math.round(e[2] * pr), h = Math.round(e[3] * pr); if (m.rt.width !== w || m.rt.height !== h) { m.rt.setSize(w, h); m.n = 0; } if (Math.abs(c.aspect - w / h) > .001) { c.aspect = w / h; c.updateProjectionMatrix(); }
-    if (m.n++ % (this.lt ? 2 : 1) === 0) { c.updateMatrixWorld(); this.W.cull(c); const sh = R.shadowMap.autoUpdate, was = this.pd.visible; R.shadowMap.autoUpdate = false; const gb = this.R0.gp && !this.nz && this.gb0; if (gb) gb.visible = false; R.setRenderTarget(m.rt); R.clear(); R.render(this.S, c); R.setRenderTarget(null); if (gb) gb.visible = true; R.shadowMap.autoUpdate = sh; }
+    if (m.n++ % (this.lt ? 2 : 1) === 0) { c.updateMatrixWorld(); this.W.cull(c); const sh = R.shadowMap.autoUpdate, was = this.pd.visible; R.shadowMap.autoUpdate = false; const gb = this.R0.gp && !this.nz && this.gb0; if (gb) gb.visible = false; const kh = !this.nz && this.kit?.hide().filter(o => o?.visible) || []; kh.forEach(o => o.visible = false); R.setRenderTarget(m.rt); R.clear(); R.render(this.S, c); R.setRenderTarget(null); if (gb) gb.visible = true; kh.forEach(o => o.visible = true); R.shadowMap.autoUpdate = sh; }
     const V = R.getViewport(new T.Vector4()), ac = R.autoClear; R.autoClear = false; R.setViewport(e[0], this.h - e[1] - e[3], e[2], e[3]); R.setScissor(e[0], this.h - e[1] - e[3], e[2], e[3]); R.setScissorTest(true); R.render(m.s, m.c); R.setScissorTest(false); R.setViewport(V); R.autoClear = ac; }
   // 가까운 쪽 한계를 되도록 멀리 두어야 먼 건물과 땅의 앞뒤가 뒤바뀌지 않음
   near(n) { if (Math.abs(this.cam.near - n) > .02) { this.cam.near = n; this.cam.updateProjectionMatrix(); } }
   // 산업용 작은 기체: 모델은 보기 좋게 키워 둔 것이라 프로펠러 축 사이 거리(공식)로 실제 크기에 맞춤
   async fit() { const C = this.R0; if (!C.wb) return; this.cur.fd = 0; this.pose(0); this.D.updateMatrixWorld(true); const P = this.hubs.map(h => h.o.getWorldPosition(new T.Vector3())); let d = 0; for (const a of P) for (const b of P) d = Math.max(d, Math.hypot(a.x - b.x, a.z - b.z)); this.D.scale.setScalar(C.wb / d);
     let tilt, ms = new Set(); this.D.traverse(o => { if (o.isMesh) { if (o.geometry.attributes.uv) ms.add(o.material); } else if (/^틸트축/.test(o.name)) tilt = o; }); if (tilt) this.gb0 = { userData:{ tilt } }; }
-  async gear400() { try { const pay = SET.m400.pay; this.C = { ...this.C, pay }; await this.mount(0, 0, true); this.gb0 = this.payG[0]; } catch (e) { console.warn(e); } }
-  kill() { this.dead = true; this.box.remove(); try { this.R.dispose(); this.R.forceContextLoss(); } catch {} }
+  async gear400() { try { const pay = SET.m400.pay; this.C = { ...this.C, pay }; this.kit = new Kit(this, CR.m400, (...a) => (app?.tell || say)(...a), snap_, this.lt); this.kit.redraw = () => app?.redraw?.(); await this.kit.set('H30T'); } catch (e) { console.warn(e); } }
+  kill() { this.dead = true; this.kit?.kill(); this.box.remove(); try { this.R.dispose(); this.R.forceContextLoss(); } catch {} }
 }
 // 조종기 화면용 그림판. LC.box = 조종기 화면이 놓인 자리 [왼쪽, 위, 가로, 세로]
 function monitor() { const rt = new T.WebGLRenderTarget(4, 4, { type:T.HalfFloatType, samples:LITE ? 2 : 4 }), s = new T.Scene(), q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms:{ t:{ value:rt.texture } }, depthTest:false, depthWrite:false, vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader:'varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); q.frustumCulled = false; s.add(q); return { rt, s, c:new T.Camera(), n:0 }; }
