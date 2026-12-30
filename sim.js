@@ -2,12 +2,12 @@
    · 기체 모델·분무·후처리 = m3d.js 의 Viewer, 맵 = photo.js. 여기에는 비행·카메라·화면만 있음
    · 기체는 원점에 있고 맵이 움직임(photo.js 와 같은 방식). F = 비행 상태(실제 m, 라디안) */
 import * as T from 'three';
-import { Input } from './sim-input.js?v=2026123004';
-import { makeRace } from './sim-race.js?v=2026123004';
-import { makeGuide } from './sim-usb.js?v=2026123004';
-import { Solid, plain } from './sim-solid.js?v=2026123004';
-import { gauge } from './sim-gauge.js?v=2026123004';
-import { drawAR, drawOSD, wipe } from './sim-osd.js?v=2026123004';
+import { Input } from './sim-input.js?v=2026123005';
+import { makeRace } from './sim-race.js?v=2026123005';
+import { makeGuide } from './sim-usb.js?v=2026123005';
+import { Solid, plain } from './sim-solid.js?v=2026123005';
+import { gauge } from './sim-gauge.js?v=2026123005';
+import { drawAR, drawOSD, wipe } from './sim-osd.js?v=2026123005';
 const VER = new URL(import.meta.url).search, { Viewer, SET, LITE, PH, QS, saveQ, ease } = await import('./m3d.js' + VER);
 const $ = s => document.querySelector(s), cl = (x, a, b) => Math.max(a, Math.min(b, x)), wr = a => a - Math.round(a / 6.2831853) * 6.2831853, Y1 = new T.Vector3(0, 1, 0), Q1 = new T.Quaternion(), still = matchMedia('(prefers-reduced-motion:reduce)').matches, { YARD } = await import('./rice.js' + VER);
 const Y0 = .54;      // 화면에서 기체가 놓이는 높이 (맵의 그림자 계산이 이 높이를 기준으로 함)
@@ -36,10 +36,11 @@ const CR = {
   // M4D enterprise.dji.com/dock-3/specs: 보통 전진 15·후진 12·옆 10, 상승·하강 6, 기울기 25° / 스포츠 21·19·15, 상승 10, 하강 8, 30°. 비행 54분·제자리 47분. 공식 최대 턴 200°/s 는 화면이 홱 돌아 멀미가 나므로 100 으로 둠
   m4d: { name:'M4D', use:'산업용', full:'DJI Matrice 4D', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:70,t:25}, s:{h:21,b:19,w:15,u:10,d:8,y:100,t:30}, bat:[47,54], top:120, r:.43, hh:.34, st:.12, cam:[2.3,.38], pad:.66, wb:.4985, R:.1651, eye:[.05,.28], cn:'M4D', dk:1 }
 };
+const yard = z => z > YARD[2] && z < YARD[3];      // 논 뒤 빈 땅
 const SIDE = ['농업용','산업용'], last_ = {};
 // 맵: 이륙 자리 [가로, 세로, 바라보는 방향], 비행 반경
-// 논은 둘레에서 8m 까지만 나갈 수 있음(box = 가로·세로 절반). 이륙 자리는 오른쪽 아래 모서리에서 조금 왼쪽(rice.js 의 YARD)
-const MP = { field:{ at:[YARD[0],YARD[1],0], R:170, box:[28,41.5] }, plant:{ at:[48,30,-2.25], R:200 }, survey:{ at:[0,-62,0], R:170 }, solar:{ at:[0,-33,0], R:170 } };
+// 논은 둘레에서 8m 까지만 나갈 수 있음(box = 가로 절반, 앞끝, 뒤끝). 이착륙장은 논 뒤 빈 땅, 오른쪽 아래 모서리에서 조금 왼쪽(rice.js 의 YARD)
+const MP = { field:{ at:[YARD[0],YARD[1],0], R:170, box:[28,41.5,-49] }, plant:{ at:[48,30,-2.25], R:200 }, survey:{ at:[0,-62,0], R:170 }, solar:{ at:[0,-33,0], R:170 } };
 
 let V = null, cid = 'm400', mid = 'plant', inp, sayT = 0;
 const say = (t, warn, s = 2.6) => { const e = $('#say'); if (e.textContent !== t) e.textContent = t; e.classList.toggle('warn', !!warn); e.classList.add('on'); sayT = s; };
@@ -79,7 +80,7 @@ class Sim extends Viewer {
     if (W.hAt) { const g = new Map(), key = (a, b) => a * 4096 + b, big = W.TR.tr || []; for (const q of big) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const c = key(Math.floor(q[0] / 4) + a, Math.floor(q[2] / 4) + b); if (!g.has(c)) g.set(c, []); g.get(c).push(q); }
       return (x, z, bare) => { let h = W.hAt(x, z); if (!bare) for (const q of g.get(key(Math.floor(x / 4), Math.floor(z / 4))) || []) { const H = 5 + 2.2 * q[4], d = Math.hypot(q[0] - x, q[2] - z) / (H * .34); if (d < 1) h = Math.max(h, q[1] + H * (1 - .93 * d)); } return h; }; }
     if (k === 'solar') { const t = 20 * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t), sp = 7.5, sl = 24.4; return (x, z) => { if (Math.abs(x) > 15 || Math.abs(z) > sl) return 0; const a = (((x + 15) % sp) - sp / 2) / cs, b = Math.abs(((z + sl) % sl) - sl / 2); return Math.abs(a) < 1.95 && b < 11.7 ? 1.55 - a * sn : 0; }; }
-    return (x, z) => k === 'field' && Math.hypot(x - YARD[0], z - YARD[1]) < 3 ? .36 : 0;      // 논: 논두렁에 붙은 이륙 자리(rice.js 의 YARD)만 높음
+    return () => 0;
   }
   topAt(x, z, r) { let h = this.ob(x, z); for (let i = 0; i < 8; i++) h = Math.max(h, this.ob(x + Math.cos(i * .785) * r, z + Math.sin(i * .785) * r)); return h; }
 
@@ -118,7 +119,7 @@ class Sim extends Viewer {
     const sn = Math.sin(F.yaw), cs = Math.cos(F.yaw); let wx = sn * wf - cs * wr_, wz = cs * wf + sn * wr_;      // 앞 = (sin, cos), 오른쪽 = (-cos, sin)
     // 비행 구역 끝과 장애물 앞에서는 멈출 수 있는 만큼만 속도를 냄
     const rx = F.x - F.hx, rz = F.z - F.hz, r = Math.hypot(rx, rz) || 1, out = (wx * rx + wz * rz) / r, lim = Math.sqrt(2 * 3 * Math.max(0, M.R - r)); if (out > lim) { wx -= rx / r * (out - lim); wz -= rz / r * (out - lim); if (r > M.R - 6) say('여기까지 날 수 있어요', 1, 1.2); }
-    if (M.box) { let e = 0; const q = (w, p, b) => { const d = b - Math.abs(p), s = Math.sign(p); if (w * s <= 0 && d >= 0) return w; const m = d > 0 ? Math.sqrt(2 * 2.2 * d) : d * .8; if (w * s > m) { if (d < 2.5 && Math.abs(w) > .5) e = 1; return s * m; } return w; }; wx = q(wx, F.x, M.box[0]); wz = q(wz, F.z, M.box[1]); if (e) say('논 밖으로는 더 나갈 수 없어요', 1, 1.2); }
+    if (M.box) { let e = 0; const q = (w, p, b) => { const d = b - Math.abs(p), s = Math.sign(p); if (w * s <= 0 && d >= 0) return w; const m = d > 0 ? Math.sqrt(2 * 2.2 * d) : d * .8; if (w * s > m) { if (d < 2.5 && Math.abs(w) > .5) e = 1; return s * m; } return w; }; wx = q(wx, F.x, M.box[0]); { const [, a, b] = M.box; wz = q(wz, F.z - (a + b) / 2, (a - b) / 2); }; if (e) say('논 밖으로는 더 나갈 수 없어요', 1, 1.2); }
     if (!this.sp || F.auto) { const s = Math.hypot(wx, wz), sv = Math.hypot(F.vx, F.vz), S = Math.max(s, sv); if (S > .3) { const ux = (s > .3 ? wx / s : F.vx / sv), uz = (s > .3 ? wz / s : F.vz / sv), far = S * S / 7 + C.r + 2.5, lo = Math.max(F.y + Math.min(0, F.vy * .8) - .5, bare + .6), up = F.y + C.hh + .5 + Math.max(0, F.vy * .8), n = Math.ceil(C.r / .4); let hit = 0; for (let d = .4; d < far && !hit; d += .4) { for (let i = -n; i <= n; i++) { const o = i / n * (C.r + .25); if (d > C.r * .6 && this.sol.hit(F.x + ux * d - uz * o, F.z + uz * d + ux * o, lo, up)) { hit = d; break; } } if (!hit && this.moving(F.x + ux * d, F.y, F.z + uz * d, C.r)) hit = d + C.r; }
         if (hit) { const m = Math.sqrt(2 * 3.5 * Math.max(0, hit - C.r - 1.2)); if (s > m) { wx = ux * m; wz = uz * m; if (m < 3) say('장애물 감지: 자동으로 멈춥니다', 1, 1.1); } } } }
     // 위에 구조물이 있으면 그 앞에서 멈춤
@@ -146,9 +147,9 @@ class Sim extends Viewer {
   // 배터리 1% 로 나는 시간(초). T25P 는 빈 탱크 14.5분, 가득 7분. M400 은 제자리 53분, 10m/s 전진 59분
   bps(sp) { const [a, b] = this.R0.bat; return (this.R0.spray ? a + (b - a) * this.tank / this.R0.tank : a + (b - a) * cl(sp / 10, 0, 1)) * .6; }
   // 농업용 높이: 벼(약 0.8m) 끝에서 잰 높이. 이륙 자리 위에서는 땅에서 잰 높이
-  overCrop() { const F = this.F; return this.mapK === 'field' && !F.land && Math.hypot(F.x - YARD[0], F.z - YARD[1]) > 4.2; }
+  overCrop() { const F = this.F; return this.mapK === 'field' && !F.land && !yard(F.z); }
   crop() { return Math.max(0, (this.F.gh || 0) - (this.overCrop() ? .8 : 0)); }
-  wet(x, z) { return this.mapK === 'field' ? this.race || Math.hypot(x - YARD[0], z - YARD[1]) > 2.6 : this.mapK === 'plant' && (z > 62 || x < -84); }      // 부두 밖은 바다(port.js 의 안벽 자리)
+  wet(x, z) { return this.mapK === 'field' ? this.race || !yard(z) : this.mapK === 'plant' && (z > 62 || x < -84); }      // 부두 밖은 바다(port.js 의 안벽 자리)
   flat(x, z) { if (this.wet(x, z)) return false; const h = this.ob(x, z); for (let i = 0; i < 8; i++) if (Math.abs(this.ob(x + Math.cos(i * .785) * this.R0.r, z + Math.sin(i * .785) * this.R0.r) - h) > .4) return false; return true; }
   hi(x0, z0, x1, z1) { let h = -9; const D = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(D / 1.5) || 1; for (let i = 0; i <= n; i++) h = Math.max(h, this.topAt(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, this.R0.r)); return h; }
 
@@ -195,7 +196,7 @@ class Sim extends Viewer {
   kill() { this.dead = true; this.box.remove(); try { this.R.dispose(); this.R.forceContextLoss(); } catch {} }
 }
 // 비행 구역 울타리: 바닥에는 늘 옅은 금색 선, 가까이 가면 그 자리만 얇은 막이 밝아짐
-function makeFence([X, Z]) { const P = [], U = [], c = [[-X,-Z],[X,-Z],[X,Z],[-X,Z]], H = 7; c.forEach((a, i) => { const b = c[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (const [t, h] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]) { P.push(a[0] + (b[0] - a[0]) * t, h * H, a[1] + (b[1] - a[1]) * t); U.push(t * L, h * H); } }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+function makeFence([X, Z, B]) { const P = [], U = [], c = [[-X,B],[X,B],[X,Z],[-X,Z]], H = 7; c.forEach((a, i) => { const b = c[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (const [t, h] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]) { P.push(a[0] + (b[0] - a[0]) * t, h * H, a[1] + (b[1] - a[1]) * t); U.push(t * L, h * H); } }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
   const m = new T.Mesh(g, new T.ShaderMaterial({ transparent:true, depthWrite:false, side:T.DoubleSide, uniforms:{ p:{ value:new T.Vector3() } }, vertexShader:'varying vec3 q;varying vec2 u;void main(){q=position;u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec3 q;varying vec2 u;uniform vec3 p;void main(){float d=length(q.xz-p.xz),n=smoothstep(17.,4.,d),w=fwidth(u.x),g=1.-smoothstep(.035,.035+w*1.5,abs(fract(u.x*.5)-.5)*2.);float top=1.-smoothstep(6.1,7.,u.y),line=(1.-smoothstep(.10,.32,abs(u.y-.95)))*(.34+.5*n);float a=max(line,n*top*(.10+.26*g+.18*exp(-u.y*.7)));gl_FragColor=vec4(1.,.80,.30,a);}' })); m.frustumCulled = false; m.renderOrder = 4; return m; }
 // 이륙 자리 표시: 주황 착륙 패드
@@ -203,8 +204,7 @@ function makePad() { const c = document.createElement('canvas'); c.width = c.hei
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.CylinderGeometry(1, 1, .012, 64), [new T.MeshStandardMaterial({ color:0x1a1a1b, roughness:.9 }), new T.MeshStandardMaterial({ map:t, roughness:.86 }), new T.MeshStandardMaterial({ color:0x111111 })]); m.receiveShadow = true; m.renderOrder = -1; const g = new T.Group(); m.rotation.y = -Math.PI / 2; g.add(m); return g; }
 // 논에 뿌린 자리: 0.5m 칸. 살포 폭은 T25P 공식 4~7m 를 높이에 맞춰 씀
 function cover(W, R0) { const x0 = -20, z0 = -33.5, c = .5, nx = 80, nz = 134, A = new Uint8Array(nx * nz), cv = document.createElement('canvas'); cv.width = nx; cv.height = nz; const g = cv.getContext('2d'); let n = 0, total = 0, l = null;
-  // 이륙 자리 둘레에는 벼가 없으므로 방제할 곳에서 뺌
-  const reset = () => { A.fill(0); n = 0; total = 0; l = null; g.clearRect(0, 0, nx, nz); g.fillStyle = '#5b4a30'; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (Math.hypot(x0 + (i + .5) * c - YARD[0], z0 + (j + .5) * c - YARD[1]) < 4.6) { A[j * nx + i] = 2; g.fillRect(i, j, 1, 1); } else total++; g.fillStyle = '#4fd63c'; }; reset();
+  const reset = () => { A.fill(0); n = 0; total = nx * nz; l = null; g.clearRect(0, 0, nx, nz); g.fillStyle = '#4fd63c'; }; reset();
   const put = (x, z, yaw, w) => { for (let j = Math.max(0, Math.floor((z - w - 1 - z0) / c)); j <= Math.min(nz - 1, (z + w + 1 - z0) / c); j++) for (let i = Math.max(0, Math.floor((x - w - 1 - x0) / c)); i <= Math.min(nx - 1, (x + w + 1 - x0) / c); i++) { if (A[j * nx + i]) continue; const dx = x0 + (i + .5) * c - x, dz = z0 + (j + .5) * c - z, f = dx * Math.sin(yaw) + dz * Math.cos(yaw), s = dx * Math.cos(yaw) - dz * Math.sin(yaw); if (Math.abs(f) < .8 && Math.abs(s) < w) { A[j * nx + i] = 1; n++; g.fillRect(i, j, 1, 1); } } };
   return { x0, z0, w:40, h:67, cv, reset, get total() { return total; }, get done() { return n; }, get pct() { return n / total * 100; }, get ha() { return n * c * c / 1e4; }, stop() { l = null; },
     add(x, z, yaw, h) { const w = swath(h, R0) / 2; if (w < .3) { l = null; return; } const m = l ? Math.min(40, Math.max(1, Math.ceil(Math.hypot(x - l[0], z - l[1]) / .6))) : 1; for (let k = 1; k <= m; k++) put(l ? l[0] + (x - l[0]) * k / m : x, l ? l[1] + (z - l[1]) * k / m : z, yaw, w); l = [x, z]; },
@@ -230,7 +230,7 @@ function screen_(g, x, y, w, h, o = {}) { const F = V?.F; g.fillStyle = '#0d1210
   const cv = V.cov, st = V.W?.K; if (cv) { g.fillStyle = V.race ? '#ff6a2b' : '#26401d'; g.fillRect(sx(cv.x0 + cv.w), sy(cv.z0 + cv.h), cv.w * k, cv.h * k); g.save(); g.translate(sx(cv.x0), sy(cv.z0)); g.scale(-k * .5, -k * .5); g.globalAlpha = .72; g.imageSmoothingEnabled = false; g.drawImage(cv.cv, 0, 0); g.restore(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1; g.strokeRect(sx(cv.x0 + cv.w), sy(cv.z0 + cv.h), cv.w * k, cv.h * k); }
   else if (st?.solar) { g.fillStyle = 'rgba(66,104,184,.75)'; for (const a of [-11.25, -3.75, 3.75, 11.25]) for (const b of [-12.2, 12.2]) g.fillRect(sx(a + 1.85), sy(b + 11.7), 3.7 * k, 23.4 * k); }
   else { if (!V.th) V.th = thumb(V); if (V.th) { g.globalAlpha = .8; const s = V.th.s; g.save(); g.translate(sx(V.th.x), sy(V.th.z)); g.scale(-k * s, -k * s); g.drawImage(V.th.c, 0, 0); g.restore(); g.globalAlpha = 1; } }
-  if (MP[V.mapK]?.box) { const [a, b] = MP[V.mapK].box; g.strokeStyle = 'rgba(240,204,78,.6)'; g.lineWidth = 1; g.setLineDash([4, 3]); g.strokeRect(sx(a), sy(b), a * 2 * k, b * 2 * k); g.setLineDash([]); }
+  if (MP[V.mapK]?.box) { const [a, b, e] = MP[V.mapK].box; g.strokeStyle = 'rgba(240,204,78,.6)'; g.lineWidth = 1; g.setLineDash([4, 3]); g.strokeRect(sx(a), sy(b), a * 2 * k, (b - e) * k); g.setLineDash([]); }
   g.strokeStyle = '#f0cc4e'; g.lineWidth = 1.3; g.lineJoin = 'round'; g.beginPath(); V.trail.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](sx(p[0]), sy(p[1]))); g.lineTo(cx, cy); g.stroke();
   if (F.rth) { g.strokeStyle = '#35f074'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(sx(F.hx), sy(F.hz)); g.stroke(); }
   g.fillStyle = '#e2701c'; g.beginPath(); g.arc(sx(F.hx), sy(F.hz), 5.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '700 7.5px "Wanted Sans Variable","Wanted Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', sx(F.hx), sy(F.hz) + .4);

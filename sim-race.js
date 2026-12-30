@@ -1,6 +1,6 @@
 /* 웰컴드론 시뮬레이션 센터 — "방제의 신": 논 한 배미를 빠짐없이 뿌리는 데 걸린 시간을 겨룸
    흐름: 버튼 → 뜬 채로 출발 자리 → 5초 세기 → 스톱워치 → 끝(무조건 100%) → 이름 적기 → 랭킹 */
-import { rank } from './sim-rank.js?v=2026123004';
+import { rank } from './sim-rank.js?v=2026123005';
 export const RULE = { count:5, goal:1, z:-36.4, mark:.12 };      // goal 1 = 100%. mark = 남은 곳이 이 비율보다 적으면 가장 가까운 곳을 화면에 짚어 줌
 const $ = s => document.querySelector(s), el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
 export const tm = ms => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}.${String(Math.floor(ms % 1000 / 10)).padStart(2, '0')}`; };

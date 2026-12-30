@@ -2,11 +2,11 @@
    논 한 배미 = 자동 비행 지도의 흰 테두리와 같은 가로 39.9 m · 세로 67.2 m, 사이에 폭 1.3 m 논두렁. 줄 간격 32 cm, 포기 간격 16 cm */
 import * as T from 'three';
 export const RP={ dx:1.9, dz:1.92, nx:21, nz:35, W:1.3 }; RP.X=RP.dx*RP.nx+RP.W; RP.Z=RP.dz*RP.nz+RP.W; RP.hx=RP.dx*RP.nx/2; RP.hz=RP.dz*RP.nz/2;
-// 시뮬레이션 센터(sim.html)에서만: 논두렁에 붙은 이륙 자리 [가로, 세로, 반지름, 높이]. 다른 페이지는 그대로
-export const YARD=globalThis.SIM?[-15,-34.25,2.9,.36]:null;
+// 시뮬레이션 센터(sim.html)에서만: 논 뒤쪽 논두렁 바깥을 벼 없는 빈 땅으로 비우고 이착륙장을 둠 [가로, 세로, 빈 땅 뒤끝, 빈 땅 앞끝]. 다른 페이지는 그대로
+export const YARD=globalThis.SIM?[-15,-42,-RP.Z+RP.hz-RP.dz*7,-RP.Z+RP.hz]:null;
 // 땅 셰이더에 끼우는 논: 벼 사이의 물과 흙, 멀리서 본 벼의 색, 논두렁
 export const RICEG=LITE=>`uniform sampler2D tMd,tW;uniform float uRf;float wetA(vec2 m){vec2 u=m/vec2(39.9,67.2)+.5;return max(abs(u.x-.5),abs(u.y-.5))>.5?0.:smoothstep(.25,.75,texture2D(tW,u).r+(ns(m*1.9)-.5)*.35);}
-vec2 lev(vec2 m,out vec2 ci){vec2 C=vec2(${RP.X.toFixed(3)},${RP.Z.toFixed(3)}),e=m/C+.5;ci=floor(e);return vec2(${RP.hx.toFixed(3)},${RP.hz.toFixed(3)})-abs((fract(e)-.5)*C)${YARD?`-9.*(1.-smoothstep(${(YARD[2]+.55).toFixed(2)},${(YARD[2]+.75).toFixed(2)},length(m-vec2(${YARD[0].toFixed(3)},${YARD[1].toFixed(3)}))))`:''};}
+vec2 lev(vec2 m,out vec2 ci){vec2 C=vec2(${RP.X.toFixed(3)},${RP.Z.toFixed(3)}),e=m/C+.5;ci=floor(e);vec2 l=vec2(${RP.hx.toFixed(3)},${RP.hz.toFixed(3)})-abs((fract(e)-.5)*C);${YARD?`l.y=min(l.y,max(${YARD[2].toFixed(3)}-m.y,m.y-(${YARD[3].toFixed(3)})));`:''}return l;}
 vec3 rice(vec2 m,vec3 c,vec3 d,float r,float ws,float wv,vec2 dir){vec2 ci,l=lev(m,ci);float in1=min(l.x,l.y),fw=max(fwidth(m.x),fwidth(m.y)),pd=smoothstep(-.04-fw,.04+fw,in1+(ns(m*3.)-.5)*.10);
  float h=hs(ci+4.7);vec3 lvc=mix(c*vec3(.95,.86,.62),texture2D(tMd,m*.45).rgb*texture2D(tMd,m*.45).rgb*.50,.55*smoothstep(.30,.75,ns(m*1.7)*.6+ns(m*5.)*.4)+.35*smoothstep(-.35,-.05,in1));
  if(pd<=0.)return lvc;
@@ -57,9 +57,9 @@ void main(){
   return { g, thin(){ U.uRf.value=Math.min(LITE?1.35:2,U.uRf.value*1.3); }, wet(P,on,dt,r=3.6){ if(lap!==null&&P.lap!==lap){ dry=6; lx=null; } lap=P.lap; if(dry>0){ dry-=dt; const k=dry>0?Math.exp(-dt*1.1):0; for(let i=0;i<D.length;i++) D[i]*=k; tW.needsUpdate=true; } if(!on){ lx=null; return; }
       const x=P.x-Math.sin(P.yaw)*1.1, z=P.z-Math.cos(P.yaw)*1.1, n=lx===null?1:Math.max(1,Math.ceil(Math.hypot(x-lx,z-lz)/.3)); for(let s=1;s<=n;s++){ const X=lx===null?x:lx+(x-lx)*s/n, Z=lx===null?z:lz+(z-lz)*s/n, i0=(X+19.95)/.35, j0=(Z+33.6)/.35, R=r/.35; for(let j=Math.max(0,j0-R|0);j<=Math.min(WZ-1,j0+R);j++) for(let i=Math.max(0,i0-R|0);i<=Math.min(WX-1,i0+R);i++){ const e=Math.hypot(i+.5-i0,j+.5-j0)/R; if(e<1){ const v=255*Math.min(1,(1-e)*3.2), o=j*WX+i; if(v>D[o]) D[o]=v; } } } lx=x; lz=z; tW.needsUpdate=true; }, cull(cam){ const rf=U.uRf.value, far=FAR/rf; F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)); const X=U.uX.value, D=U.uD.value, G=U.uG.value, c=cam.position, vis=(x,z)=>{ S.center.set(x-X,G+.35,z+30-D); return F.intersectsSphere(S); }, mx=c.x+X, mz=c.z+D-30, n=ms.map(()=>0), hy=c.y-G-.3, near=[];
       for(let i=Math.floor((mx-far)/RP.X+.5);i<=Math.floor((mx+far)/RP.X+.5);i++) for(let j=Math.floor((mz-far)/RP.Z+.5);j<=Math.floor((mz+far)/RP.Z+.5);j++){ const x0=i*RP.X-RP.hx+RP.dx/2, z0=j*RP.Z-RP.hz+RP.dz/2;
-        for(let a=Math.max(0,Math.floor((mx-far-x0)/RP.dx));a<RP.nx;a++){ const x=x0+a*RP.dx, dx=x-mx; if(dx>far) break; for(let b=Math.max(0,Math.floor((mz-far-z0)/RP.dz));b<RP.nz;b++){ const z=z0+b*RP.dz, dz=z-mz; if(dz>far) break; const d=Math.sqrt(dx*dx+dz*dz+hy*hy)*rf; if(d>FAR+1.4||YARD&&Math.hypot(x-YARD[0],z-YARD[1])<YARD[2]+1.3) continue; S.center.set(x-X,G+.35,z+30-D); if(!F.intersectsSphere(S)) continue; near.push([d,x,z,((a*7+b*13+i*5+j*3)&3)*.5+.1]); } } }
+        for(let a=Math.max(0,Math.floor((mx-far-x0)/RP.dx));a<RP.nx;a++){ const x=x0+a*RP.dx, dx=x-mx; if(dx>far) break; for(let b=Math.max(0,Math.floor((mz-far-z0)/RP.dz));b<RP.nz;b++){ const z=z0+b*RP.dz, dz=z-mz; if(dz>far) break; const d=Math.sqrt(dx*dx+dz*dz+hy*hy)*rf; if(d>FAR+1.4||YARD&&z>YARD[2]&&z<YARD[3]) continue; S.center.set(x-X,G+.35,z+30-D); if(!F.intersectsSphere(S)) continue; near.push([d,x,z,((a*7+b*13+i*5+j*3)&3)*.5+.1]); } } }
       // 논두렁 풀
-      const wr=(LITE?9:20)/rf, wd=(x,z,k)=>{ if(YARD&&Math.hypot(x-YARD[0],z-YARD[1])<YARD[2]+1.1) return; const d=Math.hypot(x-mx,z-mz,hy)*rf; if(d<wr*rf&&vis(x,z)) near.push([d,x,z,((x*3+z*5|0)&3)*.5+.1,k]); };
+      const wr=(LITE?9:20)/rf, wd=(x,z,k)=>{ if(YARD&&z>YARD[2]&&z<YARD[3]) return; const d=Math.hypot(x-mx,z-mz,hy)*rf; if(d<wr*rf&&vis(x,z)) near.push([d,x,z,((x*3+z*5|0)&3)*.5+.1,k]); };
       for(let i=-1;i<=2;i++){ const x=(i-.5)*RP.X; if(Math.abs(x-mx)<wr) for(let b=Math.floor((mz-wr)/1.8);b<(mz+wr)/1.8;b++) wd(x,b*1.8,1); const z=(i-.5)*RP.Z; if(Math.abs(z-mz)<wr) for(let b=Math.floor((mx-wr)/1.8);b<(mx+wr)/1.8;b++) wd(b*1.8,z,2); }
       near.sort((p,q)=>p[0]-q[0]);      // 가까운 것부터 그려 가려진 곳을 다시 칠하지 않음
       for(const [d,x,z,s,wk] of near) for(let l=0;l<ms.length;l++){ const m=ms[l]; if(d+1.4<m.lo||d-1.4>m.hi) continue; const k=n[l]*4, A=m.o.array; if(k>=A.length) continue; A[k]=x; A[k+1]=z; A[k+2]=s; A[k+3]=wk||0; n[l]++; }
@@ -67,7 +67,6 @@ void main(){
 }
 // 논두렁: 흙을 돋운 낮은 둑 (땅과 같은 셰이더로 칠함)
 export function leveeGeo(){ const po=[], ix=[], pr=[[-.80,-.03],[-.62,.10],[-.42,.23],[-.15,.28],[.18,.27],[.44,.22],[.62,.09],[.80,-.03]]; let s=5; const R=()=>(s=s*16807%2147483647)/2147483647;
-  const strip=(vert,at,L)=>{ const n=Math.round(L/1.2), v0=po.length/3, m=pr.length; for(let i=0;i<=n;i++){ const u=-L/2+i*L/n, sh=(R()-.5)*.10, hh=.86+R()*.28; for(const [x,y] of pr){ const X=at+x+sh, Y=y>0?y*hh:y; vert?po.push(X,Y,u):po.push(u,Y,X); } } for(let i=0;i<n;i++) for(let k=0;k<m-1;k++){ const a=v0+i*m+k; ix.push(a,a+m,a+1,a+1,a+m,a+m+1); } };
+  const strip=(vert,at,L)=>{ const n=Math.round(L/1.2), v0=po.length/3, m=pr.length; for(let i=0;i<=n;i++){ const u=-L/2+i*L/n, sh=(R()-.5)*.10, hh=.86+R()*.28; for(const [x,y] of pr){ const X=at+x+sh, Y=vert&&YARD&&u>YARD[2]-.6&&u<YARD[3]?-.05:y>0?y*hh:y; vert?po.push(X,Y,u):po.push(u,Y,X); } } for(let i=0;i<n;i++) for(let k=0;k<m-1;k++){ const a=v0+i*m+k; ix.push(a,a+m,a+1,a+1,a+m,a+m+1); } };
   for(const k of [-1.5,-.5,.5,1.5]) strip(1,k*RP.X,4*RP.Z); for(const k of [-1.5,-.5,.5,1.5]) strip(0,k*RP.Z,4*RP.X);
-  if(YARD){ const [X,Z,r,h]=YARD, v=po.length/3, N=40, ring=[[r*.5,h],[r,h],[r+.32,h*.72],[r+.75,-.03]]; po.push(X,h,Z); for(const [q,y] of ring) for(let i=0;i<N;i++){ const a=i/N*6.28318, w=q>r?1+(R()-.5)*.05:1; po.push(X+Math.cos(a)*q*w,y,Z+Math.sin(a)*q*w); } for(let i=0;i<N;i++){ const j=(i+1)%N; ix.push(v,v+1+j,v+1+i); for(let k=0;k<3;k++){ const a=v+1+k*N; ix.push(a+i,a+j,a+N+i,a+j,a+N+j,a+N+i); } } }
   const G=new T.BufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute(po,3)); G.setIndex(ix); G.computeVertexNormals(); return G; }
