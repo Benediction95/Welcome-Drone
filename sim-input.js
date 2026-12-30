@@ -13,7 +13,7 @@ const AX = ['yaw','thr','roll','pitch'];
 export class Input {
   constructor({ act, change }) {
     this.act = act; this.change = change; this.mode = 'key'; this.down = new Set(); this.k = {yaw:0,thr:0,roll:0,pitch:0}; this.touch = null; this.v = {yaw:0,thr:0,roll:0,pitch:0};
-    this.pad = null; this.rd = null; this.rc = null; this.pb = []; this.kb = {}; this.wz = null; this.err = ''; this.busy = ''; this.tip = this.diag = '';
+    this.pad = null; this.rd = null; this.rc = null; this.ang = null; this.bm = {}; this.bs = {}; this.lk = 0; this.pb = []; this.kb = {}; this.wz = null; this.err = ''; this.busy = ''; this.tip = this.diag = '';
     addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (this.off?.()) return;
       if (KEYS[e.code]) { e.preventDefault(); this.down.add(e.code); if (this.mode !== 'key') this.set('key'); }
       else if (CAM[e.code]) { e.preventDefault(); this.down.add(e.code); }
@@ -25,7 +25,7 @@ export class Input {
   set(mode) { if (this.mode === mode) return; this.mode = mode; this.wz = null; this.down.clear(); this.change(); }
   allowed(f) { const p = document.permissionsPolicy || document.featurePolicy; try { return p?.allowsFeature ? p.allowsFeature(f) : true; } catch { return true; } }
   // 새 기기가 잡힘: 정해진 배치가 있으면 바로, 없으면 전에 맞춰 둔 값, 그것도 없으면 스틱 맞추기
-  found() { const a = this.C?.active; this.pad = a || null; this.rd = null; this.pb = []; if (a) { let p = null; try { p = JSON.parse(localStorage.getItem('sim:' + a.key)); } catch {} p = p || a.preset; if (p) this.rd = new this.m.Reader(p); this.err = ''; const to = a.source === 'gamepad' && !/2ca3/i.test(a.key) ? 'pad' : 'dji'; if (this.mode !== to) { this.set(to); return; } } this.change(); }
+  found() { const a = this.C?.active; this.pad = a || null; this.rd = null; this.pb = []; this.bl = ''; this.bm = {}; this.bs = {}; this.ang = null; if (a) try { this.bm = JSON.parse(localStorage.getItem('simb:' + a.key)) || {}; } catch {} if (a) { let p = null; try { p = JSON.parse(localStorage.getItem('sim:' + a.key)); } catch {} p = p || a.preset; this.st = p?.sticks; if (p) this.rd = new this.m.Reader(p); this.err = ''; const to = this.kind(); if (this.mode !== to) { this.set(to); return; } } this.change(); }
   fail(e) { this.busy = ''; const n = typeof e?.code === 'string' ? e.code : e?.name; const c = e?.cause || e, f = e?.info; this.tip = n; this.diag = [f && `${f.dev || '이름 없는 장치'} (${f.id})`, f && (f.stage === 'open' ? '장치 열기에서 막힘' : '장치 잡기에서 막힘'), c && [c.name, c.message].filter((q, i, a) => q && a.indexOf(q) === i).join(': ')].filter(Boolean).join(' / ').slice(0, 260); this.err = n === 'CancelledError' || n === 'cancel' ? '' : ({ BusyError:'다른 프로그램이 조종기를 쓰고 있어요. DJI Assistant 2 나 다른 시뮬레이터를 끄고 다시 눌러 주세요.', locked:'조종기는 찾았는데, 윈도우가 열어 주지 않았어요. 아래를 위에서부터 하나씩 해 보고 다시 눌러 주세요.', DriverError:'PC에 드라이버가 없어요. DJI Assistant 2 를 설치한 뒤 다시 연결해 주세요.', PermissionError:'브라우저가 기기 접근을 막았어요. 주소창의 권한을 확인해 주세요.', blocked:'이 화면에서는 USB 연결이 막혀 있어요.', NoAnswerError:'조종기가 답하지 않아요. 전원이 켜져 있는지, 케이블이 데이터용인지 확인해 주세요.', DisconnectedError:'조종기 연결이 끊겼어요.', UseJoystickError:'이 기기는 "FPV 조종기" 로 연결해 주세요.', auth:'조종기 화면에서 USB 디버깅을 허용해 주세요.', nousb:'이 브라우저는 USB 연결을 지원하지 않아요. PC의 크롬이나 엣지로 열어 주세요.', nostick:'연결됐지만 이 조종기에서 스틱을 찾지 못했어요. 기종을 알려 주시면 맞춰 보겠습니다.' }[n] || '연결하지 못했어요. 케이블을 다시 꽂고 눌러 주세요.'); if (this.err) console.warn(e, e?.cause); this.change(); }
   async pair(kind) { this.err = this.tip = this.diag = ''; this.busy = kind; this.change(); await this.ready;
     try {
@@ -33,6 +33,21 @@ export class Input {
       const C = this.C, f = { usb:'pairScreen', serial:'pairSerial', hid:'pairHid' }[kind]; if (!C || !C[kind]) { this.fail({ name:'nousb' }); return; }
       const p = C[f](); this.busy = ''; await p; this.change();
     } catch (e) { this.fail(e); } }
+  // 연결된 기기의 종류: dji · pad(정해진 배치의 게임패드) · rc(인터링크·스펙트럼처럼 배치가 제각각인 조종기)
+  kind() { const a = this.pad; if (!a) return 'key'; if (a.source === 'usb' || a.source === 'serial' || a.vendor === 0x2ca3 || /2ca3/i.test(a.key)) return 'dji'; return a.source === 'gamepad' && a.mapping === 'standard' ? 'pad' : 'rc'; }
+  // 스로틀이 제자리로 돌아오지 않는 조종기: 시동·자동 이륙·귀환을 시작하면 스틱이 가운데를 지날 때까지 스로틀을 0 으로 봄(맨 아래에 둔 채 이륙해도 바로 내려오지 않게)
+  hold_() { if (this.mode === 'rc' && Math.abs(this.v.thr) > .12) this.lk = Math.sign(this.v.thr); }
+  lock_(v) { this.raw = v.thr; if (this.mode !== 'rc') this.lk = 0; if (!this.lk) return; if (v.thr * this.lk < .12) this.lk = 0; else v.thr = 0; }
+  // 버튼·스위치 정하기: 단추는 누를 때, 스위치는 어느 쪽으로든 젖힐 때 작동. 슬라이더·손잡이는 앵글로 쓸 수 있음
+  bind(n) { this.bl = this.bl === n ? '' : n; this.b0 = null; this.bc = null; this.change(); }
+  sw(a, t) { if (!a || !this.rd) return; const used = Object.values(this.st || {}).map(r => r.axis), save = () => { try { localStorage.setItem('simb:' + this.pad.key, JSON.stringify(this.bm)); } catch {} };
+    if (this.bl) { if (!this.b0) { this.b0 = { a:[...a.axes], b:[...a.buttons] }; return; } const dial = this.bl === 'ang';
+      if (!this.bc) { const b = dial ? -1 : a.buttons.findIndex((x, i) => x > .5 !== this.b0.b[i] > .5), x = b < 0 ? a.axes.findIndex((q, i) => !used.includes(i) && Math.abs(q) <= 1.05 && Math.abs(q - this.b0.a[i]) > .4) : -1; if (b >= 0) this.bc = { b, t }; else if (x >= 0) this.bc = { x, t }; return; }
+      if (t - this.bc.t < 700) return; const c = this.bc, m = 'b' in c ? { b:c.b, sw:a.buttons[c.b] > .5 !== this.b0.b[c.b] > .5 } : { x:c.x, sw:Math.abs(a.axes[c.x] - this.b0.a[c.x]) > .3 }; for (const k in this.bm) if (this.bm[k].b === m.b && this.bm[k].x === m.x) delete this.bm[k]; this.bm[this.bl] = m; this.bs = {}; this.bl = ''; save(); this.change(); return; }
+    for (const k in this.bm) { const m = this.bm[k], q = m.b !== undefined ? a.buttons[m.b] : a.axes[m.x]; if (q === undefined) continue; if (k === 'ang') { const o = this.bs.ang; if (o === undefined) this.bs.ang = q; else if (Math.abs(q - o) > .02) { this.bs.ang = q; this.ang = q; } continue; }
+      const p = this.bs[k], on = m.b !== undefined ? q > .5 : p === undefined ? q > 0 : q > (p ? -.15 : .15); this.bs[k] = on; if (p !== undefined && on !== p && (on || m.sw)) this.act(k); } }
+  // 잘 안 될 때 보내 줄 글
+  info() { const a = this.pad, r = v => (v || []).map(x => +x.toFixed(2)).join(' '); return a ? `${a.name} (${(a.vendor || 0).toString(16)}:${(a.product || 0).toString(16)}, ${a.source})\n축 ${r(a.input?.axes)}\n버튼 ${r(a.input?.buttons)}\n맞춤 ${JSON.stringify(this.st || null)}\n스위치 ${JSON.stringify(this.bm || {})}` : ''; }
   // 카메라 조작. 다이얼은 돌린 만큼 빠르게 움직이고 놓으면 멈춤
   cam(dt, agri) { const c = { p:0, y:0, z:0, q:0 }; for (const k of this.down) if (CAM[k]) c[CAM[k][0]] += CAM[k][1]; for (const k in this.hold || {}) if (this.hold[k]) c[k[0]] += k[1] === '-' ? -1 : 1; const b = this.pad?.input?.buttons; if (b && this.pad.mapping === 'standard') { c.p += (b[13] || 0) - (b[12] || 0); c.y += (b[15] || 0) - (b[14] || 0); c.z += (b[7] || 0) - (b[6] || 0); }
     if (this.rc) { const s = this.rc.state, f = v => Math.abs(v) < .06 ? 0 : v; if (agri) { c.p -= f(s.dialR); c.q = f(s.dialL); } else c.p -= f(s.dialL), c.y += f(s.dialR), c.z += (s.keys.R1 ? 1 : 0) - (s.keys.R2 ? 1 : 0); } for (const k in c) c[k] = Math.max(-1, Math.min(1, c[k])) * dt; return c; }
@@ -41,10 +56,11 @@ export class Input {
     for (const a of AX) { let w = 0; for (const c of this.down) if (KEYS[c]?.[0] === a) w += KEYS[c][1]; w = Math.max(-1, Math.min(1, w)); const s = (w ? 3.4 : 5.5) * dt, q = this.k[a]; this.k[a] = q + Math.max(-s, Math.min(s, w - q)); }
     if (this.C) { try { this.C.poll(); } catch { this.nopad = true; } }
     const v = this.v, a = this.pad?.input; for (const x of AX) v[x] = this.k[x];
-    if (this.wz && a) { const n = this.ws?.step + this.ws?.release; this.ws = this.wz.feed(a, t); if (this.ws.profile) { try { localStorage.setItem('sim:' + this.pad.key, JSON.stringify(this.ws.profile)); } catch {} this.rd = new this.m.Reader(this.ws.profile); this.wz = null; this.change(); } else if (n !== this.ws.step + this.ws.release) this.change(); for (const x of AX) v[x] = 0; return v; }
+    if (this.wz && a) { const n = this.ws?.step + this.ws?.release; this.ws = this.wz.feed(a, t); if (this.ws.profile) { try { localStorage.setItem('sim:' + this.pad.key, JSON.stringify(this.ws.profile)); } catch {} this.st = this.ws.profile.sticks; this.rd = new this.m.Reader(this.ws.profile); this.wz = null; this.lk = Math.sign(this.rd.read(a).throttle - .5) || 0; this.change(); } else if (n !== this.ws.step + this.ws.release) this.change(); for (const x of AX) v[x] = 0; return v; }
     if (a) { if (this.pad.mapping === 'standard' || this.pad.source === 'serial') { const map = this.pad.source === 'serial' ? { 2:'home', 3:'land' } : PAD; a.buttons.forEach((b, i) => { if (b > .5 && !(this.pb[i] > .5) && map[i]) { if (this.mode === 'key') this.set('pad'); this.act(map[i]); } this.pb[i] = b; }); }
       if (this.rd && this.mode !== 'key') { const r = this.rd.read(a); v.yaw += curve(r.yaw); v.roll += curve(r.roll); v.pitch += curve(r.pitch); v.thr += curve(r.throttle * 2 - 1); }
-      else if (this.rd) { const r = this.rd.read(a); if (Math.abs(r.yaw) > .4 || Math.abs(r.roll) > .4 || Math.abs(r.pitch) > .4) this.set(this.pad.source === 'gamepad' ? 'pad' : 'dji'); } }
+      else if (this.rd) { const r = this.rd.read(a); if (Math.abs(r.yaw) > .4 || Math.abs(r.roll) > .4 || Math.abs(r.pitch) > .4) this.set(this.kind()); } }
+    this.lock_(v); if (this.pad && this.mode === 'rc') this.sw(a, t);
     if (this.rc && this.mode === 'dji') { const s = this.rc.state; for (const x of AX) v[x] += curve(s[x]); for (const b in s.keys) { if (s.keys[b] && !this.kb[b] && RCB[b]) this.act(RCB[b]); this.kb[b] = s.keys[b]; } }
     if (this.touch) for (const x of AX) v[x] += curve(this.touch[x] || 0);
     for (const x of AX) v[x] = Math.max(-1, Math.min(1, v[x])); return v;

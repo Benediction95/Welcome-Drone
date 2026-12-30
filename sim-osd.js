@@ -10,7 +10,7 @@ const box = (x, y, w, h, r, f, s, lw = 1) => { g.beginPath(); g.roundRect(x, y, 
 const ci = (x, y, r, f, s, lw = 1) => { g.beginPath(); g.arc(x, y, r, 0, 7); if (f) { g.fillStyle = f; g.fill(); } if (s) { g.strokeStyle = s; g.lineWidth = lw; g.stroke(); } };
 const p2 = (n, k) => String(Math.round(n)).padStart(k, '0'), mmss = s => p2(Math.floor(s / 60), 2) + ':' + p2(Math.floor(s % 60), 2);
 const HM = (x, y, r, c = GD) => { ci(x, y, r, 'rgba(0,0,0,.75)', c, r * .24); tx('H', x, y + r * .06, r * 1.25, c, 'center', 800, 0); };
-const size = c => { const d = Math.min(1.75, devicePixelRatio || 1), w = innerWidth, h = innerHeight; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); W = w; H = h; sm = w < h * .95; u = sm ? cl(w / 600, .62, 1) : cl(Math.min(w / 1280, h / 720), .6, 1.5); return g; };
+const size = c => { let d = Math.min(1.75, devicePixelRatio || 1), w = innerWidth, h = innerHeight; if (c.box) { const q = Math.min(1100, Math.max(780, c.box[2])); d = Math.min(2, devicePixelRatio || 1) * c.box[2] / q; w = q; h = q * c.box[3] / c.box[2]; } if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); W = w; H = h; sm = w < h * .95; u = sm ? cl(w / 600, .62, 1) : cl(Math.min(w / 1280, h / 720), .6, 1.5); return g; };
 
 // ---- 맵 좌표 → 화면. 카메라 뒤면 null
 const M = new Float64Array(16);
@@ -44,7 +44,7 @@ const O = new Float32Array(16).fill(99); const pd = { dx:300, h:120, y:320 };
 function sense() { const far = V.R0.spray ? 30 : 40; for (let i = 0; i < 16; i++) { const a = F.yaw - i * PI / 8, x = Math.sin(a), z = Math.cos(a); let d = 99; if (!F.land) for (let s = V.R0.r; s < far; s += .5) if (V.sol.hit(F.x + x * s, F.z + z * s, F.y - .6, F.y + V.R0.hh + .6)) { d = s - V.R0.r * .5; break; } O[i] = d; } }
 const oc = d => d < 6 ? RD : d < 15 ? OR : GR;
 let pic = null, wA = .8, wS = 2.4;
-export function drawOSD(cv, v, o) { V = v; F = V.F; tch = o.touch; if (o.n % 8 === 0) sense(); const b = V.R0.spray ? 0 : 1; size(cv); pd.dx = sm ? W * .29 : Math.min(W * .2, 330 * u); pd.h = sm ? 92 * u * 1.3 : H * .165; pd.y = H * (sm ? .42 : .45); if (b) { if (o.n % 6 === 0 || !pic) shot(); pilot(o); } else agras(o); }
+export function drawOSD(cv, v, o) { V = v; F = V.F; tch = o.touch; if (o.n % 8 === 0) sense(); const b = V.R0.spray ? 0 : 1; size(cv); pd.dx = sm ? W * .29 : Math.min(W * .2, 330 * u); pd.h = sm ? 92 * u * 1.3 : H * .165; pd.y = H * (sm ? .42 : .45); if (b) { if (!o.hold && (o.n % 6 === 0 || !pic)) shot(); pilot(o); } else agras(o); }
 // 짐벌 카메라 화면: 같은 방향이라 지금 화면의 가운데를 당겨서 보여 줌
 function shot() { const c = pic || (pic = Object.assign(document.createElement('canvas'), { width:260, height:164 })), s = V.cv, w = s.width / 3.2, h = w * 164 / 260; if (w > 0) try { c.getContext('2d').drawImage(s, (s.width - w) / 2, (s.height - h) / 2, w, h, 0, 0, 260, 164); } catch {} }
 const batt = (x, y, h, p, c) => { const w = h * .52; box(x, y - h / 2 + h * .08, w, h * .92, 2 * u, null, '#fff', 1.4 * u); g.fillStyle = '#fff'; g.fillRect(x + w * .28, y - h / 2 - h * .04, w * .44, h * .1); const q = (h * .92 - 4 * u) * p; g.fillStyle = c; g.fillRect(x + 2 * u, y + h / 2 - 2 * u - q, w - 4 * u, q); };
@@ -102,7 +102,7 @@ function nav(sp, alt, dH, o) { const r = 60 * u, x = W / 2, y = sm ? H - 246 - r
   HM(x + r + 21 * u, y + r * .62, 6.5 * u); tx(Math.round(dH) + 'm', x + r + 32 * u, y + r * .62, 14 * Z, '#fff');
   // 지도(왼쪽)와 짐벌 카메라(오른쪽)
   const mw = sm ? 104 : 188 * u, mh = sm ? 74 : 112 * u, mx = sm ? 12 : tch ? 172 : 38 * u, yy = sm ? y - 20 : H - 24 * u - mh; if (sm || x - r - 60 * u > mx + mw) { pane(mx, yy, mw, mh, () => o.map(g, mx, yy, mw, mh, { bare:1, c:BL })); tx('지도', mx + 7 * u, yy + mh - 11 * u, 11.5 * Z, '#fff'); }
-  const pw = sm ? 104 : 178 * u, px = sm ? W - 12 - pw : W - (tch ? 172 : o.rc + 20) - pw, ph = sm ? 74 : 112 * u; if (sm || px > x + r + 74 * u) { pane(px, yy, pw, ph, () => g.drawImage(pic, px, yy, pw, ph)); tx(V.R0.cn || 'H30T', px + 7 * u, yy + 12 * u, 11.5 * Z, '#fff'); ln('rgba(255,255,255,.8)', 1.4, [px + pw / 2 - 7 * u, yy + ph / 2], [px + pw / 2 + 7 * u, yy + ph / 2]); ln('rgba(255,255,255,.8)', 1.4, [px + pw / 2, yy + ph / 2 - 7 * u], [px + pw / 2, yy + ph / 2 + 7 * u]); } }
+  const pw = sm ? 104 : 178 * u, px = sm ? W - 12 - pw : W - (tch ? 172 : o.rc + 20) - pw, ph = sm ? 74 : 112 * u; if (!o.hold && (sm || px > x + r + 74 * u)) { pane(px, yy, pw, ph, () => g.drawImage(pic, px, yy, pw, ph)); tx(V.R0.cn || 'H30T', px + 7 * u, yy + 12 * u, 11.5 * Z, '#fff'); ln('rgba(255,255,255,.8)', 1.4, [px + pw / 2 - 7 * u, yy + ph / 2], [px + pw / 2 + 7 * u, yy + ph / 2]); ln('rgba(255,255,255,.8)', 1.4, [px + pw / 2, yy + ph / 2 - 7 * u], [px + pw / 2, yy + ph / 2 + 7 * u]); } }
 const hdir = () => { const a = Math.atan2(F.hx - F.x, F.hz - F.z); return Math.hypot(F.hx - F.x, F.hz - F.z) < .5 ? PI : -(a - F.yaw); };      // 기수 기준 시계 방향
 const pane = (x, y, w, h, f) => { g.save(); g.beginPath(); g.roundRect(x, y, w, h, 6 * u); g.clip(); f(); g.restore(); box(x, y, w, h, 6 * u, null, 'rgba(255,255,255,.35)', 1); };
 
