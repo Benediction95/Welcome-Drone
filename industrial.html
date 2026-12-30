@@ -108,6 +108,9 @@ nav .mid{display:flex;align-items:center;gap:6px}
 #fsBtn{margin-left:clamp(20px,6vw,90px)}
 nav .right{margin-left:auto;display:flex;align-items:center;gap:clamp(14px,1.6vw,26px)}
 @media (max-width:1100px){#fsBtn{display:none}}
+nav .tl{white-space:nowrap}
+@media (min-width:901px) and (max-width:1180px){nav .logo{width:auto;margin-right:22px;white-space:nowrap} #fsBtn{margin-left:14px} nav .right{gap:14px}}
+@media (min-width:901px) and (max-width:1060px){nav .logo span span{display:none}}
 .roll{display:inline-block;overflow:hidden;vertical-align:top;height:1.25em;line-height:1.25em}
 .roll>span{display:block}
 #bagBtn .num{display:inline-block;overflow:hidden;vertical-align:top;height:1.25em;line-height:1.25em;min-width:.6em;text-align:center}
@@ -1090,7 +1093,7 @@ if(matchMedia('(pointer:fine)').matches){ document.body.classList.add('cc'); if(
   addEventListener('pointermove',e=>{const ox=REC?36:16, oy=REC?26:12; C.style.transform=`translate(${e.clientX}px,${e.clientY}px)`; CL.style.transform=`translate(${e.clientX+ox}px,${e.clientY+oy}px)`;
     if(curForced) return; const t=e.target.closest('[data-cur],button,a,.tag');
     C.classList.toggle('btn',!!(t&&(t.tagName==='BUTTON'||t.tagName==='A')&&!t.classList.contains('hit')));
-    const lab=e.target.closest('[data-cur]')?.dataset.cur; showLabel(lab);});
+    const lab=e.target.closest('[data-cur]')?.dataset.cur, nv=$('#nav'); showLabel(!nv.contains(e.target)&&e.clientY<nv.getBoundingClientRect().bottom?'':lab); /* 위쪽 메뉴를 가리지 않게 */ });
 }
 function showLabel(l){ if(l){CL.textContent=l;CL.classList.add('on')} else CL.classList.remove('on'); }
 function setCurLabel(l){ curForced=l; showLabel(l); }
@@ -1143,6 +1146,6 @@ else{
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module" src="m3d.js?v=2026123007"></script>
-<script src="ver.js"></script>
+<script src="ver.js?v=2026123008"></script>
 </body>
 </html>
