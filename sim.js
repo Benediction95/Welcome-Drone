@@ -2,12 +2,12 @@
    · 기체 모델·분무·후처리 = m3d.js 의 Viewer, 맵 = photo.js. 여기에는 비행·카메라·화면만 있음
    · 기체는 원점에 있고 맵이 움직임(photo.js 와 같은 방식). F = 비행 상태(실제 m, 라디안) */
 import * as T from 'three';
-import { Input } from './sim-input.js?v=2026123002';
-import { makeRace } from './sim-race.js?v=2026123002';
-import { makeGuide } from './sim-usb.js?v=2026123002';
-import { Solid, plain } from './sim-solid.js?v=2026123002';
-import { gauge } from './sim-gauge.js?v=2026123002';
-import { drawAR, drawOSD, wipe } from './sim-osd.js?v=2026123002';
+import { Input } from './sim-input.js?v=2026123004';
+import { makeRace } from './sim-race.js?v=2026123004';
+import { makeGuide } from './sim-usb.js?v=2026123004';
+import { Solid, plain } from './sim-solid.js?v=2026123004';
+import { gauge } from './sim-gauge.js?v=2026123004';
+import { drawAR, drawOSD, wipe } from './sim-osd.js?v=2026123004';
 const VER = new URL(import.meta.url).search, { Viewer, SET, LITE, PH, QS, saveQ, ease } = await import('./m3d.js' + VER);
 const $ = s => document.querySelector(s), cl = (x, a, b) => Math.max(a, Math.min(b, x)), wr = a => a - Math.round(a / 6.2831853) * 6.2831853, Y1 = new T.Vector3(0, 1, 0), Q1 = new T.Quaternion(), still = matchMedia('(prefers-reduced-motion:reduce)').matches, { YARD } = await import('./rice.js' + VER);
 const Y0 = .54;      // 화면에서 기체가 놓이는 높이 (맵의 그림자 계산이 이 높이를 기준으로 함)
@@ -276,8 +276,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape') big(false); if (e.key
 // 화면 품질: 농업용·산업용 페이지와 같은 설정을 씀
 if (PH) $('#q').remove(); else { const h = (on, k, n) => `<button type="button" data-q="${k}" aria-pressed="${on}">${n}</button>`; $('#q').innerHTML = h(LITE, 'lite', '가벼운 화면') + h(!LITE, 'hi', '고화질'); $('#q').addEventListener('click', e => { const q = e.target.dataset.q; if (!q || (q === 'lite') === LITE) return; QS.u = q; saveQ(); try { history.replaceState(null, '', '#' + cid); } catch {} location.reload(); }); }
 let turn = 0;
-// 농업용·산업용 페이지의 모델 설정을 가져옴. Dock 기체(5TD·4D)는 휴대폰용 모델이 따로 없어 같은 파일을 씀
-function setOf(c) { const q = SET[c], C = CR[c], f = 'model/' + q.glb + '.glb'; return { ...(C.dk ? { ...SET.m5t, ...q, prop:null, glb:{ replace:() => f, toString:() => f } } : q), pay:undefined, ...(C.R ? { spinR:C.R } : {}) }; }
+// 농업용·산업용 페이지의 모델 설정을 가져옴. 작은 산업용 기체는 휴대폰용 모델(_m)이 따로 없거나 같은 내용이라 한 파일만 씀
+function setOf(c) { const q = SET[c], C = CR[c], f = C.dk ? 'model/' + q.glb + '.glb' : q.glb; return { ...(C.dk ? { ...SET.m5t, ...q, prop:null } : q), ...(C.wb ? { glb:{ replace:() => f, toString:() => f }, spinR:C.R } : {}), pay:undefined }; }
 async function go(c, m) { const my = ++turn; if (race.s) race.stop(); m = CR[c].maps.some(q => q[0] === m) ? m : CR[c].maps[0][0]; const swap = !V || c !== V.L.id; cid = c; mid = m; bars(); document.body.classList.add('ldg'); $('#vb').style.width = '4%'; $('#vt').textContent = swap ? `${CR[c].name} 기체를 준비하는 중` : `${CR[c].maps.find(q => q[0] === m)[1]} 맵을 불러오는 중`;
   try { await new Promise(r => setTimeout(r, 480)); if (my !== turn) return; if (swap) { V?.kill(); V = null; const S = setOf(c); const v = V = new Sim({ id:c, name:CR[c].full, el:$('#stage'), fig:null, items:[] }, S); while (!v.ready) { if (v.dead) return; const w = parseFloat(v.bar.firstChild?.style.width) || 0; $('#vb').style.width = 4 + w * .5 + '%'; await new Promise(r => setTimeout(r, 60)); } if (c === 'm400') await v.gear400(); else await v.fit(); }
     if (my !== turn) return; const v = V; $('#vt').textContent = `${CR[c].maps.find(q => q[0] === m)[1]} 맵을 불러오는 중`; $('#vb').style.width = '58%'; v.th = null; await v.open(m); if (my !== turn) return; $('#vb').style.width = '100%'; v.frame(); await new Promise(r => setTimeout(r, 160)); document.body.classList.remove('ldg'); if (!document.body.classList.contains('ask') && !open_) startHint(5); hud(true);
