@@ -29,21 +29,21 @@ function patch(nb,sg,w,t0,seed){ let q=seed; const R=()=>(q=(q*16807)%2147483647
   return {po,no,a,ix}; }
 export function makeRice(U,LITE,{INV,PANO,SHADE,OUT,OB}){
   const g=new T.Group(), lods=LITE?[[7,3,.026,0,7.5],[3,1,.060,.0,26]]:[[19,4,.0140,0,6.5],[8,3,.021,0,15],[3,2,.046,.0,62]], ms=[], MAX=[120,420,2600];
-  const vs=(lo,hi)=>`attribute vec4 a,o;uniform float uX,uD,uG,uT,uWash,uRf;varying vec3 w,nn;varying vec4 q;varying float fd,gl;${N0}${OB?OB.FIELDG():''}
+  const vs=(lo,hi)=>`attribute vec4 a,o;uniform float uX,uD,uG,uT,uWash,uRf;varying vec3 w,nn;varying vec4 q;varying float fd,gl;${N0}${OB?'varying vec4 tt;uniform vec3 uSun;'+OB.FIELDG()+OB.OBSTG():''}
 void main(){vec2 fl=vec2(fract(o.z)<.5?1.:-1.,o.z<1.?1.:-1.);vec3 p=position,n=normal;p.xz*=fl;n.xz*=fl;vec2 m=o.xy+p.xz;float hv=.90+.20*ns(m*.33+7.)+.10*(ns(m*1.7)-.5);p.y*=hv;float hb=0.;if(o.w>.5){p.x*=.66;hb=.27*(1.-p.x*p.x*1.9);p.y=p.y*(.16+.22*ns(m*2.1)${OB?'+.62*smoothstep(.50,.85,ns(m*.45+9.)*.6+ns(m*1.6)*.4)':''})+hb;if(o.w>1.5){p=p.zyx;n=n.zyx;}m=o.xy+p.xz;}
  vec3 b=vec3(m.x-uX,uG,m.y+30.-uD);float bd=length(vec3(o.x-uX,uG,o.y+30.-uD)-cameraPosition)*uRf,rz=fract(a.z*7.3+a.w*3.1),kf=1.-smoothstep(rz*.8,rz*.8+.2,(bd-${(hi*.72).toFixed(2)})/${(hi*.28).toFixed(2)});${lo?`kf*=smoothstep(rz*.8,rz*.8+.2,(bd-${(lo*.72).toFixed(2)})/${(lo*.28).toFixed(2)});`:''}if(kf<=.002){gl_Position=vec4(2.,2.,2.,1.);return;}p.y=mix(o.w>.5?0.:-.02,p.y,kf);${OB?'if(o.w<.5)p.y=mix(-.18,p.y,smoothstep(.45,.95,dgl(m)));':''}
  float dr=length(b.xz),t2=a.x*a.x;vec2 di=b.xz/max(dr,.25);
  float gu=ns(m*.17-vec2(uT*.55,uT*.28)),k=(o.w>.5?.35:1.)*uWash*exp(-dr*dr*.085),wv=sin(dr*3.1-uT*11.+ns(m*1.3)*4.);                         // 산들바람과 프로펠러 바람: 잎 끝만 바깥으로 눕고 물결이 퍼져 나감
  vec2 s=vec2(.045,.022)*(gu*2.-.55)+vec2(sin(uT*2.1+a.z*40.+m.x*3.),cos(uT*1.7+a.w*40.+m.y*3.))*(.008+.012*k)+di*k*(.105+.075*wv+.05*(a.z-.5));s*=t2*a.x*.4+t2*.6;p.xz+=s;p.y-=dot(s,s)*1.4;
- w=vec3(p.x+o.x-uX,p.y+uG,p.z+o.y+30.-uD);nn=normalize(n+vec3(s.x,0.,s.y)*2.);q=vec4(a.x,a.y,a.z,a.w+(o.w>.5?2.:0.));gl=o.w>.5?.34+(p.y-hb)*1.1:p.y;fd=length(w-cameraPosition);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
-  const fs=(lo,hi,l)=>`varying vec3 w,nn;varying vec4 q;varying float fd,gl;uniform float uT,uX,uD,uG;uniform sampler2D tW;${INV}${PANO}${SHADE}${N0}${OB?OB.FIELDG():''}${OB&&!LITE?OB.OBSTG():''}float wetA(vec2 m){vec2 u=m/vec2(39.9,67.2)+.5;return max(abs(u.x-.5),abs(u.y-.5))>.5?0.:smoothstep(.25,.75,texture2D(tW,u).r+(ns(m*1.9)-.5)*.35);}
+ w=vec3(p.x+o.x-uX,p.y+uG,p.z+o.y+30.-uD);nn=normalize(n+vec3(s.x,0.,s.y)*2.);q=vec4(a.x,a.y,a.z,a.w+(o.w>.5?2.:0.));gl=o.w>.5?.34+(p.y-hb)*1.1:p.y;fd=length(w-cameraPosition);${OB?`tt=vec4(tint(o.xy),${LITE?'0.':'pols(vec3(w.x+uX,w.y-uG,w.z+uD-30.))'});`:''}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+  const fs=(lo,hi,l)=>`varying vec3 w,nn;varying vec4 q;varying float fd,gl;uniform float uT,uX,uD;uniform sampler2D tW;${INV}${PANO}${SHADE}${N0}${OB?'varying vec4 tt;':''}float wetA(vec2 m){vec2 u=m/vec2(39.9,67.2)+.5;return max(abs(u.x-.5),abs(u.y-.5))>.5?0.:smoothstep(.25,.75,texture2D(tW,u).r+(ns(m*1.9)-.5)*.35);}
 void main(){
  vec3 v=normalize(w-cameraPosition),n=normalize(nn),S=normalize(uSun);if(dot(n,v)>0.)n=-n;vec2 m=vec2(w.x+uX,w.z+uD-30.);
  float y=clamp(gl/.60,0.,1.),big=ns(m*.16+3.)*.6+ns(m*.62)*.4;
  vec3 al=mix(vec3(.046,.098,.013),vec3(.120,.205,.030),smoothstep(.05,.95,q.x*.75+q.z*.35));al=mix(al,al*vec3(1.30,1.10,.75),smoothstep(.72,1.,q.z)*.8);bool wd=q.w>1.5;float tn=wd?q.w-2.:q.w,we=wd?0.:wetA(m);if(wd)al=mix(al*vec3(1.25,.98,.95),vec3(.20,.17,.06),.35*step(.6,q.z));al*=(.80+.40*tn)*(.80+.40*big);al=mix(al,vec3(.30,.27,.10),smoothstep(.93,1.,q.x)*.35*step(.55,q.z));      // 잎마다 다른 초록, 끝이 살짝 마른 잎
  al*=1.+.22*(1.-smoothstep(.0,.28,abs(q.y)))*${l?'0.':'1.'};                                                              // 가운데 잎맥
  al*=mix(vec3(1.10,1.06,1.0),vec3(.70,.88,.76),we);
-${OB?'if(!wd)al*=tint(m);':''} float ao=mix(.13,1.,smoothstep(.05,.95,y)),d0=dot(n,S),sh=1.-${OB&&!LITE?'max(shade(w),pols(vec3(w.x+uX,w.y-uG,w.z+uD-30.)))':'shade(w)'}*.62;
+${OB?'if(!wd)al*=tt.rgb;':''} float ao=mix(.13,1.,smoothstep(.05,.95,y)),d0=dot(n,S),sh=1.-${OB&&!LITE?'max(shade(w),tt.w)':'shade(w)'}*.62;
  float df=max(d0,0.)*.9+.12,tr=pow(max(dot(v,S),0.),3.)*.9+max(-d0,0.)*.55;vec3 c=al*(vec3(1.55,1.48,1.30)*df*ao*sh+vec3(.55,.68,.80)*ao*(.55+.45*n.y))+al*vec3(1.25,1.45,.45)*tr*ao*sh;
  vec3 R=reflect(v,n);float sp=pow(max(dot(R,S),0.),${l>1?'9.':'22.'})*${l>1?'.05':'.13'},f=pow(1.-abs(dot(n,v)),4.);float gt=we*step(.90,hs(floor(vec2(q.x*13.+tn*57.,q.z*91.))))*smoothstep(${l?'9.,3.':'8.,3.'},fd)*y;c+=(vec3(1.,.97,.88)*(sp*(1.+2.6*we)+gt*(.25+1.3*pow(max(dot(R,S),0.),3.)))*sh+vec3(.42,.54,.60)*we*(.018+.14*f)+vec3(.40,.52,.66)*f*.07)*ao;
  vec3 hz=panoL(normalize(vec3(v.x,.03,v.z)),5.);c=mix(c,hz*vec3(.95,1.05,1.12),(1.-exp(-fd*.0010))*.55);gl_FragColor=vec4(unt(c),1.);`+OUT+'}';
