@@ -57,10 +57,11 @@ kbd{font:600 11.5px/1 var(--font);padding:4px 7px;border-radius:5px;background:r
 #leg .g{display:grid;justify-items:center;gap:6px;flex:1}.kc{display:grid;grid-template-columns:repeat(3,30px);gap:4px}.kc i{height:28px;border-radius:6px;background:rgba(12,12,14,.8);border:1px solid rgba(255,255,255,.2);font:600 13px/26px var(--font);text-align:center;text-shadow:none}.kc i:first-child{grid-column:2}.kc i:nth-child(2){grid-column:1}.kc i.on{background:var(--gold);color:#111;border-color:var(--gold)}
 #leg p{width:100%;text-align:center;line-height:1.5}
 #rcBox{cursor:zoom-in}#rcX{display:none}body.big #rcX{display:block;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:-1}body.big #rc{z-index:40}body.big #rc #rcBox{position:fixed;left:50%;top:50%;width:min(96vw,calc(94vh*1.679));transform:translate(-50%,-50%);cursor:zoom-out}body.big :is(#rcT,#leg,#way){visibility:hidden}
-#mapB{display:none;justify-self:start;min-height:44px;padding:0 17px;border-radius:12px;background:rgba(212,175,55,.94);color:#141414;font-weight:700;font-size:15px}body.agri #mapB{display:block}#mapB:hover{background:#f0cc4e}
+#mapB{display:none;justify-self:start;min-height:44px;padding:0 17px;border-radius:12px;background:rgba(212,175,55,.94);color:#141414;font-weight:700;font-size:15px}body.agri.map1 #mapB{display:block}#mapB:hover{background:#f0cc4e}
 /* 조종기를 들고 보기 */
 .ovh{position:fixed;pointer-events:none;z-index:14;display:none;border-radius:2px}body.hold:not(.ldg):not(.ask) .ovh{display:block}body.hold.big .ovh{z-index:42}
-body.hold:not(.big) #rc{right:auto;left:50%;bottom:0;width:auto;transform:none;z-index:9}body.hold:not(.big) #rc #rcBox{position:fixed;left:50%;width:min(68vw,112vh);bottom:calc(min(68vw,112vh)*-.075);transform:translateX(-50%)}body.hold :is(#leg,#way,#rcT,#tele){display:none}body.hold #rcC{filter:drop-shadow(0 -10px 30px rgba(0,0,0,.35))}
+body.hold:not(.big) #rc{right:auto;left:50%;bottom:0;width:auto;transform:none;z-index:9}body.hold:not(.big) #rc #rcBox{position:fixed;left:50%;width:min(66vw,107vh);bottom:max(14px,2.4vh);transform:translateX(-50%)}body.hold :is(#leg,#way,#rcT,#tele){display:none}body.hold #rcC{filter:drop-shadow(0 -10px 30px rgba(0,0,0,.35))}
+@media (max-height:500px){body.hold #top{display:none!important}}
 body.hold.big #rcX{background:rgba(0,0,0,.35)}
 @media (min-width:701px){body.hold #act{left:var(--pad);right:auto;bottom:26px;top:auto;transform:none;display:grid}body.hold #act button{min-width:112px;min-height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 14px}}
 body.hold:not(.big) #camB{display:grid}
@@ -176,6 +177,6 @@ body.fpv #rcBox{width:238px}body.fpv #rc{width:238px}body.fpv #rcT{font-size:12p
 <div id="veil" role="status"><div><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,.14)" stroke-width="2"/><g><path d="M32 6a26 26 0 0 1 26 26" stroke="#D4AF37" stroke-width="2.500" stroke-linecap="round"/></g><path d="M25 25l14 14M39 25L25 39" stroke="#e9e7e0" stroke-width="2" stroke-linecap="round"/></svg><span id="vt">기체를 준비하는 중</span><u><i id="vb"></i></u></div></div>
 <script>window.SIM=1;window.M3OBST='sim';</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="sim.js?v=2026123005"></script>
+<script type="module" src="sim.js?v=2026123007"></script>
 </body>
 </html>

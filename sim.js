@@ -2,15 +2,15 @@
    · 기체 모델·분무·후처리 = m3d.js 의 Viewer, 맵 = photo.js. 여기에는 비행·카메라·화면만 있음
    · 기체는 원점에 있고 맵이 움직임(photo.js 와 같은 방식). F = 비행 상태(실제 m, 라디안) */
 import * as T from 'three';
-import { Input } from './sim-input.js?v=2026123005';
-import { makeRace } from './sim-race.js?v=2026123005';
-import { makeGuide } from './sim-usb.js?v=2026123005';
-import { Solid, plain, fieldSolid } from './sim-solid.js?v=2026123005';
-import { slice, route, Track } from './sim-path.js?v=2026123005';
-import { makeLesson } from './sim-map.js?v=2026123005';
-import { rcArt } from './sim-rc.js?v=2026123005';
-import { gauge } from './sim-gauge.js?v=2026123005';
-import { drawAR, drawOSD, wipe } from './sim-osd.js?v=2026123005';
+import { Input } from './sim-input.js?v=2026123007';
+import { makeRace } from './sim-race.js?v=2026123007';
+import { makeGuide } from './sim-usb.js?v=2026123007';
+import { Solid, plain, fieldSolid } from './sim-solid.js?v=2026123007';
+import { slice, route, Track } from './sim-path.js?v=2026123007';
+import { makeLesson } from './sim-map.js?v=2026123007';
+import { rcArt } from './sim-rc.js?v=2026123007';
+import { gauge } from './sim-gauge.js?v=2026123007';
+import { drawAR, drawOSD, wipe } from './sim-osd.js?v=2026123007';
 const VER = new URL(import.meta.url).search, { Viewer, SET, LITE, PH, QS, saveQ, ease } = await import('./m3d.js' + VER);
 const $ = s => document.querySelector(s), cl = (x, a, b) => Math.max(a, Math.min(b, x)), wr = a => a - Math.round(a / 6.2831853) * 6.2831853, Y1 = new T.Vector3(0, 1, 0), Q1 = new T.Quaternion(), still = matchMedia('(prefers-reduced-motion:reduce)').matches, { YARD } = await import('./rice.js' + VER);
 const Y0 = .54;      // 화면에서 기체가 놓이는 높이 (맵의 그림자 계산이 이 높이를 기준으로 함)
@@ -18,24 +18,27 @@ const Y0 = .54;      // 화면에서 기체가 놓이는 높이 (맵의 그림�
 /* 속도 (2026-12-30 확인)
    공식: M400 enterprise.dji.com/matrice-400/specs 수평 25m/s, 상승 10, 하강 8, 기울기 35°, 턴 100°/s. 설명서 25쪽: 스포츠(S)는 보통(N)보다 훨씬 빠르고 장애물 회피가 꺼짐
          T25P 설명서 2.1: 수평 10m/s, 상승·하강 2m/s, 최대 고도 100m, 53kg 로 제자리 7분. S 단은 스포츠가 아니라 자세 모드라 빠른 모드가 없음
-   짐작: M400 보통 단은 공식 값이 없어 M300 RTK 의 보통/스포츠 비율(17/23, 상승 5/6, 하강 4/5, 기울기 25/30°)로 정함. T25P 의 기울기 25°·턴 60°/s 도 정한 값
+   짐작: M400 보통 단은 공식 값이 없어 M300 RTK 의 보통/스포츠 비율(17/23, 상승 5/6, 하강 4/5, 기울기 25/30°)로 정함. 농업용의 기울기 30°·턴 100~110°/s 도 정한 값(실제 기체는 날렵하게 돈다는 사장님 말씀에 맞춤)
    n = 보통, s = 스포츠, t = 최대 기울기 */
 // 짐벌(gt = 위·아래 한계 각, gp = 좌우, gz = 최대 줌): 4T 위 70°, 4E 35°, 5T 90°, 좌우는 조종기로 못 돌림(각 specs 쪽). H30T 400배. 농업용은 설명서에 앵글 조절만 있고 각도 값이 없어 위 15°~아래 90° 로 정함
 const IM = [['plant','발전소'],['survey','지형 측량'],['solar','태양광']];
 // 농업용 최대 높이: 설명서는 100m 이지만, 논 위로 지나가는 송전선(가장 낮은 곳 17.4m) 밑으로 묶음. 전봇대(12m)는 넘어갈 수 있음
 const CR = {
-  t25p: { name:'T25P', use:'농업용', full:'DJI Agras T25P', maps:[['field','논 방제']], n:{h:10,u:2,d:2,y:60,t:25}, s:{h:10,u:2,d:2,y:60,t:25}, bat:[14.5,7], tank:20, fl:16, sw:[4,7], rh:3.8, top:15, r:1.65, hh:1.0, cam:[6.4,.95], pad:1.9, spray:1, one:1, gt:[15,90], gp:0, gz:1, rc:'DJI RC Plus 2' },
+  t25p: { name:'T25P', use:'농업용', full:'DJI Agras T25P', maps:[['field','논 방제']], n:{h:10,u:2,d:2,y:110,t:30}, s:{h:10,u:2,d:2,y:110,t:30}, bat:[14.5,7], tank:20, fl:16, sw:[4,7], rh:3.8, top:15, r:1.65, hh:1.0, cam:[6.4,.95], pad:1.9, spray:1, one:1, gt:[15,90], gp:0, gz:1, rc:'DJI RC Plus 2' },
   // T70P 설명서 2.1: 최고 20m/s 이지만 한국은 13.8m/s, 상승·하강 3m/s, 126kg 로 제자리 7분. ag.dji.com/t70p/specs: 70L, 분당 30L, 폭 4~11m, 조종기 TKPL 2. 빈 기체 비행 시간·기울기·턴은 정한 값
-  t70p: { name:'T70P', use:'농업용', full:'DJI Agras T70P', maps:[['field','논 방제']], n:{h:13.8,u:3,d:3,y:60,t:25}, s:{h:13.8,u:3,d:3,y:60,t:25}, bat:[15,7], tank:70, fl:30, sw:[4,11], rh:5, top:15, r:2.0, hh:1.15, cam:[8.0,1.05], pad:2.25, spray:1, one:1, gt:[15,90], gp:0, gz:1, rc:'DJI RC Plus 2' },
+  t70p: { name:'T70P', use:'농업용', full:'DJI Agras T70P', maps:[['field','논 방제']], n:{h:13.8,u:3,d:3,y:100,t:30}, s:{h:13.8,u:3,d:3,y:100,t:30}, bat:[15,7], tank:70, fl:30, sw:[4,11], rh:5, top:15, r:2.0, hh:1.15, cam:[8.0,1.05], pad:2.25, spray:1, one:1, gt:[15,90], gp:0, gz:1, rc:'DJI RC Plus 2' },
   // T50/T25 설명서: 최고 10m/s, 52kg 로 7분·빈 기체 14.5분, 20L, 분당 16L, 폭 4~7m(3m 위), 조종기 RM700B(RC Plus). 상승·하강은 자료에 없어 후속 기체 T25P 와 같게 둠
-  t25: { name:'T25', use:'농업용', full:'DJI Agras T25', maps:[['field','논 방제']], n:{h:10,u:2,d:2,y:60,t:25}, s:{h:10,u:2,d:2,y:60,t:25}, bat:[14.5,7], tank:20, fl:16, sw:[4,7], rh:3.8, top:15, r:1.65, hh:1.0, cam:[6.4,.95], pad:1.9, spray:1, one:1, gt:[15,90], gp:0, gz:1, rc:'DJI RC Plus 2' },
-  m400: { name:'M400', use:'산업용', full:'DJI Matrice 400', maps:IM, n:{h:18,u:8,d:6,y:70,t:28}, s:{h:25,u:10,d:8,y:100,t:35}, bat:[53,59], top:120, r:.9, hh:.75, cam:[4.0,.62], pad:1.3, cn:'H30T', gt:[60,120], gp:180, gz:400 },
+  t25: { name:'T25', use:'농업용', full:'DJI Agras T25', maps:[['field','논 방제']], n:{h:10,u:2,d:2,y:110,t:30}, s:{h:10,u:2,d:2,y:110,t:30}, bat:[14.5,7], tank:20, fl:16, sw:[4,7], rh:3.8, top:15, r:1.65, hh:1.0, cam:[6.4,.95], pad:1.9, spray:1, one:1, gt:[15,90], gp:0, gz:1, rc:'DJI RC Plus 2' },
+  m400: { name:'M400', use:'산업용', full:'DJI Matrice 400', maps:IM, n:{h:18,u:8,d:6,y:90,t:28}, s:{h:25,u:10,d:8,y:100,t:35}, bat:[53,59], top:120, r:.9, hh:.75, cam:[4.0,.62], pad:1.3, cn:'H30T', gt:[60,120], gp:180, gz:400 },
   // M5T enterprise.dji.com/matrice-5t/specs: 전진 23·후진 20·옆 19m/s(스포츠), 상승 10, 하강 8, 기울기 32°, 비행 59분(9m/s)·제자리 54분, 조종기 RC Plus 3. 보통 단 값과 턴 속도는 공식 자료에 없어, 같은 크기 M4D 의 공식 보통 단(enterprise.dji.com/dock-3/specs: 전진 15·후진 12·옆 10, 상승·하강 6, 기울기 25°)과 M400 의 턴을 따름. Dock 시리즈 기체는 넣지 않음(사장님 결정 2026-12-30)
-  m5t: { name:'M5T', use:'산업용', full:'DJI Matrice 5T', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:70,t:25}, s:{h:23,b:20,w:19,u:10,d:8,y:100,t:32}, bat:[54,59], top:120, r:.48, hh:.36, st:.12, cam:[2.5,.40], pad:.72, wb:.572, R:.1803, eye:[.02,.30], cn:'M5T', gt:[90,90], gp:0, gz:176, rc:'DJI RC Plus 2' },
+  m5t: { name:'M5T', use:'산업용', full:'DJI Matrice 5T', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:90,t:25}, s:{h:23,b:20,w:19,u:10,d:8,y:100,t:32}, bat:[54,59], top:120, r:.48, hh:.36, st:.12, cam:[2.5,.40], pad:.72, wb:.572, R:.1803, eye:[.02,.30], cn:'M5T', gt:[90,90], gp:0, gz:176, rc:'DJI RC Plus 2' },
   // M4T·M4E enterprise.dji.com/matrice-4-series/specs: 전진 21·후진 18·옆 19m/s, 상승 10, 하강 8, 기울기 35°, 비행 49분·제자리 42분, 조종기 RC Plus 2. 보통 단과 턴은 위와 같이 정한 값
-  m4t: { name:'M4T', use:'산업용', full:'DJI Matrice 4T', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:70,t:25}, s:{h:21,b:18,w:19,u:10,d:8,y:100,t:35}, bat:[42,49], top:120, r:.37, hh:.32, st:.12, cam:[2.1,.34], pad:.6, wb:.4388, R:.1372, eye:[.02,.26], cn:'M4T', gt:[70,90], gp:0, gz:112 },
-  m4e: { name:'M4E', use:'산업용', full:'DJI Matrice 4E', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:70,t:25}, s:{h:21,b:18,w:19,u:10,d:8,y:100,t:35}, bat:[42,49], top:120, r:.37, hh:.32, st:.12, cam:[2.1,.34], pad:.6, wb:.4388, R:.1372, eye:[.02,.26], cn:'M4E', gt:[35,90], gp:0, gz:112 }
+  m4t: { name:'M4T', use:'산업용', full:'DJI Matrice 4T', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:90,t:25}, s:{h:21,b:18,w:19,u:10,d:8,y:100,t:35}, bat:[42,49], top:120, r:.37, hh:.32, st:.12, cam:[2.1,.34], pad:.6, wb:.4388, R:.1372, eye:[.02,.26], cn:'M4T', gt:[70,90], gp:0, gz:112 },
+  m4e: { name:'M4E', use:'산업용', full:'DJI Matrice 4E', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:90,t:25}, s:{h:21,b:18,w:19,u:10,d:8,y:100,t:35}, bat:[42,49], top:120, r:.37, hh:.32, st:.12, cam:[2.1,.34], pad:.6, wb:.4388, R:.1372, eye:[.02,.26], cn:'M4E', gt:[35,90], gp:0, gz:112 }
 };
+// 비행 느낌. DJI 자료에 제동 거리·턴 가속 숫자가 없어(설명서는 "스포츠에서 크게 늘어난다"고만 함) "많이 밀려" 라는 사장님 말씀에 맞춰 정함. 여기 숫자만 바꾸면 됨
+// lr 기우는 빠르기, kv 속도를 맞추는 세기, bt 급정거 때 기울기(산업용은 공식 최대 기울기), ab 뒤로 누울 때 늘어나는 공기 저항, yr 턴을 시작·멈추는 빠르기, w 약제를 가득 실었을 때 느려지는 정도
+const FEEL = { agri:{ lr:10, kv:3, bt:38, ab:1.4, yr:11, vr:5, w:.22 }, big:{ lr:8, kv:2.6, bt:0, ab:1.5, yr:7, vr:4.2, w:0 }, small:{ lr:11, kv:3.4, bt:0, ab:1.5, yr:9, vr:5.5, w:0 } }, feel = C => C.spray ? FEEL.agri : C.r > .6 ? FEEL.big : FEEL.small;
 const yard = z => z > YARD[2] && z < YARD[3];      // 논 뒤 빈 땅
 // 방제의 신(기록 겨루기)과 랭킹은 일단 꺼 둠(사장님 2026-12-30). 다시 켜려면 true 로. 시험은 주소에 ?god
 const GOD = false || /[?&]god\b/.test(location.search);
@@ -121,7 +124,7 @@ class Sim extends Viewer {
       if (F.on && !cs && c.spin > .9 && (thr > .2 || F.auto === 'up' || F.auto === 'route')) { F.land = false; F.y0 = F.y; } else { if (gnd <= F.y || !this.body(F.x, gnd, F.z)) F.y = gnd; return; } }
     if (F.auto === 'up') { yaw = roll = pitch = 0; thr = cl((F.y0 + (this.C.rear ? 3 : 2.5) - F.y) * .9, 0, .6); if (thr < .08) F.auto = ''; }
     let ty = -yaw * L.y * Math.PI / 180, wf = pitch * (pitch < 0 && L.b || L.h), wr_ = roll * (L.w || L.h * .85), wv = thr > 0 ? thr * L.u : thr * L.d;
-    if (F.auto === 'route') { const u = app.steer(F, L); if (F.auto === 'route') { wv = u.v; wf = u.x * Math.sin(F.yaw) + u.z * Math.cos(F.yaw); wr_ = -u.x * Math.cos(F.yaw) + u.z * Math.sin(F.yaw); ty = cl(wr(u.yaw - F.yaw) * 1.5, -.85, .85); } else wv = wf = wr_ = ty = 0; }
+    if (F.auto === 'route') { const u = app.steer(F, L); if (F.auto === 'route') { wv = u.v; wf = u.x * Math.sin(F.yaw) + u.z * Math.cos(F.yaw); wr_ = -u.x * Math.cos(F.yaw) + u.z * Math.sin(F.yaw); ty = cl(wr(u.yaw - F.yaw) * 2.4, -1.4, 1.4); } else wv = wf = wr_ = ty = 0; }
     if (F.auto === 'home') { const dx = F.hx - F.x, dz = F.hz - F.z, D = Math.hypot(dx, dz), safe = F.sf; wr_ = 0; wf = 0; wv = 0; ty = 0;
       if (this.low_) { const q = this.low_, u = q.k.drive(F.x, F.z, Math.abs(F.y - q.y) > .8 ? 0 : 3.5), a = q.k.done ? 0 : wr(Math.atan2(u.dir?.[0] || 0, u.dir?.[1] || 1) - F.yaw); wv = cl((q.y - F.y) * .9, -L.d, L.u); wf = u.x * Math.sin(F.yaw) + u.z * Math.cos(F.yaw); wr_ = -u.x * Math.cos(F.yaw) + u.z * Math.sin(F.yaw); ty = cl(a * 1.2, -.8, .8); if (q.k.done && D < .8) { this.low_ = null; F.hs = 2; } }      // 위에 전깃줄이 있으면 낮게, 장애물을 돌아서 감
       else if (F.hs === 0) { wv = cl((safe - F.y) * .8, 0, L.u);
@@ -140,11 +143,13 @@ class Sim extends Viewer {
     // 높이 제한과 착륙 보호: 땅에 가까우면 천천히
     const top = F.hy + C.top; if (wv > 0) { const m = Math.sqrt(2 * 2.5 * Math.max(0, top - F.y)); if (wv > m) { wv = m; if (F.y > top - 1) say(`최대 높이 ${C.top}m 입니다`, 1, 1.2); } } const flat = Math.abs(gnd - bare) < .35 && this.flat(F.x, F.z); if (wv < 0) { const stop = flat ? 0 : 1.6; wv = -Math.min(-wv, flat ? .45 + Math.max(0, H - .5) * .75 : Math.max(0, H - stop) * .8); if (!flat && H < stop + .4) { say(this.race ? '더 낮출 수 없어요' : this.mapK === 'field' ? '논에는 착륙할 수 없어요. 귀환을 누르면 돌아갑니다' : '여기에는 착륙할 수 없어요', 1, 1.2); if (F.auto === 'down') F.auto = ''; } } else if (!flat && H < 1.2) wv = Math.max(wv, .8);
     // 수평: 공기 저항 k 는 최대 기울기로 최대 속도가 나오게 맞춘 값
-    const mt = L.t * Math.PI / 180, k = g * Math.tan(C.s.t * Math.PI / 180) / C.s.h * .76, ld = C.spray ? this.tank / C.tank : .4, ax = (wx - F.vx) * 1.5 + k * F.vx, az = (wz - F.vz) * 1.5 + k * F.vz; let af = ax * sn + az * cs, ar = -ax * cs + az * sn; { const a = Math.hypot(af, ar), m = g * Math.tan(mt); if (a > m) { af *= m / a; ar *= m / a; } }
-    const lr = 5 - 1.8 * ld; F.tp = ease(F.tp, Math.atan(af / g), lr, dt); F.tr = ease(F.tr, Math.atan(ar / g), lr, dt);      // 약제를 가득 실으면 더 천천히 기욺
+    const E = feel(C), hv = 1 - E.w * (C.spray ? this.tank / C.tank : 0), v1 = Math.hypot(F.vx, F.vz), brk = v1 > .3 && wx * F.vx + wz * F.vz < v1 * v1 * .92, mt = (brk ? E.bt * (C.name === 'T70P' ? .95 : 1) || C.s.t : L.t) * Math.PI / 180 * (brk ? .5 + .5 * hv : 1), k = g * Math.tan(C.s.t * Math.PI / 180) / C.s.h * .76 * (brk ? E.ab : 1), lr = E.lr * hv, tau = .8 / lr;
+    // 지금 기울기로 곧 얻을 속도까지 미리 셈해, 빨리 멈추면서도 뒤로 튕기지 않게 함
+    const nf = g * Math.tan(F.tp), nr = g * Math.tan(F.tr), qx = F.vx + (nf * sn - nr * cs - k * F.vx) * tau, qz = F.vz + (nf * cs + nr * sn - k * F.vz) * tau, ax = (wx - qx) * E.kv + k * F.vx, az = (wz - qz) * E.kv + k * F.vz; let af = ax * sn + az * cs, ar = -ax * cs + az * sn; { const a = Math.hypot(af, ar), m = g * Math.tan(mt); if (a > m) { af *= m / a; ar *= m / a; } }
+    F.tp = ease(F.tp, Math.atan(af / g), lr, dt); F.tr = ease(F.tr, Math.atan(ar / g), lr, dt);      // 약제를 가득 실으면 더 천천히 기욺
     const bf = g * Math.tan(F.tp), br = g * Math.tan(F.tr); F.vx += (bf * sn - br * cs - k * F.vx) * dt; F.vz += (bf * cs + br * sn - k * F.vz) * dt;
     if (Math.hypot(wx, wz) < .01 && Math.hypot(F.vx, F.vz) < .03) F.vx = F.vz = 0;
-    F.vy = ease(F.vy, wv, 2.9 - .9 * ld, dt); F.wy = ease(F.wy, ty, 3.4, dt); F.yaw += F.wy * dt;
+    F.vy = ease(F.vy, wv, E.vr * hv, dt); F.wy = ease(F.wy, ty, E.yr * hv, dt); F.yaw += F.wy * dt;
     // 움직이기 전에 프로펠러 끝까지 닿는 것이 있는지 0.2m 씩 나눠 봄. 비스듬히 스치면 벽을 따라 미끄러짐
     { const n = Math.max(1, Math.ceil(Math.hypot(F.vx, F.vz, F.vy) * dt / .2)), h = dt / n; let bump = 0; const was = this.body(F.x, F.y, F.z); for (let i = 0; i < n; i++) { const x = F.x + F.vx * h, z = F.z + F.vz * h, y = F.y + F.vy * h;
         if (was) { const now = this.touch(F.x, F.y, F.z); if (this.moving(F.x, F.y, F.z, C.r)) F.vy = Math.max(F.vy, 1); for (const [a, b, c] of [[x, y, z], [x, F.y, z], [F.x, y, F.z]]) if (this.touch(a, b, c) <= now) { F.x = a; F.y = b; F.z = c; break; } continue; }      // 이미 겹친 때(차가 다가온 때 등): 덜 겹치는 쪽으로만 움직일 수 있음
