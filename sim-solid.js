@@ -24,3 +24,12 @@ export class Solid {
 }
 // 땅 높이 식만 있는 맵(논, 지형 측량, 태양광)
 export const plain = f => ({ top:f, floor:f, hit:(x, z, a) => f(x, z) > a, ceil:() => 1e9 });
+
+// 논: 장애물 목록(obst.js 의 obstList)으로 만듦. 전깃줄처럼 가는 것도 한 칸(0.4m)을 막아 기체 사이로 새지 않게 함
+// 바닥 높이는 창고·덤불 같은 덩어리만 셈. 전깃줄 위를 지날 때 높이계가 튀지 않게
+export function fieldSolid(O) { const b = [-42, -62, 84, 118, .4], A = new Solid(...b), B = new Solid(...b), put = (S, x, z, r, lo, hi) => { const n = Math.ceil(r / .3); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const u = n ? i / n * r : 0, v = n ? j / n * r : 0; if (u * u + v * v > r * r + 1e-6) continue; const k = S.id(x + u, z + v); if (k >= 0) S.put(k, lo, hi, .2); } };
+  for (const p of O.posts) { const L = Math.hypot(...p.b.map((q, i) => q - p.a[i])), n = Math.ceil(L / .15); for (let i = 0; i <= n; i++) { const t = i / n, q = p.a.map((v, k) => v + (p.b[k] - v) * t); put(A, q[0], q[2], p.r, q[1] - .1, q[1] + .1); } }
+  for (const w of O.wires) { const L = Math.hypot(...w.b.map((q, i) => q - w.a[i])), n = Math.ceil(L / .15); for (let i = 0; i <= n; i++) { const t = i / n, y = w.a[1] + (w.b[1] - w.a[1]) * t - 4 * (w.sag || 0) * t * (1 - t); put(A, w.a[0] + (w.b[0] - w.a[0]) * t, w.a[2] + (w.b[2] - w.a[2]) * t, 0, y - .06, y + .06); } }
+  for (const q of O.boxes) for (let x = -q.w / 2; ; x += .3) { const u = Math.min(x, q.w / 2); for (let z = -q.d / 2; ; z += .3) { const v = Math.min(z, q.d / 2); for (const S of [A, B]) put(S, q.x + u, q.z + v, 0, q.y0, q.y1); if (z >= q.d / 2) break; } if (x >= q.w / 2) break; }
+  for (const q of O.rounds) for (const S of [A, B]) put(S, q.x, q.z, q.r, q.y0, q.y1);
+  return { top:(x, z) => B.top(x, z), floor:(x, z, y) => B.floor(x, z, y), hit:(x, z, a, b) => A.hit(x, z, a, b), ceil:(x, z, y) => A.ceil(x, z, y) }; }
