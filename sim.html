@@ -66,7 +66,7 @@ body.hold:not(.big) #camB{display:grid}
 body.hold:not(.big) #say{top:62px;font-size:15px;padding:8px 16px}
 /* 카메라 조작 단추: 누르고 있는 동안 움직임 */
 #camB{display:none;right:var(--pad);top:50%;transform:translateY(-50%);gap:5px}body.fpv:not(.big) #camB{display:grid}#camB button{min-width:96px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--pan);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;touch-action:none}#camB button:hover{background:rgba(34,34,38,.86)}#camB button.on{background:rgba(212,175,55,.92);color:#141414}body.agri #camB [data-c2^=z]{display:none}@media (max-width:700px),(max-height:620px){body:is(.fpv,.hold) #camB{display:none!important}}
-@media (max-width:700px) and (orientation:portrait){body.hold:not(.big) #rc #rcBox{width:160vw;bottom:auto;top:calc(172px - 9vw)}body.hold:not(.big) #rc{top:auto}body.hold.agri #gau{display:none!important}}
+@media (max-width:700px) and (orientation:portrait){body.hold:not(.big) #rc #rcBox{width:160vw;bottom:auto;top:calc(172px - 9vw)}body.hold:not(.big) #rc{top:auto}body.hold.agri #gau,body.hold #top{display:none!important}}
 /* 방제의 신 */
 #god{display:flex;gap:5px}#god button{border-radius:12px;background:var(--pan);border:1px solid rgba(240,204,78,.45);text-align:left}#gdB{padding:10px 16px;display:grid;gap:2px}#gdB b{font-size:18px;color:var(--gold2)}#gdB span{font-size:12.5px;color:#d2d2d5}#gdL{padding:0 15px;font-size:14px;font-weight:600}#god button:hover{background:rgba(46,40,18,.9)}
 #race,#rE{display:none}body.race #race{display:block;inset:0;pointer-events:none}body.race:not(.rend) :is(#top,#leg){display:none}body.race:not(.fpv) nav{opacity:0;pointer-events:none}

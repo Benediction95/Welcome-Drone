@@ -148,9 +148,9 @@ class Sim extends Viewer {
     const n2 = this.under(F.x, F.z, C.r * .7); if (F.y <= n2) { if (!this.body(F.x, n2, F.z)) F.y = n2; if (F.vy <= 0) { F.vy = 0; if (flat && Math.hypot(F.vx, F.vz) < 1.2) { F.land = true; const was = F.auto; F.auto = ''; this.sprayOn = false; F.off = 0; if (was === 'down') F.on = 0; say(Math.hypot(F.x - F.hx, F.z - F.hz) < 2 ? '이륙한 자리에 착륙했어요' : '착륙했어요'); } } }
   }
   // 머리 위에 전깃줄이 걸려 곧게 올라갈 수 없으면, 낮은 높이로 이륙 자리까지 가는 길
-  under_() { const F = this.F, C = this.R0; if (!this.low(13.6 - F.y)) return null; for (const y of [3.2, 2.7, 3.8, 4.4]) { const p = route(slice(this.sol, MP.field.box, y, C.r, C.hh), [F.x, F.z], [F.hx, F.hz]); if (p) return { y, k:new Track(p) }; } return null; }
+  under_() { const F = this.F, C = this.R0; if (!this.tight(13.6 - F.y)) return null; for (const y of [3.2, 2.7, 3.8, 4.4]) { const p = route(slice(this.sol, MP.field.box, y, C.r, C.hh), [F.x, F.z], [F.hx, F.hz]); if (p) return { y, k:new Track(p) }; } return null; }
   // 머리 위 h m 안에 걸리는 것이 있는지
-  low(h) { return this.over() < this.F.y + this.R0.hh + h; }
+  tight(h) { return this.over() < this.F.y + this.R0.hh + h; }
   over() { const F = this.F, C = this.R0, R = C.r + .15; let c = 1e9; for (let u = -R; u <= R + .01; u += .35) for (let v = -R; v <= R + .01; v += .35) if (u * u + v * v <= R * R) c = Math.min(c, this.sol.ceil(F.x + u, F.z + v, F.y + C.hh)); for (let i = 0; i < 24; i++) c = Math.min(c, this.sol.ceil(F.x + Math.cos(i * .2618) * R, F.z + Math.sin(i * .2618) * R, F.y + C.hh)); return c; }
   // 시동: 두 스틱을 안쪽 아래(또는 바깥쪽 아래)로. 키보드는 S+D+←+↓. 네 키를 한꺼번에 못 읽는 키보드가 있어 세 개만 잡혀도 조금 더 누르면 걸림
   csc(v, dt) { const F = this.F, d = inp.down, k = inp.mode === 'key' ? ['KeyS','KeyD','ArrowLeft','ArrowDown'].filter(q => d.has(q)).length : 0, m = .42, full = (inp.lk ? inp.raw : v.thr) < -m && v.pitch < -m && (v.yaw > m && v.roll < -m || v.yaw < -m && v.roll > m);
