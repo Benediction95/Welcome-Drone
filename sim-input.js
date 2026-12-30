@@ -7,13 +7,15 @@ const KEYS = { KeyW:['thr',1], KeyS:['thr',-1], KeyA:['yaw',-1], KeyD:['yaw',1],
 const ACT = { KeyT:'land', KeyH:'home', KeyC:'view', KeyX:'sport', Space:'spray' };
 // 카메라: I·K 앵글 위아래, J·L 좌우, U·O 줌 (+·- 도 됨). p = 아래로, y = 오른쪽, z = 당기기
 const CAM = { KeyI:['p',-1], KeyK:['p',1], KeyJ:['y',-1], KeyL:['y',1], KeyO:['z',1], KeyU:['z',-1], Equal:['z',1], Minus:['z',-1], NumpadAdd:['z',1], NumpadSubtract:['z',-1] };
-const PAD = { 0:'land', 1:'home', 3:'view', 5:'sport', 2:'spray' }, RCB = { L1:'land', L2:'home', L3:'view', R2:'spray', R3:'sport' };
+const PAD = { 0:'land', 1:'home', 3:'view', 5:'sport', 2:'spray' };
 const AX = ['yaw','thr','roll','pitch'];
 
+// 조종기마다 다른 신호를 배워 둔 것 { 기능: { id, v } | 휠 { up, dn } | { id, s } }. 휠은 돌린 만큼, 나머지는 눌린 순간 한 번
+const RBK = 'simr:';
 export class Input {
   constructor({ act, change }) {
     this.act = act; this.change = change; this.mode = 'key'; this.down = new Set(); this.k = {yaw:0,thr:0,roll:0,pitch:0}; this.touch = null; this.v = {yaw:0,thr:0,roll:0,pitch:0};
-    this.pad = null; this.rd = null; this.rc = null; this.ang = null; this.bm = {}; this.bs = {}; this.lk = 0; this.pb = []; this.kb = {}; this.wz = null; this.err = ''; this.busy = ''; this.tip = this.diag = '';
+    this.pad = null; this.rd = null; this.rc = null; this.ang = null; this.bm = {}; this.bs = {}; this.lk = 0; this.rb = {}; this.zw = 0; this.sg = []; this.pb = []; this.kb = {}; this.wz = null; this.err = ''; this.busy = ''; this.tip = this.diag = '';
     addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (this.off?.()) return;
       if (KEYS[e.code]) { e.preventDefault(); this.down.add(e.code); if (this.mode !== 'key') this.set('key'); }
       else if (CAM[e.code]) { e.preventDefault(); this.down.add(e.code); }
@@ -50,7 +52,16 @@ export class Input {
   info() { const a = this.pad, r = v => (v || []).map(x => +x.toFixed(2)).join(' '); return a ? `${a.name} (${(a.vendor || 0).toString(16)}:${(a.product || 0).toString(16)}, ${a.source})\n축 ${r(a.input?.axes)}\n버튼 ${r(a.input?.buttons)}\n맞춤 ${JSON.stringify(this.st || null)}\n스위치 ${JSON.stringify(this.bm || {})}` : ''; }
   // 카메라 조작. 다이얼은 돌린 만큼 빠르게 움직이고 놓으면 멈춤
   cam(dt, agri) { const c = { p:0, y:0, z:0, q:0 }; for (const k of this.down) if (CAM[k]) c[CAM[k][0]] += CAM[k][1]; for (const k in this.hold || {}) if (this.hold[k]) c[k[0]] += k[1] === '-' ? -1 : 1; const b = this.pad?.input?.buttons; if (b && this.pad.mapping === 'standard') { c.p += (b[13] || 0) - (b[12] || 0); c.y += (b[15] || 0) - (b[14] || 0); c.z += (b[7] || 0) - (b[6] || 0); }
-    if (this.rc) { const s = this.rc.state, f = v => Math.abs(v) < .06 ? 0 : v; if (agri) { c.p -= f(s.dialR); c.q = f(s.dialL); } else c.p -= f(s.dialL), c.y += f(s.dialR), c.z += (s.keys.R1 ? 1 : 0) - (s.keys.R2 ? 1 : 0); } for (const k in c) c[k] = Math.max(-1, Math.min(1, c[k])) * dt; return c; }
+    if (this.rc) { const s = this.rc.state, f = v => Math.abs(v) < .06 ? 0 : v; if (agri) { c.p -= f(s.dialR); c.q = f(s.dialL); } else c.p -= f(s.dialL), c.y += f(s.dialR), c.z += (s.keys.R1 ? 1 : 0) - (s.keys.R2 ? 1 : 0); } for (const k in c) c[k] = Math.max(-1, Math.min(1, c[k])) * dt; c.z += this.zw * .09 + (this.zr || 0) * dt; this.zw = 0; return c; }
+  // DJI 조종기 버튼 배우기: 휠은 위로, 아래로 두 번
+  teach(k) { this.tc = this.tc?.k === k ? null : { k, n:0, t:0, a:[[], []] }; if (this.rc) this.rc.state.ev.length = 0; this.change(); }
+  forget() { this.rb = {}; try { localStorage.removeItem(RBK + this.name); } catch {} this.change(); }
+  events_(t) { const E = this.rc.state.ev; if (this.rbn !== this.name) { this.rbn = this.name; try { this.rb = JSON.parse(localStorage.getItem(RBK + this.name)) || {}; } catch { this.rb = {}; } } if (E.length) { for (const e of E) if (e.type !== 5 || e.v) { this.sg.unshift(`${e.id.replace(/\|/g, ' ')} ${e.v}`); this.sg.length = Math.min(8, this.sg.length); } }
+    const L = this.tc; if (L) { const A = L.a[L.n]; if (E.length) { A.push(...E); L.t = t; E.length = 0; } if (A.length && t - L.t > (L.k === 'wheel' ? 700 : 120)) { if (L.k === 'wheel' && !L.n) { L.n = 1; this.change(); return; } this.rb[L.k] = L.k === 'wheel' ? Input.wheel(L.a[0], L.a[1]) : (q => ({ id:q.id, v:q.v }))(/^mode/.test(L.k) ? A[A.length - 1] : A.find(q => q.v) || A[0]); if (!this.rb[L.k]) delete this.rb[L.k]; try { localStorage.setItem(RBK + this.name, JSON.stringify(this.rb)); } catch {} this.tc = null; this.change(); } return; }
+    const w = this.rb.wheel; for (const e of E) { if (w ? w.id === e.id || w.up === e.id || w.dn === e.id : e.type === 2 || e.type === 1 && (e.code === 418 || e.code === 419)) { if (!w) this.zw += e.type === 2 ? Math.sign(e.v) : e.v ? e.code === 418 ? 1 : -1 : 0; else if (w.up) this.zw += e.v ? e.id === w.up ? 1 : -1 : 0; else if (w.rel) this.zw += w.s * Math.sign(e.v); else if (w.c !== undefined) this.zr = Math.max(-1, Math.min(1, (e.v - w.c) / w.m)); else { const p = this.zp ?? e.v; this.zp = e.v; const d = e.v - p; if (Math.abs(d) < w.r) this.zw += w.s * Math.sign(d); } continue; }
+      for (const k in this.rb) if (k !== 'wheel' && this.rb[k].id === e.id) { const on = this.rb[k].v === e.v; if (k === 'home') this.hm = on ? t : 0; else if (on) this.act(k); } } E.length = 0; if (this.hm && t - this.hm > 600) { this.hm = 0; this.act('home'); } }
+  // 위·아래로 돌린 신호 두 묶음 → 휠 읽는 법
+  static wheel(A, B) { const a = A.find(q => q.v) || A[0], b = B.find(q => q.v) || B[0]; if (!a || !b) return null; if (a.id !== b.id) return { up:a.id, dn:b.id }; if (a.type === 2) return { id:a.id, rel:1, s:Math.sign(a.v) || 1 }; const V = A.filter(q => q.id === a.id).map(q => q.v), U = B.filter(q => q.id === a.id).map(q => q.v), end = V[V.length - 1], ex = V.reduce((m, v) => Math.abs(v - end) > Math.abs(m - end) ? v : m, end), e2 = U.reduce((m, v) => Math.abs(v - end) > Math.abs(m - end) ? v : m, end); if (Math.abs(U[U.length - 1] - end) < Math.abs(ex - end) * .2 && Math.sign(ex - end) !== Math.sign(e2 - end) && ex !== end) return { id:a.id, c:end, m:ex - end }; return { id:a.id, s:Math.sign(end - V[0] || U[0] - U[U.length - 1]) || 1, r:Math.max(4, Math.abs(ex - V[0]) * 4 || 64) }; }
   learn() { if (this.m && this.pad) { this.wz = new this.m.Wizard([]); this.ws = this.wz.state; this.change(); } }
   poll(dt, t) {
     for (const a of AX) { let w = 0; for (const c of this.down) if (KEYS[c]?.[0] === a) w += KEYS[c][1]; w = Math.max(-1, Math.min(1, w)); const s = (w ? 3.4 : 5.5) * dt, q = this.k[a]; this.k[a] = q + Math.max(-s, Math.min(s, w - q)); }
@@ -61,7 +72,7 @@ export class Input {
       if (this.rd && this.mode !== 'key') { const r = this.rd.read(a); v.yaw += curve(r.yaw); v.roll += curve(r.roll); v.pitch += curve(r.pitch); v.thr += curve(r.throttle * 2 - 1); }
       else if (this.rd) { const r = this.rd.read(a); if (Math.abs(r.yaw) > .4 || Math.abs(r.roll) > .4 || Math.abs(r.pitch) > .4) this.set(this.kind()); } }
     this.lock_(v); if (this.pad && this.mode === 'rc') this.sw(a, t);
-    if (this.rc && this.mode === 'dji') { const s = this.rc.state; for (const x of AX) v[x] += curve(s[x]); for (const b in s.keys) { if (s.keys[b] && !this.kb[b] && !this.key?.(b) && RCB[b]) this.act(RCB[b]); this.kb[b] = s.keys[b]; } }
+    if (this.rc) this.events_(t); if (this.rc && this.mode === 'dji') { const s = this.rc.state; for (const x of AX) v[x] += curve(s[x]); for (const b in s.keys) { if (s.keys[b] && !this.kb[b] && !this.key?.(b)) { /* L1~R3 은 앱 화면이 시키는 일을 함. 산업용 R1·R2 는 줌(cam) */ } this.kb[b] = s.keys[b]; } }
     if (this.touch) for (const x of AX) v[x] += curve(this.touch[x] || 0);
     for (const x of AX) v[x] = Math.max(-1, Math.min(1, v[x])); return v;
   }
