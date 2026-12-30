@@ -3,7 +3,7 @@
 import * as T from 'three';
 export const RP={ dx:1.9, dz:1.92, nx:21, nz:35, W:1.3 }; RP.X=RP.dx*RP.nx+RP.W; RP.Z=RP.dz*RP.nz+RP.W; RP.hx=RP.dx*RP.nx/2; RP.hz=RP.dz*RP.nz/2;
 // 시뮬레이션 센터(sim.html)에서만: 논두렁에 붙은 이륙 자리 [가로, 세로, 반지름, 높이]. 다른 페이지는 그대로
-export const YARD=globalThis.SIM?[0,-34.25,2.9,.36]:null;
+export const YARD=globalThis.SIM?[-15,-34.25,2.9,.36]:null;
 // 땅 셰이더에 끼우는 논: 벼 사이의 물과 흙, 멀리서 본 벼의 색, 논두렁
 export const RICEG=LITE=>`uniform sampler2D tMd,tW;uniform float uRf;float wetA(vec2 m){vec2 u=m/vec2(39.9,67.2)+.5;return max(abs(u.x-.5),abs(u.y-.5))>.5?0.:smoothstep(.25,.75,texture2D(tW,u).r+(ns(m*1.9)-.5)*.35);}
 vec2 lev(vec2 m,out vec2 ci){vec2 C=vec2(${RP.X.toFixed(3)},${RP.Z.toFixed(3)}),e=m/C+.5;ci=floor(e);return vec2(${RP.hx.toFixed(3)},${RP.hz.toFixed(3)})-abs((fract(e)-.5)*C)${YARD?`-9.*(1.-smoothstep(${(YARD[2]+.55).toFixed(2)},${(YARD[2]+.75).toFixed(2)},length(m-vec2(${YARD[0].toFixed(3)},${YARD[1].toFixed(3)}))))`:''};}

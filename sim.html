@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>시뮬레이션 센터 · DJI 드론 직접 조종 - 웰컴드론</title>
-<meta name="description" content="DJI Agras T25P와 Matrice 400을 키보드, 게임패드, DJI 조종기로 직접 날려 보세요. 웰컴드론 시뮬레이션 센터.">
+<meta name="description" content="DJI Agras T25P·T70P·T25와 Matrice 400·5T·4T·4E를 키보드, 게임패드, DJI 조종기로 직접 날려 보세요. 웰컴드론 시뮬레이션 센터.">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet">
@@ -38,7 +38,7 @@ body.ldg .hud,body.ask .hud:not(#top){opacity:0;pointer-events:none}
 .seg button{min-height:38px;padding:0 15px;border-radius:9px;font-size:14px;font-weight:500;color:#d2d2d5;white-space:nowrap;transition:background .2s,color .2s}
 .seg button:hover{color:#fff}
 .seg button[aria-pressed=true]{background:rgba(240,204,78,.2);color:var(--gold2)}
-#craft button{display:grid;text-align:left;padding:9px 18px 9px 15px;font-size:19px;font-weight:650;line-height:1.2}#craft small{font-size:12.5px;font-weight:500;opacity:.8}
+#side button{font-size:17px;font-weight:650;min-height:44px;padding:0 24px}#craft{display:grid;grid-template-columns:repeat(3,minmax(82px,auto))}#craft button{font-size:17px;font-weight:650;min-height:44px}
 /* 왼쪽 아래: 비행 정보 */
 #tele{left:var(--pad);bottom:30px;display:grid;gap:10px;padding:14px 20px 13px;border-radius:16px;background:var(--pan)}
 #st{font-size:19px;font-weight:600;display:flex;align-items:center;gap:9px}#st i{width:9px;height:9px;border-radius:50%;background:#7d7d82}#st.air i{background:#39d46a}#st.auto i{background:var(--gold2)}
@@ -56,6 +56,7 @@ kbd{font:600 11.5px/1 var(--font);padding:4px 7px;border-radius:5px;background:r
 #leg{flex-wrap:wrap;padding:10px 8px;border-radius:14px;background:var(--pan);display:flex;justify-content:space-between;width:100%;gap:10px;font-size:12.5px;color:#dcdcde;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 #leg .g{display:grid;justify-items:center;gap:6px;flex:1}.kc{display:grid;grid-template-columns:repeat(3,30px);gap:4px}.kc i{height:28px;border-radius:6px;background:rgba(12,12,14,.8);border:1px solid rgba(255,255,255,.2);font:600 13px/26px var(--font);text-align:center;text-shadow:none}.kc i:first-child{grid-column:2}.kc i:nth-child(2){grid-column:1}.kc i.on{background:var(--gold);color:#111;border-color:var(--gold)}
 #leg p{width:100%;text-align:center;line-height:1.5}
+#rcBox{cursor:zoom-in}#rcX{display:none}body.big #rcX{display:block;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:-1}body.big #rc{z-index:40}body.big #rc #rcBox{position:fixed;left:50%;top:50%;height:min(90vh,88vw);width:auto;aspect-ratio:316/292;transform:translate(-50%,-50%);cursor:zoom-out}body.big :is(#rcT,#leg,#way){visibility:hidden}
 /* 방제의 신 */
 #god{display:flex;gap:5px}#god button{border-radius:12px;background:var(--pan);border:1px solid rgba(240,204,78,.45);text-align:left}#gdB{padding:10px 16px;display:grid;gap:2px}#gdB b{font-size:18px;color:var(--gold2)}#gdB span{font-size:12.5px;color:#d2d2d5}#gdL{padding:0 15px;font-size:14px;font-weight:600}#god button:hover{background:rgba(46,40,18,.9)}
 #race,#rE{display:none}body.race #race{display:block;inset:0;pointer-events:none}body.race:not(.rend) :is(#top,#leg){display:none}body.race:not(.fpv) nav{opacity:0;pointer-events:none}
@@ -69,6 +70,12 @@ body.rend #rE{display:grid;position:fixed;inset:0;z-index:24;place-items:center;
 #rE form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}#rE input{font:600 17px var(--font);min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:#1b1b1e;color:#fff;min-width:0}#rE .gd,#rE .gh{min-height:48px;padding:0 18px;border-radius:12px;font-size:15.5px;font-weight:650}#rE .gd{background:var(--gold);color:#141414}#rE .gh{background:rgba(255,255,255,.1)}#rE button:disabled{opacity:.5}#rE .nt{font-size:13.5px;color:#b9b9be;line-height:1.5}#rE .nt:empty,#rE .er:empty{display:none}#rE .er{color:#ffb35c;font-weight:600;font-size:14.5px}#rE .my{font-size:18px;font-weight:650;color:#6fe08f}#rE .rw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 #rE .bd{display:grid;gap:8px}#rE .t1{display:grid;gap:4px}#rE .t1 button{display:grid;grid-template-columns:58px 40px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;min-height:46px;padding:0 13px;border-radius:12px;background:rgba(212,175,55,.13);border:1px solid transparent;font-size:16.5px}#rE .t1 [aria-pressed=true]{border-color:var(--gold2);background:rgba(212,175,55,.24)}#rE .t1 b{color:var(--gold2)}#rE .t1 i,#rE .t1 em{font-style:normal}#rE .t1 i{font-size:14px;color:#c9c9cc}#rE .t1 span{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rE .t1 .no{font-weight:500;color:#a4a4a9}#rE .t1 em{font-weight:650;font-variant-numeric:tabular-nums}#rE li.em{display:block;padding:11px 13px;color:#c4c4c8;font-size:14.5px}
 #rE ol{list-style:none;display:grid;gap:3px;max-height:min(300px,34vh);overflow:auto}#rE li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:10px;background:rgba(255,255,255,.05);font-size:16px}#rE li i{font-style:normal;font-weight:700;text-align:center;color:#b9b9be}#rE li b{font-variant-numeric:tabular-nums}#rE li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rE .m1{background:rgba(212,175,55,.24)}#rE .m1 i,#rE .m2 i,#rE .m3 i{color:var(--gold2)}#rE .me{outline:2px solid #6fe08f;outline-offset:-2px}
+/* 농업용 수평계·고도계 */
+#gau{right:var(--pad);top:84px;width:290px;height:172px;border-radius:18px;background:var(--pan);display:none;pointer-events:none}body.agri #gau{display:block}
+body.fpv #gau{right:auto;left:calc(var(--pad) + 224px);top:66px;width:270px;height:160px}@media (max-width:1240px){body.fpv #gau{width:212px;height:126px}}
+@media (max-height:700px) and (min-width:701px){body:not(.fpv) #gau{width:236px;height:140px;top:72px}}
+@media (max-width:700px){body.agri #gau,body.fpv.agri #gau{left:auto;right:10px;top:219px;width:102px;height:131px;border-radius:14px}}
+@media (max-height:500px) and (min-width:501px){body.agri #gau,body.fpv.agri #gau{left:auto;right:152px;top:56px;width:202px;height:120px}}
 /* 알림 */
 #say{left:50%;top:21%;transform:translateX(-50%);padding:11px 20px;border-radius:12px;background:var(--pan);font-size:17px;font-weight:600;opacity:0;transition:opacity .35s;pointer-events:none;text-align:center;max-width:min(560px,88vw)}#say.on{opacity:1}#say.warn{color:#ffb35c}
 body.ldg #say,body.ask #say{opacity:0}
@@ -108,7 +115,7 @@ body.fpv #rcBox{width:238px;height:220px}body.fpv #rc{width:238px}body.fpv #rcT{
 @media (max-width:900px){nav .right .opt{display:none}}
 @media (max-width:700px),(max-height:500px){
   nav{padding:14px 16px}nav .logo span span{display:none}
-  #top{top:58px;left:12px;gap:7px}#top h1{display:none}.seg button{min-height:36px;padding:0 11px;font-size:13px}#craft button{font-size:15px;padding:6px 12px}#craft small{font-size:12px}
+  #top{top:58px;left:12px;gap:7px}#top h1{display:none}.seg button{min-height:36px;padding:0 11px;font-size:13px}#side button{font-size:14.5px;min-height:38px;padding:0 14px}#craft{grid-template-columns:repeat(3,auto)}#craft button{font-size:14.5px;min-height:38px;padding:0 9px}
   #rc{right:10px;top:56px;bottom:auto;width:132px;gap:4px}#rcBox{width:132px;height:122px}#leg,#rcT{display:none}#rc .seg button{display:none}#rc .seg button[aria-pressed=true]{display:block;min-height:34px;font-size:12.5px}
   #tele{padding:8px 12px;left:12px;right:12px;bottom:calc(232px + env(safe-area-inset-bottom));gap:3px;border-radius:12px}#st{font-size:15px}#tele dl{gap:16px}#tele dd{font-size:20px;min-width:0}#tele dt,#tele dd small{font-size:12px}
   #act{top:auto;bottom:calc(180px + env(safe-area-inset-bottom));left:12px;right:12px;gap:5px}#act button{flex:1;min-width:0;min-height:44px;padding:4px;font-size:13px}#act kbd{display:none}
@@ -139,10 +146,10 @@ body.fpv #rcBox{width:238px;height:220px}body.fpv #rc{width:238px}body.fpv #rcT{
     <span class="nv opt"><a class="tl" href="contact.html">문의</a></span>
   </div>
 </nav>
-<div class="hud" id="top"><h1>시뮬레이션 센터</h1><div class="seg" id="craft" role="group" aria-label="기체"></div><div class="seg" id="maps" role="group" aria-label="맵"></div><div id="god"><button id="gdB" type="button"><b>방제의 신</b><span>논 전체 100% 방제, 가장 빠른 사람이 1위</span></button><button id="gdL" type="button">랭킹</button></div></div>
-<div class="hud" id="tele"><div id="st" role="status"><i></i><span>착륙 상태</span></div><dl><div><dt>높이</dt><dd><span id="d0">0.0</span><small>m</small></dd></div><div><dt>속도</dt><dd><span id="d1">0.0</span><small>m/s</small></dd></div><div><dt>상승·하강</dt><dd><span id="d2">0.0</span><small>m/s</small></dd></div><div><dt>이륙 지점까지</dt><dd><span id="d3">0</span><small>m</small></dd></div></dl></div>
+<div class="hud" id="top"><h1>시뮬레이션 센터</h1><div class="seg" id="side" role="group" aria-label="농업용 또는 산업용"></div><div class="seg" id="craft" role="group" aria-label="기체"></div><div class="seg" id="maps" role="group" aria-label="맵"></div><div id="god"><button id="gdB" type="button"><b>방제의 신</b><span>논 전체 100% 방제, 가장 빠른 사람이 1위</span></button><button id="gdL" type="button">랭킹</button></div></div>
+<canvas class="hud" id="gau" role="img" aria-label="수평계와 고도계"></canvas><div class="hud" id="tele"><div id="st" role="status"><i></i><span>착륙 상태</span></div><dl><div><dt>높이</dt><dd><span id="d0">0.0</span><small>m</small></dd></div><div><dt>속도</dt><dd><span id="d1">0.0</span><small>m/s</small></dd></div><div><dt>상승·하강</dt><dd><span id="d2">0.0</span><small>m/s</small></dd></div><div><dt>이륙 지점까지</dt><dd><span id="d3">0</span><small>m</small></dd></div></dl></div>
 <div class="hud" id="act" role="group" aria-label="비행 동작"></div>
-<div class="hud" id="rc"><div id="rcBox"><canvas id="rcC" aria-label="DJI RC Plus 2 조종기. 스틱이 실제 입력대로 움직입니다"></canvas><div id="rcT"></div></div><div id="leg"></div><div class="seg" id="way" role="group" aria-label="조종 방법"></div></div>
+<div class="hud" id="rc"><div id="rcX"></div><div id="rcBox" role="button" tabindex="0" aria-expanded="false" aria-label="조종기 크게 보기" title="누르면 크게 보여요"><canvas id="rcC" aria-label="DJI RC Plus 2 조종기. 스틱이 실제 입력대로 움직입니다"></canvas><div id="rcT"></div></div><div id="leg"></div><div class="seg" id="way" role="group" aria-label="조종 방법"></div></div>
 <div class="hud" id="say" role="status"></div>
 <div class="hud" id="pan" role="dialog" aria-label="연결"></div>
 <div class="ts" id="tL"><span>상승·하강 / 턴</span><i></i></div><div class="ts" id="tR"><span>전후·좌우 이동</span><i></i></div>
