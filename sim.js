@@ -30,12 +30,12 @@ const CR = {
   t70p: { name:'T70P', use:'농업용', full:'DJI Agras T70P', maps:[['field','논 방제']], n:{h:13.8,u:3,d:3,y:100,t:30}, s:{h:13.8,u:3,d:3,y:100,t:30}, bat:[15,7], tank:70, fl:30, sw:[4,11], rh:5, top:15, r:2.0, hh:1.15, cam:[8.0,1.05], pad:2.25, spray:1, one:1, gt:[15,90], gp:0, gz:1, rc:'DJI RC Plus 2' },
   // T50/T25 설명서: 최고 10m/s, 52kg 로 7분·빈 기체 14.5분, 20L, 분당 16L, 폭 4~7m(3m 위), 조종기 RM700B(RC Plus). 상승·하강은 자료에 없어 후속 기체 T25P 와 같게 둠
   t25: { name:'T25', use:'농업용', full:'DJI Agras T25', maps:[['field','논 방제']], n:{h:10,u:2,d:2,y:110,t:30}, s:{h:10,u:2,d:2,y:110,t:30}, bat:[14.5,7], tank:20, fl:16, sw:[4,7], rh:3.8, top:15, r:1.65, hh:1.0, cam:[6.4,.95], pad:1.9, spray:1, one:1, gt:[15,90], gp:0, gz:1, rc:'DJI RC Plus 2' },
-  m400: { name:'M400', use:'산업용', full:'DJI Matrice 400', maps:IM, n:{h:18,u:8,d:6,y:90,t:28}, s:{h:25,u:10,d:8,y:100,t:35,bx:27}, bat:[53,59], top:120, r:.9, hh:.75, cam:[4.0,.62], pad:1.3, cn:'H30T', fc:1, gt:[60,120], gp:320, gz:400 },
   // M5T enterprise.dji.com/matrice-5t/specs: 전진 23·후진 20·옆 19m/s(스포츠), 상승 10, 하강 8, 기울기 32°, 비행 59분(9m/s)·제자리 54분, 조종기 RC Plus 3. 보통 단 값과 턴 속도는 공식 자료에 없어, 같은 크기 M4D 의 공식 보통 단(enterprise.dji.com/dock-3/specs: 전진 15·후진 12·옆 10, 상승·하강 6, 기울기 25°)과 M400 의 턴을 따름. Dock 시리즈 기체는 넣지 않음(사장님 결정 2026-12-30)
   m5t: { name:'M5T', use:'산업용', full:'DJI Matrice 5T', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:90,t:25}, s:{h:23,b:20,w:19,u:10,d:8,y:100,t:32,bx:21}, bat:[54,59], top:120, r:.48, hh:.36, st:.12, cam:[2.5,.40], pad:.72, wb:.572, R:.1803, eye:[.02,.30], cn:'M5T', gt:[90,90], gp:0, gz:176, rc:'DJI RC Plus 2' },
   // M4T·M4E enterprise.dji.com/matrice-4-series/specs: 전진 21·후진 18·옆 19m/s, 상승 10, 하강 8, 기울기 35°, 비행 49분·제자리 42분, 조종기 RC Plus 2. 보통 단과 턴은 위와 같이 정한 값
   m4t: { name:'M4T', use:'산업용', full:'DJI Matrice 4T', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:90,t:25}, s:{h:21,b:18,w:19,u:10,d:8,y:100,t:35,bx:13.5}, bat:[42,49], top:120, r:.37, hh:.32, st:.12, cam:[2.1,.34], pad:.6, wb:.4388, R:.1372, eye:[.02,.26], cn:'M4T', gt:[70,90], gp:0, gz:112 },
-  m4e: { name:'M4E', use:'산업용', full:'DJI Matrice 4E', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:90,t:25}, s:{h:21,b:18,w:19,u:10,d:8,y:100,t:35,bx:13.5}, bat:[42,49], top:120, r:.37, hh:.32, st:.12, cam:[2.1,.34], pad:.6, wb:.4388, R:.1372, eye:[.02,.26], cn:'M4E', gt:[35,90], gp:0, gz:112 }
+  m4e: { name:'M4E', use:'산업용', full:'DJI Matrice 4E', maps:IM, n:{h:15,b:12,w:10,u:6,d:6,y:90,t:25}, s:{h:21,b:18,w:19,u:10,d:8,y:100,t:35,bx:13.5}, bat:[42,49], top:120, r:.37, hh:.32, st:.12, cam:[2.1,.34], pad:.6, wb:.4388, R:.1372, eye:[.02,.26], cn:'M4E', gt:[35,90], gp:0, gz:112 },
+  m400: { name:'M400', use:'산업용', full:'DJI Matrice 400', maps:IM, n:{h:18,u:8,d:6,y:90,t:28}, s:{h:25,u:10,d:8,y:100,t:35,bx:27}, bat:[53,59], top:120, r:.9, hh:.75, cam:[4.0,.62], pad:1.3, cn:'H30T', fc:1, gt:[60,120], gp:320, gz:400 },
 };
 // 비행 느낌. DJI 자료에 제동 거리·턴 가속 숫자가 없어(설명서는 "스포츠에서 크게 늘어난다"고만 함) "많이 밀려" 라는 사장님 말씀에 맞춰 정함. 여기 숫자만 바꾸면 됨
 // lr 기우는 빠르기, kv 속도를 맞추는 세기, bt 급정거 때 기울기(산업용은 공식 최대 기울기), ab 뒤로 누울 때 늘어나는 공기 저항, bx 급정거 때 더해 주는 제동 힘(m/s². 기울기만으로는 10m 넘게 밀려서, "5m에서 최대 10m" 라는 사장님 말씀에 맞춰 더함), yr 턴을 시작·멈추는 빠르기, w 약제를 가득 실었을 때 느려지는 정도
@@ -48,7 +48,7 @@ const SIDE = ['농업용','산업용'], last_ = {};
 // 논은 둘레에서 8m 까지만 나갈 수 있음(box = 가로 절반, 앞끝, 뒤끝). 이착륙장은 논 뒤 빈 땅, 오른쪽 아래 모서리에서 조금 왼쪽(rice.js 의 YARD)
 const MP = { field:{ at:[YARD[0],YARD[1],0], R:170, box:[28,41.5,-49] }, plant:{ at:[48,30,-2.25], R:200 }, survey:{ at:[0,-62,0], R:170 }, solar:{ at:[0,-33,0], R:170 } };
 
-let V = null, cid = 'm400', mid = 'survey', inp, sayT = 0;
+let V = null, cid = 'm5t', mid = 'survey', inp, sayT = 0;
 const say = (t, warn, s = 2.6) => { const e = $('#say'); if (e.textContent !== t) e.textContent = t; e.classList.toggle('warn', !!warn); e.classList.add('on'); sayT = s; };
 
 class Sim extends Viewer {
