@@ -122,7 +122,7 @@ body.m3lite.qdock #bag{background:rgba(18,18,21,.88)}
 .layer.is3d.fly .spot,.layer.is3d.fly .dl{opacity:0;pointer-events:none}.layer.is3d.fly .spot *{pointer-events:none!important}.layer.is3d.fly:has(>.m3sy) svg.dim{opacity:0}
 .layer.is3d.ldg .spot,.layer.is3d.ldg .dl,.layer.is3d.ldg svg.dim,.layer.ldg .m3m,.layer.ldg .m3q{opacity:0!important;visibility:hidden!important;transition:none!important}.layer.ldg .spot *{pointer-events:none!important}body:has(.layer.on.ldg) #curL{opacity:0}
 .layer.is3d .spot.free .dot,.layer.is3d .spot.free .legs{display:none}
-.dl{position:absolute;left:0;top:0;z-index:2;font-size:12.5px;font-weight:600;color:#efe9d6;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #0c0c0d,0 0 4px #0c0c0d,0 0 8px #0c0c0d;transition:opacity .5s}.dl i{font-style:normal;font-weight:400;color:#a4a4a9}
+.dl{position:absolute;left:0;top:0;font-size:12.5px;font-weight:600;color:#efe9d6;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #0c0c0d,0 0 4px #0c0c0d,0 0 8px #0c0c0d;transition:opacity .5s}.dl i{font-style:normal;font-weight:400;color:#a4a4a9}
 .m3ld{position:absolute;width:180px;margin-left:-90px;height:2px;background:rgba(255,255,255,.12);z-index:3}.m3ld b{display:block;height:100%;width:0;background:#D4AF37}
 .m3c{position:absolute;z-index:7;display:flex;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 16px);gap:7px;transform:translateX(-50%);justify-content:center;opacity:0;transition:opacity .6s}.m3c.on{opacity:1}
 .m3c button{height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(16,16,18,.72);color:#ececec;font:500 12.5px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
@@ -279,7 +279,8 @@ void main(){vec3 o=(mi*vec4(cameraPosition,1.)).xyz,D=normalize(w-cameraPosition
       b.position.set(...a).addScaledVector(dir,BL/2); b.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.clone().negate()); D.add(b); this.beams.push(m); }
   }
   dims() {                                   // 치수선을 3D 바닥에 직접 그림
-    const L=this.L.dim; if(!this.C.dim||!L) return; const f=v=>Number(v).toLocaleString('ko-KR'); this.dl=['가로','세로','높이'].map(k=>{ const e=document.createElement('div'); e.className='dl'; this.L.el.appendChild(e); return {e,k,P:[]}; });
+    const L=this.L.dim; if(!this.C.dim||!L) return; const f=v=>Number(v).toLocaleString('ko-KR'); this.dl=['가로','세로','높이'].map(k=>{ const e=document.createElement('div'); e.className='dl'; this.L.el.insertBefore(e,this.L.fig);      /* 치수 글씨는 안내 칸·버튼보다 항상 뒤 */
+      return {e,k,P:[]}; });
     this.dimG=[[this.C.dim,L],[this.C.dimF,L.fold]].map(([d,q])=>{ const m=new T.LineBasicMaterial({color:this.C.line||0x4ade80,transparent:true,depthWrite:false,opacity:.85}), p=[], y=.006, t=.03, seg=(a,b)=>p.push(...a,...b), x=d.x, zf=d.z0+.05, xs=d.x+.07;
       seg([-x,y,zf],[x,y,zf]); seg([-x,y,zf-t],[-x,y,zf+t]); seg([x,y,zf-t],[x,y,zf+t]);
       seg([xs,y,d.z0],[xs,y,d.z1]); seg([xs-t,y,d.z0],[xs+t,y,d.z0]); seg([xs-t,y,d.z1],[xs+t,y,d.z1]);
@@ -581,13 +582,15 @@ roughnessFactor=clamp(roughnessFactor+(dS-.5)*uA.w*2.+(dG-.5)*uA.w*.5+dF*uB.y*.2
       this.aim(az,o.getPolarAngle(),d); }
     this.oc.update();
   }
+  // 치수 글씨가 바탕 없는 화면 글씨(기체 이름·설명·목록·버튼)와 겹치면 잠깐 숨김. 부품 안내 칸은 바탕이 있어 그 뒤로 지나감
+  under(x,y,hw) { const n=performance.now(); if(!(n-this.uT<350)){ this.uT=n; const o=this.L.el.getBoundingClientRect(); this.uR=[...document.querySelectorAll('#screen>:not(.scr),.info>*,#mlist>*,#hint>*,.counter'),...this.L.el.querySelectorAll('.m3c.on>button,.m3sy,.m3s,.m3m,svg.dim .k,svg.dim .n')].map(e=>{ if(e.matches('button,.counter,.m3s,.m3m,text')) return e.getBoundingClientRect(); const r=document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }).filter(r=>r.width>1&&r.height>1).map(r=>[r.left-o.left-5,r.top-o.top-3,r.right-o.left+5,r.bottom-o.top+3]); } return this.uR.some(r=>x+hw>r[0]&&x-hw<r[2]&&y+9>r[1]&&y-9<r[3]); }
   frame() {
     if(this.W){ this.cam.updateMatrixWorld(); this.W.cull(this.cam,this.role?.cam?this.role.pc:null); } if(this.comp) this.comp.render(); else this.R.render(this.S,this.cam); this.role?.draw(); const w=this.w,h=this.h,v=this.v||(this.v=new T.Vector3()), g=this.L.geo, y=this.D.position.y;
     const pr=(p,dy)=>{ v.copy(p); v.y+=dy; v.project(this.cam); return [(v.x*.5+.5)*w,(-v.y*.5+.5)*h]; };
     if(this.sp&&g&&!this.busy) for(const q of this.sp){ if(!q.p) continue; if(q.hub) for(const [k,o] of [['p',q.hub[0]],['m',q.hub[1]]]){ o.getWorldPosition(q[k]); q[k].y+=.012-y; } let [X,Y]=pr(q.p,y); if(q.m){ const o=pr(q.m,y); if(o[0]>X) [X,Y]=o; } const dx=Math.round(X)-g.left, dy=Math.round(Y)-g.top; q.s.style.transform=`translate(${dx-q.sx}px,${dy-q.sy}px)`;
       const lx=q.tx-dx, ly=q.ty-dy; q.tag.style.left=lx.toFixed(1)+'px'; q.tag.style.top=ly.toFixed(1)+'px';
       const ex=q.L?lx+q.w:lx, ey=ly+31, sx=ex<0?-1:1, run=Math.abs(ex), a=Math.min(18,run*.2), diag=Math.max(0,Math.min(Math.abs(ey),run-a-24)); q.path.setAttribute('d',`M${sx*7},0 H${(sx*(7+a)).toFixed(1)} L${(sx*(7+a+diag)).toFixed(1)},${ey.toFixed(1)} H${(sx*run).toFixed(1)}`); }
-    if(this.dl) for(const q of this.dl){ const s=this.dq||[1,1], dm=this.dm, a=this._a||(this._a=new T.Vector3()); a.set(q.p.x*s[0],q.p.y,s[1]<0?dm.z0+dm.z1-q.p.z:q.p.z); q.e.style.opacity=!this.busy&&this.dk<1?0:''; let [X,Y]=pr(a,0); const hw=q.hw||(q.hw=q.e.offsetWidth/2); X=Math.max(hw+6,Math.min(this.cx*2-hw-6,X)); q.e.style.transform=`translate(${Math.round(X-hw)}px,${Math.round(Y-8)}px)`; }
+    if(this.dl) for(const q of this.dl){ const s=this.dq||[1,1], dm=this.dm, a=this._a||(this._a=new T.Vector3()); a.set(q.p.x*s[0],q.p.y,s[1]<0?dm.z0+dm.z1-q.p.z:q.p.z); let [X,Y]=pr(a,0); const hw=q.hw||(q.hw=q.e.offsetWidth/2); X=Math.max(hw+6,Math.min(this.cx*2-hw-6,X)); q.e.style.opacity=!this.busy&&(this.dk<1||this.under(X,Y,hw))?0:''; q.e.style.transform=`translate(${Math.round(X-hw)}px,${Math.round(Y-8)}px)`; }
   }
 }
 // Dock 기체(M5TD + Dock 4, M4D): 화면 틀·버튼·부품 점은 위와 같고, 모델과 움직임은 dock.js 에 있음

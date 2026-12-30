@@ -11,7 +11,7 @@
 <style>
 :root{
   --bg:#050505; --ink:#ececec; --mute:#a4a4a9; --line:rgba(255,255,255,.14);
-  --accent:#D4AF37; --gold:#D4AF37; --tag:rgba(16,16,18,.72); --panel:#0e0e10;
+  --accent:#D4AF37; --gold:#D4AF37; --tag:rgba(16,16,18,.95); --panel:#0e0e10;
   --ease:cubic-bezier(.77,0,.18,1); --out:cubic-bezier(.16,1,.3,1); --exit:cubic-bezier(.7,0,.84,0);
   --pad:clamp(16px,2.6vw,38px);
   --font:"Wanted Sans Variable","Wanted Sans","Pretendard","Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -53,7 +53,7 @@ a{color:inherit;text-decoration:none}
 
 
 /* 치수선 */
-.dim{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:4}
+.dim{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
 .dim .ln{stroke:rgba(var(--dimc,212,175,55),.9);stroke-width:1;fill:none;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
 .dim .ex{stroke:rgba(var(--dimc,212,175,55),.3);stroke-width:1;stroke-dasharray:2 3;fill:none;opacity:0}
 .dim text{font-family:inherit;paint-order:stroke;stroke:#0c0c0d;stroke-width:5px;stroke-linejoin:round;fill:#efe9d6;font-size:12.5px;font-weight:600;letter-spacing:.01em;opacity:0}
@@ -1127,7 +1127,7 @@ else{
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="m3d.js?v=2026122900"></script>
+<script type="module" src="m3d.js?v=2026122901"></script>
 <script src="ver.js"></script>
 </body>
 </html>
