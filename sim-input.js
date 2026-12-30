@@ -5,7 +5,9 @@ const VER = new URL(import.meta.url).search;
 const curve = v => { const a = Math.abs(v), d = .05; return a < d ? 0 : Math.sign(v) * Math.pow((Math.min(1, a) - d) / (1 - d), 1.5); };      // 가운데는 섬세하게
 const KEYS = { KeyW:['thr',1], KeyS:['thr',-1], KeyA:['yaw',-1], KeyD:['yaw',1], ArrowUp:['pitch',1], ArrowDown:['pitch',-1], ArrowLeft:['roll',-1], ArrowRight:['roll',1] };
 const ACT = { KeyT:'land', KeyH:'home', KeyC:'view', KeyX:'sport', Space:'spray' };
-const PAD = { 0:'land', 1:'home', 3:'view', 5:'sport', 2:'spray' }, RCB = { L1:'land', L2:'home', L3:'view', R1:'sport', R2:'spray' };
+// 카메라: I·K 앵글 위아래, J·L 좌우, U·O 줌 (+·- 도 됨). p = 아래로, y = 오른쪽, z = 당기기
+const CAM = { KeyI:['p',-1], KeyK:['p',1], KeyJ:['y',-1], KeyL:['y',1], KeyO:['z',1], KeyU:['z',-1], Equal:['z',1], Minus:['z',-1], NumpadAdd:['z',1], NumpadSubtract:['z',-1] };
+const PAD = { 0:'land', 1:'home', 3:'view', 5:'sport', 2:'spray' }, RCB = { L1:'land', L2:'home', L3:'view', R2:'spray', R3:'sport' };
 const AX = ['yaw','thr','roll','pitch'];
 
 export class Input {
@@ -14,6 +16,7 @@ export class Input {
     this.pad = null; this.rd = null; this.rc = null; this.pb = []; this.kb = {}; this.wz = null; this.err = ''; this.busy = ''; this.tip = this.diag = '';
     addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (this.off?.()) return;
       if (KEYS[e.code]) { e.preventDefault(); this.down.add(e.code); if (this.mode !== 'key') this.set('key'); }
+      else if (CAM[e.code]) { e.preventDefault(); this.down.add(e.code); }
       else if (ACT[e.code] && !(e.code === 'Space' && e.target.closest?.('button,a'))) { e.preventDefault(); if (!e.repeat) this.act(ACT[e.code]); } });
     addEventListener('keyup', e => this.down.delete(e.code));
     const rel = () => this.down.clear(); addEventListener('blur', rel); document.addEventListener('visibilitychange', rel);
@@ -30,6 +33,9 @@ export class Input {
       const C = this.C, f = { usb:'pairScreen', serial:'pairSerial', hid:'pairHid' }[kind]; if (!C || !C[kind]) { this.fail({ name:'nousb' }); return; }
       const p = C[f](); this.busy = ''; await p; this.change();
     } catch (e) { this.fail(e); } }
+  // 카메라 조작. 다이얼은 돌린 만큼 빠르게 움직이고 놓으면 멈춤
+  cam(dt, agri) { const c = { p:0, y:0, z:0, q:0 }; for (const k of this.down) if (CAM[k]) c[CAM[k][0]] += CAM[k][1]; for (const k in this.hold || {}) if (this.hold[k]) c[k[0]] += k[1] === '-' ? -1 : 1; const b = this.pad?.input?.buttons; if (b && this.pad.mapping === 'standard') { c.p += (b[13] || 0) - (b[12] || 0); c.y += (b[15] || 0) - (b[14] || 0); c.z += (b[7] || 0) - (b[6] || 0); }
+    if (this.rc) { const s = this.rc.state, f = v => Math.abs(v) < .06 ? 0 : v; if (agri) { c.p -= f(s.dialR); c.q = f(s.dialL); } else c.p -= f(s.dialL), c.y += f(s.dialR), c.z += (s.keys.R1 ? 1 : 0) - (s.keys.R2 ? 1 : 0); } for (const k in c) c[k] = Math.max(-1, Math.min(1, c[k])) * dt; return c; }
   learn() { if (this.m && this.pad) { this.wz = new this.m.Wizard([]); this.ws = this.wz.state; this.change(); } }
   poll(dt, t) {
     for (const a of AX) { let w = 0; for (const c of this.down) if (KEYS[c]?.[0] === a) w += KEYS[c][1]; w = Math.max(-1, Math.min(1, w)); const s = (w ? 3.4 : 5.5) * dt, q = this.k[a]; this.k[a] = q + Math.max(-s, Math.min(s, w - q)); }
