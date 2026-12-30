@@ -61,7 +61,7 @@ export class Input {
       if (this.rd && this.mode !== 'key') { const r = this.rd.read(a); v.yaw += curve(r.yaw); v.roll += curve(r.roll); v.pitch += curve(r.pitch); v.thr += curve(r.throttle * 2 - 1); }
       else if (this.rd) { const r = this.rd.read(a); if (Math.abs(r.yaw) > .4 || Math.abs(r.roll) > .4 || Math.abs(r.pitch) > .4) this.set(this.kind()); } }
     this.lock_(v); if (this.pad && this.mode === 'rc') this.sw(a, t);
-    if (this.rc && this.mode === 'dji') { const s = this.rc.state; for (const x of AX) v[x] += curve(s[x]); for (const b in s.keys) { if (s.keys[b] && !this.kb[b] && RCB[b]) this.act(RCB[b]); this.kb[b] = s.keys[b]; } }
+    if (this.rc && this.mode === 'dji') { const s = this.rc.state; for (const x of AX) v[x] += curve(s[x]); for (const b in s.keys) { if (s.keys[b] && !this.kb[b] && !this.key?.(b) && RCB[b]) this.act(RCB[b]); this.kb[b] = s.keys[b]; } }
     if (this.touch) for (const x of AX) v[x] += curve(this.touch[x] || 0);
     for (const x of AX) v[x] = Math.max(-1, Math.min(1, v[x])); return v;
   }
